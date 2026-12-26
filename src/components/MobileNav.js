@@ -183,7 +183,7 @@ export class MobileNav extends Component {
                                 <circle cx="19" cy="12" r="2.2" />
                             </svg>
                         </div>
-                        <span class="mobile-nav-label">More</span>
+                        <span class="mobile-nav-label">${i18n.t('More')}</span>
                     </button>
                 </nav>
 
@@ -195,7 +195,7 @@ export class MobileNav extends Component {
                     <div class="mobile-sheet-panel" id="mobile-more-panel" role="dialog" aria-modal="true" aria-label="${i18n.t('MoreOptions')}">
                         <div class="mobile-sheet-handle"></div>
                         <div class="mobile-sheet-header">
-                            <h3 class="mobile-sheet-title">More Options</h3>
+                            <h3 class="mobile-sheet-title">${i18n.t('MoreOptions')}</h3>
                         </div>
                         <div class="mobile-sheet-content">
                             <!-- Random Item Launcher -->
@@ -205,7 +205,17 @@ export class MobileNav extends Component {
                                 </div>
                                 <div class="mobile-sheet-item-info">
                                     <span class="mobile-sheet-item-title" data-i18n="Random">${i18n.t('Random') || 'Random'}</span>
-                                    <span class="mobile-sheet-item-desc">Pick and play a surprise title</span>
+                                    <span class="mobile-sheet-item-desc">${i18n.t('RandomDescription')}</span>
+                                </div>
+                            </button>
+
+                            <button class="mobile-sheet-item" id="mobile-more-importar" tabindex="0" hidden>
+                                <div class="mobile-sheet-item-icon">
+                                    ${sidebarIcons.importar}
+                                </div>
+                                <div class="mobile-sheet-item-info">
+                                    <span class="mobile-sheet-item-title">${i18n.t('Import')}</span>
+                                    <span class="mobile-sheet-item-desc">${i18n.t('ImportDescription')}</span>
                                 </div>
                             </button>
 
@@ -217,7 +227,7 @@ export class MobileNav extends Component {
                                 </div>
                                 <div class="mobile-sheet-item-info">
                                     <span class="mobile-sheet-item-title">SyncPlay</span>
-                                    <span class="mobile-sheet-item-desc">Watch in synchronized playback</span>
+                                    <span class="mobile-sheet-item-desc">${i18n.t('SyncPlayDescription')}</span>
                                 </div>
                             </button>
 
@@ -393,6 +403,11 @@ export class MobileNav extends Component {
                 await this._triggerRandomItem();
             });
         }
+
+        this.$('#mobile-more-importar').addEventListener('click', () => {
+            this.toggleMoreDialog(false);
+            router.navigate('/importar');
+        });
 
         const syncplayBtn = this.$('#mobile-more-syncplay');
         if (syncplayBtn) {

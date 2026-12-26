@@ -123,6 +123,14 @@ class Sidebar extends Component {
                     <!-- Modern Sub-Libraries Container (Hidden by default) -->
                     <div class="sidebar-sub-libraries hidden" id="sidebar-sub-libraries" style="display: none;" hidden></div>
 
+                    <!-- Importar: aparece só para administradores, onde o servidor tem o serviço -->
+                    <button class="sidebar-item" id="sidebar-importar" tabindex="0" data-path="/importar" hidden>
+                        <div class="item-icon">
+                            ${sidebarIcons.importar}
+                        </div>
+                        <span class="item-text" data-i18n="Import">Import</span>
+                    </button>
+
                     <button class="sidebar-item" id="sidebar-settings" tabindex="0" data-path="/settings">
                         <div class="item-icon">
                             ${sidebarIcons.settings}
@@ -349,33 +357,7 @@ class Sidebar extends Component {
                 }
 
                 if (direction === exitDirection) {
-                    const pageContainer = document.getElementById('page-container');
-                    if (!pageContainer) return false;
-
-                    // 1. Try to resume previous section (Smart Resume)
-                    const prevSection = focusManager.getPreviousSection();
-                    if (prevSection) {
-                        const config = focusManager.getSectionConfig(prevSection);
-                        // Check if section still exists and is part of the current page structure
-                        if (config && pageContainer.contains(config.container)) {
-                            // Pass null as 3rd arg to force Memory restore instead of Spatial
-                            focusManager.setActiveSection(prevSection, true, null);
-                            return true;
-                        }
-                    }
-
-                    // 2. Fallback: Find first visible focusable to identify valid section
-                    const selector = 'button:not([disabled]), [tabindex]:not([tabindex="-1"])';
-                    const candidates = pageContainer.querySelectorAll(selector);
-                    const target = Array.from(candidates).find((el) => el.offsetParent !== null);
-
-                    if (target) {
-                        const section = focusManager.getSectionForElement(target);
-                        if (section) {
-                            focusManager.setActiveSection(section, true, null);
-                            return true;
-                        }
-                    }
+                    return this._irParaPagina();
                 }
                 return false;
             }
@@ -756,6 +738,11 @@ class Sidebar extends Component {
             // behaviour is completely unaffected.
             this._expandedByMouse = false;
             this._expand(false);
+            this._devolverFoco();
+        });
+        // Clicar fora, onde nada recebe foco, também fecha a barra
+        document.addEventListener('click', (e) => {
+            if (!this.el.contains(e.target)) this._devolverFoco();
         });
 
         // Logo click handler (supports both Settings and Home target paths)
@@ -921,6 +908,42 @@ class Sidebar extends Component {
                 { passive: true }
             );
         }
+    }
+
+    /**
+     * Leva o foco da barra para a página: onde ele estava, ou o primeiro item visível.
+     * @returns {boolean} false quando a página não tem nada para focar
+     */
+    _irParaPagina(options = {}) {
+        const pageContainer = document.getElementById('page-container');
+        if (!pageContainer) return false;
+
+        const prevSection = focusManager.getPreviousSection();
+        const config = prevSection && focusManager.getSectionConfig(prevSection);
+        if (config && pageContainer.contains(config.container)) {
+            // null: volta ao item lembrado, e não ao mais próximo na tela
+            focusManager.setActiveSection(prevSection, true, null, options);
+            return true;
+        }
+
+        const candidates = pageContainer.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+        const target = Array.from(candidates).find((el) => el.offsetParent !== null);
+        const section = target && focusManager.getSectionForElement(target);
+        if (!section) return false;
+        focusManager.setActiveSection(section, true, null, options);
+        return true;
+    }
+
+    /**
+     * Na barra fina, é o foco que a mantém aberta. Um clique deixa o foco no item, e uma
+     * tela sem nada para focar, ou a que já estava aberta, não o tira de lá.
+     */
+    _devolverFoco() {
+        if (!layoutManager.isModernCollapsedSidebarLayout() || this.floatingLibrariesOpen) return;
+        const naBarra = () => this.el.contains(focusManager.getFocused());
+        if (focusManager.isTrapped() || !naBarra()) return;
+        this._irParaPagina({ skipScroll: true });
+        if (naBarra()) focusManager.clearFocus();
     }
 
     _expand(expanded) {

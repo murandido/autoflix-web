@@ -238,3 +238,8 @@
     color: #a9a9a6;
     opacity: 1 !important;
 }
+
+#sidebar-importar[hidden],
+#mobile-more-importar[hidden] {
+    display: none !important;
+}

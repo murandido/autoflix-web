@@ -47,6 +47,7 @@ const MODERN_STATIC_ITEMS = [
     { id: 'random', label: 'Random' },
     { id: 'syncplay', label: 'SyncPlay' },
     { id: 'librariesContainer', label: 'Libraries' },
+    { id: 'importar', label: 'Import' },
     { id: 'settings', label: 'Settings' }
 ];
 

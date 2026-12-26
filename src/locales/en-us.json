@@ -1477,5 +1477,10 @@
     "EpisodeLayoutDescription": "How episodes appear on the season page.",
     "Shows": "Shows",
     "Music": "Music",
-    "HomeVideos": "Home videos"
+    "HomeVideos": "Home videos",
+    "Import": "Import",
+    "ImportDescription": "Download from a link or send files",
+    "More": "More",
+    "RandomDescription": "Pick a surprise title",
+    "SyncPlayDescription": "Watch together with other people"
 }

@@ -1477,5 +1477,10 @@
     "EpisodeLayoutDescription": "Como os episódios aparecem na página da temporada.",
     "Shows": "Séries",
     "Music": "Músicas",
-    "HomeVideos": "Vídeos pessoais"
+    "HomeVideos": "Vídeos pessoais",
+    "Import": "Importar",
+    "ImportDescription": "Baixar de um link ou enviar arquivos",
+    "More": "Mais",
+    "RandomDescription": "Sortear um título para assistir",
+    "SyncPlayDescription": "Assistir junto com outras pessoas"
 }

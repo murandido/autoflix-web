@@ -1112,7 +1112,7 @@ class FocusManager {
         if (storage.getItem('pref:disableFocusRestore') === 'true') {
             const focusables = this._getFocusables(sectionName);
             if (focusables.length) {
-                this.focusElement(focusables[0], { instantScroll: !!options.instantScroll });
+                this.focusElement(focusables[0], { instantScroll: !!options.instantScroll, skipScroll: !!options.skipScroll });
             }
             return;
         }
@@ -1128,7 +1128,7 @@ class FocusManager {
                 const targetIndex = memory && memory.virtualIndex !== undefined ? memory.virtualIndex : 0;
                 const node = config.onRestoreIndex(targetIndex);
                 if (node && document.contains(node)) {
-                    this.focusElement(node, { instantScroll: !!options.instantScroll });
+                    this.focusElement(node, { instantScroll: !!options.instantScroll, skipScroll: !!options.skipScroll });
                     return;
                 }
             }
@@ -1154,7 +1154,7 @@ class FocusManager {
             // We now correctly forward instantScroll and preserve the ability to
             // scroll the target into view.
             // ================================================================
-            this.focusElement(target, { instantScroll: !!options.instantScroll });
+            this.focusElement(target, { instantScroll: !!options.instantScroll, skipScroll: !!options.skipScroll });
             return;
         }
 
@@ -1173,20 +1173,20 @@ class FocusManager {
                 // Previously this wrongly converted instantScroll into skipScroll,
                 // which is a completely different option — that bug caused every row
                 // transition to always animate at full 200ms regardless of key-hold speed.
-                this.focusElement(hookTarget, { instantScroll: !!options.instantScroll });
+                this.focusElement(hookTarget, { instantScroll: !!options.instantScroll, skipScroll: !!options.skipScroll });
                 return;
             }
         }
 
         if (enterTo === 'first' && focusables.length > 0) {
             target = focusables[0];
-            this.focusElement(target, { instantScroll: !!options.instantScroll });
+            this.focusElement(target, { instantScroll: !!options.instantScroll, skipScroll: !!options.skipScroll });
             return;
         } else if (enterTo === 'active-element' && focusables.length > 0) {
             target =
                 focusables.find((el) => el.classList.contains('active') || el.classList.contains('selected')) ||
                 focusables[0];
-            this.focusElement(target, { instantScroll: !!options.instantScroll });
+            this.focusElement(target, { instantScroll: !!options.instantScroll, skipScroll: !!options.skipScroll });
             return;
         }
 
@@ -1221,7 +1221,7 @@ class FocusManager {
         // Forward instantScroll speed correctly to the scroll controller.
         // 'skipScroll' was previously being computed here but was the wrong option —
         // scrollIntoView uses 'instantScroll' for animation duration, not 'skipScroll'.
-        this.focusElement(target, { instantScroll: !!options.instantScroll });
+        this.focusElement(target, { instantScroll: !!options.instantScroll, skipScroll: !!options.skipScroll });
     }
 
     _activate() {

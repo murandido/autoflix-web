@@ -701,6 +701,9 @@ const personChunk = createPageChunkLoader(() => import(/* webpackChunkName: "per
 const favoritesChunk = createPageChunkLoader(
     () => import(/* webpackChunkName: "favorites" */ '../pages/FavoritesPage.js')
 );
+const importarChunk = createPageChunkLoader(
+    () => import(/* webpackChunkName: "importar" */ '../pages/ImportarPage.js')
+);
 const profilesChunk = createPageChunkLoader(
     () => import(/* webpackChunkName: "profiles" */ '../pages/ProfilesPage.js')
 );
@@ -912,6 +915,13 @@ class FavoritesPage extends AsyncPageProxy {
     }
 }
 
+/** Tela Importar, só para administradores; quase ninguém a abre primeiro. */
+class ImportarPage extends AsyncPageProxy {
+    constructor(options) {
+        super(options, importarChunk);
+    }
+}
+
 /**
  * Route proxy for the "Who's Watching" profile switcher view.
  */
@@ -943,6 +953,7 @@ class SearchPage extends AsyncPageProxy {
 
 import Sidebar from '../components/Sidebar.js';
 import MobileNav from '../components/MobileNav.js';
+import { ligarMenuImportar } from '../importar/menu.js';
 
 import { logger } from '../utils/Logger.js';
 import { storage } from '../utils/StorageService.js';
@@ -1254,6 +1265,7 @@ class App {
          */
         this.mobileNav = new MobileNav();
         this.mobileNav.mount(this.container);
+        ligarMenuImportar();
 
         // Append trigger AFTER sidebar so we can use sibling selectors in CSS
         document
@@ -2229,6 +2241,7 @@ class App {
         router.register('/person/:id', PersonPage);
         router.register('/search', SearchPage);
         router.register('/favorites', FavoritesPage);
+        router.register('/importar', ImportarPage);
         router.register('/settings', SettingsPage);
         router.register('/offline', OfflinePage);
         router.register('/slideshow/:photoId', SlideshowPage);

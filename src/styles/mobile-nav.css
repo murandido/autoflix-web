@@ -780,6 +780,7 @@ body.mobile-navbar-visible .page-content {
  * downward so header media and action buttons remain fully visible and unobstructed.
  */
 body.mobile-topbar-visible .library-page .page-content,
+body.mobile-topbar-visible .importar-page .page-content,
 body.mobile-topbar-visible .favorites-page .page-content,
 body.mobile-topbar-visible .search-page .page-content,
 body.mobile-topbar-visible .details-page .page-content,
