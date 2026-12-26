@@ -1,0 +1,5 @@
+# Vai para /srv/sites/autoflix.d/. O bloco do site, no autoflix-server, importa esta pasta.
+@app path / /index.html /js/* /css/* /assets/* /locales/* /wasm/*
+handle @app {
+	reverse_proxy autoflix-web:8080
+}

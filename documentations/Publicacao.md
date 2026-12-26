@@ -34,6 +34,17 @@ Os nomes dos arquivos em `js/` nem sempre mudam entre versões. Se usar outro se
 
 Cada envio para a `main` testa e publica `ghcr.io/murandido/autoflix-web:build-N-xxxxxxx`, para ARM. A imagem só entrega os arquivos, na porta 8080, e roda sem privilégios e com o disco só para leitura. No Caddy da frente, troque o conteúdo do `handle @app` por `reverse_proxy autoflix-web:8080`.
 
+### Na VPS do Autoflix
+
+É um projeto separado do servidor:
+
+| Arquivo | Vai para |
+|---|---|
+| `vps/compose.yaml` | `/srv/apps/autoflix-web/compose.yaml` |
+| `vps/web.caddy` | `/srv/sites/autoflix.d/web.caddy` |
+
+O bloco do domínio é do repositório `autoflix-server` e importa a pasta `autoflix.d`. Suba o contêiner antes de pôr as rotas; depois, valide e recarregue o Caddy, sem reiniciá-lo. Para tirar o app do ar, remova o `web.caddy` e recarregue: a raiz volta para o Jellyfin.
+
 ## Como plugin do Jellyfin
 
 Para quem não tem um proxy na frente. O app fica em `/autoflix-web/`, porque a raiz já é do Jellyfin.

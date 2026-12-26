@@ -5,7 +5,7 @@ name: Imagem
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "documentations/**", "server-plugin/**", ".github/ISSUE_TEMPLATE/**"]
+    paths-ignore: ["**.md", "documentations/**", "server-plugin/**", "vps/**", ".github/ISSUE_TEMPLATE/**"]
   workflow_dispatch:
 
 permissions:

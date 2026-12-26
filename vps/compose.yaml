@@ -1,0 +1,22 @@
+# O app do navegador na VPS, em /srv/apps/autoflix-web. Projeto separado do servidor do Autoflix.
+# O Projerchestral publica as versões trocando a linha "image": por isso a versão fica por extenso.
+name: autoflix-web
+
+services:
+  autoflix-web:
+    image: ghcr.io/murandido/autoflix-web:build-1-2dcb003
+    networks: [publicos]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 0.5
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+    restart: unless-stopped
+
+networks:
+  # A rede do Caddy da VPS, dividida com outros projetos públicos.
+  publicos:
+    external: true
