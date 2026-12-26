@@ -209,13 +209,11 @@ const { default: ScrollController } = await import('../src/ui/ScrollController.j
 
 test('Splash & spinners: index HTML, base CSS, and App.js tear down infinite splash layers on dismissal', () => {
     const indexHtml = readSrc('src/index.html');
-    const ultraHtml = readSrc('src/index.ultra-legacy.html');
     const baseCss = readSrc('src/styles/base.css');
     const appJs = readSrc('src/core/App.js');
 
     for (const [label, html] of [
-        ['index.html', indexHtml],
-        ['index.ultra-legacy.html', ultraHtml]
+        ['index.html', indexHtml]
     ]) {
         assert.match(
             html,
@@ -250,51 +248,6 @@ test('Splash & spinners: index HTML, base CSS, and App.js tear down infinite spl
 // 2d. Packaging — warmup.mp4 ships only in Tizen packages
 // ============================================================================
 
-test('Packaging: warmup.mp4 is excluded from every non-Tizen package', () => {
-    const webpackCfg = readSrc('webpack.config.cjs');
-
-    assert.match(
-        webpackCfg,
-        /const assetsPattern = \{ from: 'src\/assets', to: 'assets', noErrorOnMissing: true \};/,
-        'Asset copy pattern must stay centralized in assetsPattern'
-    );
-    assert.match(
-        webpackCfg,
-        /if \(buildTier === 'desktop' \|\| buildTier === 'web'\) \{\s*assetsPattern\.globOptions = \{ ignore: \['\*\*\/warmup\.mp4'\] \};/,
-        'Desktop/Android (Tauri) and web tiers must not copy warmup.mp4'
-    );
-
-    // Tizen TV tiers must keep copying it untouched.
-    assert.ok(
-        !/buildTier === 'modern'[\s\S]{0,120}warmup\.mp4/.test(webpackCfg),
-        'Tizen TV tiers must still ship the warmup clip'
-    );
-
-    // webOS IPK: stripped from the staging copy, never from the shared dist dir.
-    const gulp = readSrc('gulpfile.mjs');
-    assert.match(
-        gulp,
-        /path\.join\(stagingDir, 'assets\/warmup\.mp4'\)/,
-        'createIpk must delete assets/warmup.mp4 from the WebOS staging copy'
-    );
-    assert.ok(
-        !/del\(\s*\[[^\]]*path\.join\(buildDir, 'assets\/warmup\.mp4'\)/.test(gulp),
-        'IPK packaging must never delete the asset from the shared Tizen build directory'
-    );
-
-    // Web client plugin: stripped from the bundled web/ copy only.
-    const pluginScript = readSrc('scripts/package-plugin.mjs');
-    assert.match(
-        pluginScript,
-        /const warmupAssetPath = path\.join\(targetWebDir, 'assets', 'warmup\.mp4'\);/,
-        'Plugin packaging must strip warmup.mp4 from the bundled web/ directory'
-    );
-    assert.match(
-        pluginScript,
-        /if \(fs\.existsSync\(warmupAssetPath\)\) \{\s*fs\.unlinkSync\(warmupAssetPath\);/,
-        'Plugin packaging must unlink the warmup clip when present'
-    );
-});
 
 // ============================================================================
 // 3. Part 3 Cluster 1 — HeroCarousel CSS, Decode Ordering & Deferred AutoStart
@@ -1143,10 +1096,6 @@ test('HomePage batching & restore: yields between batch row mounts, defers cache
         'Step 9 else branch must schedule deferred cache refresh'
     );
 
-    const bgStart = homeJs.indexOf('async _loadBackgroundRows(');
-    const bgSlice = homeJs.slice(bgStart, bgStart + 900);
-    assert.ok(bgSlice.includes('this._rowRenderGateActive = true'), '_loadBackgroundRows must stagger multi-row groups');
-    assert.equal(bgSlice.includes('this._prewarmScrollCache('), false, '_loadBackgroundRows must not prewarm synchronously');
 
     // _tryInitializeFocus must snap scrollTop BEFORE focusElement({ skipVerticalScroll: hasSavedScroll })
     const focusStart = homeJs.indexOf('if (focusTargetCard && focusRowId)');

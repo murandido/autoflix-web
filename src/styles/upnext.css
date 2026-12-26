@@ -503,7 +503,7 @@ html[data-litefin-touch] .upnext-dialog {
     right: 1.2em !important;
     max-width: 88vw !important;
     font-size: 0.95rem !important;
-    border-radius: 16px !important;
+    border-radius: 4px !important;
 }
 
 html[dir="rtl"][data-litefin-scaled] .upnext-dialog,

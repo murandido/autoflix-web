@@ -70,21 +70,20 @@ export function isHssRowId(id) {
 
 /**
  * Keeps the sections Litefin should render, in server order.
- * Drops the duplicates of native rows and, when Seerr is not available in
- * Litefin, the Discover sections (their cards could not open anything).
+ * Drops the duplicates of native rows and
+ * the Discover sections (their cards could not open anything).
  *
  * @param {Array<Object>} items - HomeScreenSectionInfo list from /HomeScreen/Sections
- * @param {{ seerrAvailable: boolean }} options
  * @returns {Array<Object>}
  */
-export function filterSections(items, { seerrAvailable }) {
+export function filterSections(items) {
     if (!Array.isArray(items)) return [];
     return items
         .map((info, index) => ({ info, index }))
         .filter(({ info }) => {
             const key = info && info.Section;
             if (!key || DUPLICATE_SECTIONS.indexOf(key) !== -1) return false;
-            return seerrAvailable || !isDiscoverSection(key);
+            return !isDiscoverSection(key);
         })
         .sort((a, b) => (a.info.OrderIndex || 0) - (b.info.OrderIndex || 0) || a.index - b.index)
         .map(({ info }) => info);
@@ -163,8 +162,7 @@ function createPseudoItem(fields) {
         _subtitleOverride: fields._subtitleOverride || null,
         _rank: null,
         _hideCardLabels: false,
-        _hssDisplayOnly: !!fields._hssDisplayOnly,
-        _hssSeerr: fields._hssSeerr || null
+        _hssDisplayOnly: !!fields._hssDisplayOnly
     };
 }
 
@@ -176,30 +174,6 @@ function yearOf(date) {
     if (!date) return null;
     const year = new Date(date).getFullYear();
     return Number.isNaN(year) || year <= 1970 ? null : year;
-}
-
-/**
- * Maps a Discover (Jellyseerr) entry to a card that opens the Seerr details page.
- * @param {Object} item - BaseItemDto built by the plugin
- * @param {string} serverUrl
- * @returns {Object|null} null when the entry has no TMDB id
- */
-export function mapDiscoverItem(item, serverUrl) {
-    const ids = (item && item.ProviderIds) || {};
-    const tmdbId = ids.Jellyseerr ? String(ids.Jellyseerr) : null;
-    if (!tmdbId) return null;
-
-    const mediaType = item.SourceType === 'tv' ? 'tv' : 'movie';
-    return createPseudoItem({
-        Id: `${HSS_ROW_ID_PREFIX}seerr-${mediaType}-${tmdbId}`,
-        Name: item.Name,
-        Type: mediaType === 'tv' ? 'Series' : 'Movie',
-        ProductionYear: yearOf(item.PremiereDate),
-        PremiereDate: item.PremiereDate,
-        CommunityRating: item.CommunityRating,
-        _imageUrl: absoluteUrl(ids.JellyseerrPoster, serverUrl),
-        _hssSeerr: { mediaType, tmdbId }
-    });
 }
 
 /**
@@ -243,7 +217,7 @@ export function mapUpcomingItem(item, serverUrl, index) {
 }
 
 /**
- * Whether a card's item id belongs to a pseudo item (Discover / Upcoming) that
+ * Whether a card's item id belongs to a pseudo item (Upcoming) that
  * must not reach item or playback endpoints. Real Jellyfin ids are 32 hex chars.
  * @param {string|null} id
  * @returns {boolean}
@@ -262,9 +236,7 @@ export function isHssPseudoId(id) {
 export function mapSectionItems(section, items, { serverUrl, limit }) {
     if (!Array.isArray(items)) return [];
     let mapped;
-    if (isDiscoverSection(section.section)) {
-        mapped = items.map((item) => mapDiscoverItem(item, serverUrl)).filter(Boolean);
-    } else if (isUpcomingSection(section.section)) {
+    if (isUpcomingSection(section.section)) {
         mapped = items.map((item, index) => mapUpcomingItem(item, serverUrl, index));
     } else {
         mapped = items.filter((item) => item && item.Id);

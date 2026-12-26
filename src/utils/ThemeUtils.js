@@ -128,56 +128,6 @@ export const themeUtils = {
     },
 
     /**
-     * Generate complementary background colors for a tinted theme
-     * @param {string} hex
-     * @returns {object}
-     */
-    getTintedColors(hex) {
-        const hsl = this.hexToHsl(hex);
-
-        // Improved tinted background heuristic based on original Purple Haze/Blue Radiance
-        // We allow more saturation (up to 45% of accent's saturation) and slightly higher lightness
-        const bgH = hsl.h;
-        const bgS = Math.max(20, Math.min(hsl.s * 0.45, 45));
-
-        return {
-            background: this.hslToHex(bgH, bgS, 7), // Base background
-            backgroundAlt: this.hslToHex(bgH, bgS, 11), // Sidebar/Navbar
-            surface: this.hslToHex(bgH, bgS, 15), // Surface elements
-            cardBg: this.hslToHex(bgH, bgS, 19), // Cards
-            cardBgHover: this.hslToHex(bgH, bgS, 26), // Hover states
-            divider: this.hslToHex(bgH, bgS, 22) // Borders
-        };
-    },
-
-    /**
-     * Generate warm, luminous complementary background and surface colors for a Light Tinted theme.
-     * Provides an elevated ~26% background lightness with rich tint saturation, soft cream text,
-     * and crisp card contrast (achieving rich earth tones like mocha/brown when brown is picked).
-     * @param {string} hex
-     * @returns {object}
-     */
-    getTintedLightColors(hex) {
-        const hsl = this.hexToHsl(hex);
-
-        const bgH = hsl.h;
-        // Refined saturation curve: vibrant enough to clearly reveal the color character, yet soft and natural
-        const bgS = Math.max(18, Math.min(hsl.s * 0.55, 40));
-
-        return {
-            background: this.hslToHex(bgH, bgS, 26), // Elevated warm base background (~26% lightness)
-            backgroundAlt: this.hslToHex(bgH, bgS, 20), // Sidebar/Navbar (~20% lightness)
-            surface: this.hslToHex(bgH, bgS, 22), // Surface elements (~22% lightness)
-            cardBg: this.hslToHex(bgH, bgS, 31), // Crisp card materials (~31% lightness)
-            cardBgHover: this.hslToHex(bgH, bgS, 38), // Focused/hovered states (~38% lightness)
-            divider: this.hslToHex(bgH, bgS, 35), // Borders and dividers
-            textPrimary: this.hslToHex(bgH, Math.min(bgS, 20), 93), // Warm champagne / cream text
-            textSecondary: 'rgba(242, 237, 230, 0.75)',
-            textTertiary: 'rgba(242, 237, 230, 0.5)'
-        };
-    },
-
-    /**
      * Determine best contrast color (black or white) for a given background hex
      * @param {string} hex
      * @returns {string} #ffffff or #000000
@@ -189,7 +139,7 @@ export const themeUtils = {
         // Threshold adjusted from 0.179 to 0.4 to be less "aggressive".
         if (luminance > 0.4) {
             // Background is bright - need dark text
-            return this.hslToHex(hsl.h, Math.min(hsl.s * 1.4, 90), 12);
+            return '#111111'; // tinta sobre âmbar
         } else {
             // Background is dark - need light text
             return this.hslToHex(hsl.h, Math.min(hsl.s * 1.1, 80), 90);

@@ -330,23 +330,6 @@ export class OsdTab {
                     )
                 )}
                 ${this._item(
-                    i18n.t('OsdButtonShape') || 'OSD Button Shape',
-                    i18n.t('OsdButtonShapeDescription') || 'Choose a custom shape for the player control buttons.',
-                    this._drop(
-                        'osd-button-shape-select',
-                        [
-                            { value: 'circle', label: i18n.t('OsdShapeCircle') || 'Circle' },
-                            { value: 'rounded-square', label: i18n.t('OsdShapeRoundedSquare') || 'Rounded Square' },
-                            { value: 'squircle', label: i18n.t('OsdShapeSquircle') || 'Squircle' },
-                            { value: 'organic-leaf', label: i18n.t('OsdShapeLeaf') || 'Leaf Shape' },
-                            { value: 'hexagon', label: i18n.t('OsdShapeHexagon') || 'Hexagon' },
-                            { value: 'outline', label: i18n.t('OsdShapeOutline') || 'Outline' },
-                            { value: 'icon-only', label: i18n.t('OsdShapeIconOnly') || 'Icon Only' }
-                        ],
-                        layoutManager.getOsdButtonShape()
-                    )
-                )}
-                ${this._item(
                     i18n.t('OsdUnfocusedButtonStyle') || 'OSD Unfocused Button Style',
                     i18n.t('OsdUnfocusedButtonStyleDescription') ||
                         'Choose the style of player control buttons when not focused.',

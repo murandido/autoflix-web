@@ -96,6 +96,8 @@ function setupAdapterTest(filePath, adapterExportName) {
         gamepadManager: { init() {}, update() {}, destroy() {} },
         // Mouse and trackpad horizontal row scrolling subsystem mock
         mouseRowScroller: { init() {} },
+        touchHorizontalScroller: { init() {} },
+        platformInfo: { isMobile: false, browserName: 'Chrome' },
         console,
         Boolean,
         Date
@@ -158,35 +160,6 @@ test('Icons: osdIcons exposes fullscreen and fullscreenExit SVG assets', () => {
     assert.match(osdIcons.fullscreenExit, /class="[^"]*osd-icon[^"]*"/, 'osdIcons.fullscreenExit must carry the osd-icon CSS class');
 });
 
-test('DesktopAdapter: toggleFullscreen and isFullscreen methods work correctly', async () => {
-    const { adapter, mockDocument, emittedEvents, triggerFullscreenChange } = setupAdapterTest(
-        new URL('../src/desktop/DesktopAdapter.js', import.meta.url),
-        'desktopAdapter'
-    );
-
-    // Initial state: windowed mode
-    assert.strictEqual(adapter.isFullscreen(), false, 'DesktopAdapter should initially report windowed');
-
-    // Toggle fullscreen -> triggers requestFullscreen
-    const toggled = await adapter.toggleFullscreen();
-    assert.strictEqual(toggled, true, 'toggleFullscreen should return true when entering fullscreen');
-    assert.strictEqual(adapter.isFullscreen(), true, 'isFullscreen() should now return true');
-
-    // Verify event emitted
-    const fsEvent = emittedEvents.find(e => e.event === 'window:fullscreen');
-    assert.ok(fsEvent, 'window:fullscreen event must be emitted');
-    assert.strictEqual(fsEvent.payload, true);
-
-    // Toggle back to windowed -> triggers exitFullscreen
-    const exited = await adapter.toggleFullscreen();
-    assert.strictEqual(exited, false, 'toggleFullscreen should return false when exiting fullscreen');
-    assert.strictEqual(adapter.isFullscreen(), false, 'isFullscreen() should return false');
-
-    // Simulate native document fullscreenchange
-    mockDocument.fullscreenElement = {};
-    triggerFullscreenChange();
-    assert.strictEqual(adapter.isFullscreen(), true, 'Native fullscreenchange should update adapter state');
-});
 
 test('WebAdapter: toggleFullscreen and isFullscreen methods work correctly', async () => {
     const { adapter, mockDocument, emittedEvents, triggerFullscreenChange } = setupAdapterTest(
@@ -256,35 +229,6 @@ test('OSDController: Fullscreen button markup, tooltip and state updates', () =>
     assert.strictEqual(button.innerHTML, 'expand_svg');
 });
 
-test('DesktopAdapter: Escape shortcut disables fullscreen when active, and emits key:back in windowed mode', async () => {
-    const { adapter, emittedEvents, triggerKeydown } = setupAdapterTest(
-        new URL('../src/desktop/DesktopAdapter.js', import.meta.url),
-        'desktopAdapter'
-    );
-
-    // Initialize adapter listeners
-    adapter.init();
-
-    // 1. In windowed mode: Escape should fall through and emit key:back
-    assert.strictEqual(adapter.isFullscreen(), false);
-    triggerKeydown('Escape', 27);
-    const backEvent1 = emittedEvents.find(e => e.event === 'key:back');
-    assert.ok(backEvent1, 'Escape must emit key:back when in windowed mode');
-
-    // Clear events
-    emittedEvents.length = 0;
-
-    // 2. In fullscreen mode: Escape should toggle fullscreen off instead of emitting key:back
-    await adapter.toggleFullscreen();
-    assert.strictEqual(adapter.isFullscreen(), true);
-
-    const { defaultPrevented } = triggerKeydown('Escape', 27);
-    assert.strictEqual(defaultPrevented, true, 'Escape in fullscreen mode must preventDefault');
-    await new Promise(r => setTimeout(r, 0));
-    assert.strictEqual(adapter.isFullscreen(), false, 'Escape in fullscreen mode must toggle fullscreen off');
-    const backEvent2 = emittedEvents.find(e => e.event === 'key:back');
-    assert.strictEqual(backEvent2, undefined, 'Escape in fullscreen mode must NOT emit key:back');
-});
 
 test('WebAdapter: Escape shortcut disables fullscreen when active, and emits key:back in windowed mode', async () => {
     const { adapter, emittedEvents, triggerKeydown } = setupAdapterTest(
@@ -315,9 +259,8 @@ test('WebAdapter: Escape shortcut disables fullscreen when active, and emits key
     assert.strictEqual(backEvent2, undefined, 'Escape in fullscreen mode must NOT emit key:back');
 });
 
-test('Desktop/Web adapters: Escape in fullscreen lets an open OSD modal close first instead of leaving fullscreen', async () => {
+test('WebAdapter: Escape in fullscreen lets an open OSD modal close first instead of leaving fullscreen', async () => {
     for (const [label, file, exportName] of [
-        ['DesktopAdapter', new URL('../src/desktop/DesktopAdapter.js', import.meta.url), 'desktopAdapter'],
         ['WebAdapter', new URL('../src/web/WebAdapter.js', import.meta.url), 'webAdapter']
     ]) {
         const { adapter, mockDocument, emittedEvents, triggerKeydown } = setupAdapterTest(file, exportName);
@@ -349,8 +292,8 @@ test('OSDController: double click toggles fullscreen and _handleBack overrides b
 
     // 2. Verify _handleBack overrides back navigation when in fullscreen on desktop/web
     assert.ok(
-        osdSource.includes('(platformInfo.isDesktop || platformInfo.isWeb) && this._isFullscreen()'),
-        'OSDController _handleBack must check platformInfo and _isFullscreen'
+        /\n    _handleBack\(\) \{[\s\S]*?if \(this\._isFullscreen\(\)\) \{[\s\S]*?\n    \}\n/.test(osdSource),
+        'OSDController _handleBack must check _isFullscreen'
     );
 
     // 3. Verify single-click background timer buffering exists
@@ -374,10 +317,6 @@ test('PlayerPage: single click is debounced and double click triggers fullscreen
     );
 
     // 2. Verify single-click listener debounces on desktop and web runtimes
-    assert.ok(
-        playerPageSource.includes('if (platformInfo.isDesktop || platformInfo.isWeb) {'),
-        'PlayerPage click listener must check platformInfo.isDesktop and platformInfo.isWeb'
-    );
     assert.ok(
         playerPageSource.includes('if (e.detail > 1) {'),
         'PlayerPage click listener must discard consecutive clicks in multi-click sequence'

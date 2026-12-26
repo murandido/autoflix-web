@@ -68,104 +68,94 @@ class FavoritesPage extends Page {
                 seasons,
                 episodes,
                 collections,
-                channels,
                 people,
                 artists,
                 albums,
                 songs,
                 books,
                 viewsResponse
-            ] =
-                await Promise.all([
-                    api.getItems({
-                        Filters: 'IsFavorite',
-                        IncludeItemTypes: 'Movie',
-                        SortBy: 'SortName',
-                        SortOrder: 'Ascending',
-                        Limit: 50,
-                        Fields: 'DateCreated,ProductionYear,MediaSourceCount'
-                    }),
-                    api.getItems({
-                        Filters: 'IsFavorite',
-                        IncludeItemTypes: 'Series',
-                        SortBy: 'SortName',
-                        SortOrder: 'Ascending',
-                        Limit: 50,
-                        Fields: 'ProductionYear,UnplayedItemCount,UserData,MediaSourceCount'
-                    }),
-                    api.getItems({
-                        Filters: 'IsFavorite',
-                        IncludeItemTypes: 'Season',
-                        SortBy: 'SortName',
-                        SortOrder: 'Ascending',
-                        Limit: 50,
-                        Fields: 'ParentTitle,ProductionYear,UnplayedItemCount,UserData'
-                    }),
-                    api.getItems({
-                        Filters: 'IsFavorite',
-                        IncludeItemTypes: 'Episode',
-                        SortBy: 'DateCreated',
-                        SortOrder: 'Descending',
-                        Limit: 50,
-                        Fields: 'ParentTitle,Overview,RunTimeTicks,IndexNumber,ParentIndexNumber'
-                    }),
-                    // --- Collections (BoxSet) ---
-                    // Fetch favorited BoxSets sorted alphabetically for the Collections row
-                    api.getItems({
-                        Filters: 'IsFavorite',
-                        IncludeItemTypes: 'BoxSet',
-                        SortBy: 'SortName',
-                        SortOrder: 'Ascending',
-                        Limit: 50,
-                        Fields: 'DateCreated,ProductionYear,ChildCount'
-                    }),
-                    api.getItems({
-                        Filters: 'IsFavorite',
-                        IncludeItemTypes: 'TvChannel',
-                        SortBy: 'SortName',
-                        SortOrder: 'Ascending',
-                        Limit: 50,
-                        Fields: ''
-                    }),
-                    api.get('/Persons', {
-                        Filters: 'IsFavorite',
-                        UserId: userId,
-                        SortBy: 'SortName',
-                        SortOrder: 'Ascending',
-                        Limit: 50,
-                        Fields: ''
-                    }),
-                    // --- Music Types --- (Note: artists use the dedicated /Artists endpoint
-                    // because the /Items endpoint with IsFavorite + MusicArtist filtering
-                    // doesn't work properly — /Artists has explicit favorite support)
-                    api.getFavoriteArtists(),
-                    api.getItems({
-                        Filters: 'IsFavorite',
-                        IncludeItemTypes: 'MusicAlbum',
-                        SortBy: 'SortName',
-                        SortOrder: 'Ascending',
-                        Limit: 50,
-                        Fields: 'ProductionYear,AlbumArtist,Artists'
-                    }),
-                    api.getItems({
-                        Filters: 'IsFavorite',
-                        IncludeItemTypes: 'Audio',
-                        SortBy: 'SortName',
-                        SortOrder: 'Ascending',
-                        Limit: 50,
-                        Fields: 'ProductionYear,AlbumArtist,Artists,RunTimeTicks'
-                    }),
-                    // --- Books / Games --- (Games ingested via JellyEmu are typed as Book items with Tags)
-                    api.getItems({
-                        Filters: 'IsFavorite',
-                        IncludeItemTypes: 'Book',
-                        SortBy: 'SortName',
-                        SortOrder: 'Ascending',
-                        Limit: 50,
-                        Fields: 'DateCreated,ProductionYear,Tags,Overview'
-                    }),
-                    api.getUserViews()
-                ]);
+            ] = await Promise.all([
+                api.getItems({
+                    Filters: 'IsFavorite',
+                    IncludeItemTypes: 'Movie',
+                    SortBy: 'SortName',
+                    SortOrder: 'Ascending',
+                    Limit: 50,
+                    Fields: 'DateCreated,ProductionYear,MediaSourceCount'
+                }),
+                api.getItems({
+                    Filters: 'IsFavorite',
+                    IncludeItemTypes: 'Series',
+                    SortBy: 'SortName',
+                    SortOrder: 'Ascending',
+                    Limit: 50,
+                    Fields: 'ProductionYear,UnplayedItemCount,UserData,MediaSourceCount'
+                }),
+                api.getItems({
+                    Filters: 'IsFavorite',
+                    IncludeItemTypes: 'Season',
+                    SortBy: 'SortName',
+                    SortOrder: 'Ascending',
+                    Limit: 50,
+                    Fields: 'ParentTitle,ProductionYear,UnplayedItemCount,UserData'
+                }),
+                api.getItems({
+                    Filters: 'IsFavorite',
+                    IncludeItemTypes: 'Episode',
+                    SortBy: 'DateCreated',
+                    SortOrder: 'Descending',
+                    Limit: 50,
+                    Fields: 'ParentTitle,Overview,RunTimeTicks,IndexNumber,ParentIndexNumber'
+                }),
+                // --- Collections (BoxSet) ---
+                // Fetch favorited BoxSets sorted alphabetically for the Collections row
+                api.getItems({
+                    Filters: 'IsFavorite',
+                    IncludeItemTypes: 'BoxSet',
+                    SortBy: 'SortName',
+                    SortOrder: 'Ascending',
+                    Limit: 50,
+                    Fields: 'DateCreated,ProductionYear,ChildCount'
+                }),
+                api.get('/Persons', {
+                    Filters: 'IsFavorite',
+                    UserId: userId,
+                    SortBy: 'SortName',
+                    SortOrder: 'Ascending',
+                    Limit: 50,
+                    Fields: ''
+                }),
+                // --- Music Types --- (Note: artists use the dedicated /Artists endpoint
+                // because the /Items endpoint with IsFavorite + MusicArtist filtering
+                // doesn't work properly — /Artists has explicit favorite support)
+                api.getFavoriteArtists(),
+                api.getItems({
+                    Filters: 'IsFavorite',
+                    IncludeItemTypes: 'MusicAlbum',
+                    SortBy: 'SortName',
+                    SortOrder: 'Ascending',
+                    Limit: 50,
+                    Fields: 'ProductionYear,AlbumArtist,Artists'
+                }),
+                api.getItems({
+                    Filters: 'IsFavorite',
+                    IncludeItemTypes: 'Audio',
+                    SortBy: 'SortName',
+                    SortOrder: 'Ascending',
+                    Limit: 50,
+                    Fields: 'ProductionYear,AlbumArtist,Artists,RunTimeTicks'
+                }),
+                // --- Books / Games --- (Games ingested via JellyEmu are typed as Book items with Tags)
+                api.getItems({
+                    Filters: 'IsFavorite',
+                    IncludeItemTypes: 'Book',
+                    SortBy: 'SortName',
+                    SortOrder: 'Ascending',
+                    Limit: 50,
+                    Fields: 'DateCreated,ProductionYear,Tags,Overview'
+                }),
+                api.getUserViews()
+            ]);
 
             // =========================================================================
             // RESOLVE USER LIBRARIES FOR CLICKABLE HEADERS
@@ -179,22 +169,6 @@ class FavoritesPage extends Page {
             for (const view of views) {
                 if (view.CollectionType && !libraryMap[view.CollectionType]) {
                     libraryMap[view.CollectionType] = view.Id;
-                }
-
-                const isMediaCol =
-                    view.CollectionType === 'homevideos' ||
-                    view.CollectionType === 'photos' ||
-                    view.CollectionType === 'movies' ||
-                    view.CollectionType === 'tvshows' ||
-                    view.CollectionType === 'music' ||
-                    view.CollectionType === 'musicvideos';
-
-                // Detect game or rom libraries mapped by name if CollectionType is generic or 'games'
-                const isGameName =
-                    !isMediaCol &&
-                    /\b(games?|roms?|emulators?|emulation|jellyemu|retroarch|retrogames?)\b/i.test(view.Name || '');
-                if (isGameName && !libraryMap['games']) {
-                    libraryMap['games'] = view.Id;
                 }
             }
             this._libraryMap = libraryMap;
@@ -240,19 +214,11 @@ class FavoritesPage extends Page {
                     type: 'poster'
                 });
             }
-            // --- Books / Games section --- (Games ingested via JellyEmu are typed as Book items with Tags; positioned under episodes)
+            // --- Books ---
             if (books && books.TotalRecordCount > 0) {
-                const hasGames = books.Items.some((item) => CardRenderer.isGame(item));
-                const title = hasGames ? i18n.t('Games') || 'Games' : i18n.t('Books') || 'Books';
+                const title = i18n.t('Books') || 'Books';
                 sectionsData.push({ id: 'fav-book', title, items: books.Items, type: 'poster' });
             }
-            if (channels.TotalRecordCount > 0)
-                sectionsData.push({
-                    id: 'fav-channel',
-                    title: i18n.t('LiveTv'),
-                    items: channels.Items,
-                    type: 'square'
-                });
             if (people.TotalRecordCount > 0) {
                 /*
                  * /Persons ignores SortBy and orders raw names by code point. Re-sort in the UI language
@@ -444,8 +410,6 @@ class FavoritesPage extends Page {
                 } else if (sectionId === 'fav-collection') {
                     // Route to the user's BoxSets library if present, otherwise fall back to all libraries
                     targetPath = `/library/${map['boxsets'] || 'all'}?includeItemTypes=BoxSet`;
-                } else if (sectionId === 'fav-channel') {
-                    targetPath = `/library/all?includeItemTypes=TvChannel`;
                 } else if (sectionId === 'fav-person') {
                     targetPath = `/library/all?includeItemTypes=Person`;
                 } else if (sectionId === 'fav-artist') {

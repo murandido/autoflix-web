@@ -5,46 +5,13 @@ import path from 'node:path';
 
 /**
  * ============================================================================
- * HomePage Deferred Row Batching & VersionChecker Idle Gating Test Suite
+ * HomePage Deferred Row Batching Idle Gating Test Suite
  * ============================================================================
- * Verifies that HomePage deferred batch mounting and VersionChecker startup
- * update checks are routed through idleGate to prevent DOM insertions, network
+ * Verifies that HomePage deferred batch mounting is routed through idleGate to prevent DOM insertions, network
  * calls, and toast overlays from colliding with initial D-pad navigation or
  * smooth scrolling animations.
  * ============================================================================
  */
-
-test('VersionChecker: checkAtStartup routes through idleGate.runWhenIdle', () => {
-    const vcPath = path.resolve('src/utils/VersionChecker.js');
-    const source = fs.readFileSync(vcPath, 'utf8');
-
-    // Confirm idleGate is imported
-    assert.ok(
-        source.includes("import { idleGate } from './IdleGate.js';"),
-        'VersionChecker must import idleGate'
-    );
-
-    // Locate checkAtStartup definition
-    const methodIdx = source.indexOf('checkAtStartup()');
-    assert.ok(methodIdx !== -1, 'checkAtStartup must exist');
-
-    const methodBody = source.slice(methodIdx, methodIdx + 1200);
-
-    // Verify setTimeout is NOT used and runWhenIdle is used
-    assert.strictEqual(
-        methodBody.includes('setTimeout('),
-        false,
-        'checkAtStartup must not use unconditional setTimeout'
-    );
-    assert.ok(
-        methodBody.includes('idleGate.runWhenIdle('),
-        'checkAtStartup must route check through idleGate.runWhenIdle'
-    );
-    assert.ok(
-        methodBody.includes('5000'),
-        'checkAtStartup should require a 5000ms idle threshold'
-    );
-});
 
 test('HomePage: Deferred batch prefetch is gated behind idleGate', () => {
     const homePath = path.resolve('src/pages/HomePage.js');

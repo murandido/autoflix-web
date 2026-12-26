@@ -10,13 +10,11 @@
  */
 
 import { logger } from '../../utils/Logger.js';
-import { eventBus } from '../../core/EventBus.js';
 import { api } from '../../api/index.js';
 import { state } from '../../core/StateManager.js';
 import { PlayerSettings } from '../../utils/PlayerSettings.js';
 import { buildJellyfinProfile } from '../../api/DeviceProfile.js';
 import { BaseProfile } from '../../api/profiles/BaseProfile.js';
-import { shouldAutoRemuxDolbyVision } from './DolbyVisionRemuxPolicy.js';
 import FontLoader from '../../utils/FontLoader.js';
 import SubtitleStyles from '../../utils/SubtitleStyles.js';
 import { platformInfo } from '../../utils/PlatformInfo.js';
@@ -79,7 +77,7 @@ export class PrewarmManager {
         if (PlayerSettings.get('enablePrewarm') === false) return;
 
         // Skip non-video media types that do not use standard video player
-        const validTypes = ['Movie', 'Episode', 'Video', 'TvChannel', 'Trailer'];
+        const validTypes = ['Movie', 'Episode', 'Video', 'Trailer'];
         if (item.Type && !validTypes.includes(item.Type) && item.MediaType !== 'Video') {
             return;
         }
@@ -128,8 +126,6 @@ export class PrewarmManager {
         const activeForceDirectPlay = PlayerSettings.get('forceDirectPlay') || 'off';
         const activeForceTranscode = Boolean(PlayerSettings.get('forceTranscode'));
 
-        const autoDvRemuxEnabled = PlayerSettings.get('autoDolbyVisionRemux') === true;
-
         // Check if item is already prewarmed with identical resume position, track, media source, and policy options
         const isSameItem = this._cachedItemId === item.Id;
         const isFresh = Date.now() - this._timestamp < 60000;
@@ -140,9 +136,7 @@ export class PrewarmManager {
         const isSameForceDirectPlay = this._prewarmParams?.forceDirectPlay === activeForceDirectPlay;
         const isSameForceTranscode = this._prewarmParams?.forceTranscode === activeForceTranscode;
 
-        const isSameAutoDvRemux = this._prewarmParams?.autoDolbyVisionRemux === autoDvRemuxEnabled;
-
-        if (isSameItem && isFresh && isSamePosition && isSameSource && isSameAudio && isSameSubtitle && isSameForceDirectPlay && isSameForceTranscode && isSameAutoDvRemux) {
+        if (isSameItem && isFresh && isSamePosition && isSameSource && isSameAudio && isSameSubtitle && isSameForceDirectPlay && isSameForceTranscode) {
             log.debug(`Item "${item.Name}" already pre-warmed with matching parameters, skipping duplicate.`);
             return;
         }
@@ -169,8 +163,7 @@ export class PrewarmManager {
             subtitleStreamIndex: targetSubtitleIndex,
             playbackMode: 'auto',
             forceDirectPlay: activeForceDirectPlay,
-            forceTranscode: activeForceTranscode,
-            autoDolbyVisionRemux: autoDvRemuxEnabled
+            forceTranscode: activeForceTranscode
         };
 
         // 1. Preload subtitle font in background if configured
@@ -186,15 +179,9 @@ export class PrewarmManager {
             // Determine video player backend configuration based on user setting or platform recommendation
             const playerBackendSetting = PlayerSettings.get('playerBackend') || 'html5';
             let backendType = 'html5';
-            if (playerBackendSetting === 'exoplayer') {
-                backendType = 'exoplayer';
-            } else if (playerBackendSetting === 'movi' && platformInfo.hasWebCodecsSupport) {
+            if (playerBackendSetting === 'movi' && platformInfo.hasWebCodecsSupport) {
                 // Prewarm Movi backend when configured and WebCodecs hardware decode is supported
                 backendType = 'movi';
-            } else if (playerBackendSetting === 'avplay') {
-                backendType = 'avplay';
-            } else if (playerBackendSetting === 'webos') {
-                backendType = 'webos';
             }
 
             // No quality picked in the OSD, as for a new item in JellyfinPlayer: the device
@@ -212,7 +199,7 @@ export class PrewarmManager {
                 doesAudioTrackRequireDirectStream(targetSource, targetAudioIndex, backendType);
 
             // The desktop and web profiles depend on the WebCodecs AV1 probe; skip prewarming until it has run
-            if ((platformInfo.isDesktop || platformInfo.isWeb) && platformInfo.hasWebCodecsSupport && webCodecsProbe.av1Decodes === null) {
+            if (platformInfo.hasWebCodecsSupport && webCodecsProbe.av1Decodes === null) {
                 return;
             }
 
@@ -250,12 +237,7 @@ export class PrewarmManager {
                 itemContainer === 'matroska' ||
                 itemContainer.includes('mkv') ||
                 itemPath.endsWith('.mkv');
-            const autoDvRemux = autoDvRemuxEnabled && !activeForceTranscode && activeForceDirectPlay === 'off' &&
-                (!targetMediaSourceId || targetSource) && shouldAutoRemuxDolbyVision({
-                    backend: backendType, webosVersion: platformInfo.webosVersion,
-                    source: targetSource, item, mode: prewarmPlaybackMode
-                });
-            if ((remuxMkvToMp4 && !needsRemux && isMkvItem) || autoDvRemux) {
+            if (remuxMkvToMp4 && !needsRemux && isMkvItem) {
                 // Strip MKV from both DirectPlayProfiles and DirectStreamProfiles so
                 // platforms like webOS fall through to HLS remuxing instead of progressive MKV.
                 BaseProfile.stripMkvContainerFromProfiles(deviceProfile);
@@ -396,9 +378,7 @@ export class PrewarmManager {
             // consumePlaybackInfo() reuses the response only for the same bitrate limit
             this._prewarmParams.maxStreamingBitrate = requestBody.MaxStreamingBitrate;
 
-            // Attach MediaSourceId if specifically resolved and not a dynamic Live TV channel
-            const isLiveChannel = item.Type === 'TvChannel';
-            if (targetMediaSourceId && !isLiveChannel) {
+            if (targetMediaSourceId) {
                 requestBody.MediaSourceId = targetMediaSourceId;
             }
 
@@ -514,13 +494,6 @@ export class PrewarmManager {
                     `ForceTranscode setting changed since prewarm ` +
                     `(prewarmed: ${this._prewarmParams.forceTranscode}, active: ${activeForceTranscode}). Discarding prewarm.`
                 );
-                this.clear();
-                return null;
-            }
-
-            if (this._prewarmParams?.autoDolbyVisionRemux !== undefined &&
-                this._prewarmParams.autoDolbyVisionRemux !== (PlayerSettings.get('autoDolbyVisionRemux') === true)) {
-                log.info('Automatic Dolby Vision remux setting changed since prewarm. Discarding prewarm.');
                 this.clear();
                 return null;
             }
@@ -669,7 +642,6 @@ export class PrewarmManager {
  * @returns {PrewarmManager}
  */
 function discardOnCapabilityChange(manager) {
-    eventBus.on('webos:deviceInfoReady', () => manager.discardUnconsumed());
     return manager;
 }
 

@@ -14,20 +14,20 @@ import test from 'node:test';
  * ============================================================================
  */
 
-test('ScrollController: default duration resolves to smooth (instant on c26)', () => {
+test('ScrollController: default duration resolves to smooth', () => {
     // Read source code of ScrollController
     const controllerPath = path.resolve('src/ui/ScrollController.js');
     const controllerSource = readFileSync(controllerPath, 'utf8');
 
-    // Verify pref:scrollSmoothingDuration uses resolveScrollSmoothingDuration with isAncientChrome
+    // Verify pref:scrollSmoothingDuration uses resolveScrollSmoothingDuration
     assert.match(
         controllerSource,
-        /resolveScrollSmoothingDuration\(\s*storage\.getItem\('pref:scrollSmoothingDuration'\),\s*platformInfo\.isAncientChrome\s*\)/,
+        /resolveScrollSmoothingDuration\(\s*storage\.getItem\('pref:scrollSmoothingDuration'\),\s*false\s*\)/,
         'ScrollController must resolve scroll smoothing duration via resolveScrollSmoothingDuration'
     );
 });
 
-test('PerformanceTab: dropdown defaults resolve to smooth/spring (instant/easing on c26)', () => {
+test('PerformanceTab: dropdown defaults resolve to smooth/spring', () => {
     // Read source code of PerformanceTab
     const tabPath = path.resolve('src/pages/settings/tabs/PerformanceTab.js');
     const tabSource = readFileSync(tabPath, 'utf8');
@@ -35,14 +35,14 @@ test('PerformanceTab: dropdown defaults resolve to smooth/spring (instant/easing
     // Verify scrollSmoothing uses resolveScrollSmoothingDuration
     assert.match(
         tabSource,
-        /resolveScrollSmoothingDuration\(\s*storage\.getItem\('pref:scrollSmoothingDuration'\),\s*platformInfo\.isAncientChrome\s*\)/,
+        /resolveScrollSmoothingDuration\(\s*storage\.getItem\('pref:scrollSmoothingDuration'\),\s*false\s*\)/,
         'PerformanceTab must resolve default scrollSmoothing via resolveScrollSmoothingDuration'
     );
 
-    // Verify scrollPhysics uses normalizeScrollPhysics with c26 easing fallback
+    // Verify scrollPhysics uses normalizeScrollPhysics
     assert.match(
         tabSource,
-        /normalizeScrollPhysics\(\s*storage\.getItem\('pref:scrollPhysics'\),\s*platformInfo\.isAncientChrome\s*\?\s*'easing'\s*:\s*'spring'\s*\)/,
+        /normalizeScrollPhysics\(\s*storage\.getItem\('pref:scrollPhysics'\),\s*'spring'\s*\)/,
         'PerformanceTab must resolve default scrollPhysics via normalizeScrollPhysics'
     );
 });

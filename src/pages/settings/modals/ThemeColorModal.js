@@ -28,9 +28,9 @@ const log = logger.create('ThemeColorModal');
 export function getThemeColors() {
     return [
         // Row 1: Primary Swatches
-        { name: 'Litefin Purple Blue', hex: '#6b6ede' },
+        { name: 'Âmbar Autoflix', hex: '#ffb000' },
         { name: 'Jellyfin Blue', hex: '#00a4dc' },
-        { name: 'Litefin Blue', hex: '#007aff' },
+        { name: 'Blue', hex: '#007aff' },
         { name: 'Royal Blue', hex: '#2962ff' },
         { name: 'Deep Purple', hex: '#6200ea' },
         { name: 'Lavender', hex: '#af52de' },

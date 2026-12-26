@@ -1,7 +1,6 @@
 import BaseMenu from './BaseMenu.js';
 import { PlayerSettings } from '../../utils/PlayerSettings.js';
 import { i18n } from '../../utils/i18n.js';
-import { platformInfo } from '../../utils/PlatformInfo.js';
 
 /**
  * SubtitleQuickSettings
@@ -179,7 +178,7 @@ export default class SubtitleQuickSettings extends BaseMenu {
                 key: 'subtitleFont',
                 visible: isText,
                 options: [
-                    { value: '', label: i18n.t(platformInfo.isWebOS ? 'DefaultWebOSSans' : 'DefaultTizenSans') },
+                    { value: '', label: i18n.t('DefaultTizenSans') },
                     { value: 'fallback-font', label: i18n.t('JellyfinFallbackFont') || 'Jellyfin Fallback Font' },
                     { value: 'poppins', label: i18n.t('ModernPoppins') },
                     { value: 'noto-arabic', label: i18n.t('ArabicNotoSans') },
@@ -495,7 +494,7 @@ export default class SubtitleQuickSettings extends BaseMenu {
                 // regardless of whether overrideAssFonts is turned on or off.
                 visible: isASS && enableAssMods,
                 options: [
-                    { value: '', label: i18n.t(platformInfo.isWebOS ? 'DefaultWebOSSans' : 'DefaultTizenSans') },
+                    { value: '', label: i18n.t('DefaultTizenSans') },
                     { value: 'fallback-font', label: i18n.t('JellyfinFallbackFont') || 'Jellyfin Fallback Font' },
                     { value: 'poppins', label: i18n.t('ModernPoppins') },
                     { value: 'noto-arabic', label: i18n.t('ArabicNotoSans') },
@@ -622,9 +621,7 @@ export default class SubtitleQuickSettings extends BaseMenu {
         ];
 
         // Filter out invisible items
-        this.items = this.items.filter(item => item.visible !== false &&
-            // Native USB subtitles are rendered as literal UTF-8, not authored HTML.
-            !(this.player.localPlayback && item.id === 'overrideColors'));
+        this.items = this.items.filter(item => item.visible !== false);
     }
 
     _renderItem(item, index) {

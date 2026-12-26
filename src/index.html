@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="purplehaze" data-layout="classic">
+<html lang="pt-BR" data-theme-mode="black" data-layout="classic">
 
 <head>
     <script>window.__htmlStart = Date.now();</script>
@@ -10,12 +10,12 @@
          * Kept without !important so active theme backgrounds cascade cleanly once CSS initializes.
          */
         html:not(.player-active), body:not(.player-active) {
-            background-color: #000000;
+            background-color: #0f0f10;
             margin: 0;
             padding: 0;
         }
 
-        /* Universal Android WebKit touch highlight & inkwell suppression */
+        /* Sem o realce azul do toque no celular */
         *, *::before, *::after {
             -webkit-tap-highlight-color: transparent !important;
             -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important;
@@ -34,65 +34,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <script>
         /*
-         * TV & Android 1080p Viewport Normalization
-         * Locks the layout canvas to 1920 CSS pixels wide STRICTLY on Android TV & Google TV devices
-         * paired with WebView useWideViewPort to ensure identical proportions
-         * across 720p, 1080p, and 4K displays without container clipping.
-         * Mobile phones and tablets retain width=device-width for responsive touch scaling.
-         */
-        if (/Android/i.test(navigator.userAgent)) {
-            var isAndroidTv = false;
-            try {
-                if (typeof window.LitefinAndroid !== 'undefined' && typeof window.LitefinAndroid.isTv === 'function') {
-                    isAndroidTv = !!window.LitefinAndroid.isTv();
-                } else if (typeof window.AndroidBridge !== 'undefined' && typeof window.AndroidBridge.isTv === 'function') {
-                    isAndroidTv = !!window.AndroidBridge.isTv();
-                } else {
-                    // Fallback detection via User Agent tokens & touch hardware capabilities:
-                    // 1. Explicit TV/Leanback tokens in User Agent
-                    // 2. Absence of "Mobile" token AND absence of touchscreen hardware
-                    var ua = navigator.userAgent;
-                    var hasTvToken = /Android.*(TV|Television|GoogleTV|Large Screen|SmartTV|BRAVIA|AFT|Nexus Player|MIBOX|SHIELD)/i.test(ua);
-                    var isNonMobileWithoutTouch = !/Mobile/i.test(ua) && (!('ontouchstart' in window) || navigator.maxTouchPoints === 0);
-                    isAndroidTv = hasTvToken || isNonMobileWithoutTouch;
-                }
-            } catch (e) {
-                isAndroidTv = false;
-            }
-
-            if (isAndroidTv) {
-                var metaViewport = document.querySelector('meta[name="viewport"]');
-                if (metaViewport) {
-                    metaViewport.setAttribute('content', 'width=1920, user-scalable=no');
-                }
-            }
-
-            // Polyfill window.chrome for Android WebView so that media engines
-            // like movi-player CanvasRenderer correctly recognize the Chromium runtime
-            if (typeof window !== 'undefined' && !window.chrome) {
-                window.chrome = { runtime: {} };
-            }
-        }
-    </script>
-    <script>
-        /*
-         * Desktop & Web Browser Display Scale Normalization
+         * Display Scale Normalization
          * Pre-computes initial full-bleed CSS zoom based on saved preference or auto 1080p fitting
          * to guarantee smooth rendering without layout shift or black bars during DOM bootstrap.
          */
         (function () {
             try {
                 var savedScale = localStorage.getItem('pref:displayScale') || 'auto';
-                var ua = navigator.userAgent;
-                // TV platforms run at native 1080p canvas unless explicitly scaled
-                var isNativeTv = /Tizen|Web[O0]S/i.test(ua) || (typeof isAndroidTv !== 'undefined' && isAndroidTv);
-                if (isNativeTv) {
-                    document.documentElement.setAttribute('data-device-type', 'tv');
-                }
                 var effectiveScale = 1.0;
 
                 if (savedScale === 'auto') {
-                    if (!isNativeTv && window.innerWidth > 0 && window.innerHeight > 0) {
+                    if (window.innerWidth > 0 && window.innerHeight > 0) {
                         var wScale = window.innerWidth / 1920;
                         var hScale = window.innerHeight / 1080;
                         var aScale = Math.min(wScale, hScale);
@@ -114,22 +66,15 @@
         })();
     </script>
     <meta name="referrer" content="no-referrer">
-    <meta name="description" content="Litefin - Native Jellyfin Client for Samsung Tizen TVs">
-    <title>Litefin</title>
-    <link rel="icon" type="image/png" href="assets/icon-80.png">
-    <link rel="apple-touch-icon" href="assets/icon-80.png">
-    <script src="js/logger.js"></script>
-
-    <script src="js/early-polyfills.js"></script>
-
+    <meta name="description" content="Autoflix na web">
+    <title>Autoflix</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+    <link rel="apple-touch-icon" href="assets/icon-180.png">
+    <link rel="preload" href="assets/fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <meta name="theme-color" content="#0f0f10">
     <script>
         // ====================================================================
-        // STARTUP ERROR CATCHER (ES5 ONLY — must run on Tizen 3.0+)
-        // ====================================================================
-        // Catches any JS errors during initial bundle loading, including
-        // SyntaxErrors from unsupported ES6+ features on older WebViews.
-        // Renders a full-screen diagnostic overlay so we can actually see
-        // what went wrong on a TV with no DevTools access.
+        // Mostra na tela os erros que acontecem antes de o app abrir
         // ====================================================================
         (function() {
             // Track whether the app successfully bootstrapped
@@ -157,7 +102,7 @@
                     'right: 0',
                     'bottom: 0',
                     'z-index: 2147483647',
-                    'background: #1a1a2e',
+                    'background: #0f0f10',
                     'color: #e0e0e0',
                     'font-family: monospace, sans-serif',
                     'font-size: 18px',
@@ -177,7 +122,7 @@
 
                 // Error details box
                 html += '<div style="';
-                html += 'background: #0f0f23;';
+                html += 'background: #1a1a1c;';
                 html += 'border: 1px solid #333;';
                 html += 'border-radius: 8px;';
                 html += 'padding: 20px 24px;';
@@ -193,11 +138,6 @@
                 // User agent info for diagnostics
                 html += '<div style="color: #888; font-size: 14px; margin-top: 16px;">';
                 html += '<strong>User Agent:</strong> ' + navigator.userAgent;
-                html += '</div>';
-
-                // Compatibility Tip
-                html += '<div style="background: rgba(255, 107, 107, 0.1); border-left: 4px solid #ff6b6b; padding: 16px 20px; margin-top: 32px; border-radius: 4px; color: #e0e0e0; font-size: 16px;">';
-                html += '<strong>Tip:</strong> You probably used the wrong build. Try a more compatible one like <strong>legacy</strong> or <strong>ultra-legacy</strong> builds.';
                 html += '</div>';
 
                 overlay.innerHTML = html;
@@ -286,67 +226,10 @@
     </script>
 
     <script>
-        // Immediately restore theme to prevent flash of wrong color
-        (function() {
-            try {
-                // Read user's chosen theme mode from local storage
-                var savedTheme = localStorage.getItem('litefin:theme') || 'ambient';
-                
-                // Stamp the theme mode tag on documentElement for CSS styling
-                document.documentElement.setAttribute('data-theme', savedTheme);
-
-                // Restore loading indicator style to prevent flash of wrong spinner
-                var validLoaderStyles = ['dots','ring','dual-ring','orbit','satellite','triple-ring','dotted-ring','eclipse-sweep','sonar-ring','push-pulse','horizontal-dots','pulsing-grid'];
-                var savedLoaderStyle = localStorage.getItem('litefin:loaderStyle');
-                // Align fallback default to 'ring' to match LayoutManager single source of truth
-                // Uses indexOf() instead of includes() to guarantee compatibility on legacy Chromium 38 runtimes
-                var isLoaderValid = savedLoaderStyle && validLoaderStyles.indexOf(savedLoaderStyle) !== -1;
-                var loaderStyle = isLoaderValid ? savedLoaderStyle : 'ring';
-                document.documentElement.setAttribute('data-loader-style', loaderStyle);
-
-                // Theme variables for early loading (must match CSS definitions)
-                // These provide standard values before Webpack bundle is loaded.
-                var themes = {
-                    'ambient': { accent: '#6b6ede', bg: '#0a0b0c', text: '#ffffff', textSec: 'rgba(255, 255, 255, 0.8)' },
-                    'tinted': { accent: '#6b6ede', bg: '#0f0a14', text: '#ffffff', textSec: 'rgba(255, 255, 255, 0.8)' },
-                    'tinted-light': { accent: '#6b6ede', bg: '#2c2e59', text: '#ffffff', textSec: 'rgba(255, 255, 255, 0.8)' },
-                    'black': { accent: '#6b6ede', bg: '#000000', text: '#ffffff', textSec: 'rgba(255, 255, 255, 0.8)' },
-                    'classic-dark': { accent: '#6b6ede', bg: '#101010', text: '#ffffff', textSec: 'rgba(255, 255, 255, 0.8)' },
-                    'classic-light': { accent: '#6b6ede', bg: '#f5f5f5', text: '#101010', textSec: '#666666' },
-                    'ember': { accent: '#6b6ede', bg: '#0d0906', text: '#fff4ea', textSec: 'rgba(255, 235, 214, 0.78)' },
-                    'sunset': { accent: '#6b6ede', bg: '#1c142e', text: '#ffffff', textSec: 'rgba(255, 228, 220, 0.8)' },
-                    'frost': { accent: '#6b6ede', bg: '#e8f1f6', text: '#1b2c38', textSec: '#466171' },
-                    'paper': { accent: '#6b6ede', bg: '#f2ead9', text: '#332a1f', textSec: '#5d5245' },
-                    'nocturne': { accent: '#6b6ede', bg: '#0c0e13', text: '#f6f2ea', textSec: 'rgba(230, 224, 210, 0.76)' },
-                    'abyss': { accent: '#6b6ede', bg: '#06111c', text: '#eff7f6', textSec: 'rgba(218, 240, 238, 0.74)' },
-                    'cyberpunk': { accent: '#6b6ede', bg: '#0a0713', text: '#f2f4ff', textSec: 'rgba(228, 222, 245, 0.76)' }
-                };
-
-                // Fall back to ambient if savedTheme is not found in the dictionary
-                var currentTheme = themes[savedTheme] || themes['ambient'];
-                
-                // Read user's custom accent color from local storage
-                var savedThemeColor = localStorage.getItem('litefin:themeColor');
-                
-                // Fall back to the default theme accent color if the saved one is invalid
-                var accentColor = (savedThemeColor && savedThemeColor.indexOf('#') === 0) ? savedThemeColor : currentTheme.accent;
-
-                // Adjust background for lighter background mode on classic dark
-                var savedLighterBg = localStorage.getItem('litefin:lighterBackground') === 'true';
-                var bg = currentTheme.bg;
-                if (savedLighterBg) {
-                    if (savedTheme === 'classic-dark') bg = '#151515';
-                }
-
-                // Stamp the critical variables directly onto root stylesheet
-                document.documentElement.style.setProperty('--jf-accent', accentColor);
-                document.documentElement.style.setProperty('--jf-background', bg);
-                document.documentElement.style.setProperty('--jf-text-primary', currentTheme.text);
-                document.documentElement.style.setProperty('--jf-text-secondary', currentTheme.textSec);
-            } catch (e) {
-                console.error('Error restoring theme:', e);
-            }
-        })();
+        // Estilo do indicador de carregamento salvo, antes do primeiro quadro
+        try {
+            document.documentElement.setAttribute('data-loader-style', localStorage.getItem('litefin:loaderStyle') || 'ring');
+        } catch (e) {}
     </script>
     <style>
         body,
@@ -355,7 +238,7 @@
             height: 100%;
             margin: 0;
             padding: 0;
-            background-color: var(--jf-background, #000000);
+            background-color: var(--jf-background, #0f0f10);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -374,7 +257,7 @@
             height: 100vh;
             display: block;
             z-index: 2147483647; /* Absolute max z-index */
-            background-color: var(--jf-background, #000000);
+            background-color: var(--jf-background, #0f0f10);
             transition: opacity 0.4s ease-out;
             transform: translateZ(0); /* Hardware accelerate to compete with sidebar */
             will-change: opacity;
@@ -403,7 +286,6 @@
         #app-splash.splash-content.fade-out *::before,
         #app-splash.splash-content.fade-out *::after {
             animation: none !important;
-            -webkit-animation: none !important;
             will-change: auto !important;
         }
 
@@ -471,14 +353,11 @@
             color: #FFF;
             box-sizing: border-box;
             animation: rotation 1s linear infinite;
-            -webkit-animation: webkit-rotation 1s linear infinite;
-            /* TIZEN PERF: Promote to its own compositor layer so the rotation
+            /* Promote to its own compositor layer so the rotation
                animation runs on the GPU, independent of main-thread JS work. */
             will-change: transform;
             transform: translateZ(0);
-            -webkit-transform: translateZ(0);
             backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
         }
 
         .loading-spinner::after,
@@ -493,10 +372,8 @@
             border-radius: 50%;
             background-color: #FFF;
             animation: animloader-gpu 1s infinite ease-in-out;
-            -webkit-animation: webkit-animloader-gpu 1s infinite ease-in-out;
             will-change: transform;
             transform: translateZ(0);
-            -webkit-transform: translateZ(0);
         }
 
         .loading-spinner::before {
@@ -512,19 +389,9 @@
             100% { transform: translateZ(0) rotate(360deg); }
         }
 
-        @-webkit-keyframes webkit-rotation {
-            0% { -webkit-transform: translateZ(0) rotate(0deg); }
-            100% { -webkit-transform: translateZ(0) rotate(360deg); }
-        }
-
         @keyframes animloader-gpu {
             0%, 100% { transform: translateZ(0) scale(0.5); }
             50% { transform: translateZ(0) scale(1); }
-        }
-
-        @-webkit-keyframes webkit-animloader-gpu {
-            0%, 100% { -webkit-transform: translateZ(0) scale(0.5); }
-            50% { -webkit-transform: translateZ(0) scale(1); }
         }
     </style>
 </head>

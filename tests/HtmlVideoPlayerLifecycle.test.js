@@ -65,6 +65,8 @@ globalThis.document = createEventTarget({
     createElement: (tag) => (tag === 'video' ? createVideo() : { style: {}, canPlayType: () => '', appendChild() {} })
 });
 globalThis.fetch = async () => ({ ok: true, text: async () => '#EXTM3U\n' });
+// stop() waits one paint frame; its setTimeout fallback never fires under mocked timers
+globalThis.requestAnimationFrame = (fn) => setImmediate(fn);
 
 const { HtmlVideoPlayer } = await import('../src/player/core/HtmlVideoPlayer.js');
 const { platformInfo } = await import('../src/utils/PlatformInfo.js');
@@ -136,8 +138,10 @@ test('HtmlVideoPlayer: a load abandoned by stop() rejects and never acts on the 
     const { player } = createPlayer();
     const playA = player.play({ url: 'http://srv/Videos/a/stream.mkv', mediaSource, playerStartPositionTicks: 6000000000 });
     await flush();
+    // stop() outlives the rejection, so watch it first
+    const rejected = assert.rejects(playA, (err) => err.name === 'AbortError' && err.superseded === true);
     await player.stop();
-    await assert.rejects(playA, (err) => err.name === 'AbortError' && err.superseded === true);
+    await rejected;
 
     await playAndStart(player, { url: 'http://srv/Videos/b/stream.mkv', mediaSource });
     const video = player._videoElement;
@@ -558,24 +562,6 @@ test('HtmlVideoPlayer: a real stall still gets the recovery kick', async (t) => 
     assert.ok(video.currentTime > 600, 'no recovery kick');
 });
 
-test('HtmlVideoPlayer: the stall recovery kick on webOS jumps far enough for its media engine', async (t) => {
-    // WebOSPlayer: the webOS engine ignores a 10 ms jump inside the decoded frame
-    t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
-    const platform = platformInfo._platform;
-    platformInfo._platform = 'webos';
-    t.after(() => (platformInfo._platform = platform));
-    const { player } = createPlayer();
-    await playAndStart(player, { url: 'http://srv/Videos/a/stream.mp4', mediaSource });
-    const video = player._videoElement;
-    video.fire('playing');
-    video.currentTime = 600;
-    video.readyState = 2;
-    bufferedAhead(video, 0);
-
-    video.fire('stalled');
-    t.mock.timers.tick(3500);
-    assert.strictEqual(video.currentTime, 600.5);
-});
 
 test('HtmlVideoPlayer: Play after a seek that never reports seeked still starts playback', async (t) => {
     // webOS carries out a seek on a paused element only once playback starts

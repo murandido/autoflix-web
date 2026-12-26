@@ -22,18 +22,7 @@ import { storage } from '../utils/StorageService.js';
 const log = logger.create('Router');
 
 // Sub-pages a page may stay alive behind (Back then shows it again instantly)
-const KEEP_ALIVE_DESTINATIONS = [
-    '/player',
-    '/details',
-    '/person',
-    '/series',
-    '/seerr',
-    '/library',
-    '/search',
-    '/favorites',
-    '/discover',
-    '/livetv'
-];
+const KEEP_ALIVE_DESTINATIONS = ['/player', '/details', '/person', '/series', '/library', '/search', '/favorites'];
 // Upper bound of hidden pages (e.g. Home behind Library behind Details)
 const MAX_KEPT_PAGES = 2;
 

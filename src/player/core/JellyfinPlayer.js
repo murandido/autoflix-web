@@ -13,16 +13,9 @@
  */
 
 import { HtmlVideoPlayer } from './HtmlVideoPlayer.js';
-import { TizenAVPlayer } from './TizenAVPlayer.js';
-import { WebOSPlayer } from './WebOSPlayer.js';
-import { StarfishPlayer } from './StarfishPlayer.js';
-import { integratedRequest, starfishAudioKind } from '../../webos/StarfishRouting.js';
 import { MoviVideoPlayer } from './MoviVideoPlayer.js';
-import { ExoVideoPlayer } from './ExoVideoPlayer.js';
 import { platformInfo } from '../../utils/PlatformInfo.js';
-import { hasIntegratedStarfish } from '../../webos/StarfishAvailability.js';
 import { MediaHelper } from './MediaHelper.js';
-import { shouldAutoRemuxDolbyVision, isRawPlayback } from './DolbyVisionRemuxPolicy.js';
 import { buildJellyfinProfile, getPreferredMediaSource } from '../../api/DeviceProfile.js';
 import { BaseProfile } from '../../api/profiles/BaseProfile.js';
 import SubtitleManager, { DeliveryMethod } from './SubtitleManager.js';
@@ -238,7 +231,6 @@ export class JellyfinPlayer extends EventEmitter {
      * @param {HTMLElement} options.container  - Container element for the player
      * @param {string}      options.serverUrl  - Jellyfin server URL
      * @param {string}      options.authToken  - Authentication token
-     * @param {boolean}     [options.useTizenPlayer=false] - Use Tizen AVPlay backend
      */
     constructor(options) {
         super();
@@ -250,7 +242,6 @@ export class JellyfinPlayer extends EventEmitter {
         this.container = options.container;
         this.serverUrl = options.serverUrl;
         this.authToken = options.authToken;
-        this.useTizenPlayer = options.useTizenPlayer || false;
         this.forcedPlayerBackend = options.playerBackend || null;
 
         // ====================================================================
@@ -399,8 +390,6 @@ export class JellyfinPlayer extends EventEmitter {
      * @private
      */
     _initBackend() {
-        // Detect Tizen AVPlay API (present on either namespace depending on Tizen version)
-        const hasAvPlay = !!(window.tizen?.avplay || window.webapis?.avplay);
         const backendSetting = this.forcedPlayerBackend || PlayerSettings.get('playerBackend') || 'auto';
 
         /*
@@ -412,19 +401,11 @@ export class JellyfinPlayer extends EventEmitter {
          * rather than outputting legacy Tizen-specific booleans across all devices.
          */
         const envDetails = [
-            `platform: ${platformInfo.platformString}`,
             `setting: ${backendSetting}`
         ];
 
-        // Report hardware AVPlay support on Samsung Tizen or when the API is explicitly exposed
-        if (platformInfo.isTizen || hasAvPlay) {
-            envDetails.push(`avplay: ${hasAvPlay}`);
-        }
-
         // Report WebCodecs engine support when running in Desktop shells or Web browsers
-        if (platformInfo.isDesktop || platformInfo.isWeb) {
-            envDetails.push(`webCodecs: ${platformInfo.hasWebCodecsSupport}`);
-        }
+        envDetails.push(`webCodecs: ${platformInfo.hasWebCodecsSupport}`);
 
         // Surface explicit caller overrides if present
         if (this.forcedPlayerBackend) {
@@ -440,34 +421,12 @@ export class JellyfinPlayer extends EventEmitter {
         };
 
         // ----------------------------------------------------------------
-        // Explicit override: 'exoplayer' → use ExoVideoPlayer if bridge available
-        // ----------------------------------------------------------------
-        if (backendSetting === 'exoplayer') {
-            const isExoSupported = typeof ExoVideoPlayer.isSupported === 'function'
-                ? ExoVideoPlayer.isSupported()
-                : (platformInfo.isAndroid && (typeof window !== 'undefined' && Boolean(window.LitefinExoPlayer || window.LitefinAndroid || window.__TAURI__)));
-
-            if (isExoSupported) {
-                log.info('Using ExoPlayer backend (forced by setting)');
-                this._backendType = 'exoplayer';
-                this._backend = new ExoVideoPlayer(sharedOptions);
-                return;
-            } else {
-                log.warn('Forced exoplayer backend requested, but native Android bridge is not available in this build — falling back to HTML5');
-                this._backendType = 'html5';
-                this._backend = new HtmlVideoPlayer(sharedOptions);
-                return;
-            }
-        }
-
-        // ----------------------------------------------------------------
         // Explicit override: 'movi' → use MoviVideoPlayer if bundled & WebCodecs available
         // ----------------------------------------------------------------
         if (backendSetting === 'movi') {
-            const isMoviAvailable = !MoviVideoPlayer.isStub &&
-                (typeof MoviVideoPlayer.isSupported === 'function' ? MoviVideoPlayer.isSupported() : platformInfo.hasWebCodecsSupport);
+            const isMoviAvailable = (typeof MoviVideoPlayer.isSupported === 'function' ? MoviVideoPlayer.isSupported() : platformInfo.hasWebCodecsSupport);
 
-            if (isMoviAvailable && platformInfo.hasWebCodecsSupport && !platformInfo.isTizen && !platformInfo.isWebOS) {
+            if (isMoviAvailable && platformInfo.hasWebCodecsSupport) {
                 log.info('Using MoviPlayer backend (forced by setting)');
                 this._backendType = 'movi';
                 this._backend = new MoviVideoPlayer(sharedOptions);
@@ -481,19 +440,6 @@ export class JellyfinPlayer extends EventEmitter {
         }
 
         // ----------------------------------------------------------------
-        // Explicit override: 'avplay' → always try TizenAVPlayer
-        // ----------------------------------------------------------------
-        if (backendSetting === 'avplay') {
-            if (!hasAvPlay) {
-                log.warn('Forced avplay backend, but AVPlay API not found — attempting anyway');
-            }
-            log.info('Using Tizen AVPlay backend (forced by setting)');
-            this._backendType = 'tizen';
-            this._backend = new TizenAVPlayer(sharedOptions);
-            return;
-        }
-
-        // ----------------------------------------------------------------
         // Explicit override: 'html5' → always use HtmlVideoPlayer
         // ----------------------------------------------------------------
         if (backendSetting === 'html5') {
@@ -504,74 +450,13 @@ export class JellyfinPlayer extends EventEmitter {
         }
 
         // ----------------------------------------------------------------
-        // Explicit override: 'webos' → always use WebOSPlayer
-        // ----------------------------------------------------------------
-        if (backendSetting === 'webos') {
-            log.info('Using WebOS backend (forced by setting)');
-            this._backendType = 'webos';
-            this._backend = platformInfo.isWebOS && hasIntegratedStarfish() ? new StarfishPlayer(sharedOptions) : new WebOSPlayer(sharedOptions);
-            return;
-        }
-
-        // ----------------------------------------------------------------
-        // Auto-detect: Android platform → ExoVideoPlayer.
-        // Provides native hardware-accelerated MediaCodec decoding via
-        // Android SurfaceView and Media3 ExoPlayer, bypassing Chromium
-        // video stack bottlenecks and delivering steady 60 FPS playback.
-        // If native bridge is not available (e.g. mobile browser), falls back to HTML5.
-        // ----------------------------------------------------------------
-        if (platformInfo.isAndroid) {
-            const isExoSupported = typeof ExoVideoPlayer.isSupported === 'function'
-                ? ExoVideoPlayer.isSupported()
-                : (typeof window !== 'undefined' && Boolean(window.LitefinExoPlayer || window.LitefinAndroid || window.__TAURI__));
-
-            if (isExoSupported) {
-                log.info('Android platform detected with native ExoPlayer bridge — using ExoPlayer backend');
-                this._backendType = 'exoplayer';
-                this._backend = new ExoVideoPlayer(sharedOptions);
-                return;
-            } else {
-                log.warn('Android platform detected without native ExoPlayer bridge (e.g. mobile web browser) — falling back to HTML5');
-                this._backendType = 'html5';
-                this._backend = new HtmlVideoPlayer(sharedOptions);
-                return;
-            }
-        }
-
-        // ----------------------------------------------------------------
-        // Auto-detect: WebOS platform → use the native WebOS backend.
-        // This gives us hardware-accelerated HLS and track switching
-        // without the complexity of the Luna media service API.
-        // ----------------------------------------------------------------
-        if (platformInfo.isWebOS) {
-            log.info('WebOS platform detected — using WebOS backend');
-            this._backendType = 'webos';
-            this._backend = platformInfo.isWebOS && hasIntegratedStarfish() ? new StarfishPlayer(sharedOptions) : new WebOSPlayer(sharedOptions);
-            return;
-        }
-
-        // ----------------------------------------------------------------
-        // Auto-detect: Tizen with AVPlay available → TizenAVPlayer
-        // ----------------------------------------------------------------
-        if (this.useTizenPlayer && hasAvPlay) {
-            log.info('Using Tizen AVPlay backend (auto-detected)');
-            this._backendType = 'tizen';
-            this._backend = new TizenAVPlayer(sharedOptions);
-            return;
-        }
-
-        // ----------------------------------------------------------------
         // Auto-detect: Desktop platform or Web browser with WebCodecs support → MoviVideoPlayer.
         // Provides full MKV container demuxing, WebCodecs hardware decoding,
         // and multi-audio decoding (AC-3, E-AC-3, TrueHD, DTS) natively.
         // Excluded on television builds where Movi is replaced with a stub.
         // If on web and WebCodecs is missing, falls through to HTML5.
         // ----------------------------------------------------------------
-        const isMoviCandidate = (platformInfo.isDesktop || platformInfo.isWeb) &&
-            platformInfo.hasWebCodecsSupport &&
-            !MoviVideoPlayer.isStub &&
-            !platformInfo.isTizen &&
-            !platformInfo.isWebOS;
+        const isMoviCandidate = platformInfo.hasWebCodecsSupport;
 
         if (isMoviCandidate) {
             // Log successful auto-detection of WebCodecs capability across desktop and web
@@ -607,7 +492,7 @@ export class JellyfinPlayer extends EventEmitter {
      * @returns {boolean}
      */
     get queuesPostSeekPlay() {
-        return this._backendType === 'webos' || this._backendType === 'html5';
+        return this._backendType === 'html5';
     }
 
     /**
@@ -615,10 +500,9 @@ export class JellyfinPlayer extends EventEmitter {
      * Possible values: 'tizen', 'webos', 'html5'
      * @returns {string}
      */
-    getNativeStatus() { return this._backend?.nativeActive ? this._backend.nativeSession?.getStatus() || {} : {}; }
 
     get backendType() {
-        return this._backend?.nativeActive ? 'starfish' : this._backendType;
+        return this._backendType;
     }
 
     /**
@@ -1245,7 +1129,7 @@ export class JellyfinPlayer extends EventEmitter {
             // switch to the universal HTML5 backend so the user doesn't get stuck.
             // ────────────────────────────────────────────────────────────────
             if (
-                (this._backendType === 'movi' || this._backendType === 'exoplayer') &&
+                (this._backendType === 'movi') &&
                 !this._backendFallbackAttempted &&
                 this._currentPlayOptions &&
                 !this._isRestarting
@@ -1332,7 +1216,7 @@ export class JellyfinPlayer extends EventEmitter {
             const isAutoTranscodeEnabled = PlayerSettings.get('autoTranscodeOnError') !== false;
             const canEscalate =
                 isAutoTranscodeEnabled &&
-                !event.data?.starfish && !this._backend?.nativeActive &&
+                true &&
                 !this._isRestarting &&
                 !this._directPlayEscalated &&
                 this._currentPlayOptions &&
@@ -1471,7 +1355,7 @@ export class JellyfinPlayer extends EventEmitter {
      * @returns {boolean} True while the loading screen should stay up
      */
     _isAwaitingResumeAdvance(time) {
-        const reportsSeekLanding = this._backendType === 'webos' || this._backendType === 'html5';
+        const reportsSeekLanding = this._backendType === 'html5';
         if (!reportsSeekLanding || this._currentPlayOptions?.autoPlay === false) {
             return false;
         }
@@ -1895,8 +1779,6 @@ export class JellyfinPlayer extends EventEmitter {
                 this._itemFallbackMode = { itemId: options.itemId, mode: this._playbackMode };
             }
 
-            // Determine if we need to force a remux for audio tracks on HTML5
-            const isHtml5Backend = !(this._backend instanceof TizenAVPlayer);
             const supportsNativeAudio = this._backend && typeof this._backend.supportsNativeAudioTracks === 'function' && this._backend.supportsNativeAudioTracks();
 
             // Auto-resolve best DirectPlay audio track if not explicitly requested
@@ -1955,7 +1837,7 @@ export class JellyfinPlayer extends EventEmitter {
 
             const needsDirectStreamForAudio = options._forceDirectStream ||
                 trackRequiresDirectStream ||
-                (isHtml5Backend && !supportsNativeAudio && (isCustomAudioTrack || !isFirstAudioTrack));
+                (!supportsNativeAudio && (isCustomAudioTrack || !isFirstAudioTrack));
 
             // Determine effective playback mode for profiling
             let profilePlaybackMode = this._playbackMode;
@@ -1971,7 +1853,7 @@ export class JellyfinPlayer extends EventEmitter {
             }
 
             // The desktop and web profiles depend on the WebCodecs AV1 probe; it is cached after the first run.
-            if ((platformInfo.isDesktop || platformInfo.isWeb) && platformInfo.hasWebCodecsSupport) {
+            if (platformInfo.hasWebCodecsSupport) {
                 await webCodecsProbe.probeAV1();
                 if (isSuperseded()) return abandon('AV1 probe');
             }
@@ -2023,16 +1905,9 @@ export class JellyfinPlayer extends EventEmitter {
                 throw new Error('No media sources available');
             }
 
-            // Select best media source:
-            // For Live TV channels, the server dynamically generates the media source ID
-            // when it opens the tuner — it will NEVER match options.mediaSourceId (which is
-            // the channel item ID). Always pick the first source for live channels.
-            const isLiveChannel = options.item?.Type === 'TvChannel';
-            const mediaSource = (!isLiveChannel && options.mediaSourceId)
+            const mediaSource = (options.mediaSourceId)
                 ? playbackInfo.MediaSources.find((ms) => ms.Id === options.mediaSourceId)
-                : isLiveChannel
-                  ? playbackInfo.MediaSources[0]
-                  : getPreferredMediaSource(playbackInfo.MediaSources);
+                : getPreferredMediaSource(playbackInfo.MediaSources);
 
             if (!mediaSource) {
                 log.error('Media source selection failed');
@@ -2090,24 +1965,6 @@ export class JellyfinPlayer extends EventEmitter {
                 log.info('[PlaybackMode] Enforcing Transcode label due to strict transcode mode.');
             }
 
-            // Phase4: isolated native service; ordinary webOS playback remains unchanged.
-            let phase4Request = null;
-            if (platformInfo.isWebOS && this._backend instanceof StarfishPlayer) {
-                phase4Request = integratedRequest({ mode: PlayerSettings.get('starfishLaunchMode'),
-                    item: options.item, source: mediaSource, options: {...options, playbackMode: this._userPlaybackMode || options.playbackMode},
-                    api, manualBitrate: this._manualBitrate, forceTranscode: PlayerSettings.get('forceTranscode') || this._playbackMode === 'transcode',
-                    subtitleBurnIn: PlayerSettings.get('subtitleBurnIn'),
-                    headers: url => customHeaders.getHeadersForUrl(url, this.serverUrl) });
-                this._backend.configureNative(phase4Request);
-                if (phase4Request) {
-                    playMethod = 'DirectPlay';
-                    this._playbackMode = 'auto';
-                    mediaSource.SupportsDirectPlay = true;
-                    mediaSource.SupportsDirectStream = false;
-                    delete mediaSource.TranscodingUrl;
-                    if (phase4Request.audioStreamIndex !== undefined) options.audioStreamIndex = phase4Request.audioStreamIndex;
-                }
-            }
             log.info(`[PlaybackMode] Calculated PlayMethod: ${playMethod}`);
 
             // Store the resolved play method so track-switching logic can
@@ -2118,85 +1975,6 @@ export class JellyfinPlayer extends EventEmitter {
             // Attach play session ID to media source
             if (playbackInfo.PlaySessionId) {
                 mediaSource.PlaySessionId = playbackInfo.PlaySessionId;
-            }
-
-            // ================================================================
-            // Interlaced Backend Fallback — AVPlay Auto-Switch
-            //
-            // Samsung's AVPlay HLS parser crashes with PLAYER_ERROR_NOT_SUPPORTED_FORMAT
-            // when the video stream contains interlaced H264 frames (e.g. 1080i DVB/ATSC
-            // broadcasts). The Chromium software decoder in the HTML5 backend handles
-            // interlaced H264 natively, so we transparently restart the session on HTML5
-            // when all of the following conditions are met:
-            //
-            //   1. We are currently on the AVPlay (tizen) backend
-            //   2. The user has 'interlacedBackendFallback' enabled in settings
-            //   3. The video stream is flagged IsInterlaced=true by Jellyfin
-            //   4. A non-HTML5 restart has not already been attempted (guard flag)
-            //
-            // No server-side transcoding happens — the device profile built for HTML5
-            // omits the IsInterlaced=false CodecProfile condition, so the server will
-            // direct-stream or direct-play the interlaced content as-is.
-            // ================================================================
-            if (
-                this._backendType === 'tizen' &&
-                PlayerSettings.get('interlacedBackendFallback') &&
-                !options._interlacedFallbackAttempted
-            ) {
-                // Validate interlaced flag against actual stream geometry:
-                // 1. Must be flagged IsInterlaced by Jellyfin.
-                // 2. Must have verified dimensions (avoid false positives on unprobed live streams).
-                // 3. 4K UHD broadcasts (>= 2160p) are strictly progressive by standard, so never fallback 4K.
-                const isInterlaced = Boolean(
-                    videoStream &&
-                    videoStream.IsInterlaced === true &&
-                    videoStream.Width &&
-                    videoStream.Height &&
-                    videoStream.Height <= 1080
-                );
-                if (isInterlaced) {
-                    log.info(
-                        `[InterlacedFallback] Interlaced video detected (${videoStream.Width}x${videoStream.Height}i). ` +
-                        'AVPlay cannot handle interlaced HLS — restarting on HTML5 backend.'
-                    );
-
-                    // Stop the current backend before switching — it hasn't started playing yet,
-                    // but belt-and-suspenders in case prepareAsync was triggered internally.
-                    try {
-                        await this._backend.stop();
-                    } catch (stopErr) {
-                        log.warn('[InterlacedFallback] Backend stop() threw during pre-switch cleanup:', stopErr);
-                    }
-                    if (isSuperseded()) return abandon('interlaced fallback');
-
-                    // Switch backend to HTML5 in-place (no page reload needed).
-                    // HtmlVideoPlayer is already statically imported at the top of this module,
-                    // so we just construct a new instance directly.
-                    this._backend = new HtmlVideoPlayer({
-                        container: this.container,
-                        settings: PlayerSettings,
-                        onEvent: this._handleBackendEvent.bind(this)
-                    });
-                    this._backendType = 'html5';
-                    log.info('[InterlacedFallback] Backend switched to html5. Rebuilding profile and restarting...');
-
-                    // Rebuild with html5 backend so the profile omits IsInterlaced=false,
-                    // allowing the server to direct-stream the interlaced content unchanged.
-                    const html5Profile = buildJellyfinProfile({
-                        manualBitrate: this._manualBitrate,
-                        playbackMode: profilePlaybackMode,
-                        backend: 'html5'
-                    });
-
-                    // Re-request PlaybackInfo with the html5 profile so the server
-                    // knows it no longer needs to deinterlace, then start playback.
-                    // Set the guard flag so we never loop if html5 also somehow fails.
-                    return this.play({
-                        ...options,
-                        _interlacedFallbackAttempted: true,
-                        _deviceProfile: html5Profile
-                    });
-                }
             }
 
             // ================================================================
@@ -2414,7 +2192,7 @@ export class JellyfinPlayer extends EventEmitter {
             //log.debug('Stream Info built:', streamInfo);
 
             // Save transcoding offset
-            this._transcodingOffsetTicks = phase4Request ? 0 : streamInfo.transcodingOffsetTicks || 0;
+            this._transcodingOffsetTicks = streamInfo.transcodingOffsetTicks || 0;
             if (this._transcodingOffsetTicks > 0) {
                 log.info('Transcoding offset:', this._transcodingOffsetTicks);
             }
@@ -2456,7 +2234,7 @@ export class JellyfinPlayer extends EventEmitter {
                 headers: streamHeaders,
                 item: this._currentItem,
                 mediaSource,
-                startPositionTicks: phase4Request ? effectiveStartPositionTicks : streamInfo.playerStartPositionTicks, // Use adjusted start position
+                startPositionTicks: streamInfo.playerStartPositionTicks, // Use adjusted start position
                 audioStreamIndex: this._currentAudioStreamIndex,
                 audioTrackListIndex: this._getBackendAudioTrackListIndex(this._currentAudioStreamIndex, mediaSource),
                 subtitleStreamIndex: this._currentSubtitleStreamIndex,
@@ -2717,7 +2495,7 @@ export class JellyfinPlayer extends EventEmitter {
             // in an error loop or hanging indefinitely.
             // ────────────────────────────────────────────────────────────────
             if (
-                (this._backendType === 'movi' || this._backendType === 'exoplayer') &&
+                (this._backendType === 'movi') &&
                 !options._backendFallbackAttempted
             ) {
                 const failedBackend = this._backendType;
@@ -2774,7 +2552,7 @@ export class JellyfinPlayer extends EventEmitter {
             const isAutoTranscodeEnabled = PlayerSettings.get('autoTranscodeOnError') !== false;
             const canEscalate =
                 isAutoTranscodeEnabled &&
-                !error?.starfish && !this._backend?.nativeActive &&
+                true &&
                 backendLoadFailed &&
                 !error?.isNetworkError &&
                 !this._isRestarting &&
@@ -3029,7 +2807,7 @@ export class JellyfinPlayer extends EventEmitter {
                     this._pendingPlayAfterSeek = false;
                     this.unpause();
                 }
-            }, this.backendType==='starfish'?35000:5000);
+            }, 5000);
         }
 
         // INSTANT SUBTITLE WIPE:
@@ -3141,29 +2919,6 @@ export class JellyfinPlayer extends EventEmitter {
             prewarmManager.invalidateCache();
         }
 
-        // Starfish selects and decodes audio from the original container itself.
-        // Do not negotiate a different Jellyfin stream or switch to the LG backend.
-        if (this._backend?.nativeActive && this._backend instanceof StarfishPlayer) {
-            if (this._audioRestartInProgress) return;
-            const backend=this._backend;
-            const source=this._currentItem?.MediaSources?.find(m => m.Id === this._currentMediaSource?.Id) || this._currentItem?.MediaSources?.[0];
-            this._audioRestartInProgress=true;
-            try {
-                const ok=await backend.switchNativeAudio(source,index);
-                if (ok && this._backend===backend && backend.nativeActive) {
-                    this._currentAudioStreamIndex=index;
-                    if(this._currentPlayOptions)this._currentPlayOptions.audioStreamIndex=index;
-                    if(this._lastPlayOptions)this._lastPlayOptions.audioStreamIndex=index;
-                    this.emit(PlayerEvent.MEDIA_STREAMS_CHANGE,{audioStreamIndex:index});
-                } else if(this._backend===backend && backend.nativeActive && backend.nativeSession.active?.started) {
-                    // Keep the existing track if the requested one is unsupported.
-                    this.emit(PlayerEvent.MEDIA_STREAMS_CHANGE,{audioStreamIndex:this._currentAudioStreamIndex});
-                    log.warn('[Starfish] Audio track switch rejected; current track retained.');
-                }
-            } finally {this._audioRestartInProgress=false;}
-            return;
-        }
-
         this._currentAudioStreamIndex = index;
 
         // =====================================================================
@@ -3183,7 +2938,7 @@ export class JellyfinPlayer extends EventEmitter {
 
         // Determine if target track codec is natively supported by current hardware backend
         let isTargetCodecSupported = true;
-        if (this._backendType === 'tizen' || this._backendType === 'webos' || this._backendType === 'html5') {
+        if (this._backendType === 'html5') {
             const AudioTracks = this.getAudioTracks();
             const targetTrack = AudioTracks.find(t => t.Index === index);
 
@@ -3207,7 +2962,7 @@ export class JellyfinPlayer extends EventEmitter {
         const isTranscoding = this._currentPlayMethod === 'Transcode' ||
             this._currentPlayMethod === 'DirectStream' ||
             this._currentPlayMethod === 'Remux';
-        const requiresRestart = isTranscoding || !isTargetCodecSupported || (this._backendType !== 'tizen' && this._backendType !== 'movi' && this._backendType !== 'exoplayer' && !supportsNativeAudio);
+        const requiresRestart = isTranscoding || !isTargetCodecSupported || (this._backendType !== 'movi' && !supportsNativeAudio);
 
         log.info(`setAudioStreamIndex: index=${index} playMethod=${this._currentPlayMethod} requiresRestart=${requiresRestart} isTargetCodecSupported=${isTargetCodecSupported}`);
 
@@ -3256,7 +3011,7 @@ export class JellyfinPlayer extends EventEmitter {
             }
 
             const needsDirectStreamForAudio = trackRequiresDirectStream ||
-                (this._backendType !== 'tizen' && this._backendType !== 'movi' && this._backendType !== 'exoplayer' && !supportsNativeAudio && (isCustomAudioTrack || !isFirstAudioTrack));
+                (this._backendType !== 'movi' && !supportsNativeAudio && (isCustomAudioTrack || !isFirstAudioTrack));
 
             // ────────────────────────────────────────────────────────────────
             // Calculate Restart Playback Mode
@@ -3550,36 +3305,6 @@ export class JellyfinPlayer extends EventEmitter {
                 return;
             }
 
-            // DirectPlay: Tizen AVPlay can read embedded subtitle tracks natively.
-            // WebOS and HTML5 backends do not surface embedded subtitle track APIs
-            // reliably, so they always defer to SubtitleManager external rendering.
-            if (this._backendType === 'tizen') {
-                // Skip explicit backend call during initial playback setup.
-                // TizenAVPlayer natively handles initial track selection via _pendingSubtitleIndex
-                // deferred until the 'onbufferingcomplete' event safely transitions the player.
-                if (initialSetup) {
-                    log.info('Skipping backend subtitle assignment during initial play (Tizen handles natively via pending index)');
-                } else if (index === -1) {
-                    this._backend.setSubtitleStreamIndex(-1);
-                } else {
-                    const tracks = this.getSubtitleTracks();
-                    const trackExists = tracks.some((t) => t.Index === index);
-                    if (trackExists) {
-                        try {
-                            this._backend.setSubtitleStreamIndex(index);
-                        } catch (err) {
-                            if (err.message === 'OUT_OF_BOUNDS_TIZEN_LIMIT') {
-                                log.warn(`Tizen Backend rejected track ${index} (out of bounds). Falling back to EXTERNAL_TEXT rendering.`);
-                                this._subtitleManager.forceExternalTextFallback(index);
-                            } else {
-                                throw err;
-                            }
-                        }
-                    } else {
-                        log.warn('Subtitle StreamID', index, 'not found in backend tracks');
-                    }
-                }
-            }
         } else {
             // SubtitleManager is handling rendering via DOM (EXTERNAL_TEXT, ASS_CANVAS, PGS_BITMAP)
             // or delivery is NONE (subtitles disabled / unsupported format).
@@ -3955,7 +3680,6 @@ export class JellyfinPlayer extends EventEmitter {
      * @param {string} mode - 'auto', 'zoom', 'stretch'
      */
     setAspectRatio(mode) {
-        if (this._backend?.nativeActive && mode !== 'auto') return;
         this._currentAspectRatio = mode;
         this._backend?.setAspectRatio(mode);
     }
@@ -4029,7 +3753,6 @@ export class JellyfinPlayer extends EventEmitter {
      * @param {number} speed - Playback speed (0.5 to 4.0)
      */
     setPlaybackSpeed(speed) {
-        if (this._backend?.nativeActive && speed !== 1) return;
         this._playbackSpeed = speed;
         this._backend?.setSpeed(speed);
         this.emit('speedchange', { speed });
@@ -4069,25 +3792,10 @@ export class JellyfinPlayer extends EventEmitter {
 
         // Evaluate backend-specific hardware constraints
         switch (backend) {
-            case 'webos':
-                // WebOSPlayer sends the rate to the TV's media service (sound stays on).
-                // Tested on an LG CX (webOS 5.5): up to 2x is smooth with sound, from 2.5x the
-                // picture jumps from frame to frame and the sound is gone
-                return speed >= 0.25 && speed <= 2;
-
-            case 'tizen':
-                // Samsung AVPlay trickplay requires integer multipliers (1, 2, 4, 8);
-                // fractional rates throw exceptions or freeze video frames
-                return Number.isInteger(speed) && [1, 2, 4, 8].includes(speed);
-
             case 'movi':
                 // movi-player WebCodecs WASM pipeline strictly enforces a 2.0x ceiling
                 // to prevent hardware decoder buffer underruns on high-res video
                 return speed >= 0.25 && speed <= 2;
-
-            case 'exoplayer':
-                // Android ExoPlayer with Sonic audio processor supports standard positive floats
-                return speed >= 0.25 && speed <= 8;
 
             case 'html5':
             default:
@@ -4136,12 +3844,7 @@ export class JellyfinPlayer extends EventEmitter {
         // Determining the current chapter index strictly by current time would place us in the PREVIOUS chapter.
         // To avoid getting stuck in a loop (Next -> Prev Chapter End -> Next -> Prev Chapter End),
         // we look ahead by 3s (slightly more than the 2.5s hack) to see "where we effectively are".
-        let lookAhead = 0;
-        if (this._backendType === 'tizen') {
-            lookAhead = 30000000; // 3 seconds in ticks
-        }
-
-        const index = this.getCurrentChapterIndex(this.getCurrentPositionTicks() + lookAhead);
+        const index = this.getCurrentChapterIndex(this.getCurrentPositionTicks());
         log.debug('Chapter Debug (Next): Current Index', index, 'Total', this._chapters ? this._chapters.length : 0);
 
         if (index === -1) {
@@ -4161,11 +3864,6 @@ export class JellyfinPlayer extends EventEmitter {
         const nextChapter = this._chapters[index + 1];
         if (nextChapter) {
             let seekTarget = nextChapter.StartPositionTicks;
-            if (this._backendType === 'tizen') {
-                // hack: Tizen AVPlay seek subtract 2.5s (25,000,000 ticks) from next chapter until we find what is wrong
-                seekTarget = Math.max(0, seekTarget - 25000000);
-                log.info('TizenAVPlayer: Applying 2.5s offset to next chapter jump');
-            }
             log.info('Skipping to next chapter:', nextChapter.Name);
             this._lastChapterSeekTime = Date.now();
             this.seek(seekTarget);
@@ -4177,12 +3875,7 @@ export class JellyfinPlayer extends EventEmitter {
         // On Tizen, nextChapter() applies a -2.5s offset to chapter seeks, landing slightly
         // before the actual chapter start. To prevent previousChapter() from misidentifying
         // the current chapter and getting stuck in a loop, we look ahead by 3s (matching nextChapter).
-        let lookAhead = 0;
-        if (this._backendType === 'tizen') {
-            lookAhead = 30000000; // 3 seconds in ticks
-        }
-
-        const index = this.getCurrentChapterIndex(this.getCurrentPositionTicks() + lookAhead);
+        const index = this.getCurrentChapterIndex(this.getCurrentPositionTicks());
         log.debug('Chapter Debug (Prev): Current Index', index);
 
         if (index === -1) return;
@@ -4279,7 +3972,6 @@ export class JellyfinPlayer extends EventEmitter {
      *                    selecting it would require a transcode restart
      */
     isAudioTrackNativelyPlayable(track) {
-        if(this._backend?.nativeActive && this._backend instanceof StarfishPlayer) return !!starfishAudioKind(track);
         return isAudioTrackNativelyPlayable(track, this._currentMediaSource, this._backendType);
     }
 
@@ -4331,7 +4023,7 @@ export class JellyfinPlayer extends EventEmitter {
 
         // For MoviPlayer (WebCodecs) and ExoPlayer (Android Media3), demuxing happens natively
         // inside the backend engine, exposing all container audio tracks without browser element filtering.
-        if (this._backendType === 'movi' || this._backendType === 'exoplayer') {
+        if (this._backendType === 'movi') {
             return tracks;
         }
 
@@ -4349,17 +4041,12 @@ export class JellyfinPlayer extends EventEmitter {
                 return false;
             }
 
-            // Omit FLAC / ALAC in video containers if enableFlacInVideo setting is disabled.
-            // That setting is Tizen-only: webOS lists FLAC tracks in video.audioTracks.
-            // Standalone FLAC audio files (music, audiobooks) are always exposed regardless.
-            const isWebOSFlac = codec === 'flac' && this._backendType === 'webos';
             const isStandaloneFlac =
                 codec === 'flac' &&
                 typeof isAudioOnlyMediaSource === 'function' &&
                 isAudioOnlyMediaSource(mediaSource);
             if (
                 (codec === 'flac' || codec === 'alac') &&
-                !isWebOSFlac &&
                 !isStandaloneFlac &&
                 !PlayerSettings.get('enableFlacInVideo')
             ) {
@@ -4807,7 +4494,7 @@ export class JellyfinPlayer extends EventEmitter {
         // ---------------------------------------------------------------------
         // The prewarm is only reused when it was requested with the same
         // bitrate limit (a quality change in the OSD lowers it)
-        const prewarmedPromise = !options.autoDvRemuxRetry && prewarmManager.consumePlaybackInfo(options.itemId, {
+        const prewarmedPromise = prewarmManager.consumePlaybackInfo(options.itemId, {
             ...options,
             maxStreamingBitrate: maxBitrate
         });
@@ -4876,21 +4563,7 @@ export class JellyfinPlayer extends EventEmitter {
                     const isAudioDirectPlayForced = activeForceDirectPlay === 'audio';
                     const isPrewarmedTranscoding = firstSource.SupportsDirectPlay === false || Boolean(firstSource.TranscodingUrl);
 
-                    const autoDvRemuxCached = PlayerSettings.get('autoDolbyVisionRemux') === true &&
-                        !activeForceTranscode && (!activeForceDirectPlay || activeForceDirectPlay === 'off') &&
-                        !(manualBitrate > 0 && manualBitrate < 120000000) &&
-                        (!options.playbackMode || options.playbackMode === 'auto') &&
-                        (!this._playbackMode || this._playbackMode === 'auto') &&
-                        (!options.mediaSourceId || firstSource.Id === options.mediaSourceId) &&
-                        shouldAutoRemuxDolbyVision({
-                            backend: this._backendType, webosVersion: platformInfo.webosVersion,
-                            source: firstSource, item: options.item
-                        });
-
-                    if (autoDvRemuxCached && isRawPlayback(firstSource)) {
-                        options = { ...options, mediaSource: firstSource, mediaSourceId: options.mediaSourceId || firstSource.Id };
-                        log.info('[AutoDvRemux] Discarding raw prewarmed MKV for Dolby Vision.');
-                    } else if (activeForceTranscode && (firstSource.SupportsDirectPlay || firstSource.SupportsDirectStream)) {
+                    if (activeForceTranscode && (firstSource.SupportsDirectPlay || firstSource.SupportsDirectStream)) {
                         log.info(
                             '[Prewarm] Prewarmed PlaybackInfo cached direct stream/play, but Force Transcode is active. ' +
                             'Discarding in favor of fresh transcode request.'
@@ -5222,37 +4895,18 @@ export class JellyfinPlayer extends EventEmitter {
             itemContainer === 'matroska' ||
             itemContainer.includes('mkv') ||
             itemPath.endsWith('.mkv');
-        const selectedDvSource = options.mediaSourceId
-            ? [options.mediaSource, ...(options.item?.MediaSources || [])].find((ms) => ms?.Id === options.mediaSourceId)
-            : matchedSource;
-        const autoDvRemuxEnabled = PlayerSettings.get('autoDolbyVisionRemux') === true;
-        const autoDvRemux = autoDvRemuxEnabled && (!options.mediaSourceId || selectedDvSource) &&
-            shouldAutoRemuxDolbyVision({
-                backend: this._backendType, webosVersion: platformInfo.webosVersion,
-                source: selectedDvSource, item: options.item, mode: currentMode
-            });
         const shouldRemuxMkvToMp4 = remuxMkvToMp4Setting && !modeLockedProfiles && isMkvItem;
-        if (autoDvRemux || shouldRemuxMkvToMp4) {
+        if (shouldRemuxMkvToMp4) {
             // Strip 'mkv' / 'matroska' from both DirectPlayProfiles and DirectStreamProfiles
             BaseProfile.stripMkvContainerFromProfiles(requestBody.DeviceProfile);
-            // Attribute the MKV strip to the policy (or policies) that triggered it for clearer diagnostics
-            const stripReason = [
-                autoDvRemux ? '[AutoDvRemux]' : null,
-                shouldRemuxMkvToMp4 ? '[RemuxMkvToMp4]' : null
-            ].filter(Boolean).join(' ');
-            log.info(`${stripReason} Item container is MKV — stripping from DirectPlayProfiles and DirectStreamProfiles so server remuxes.`);
+            log.info(`[RemuxMkvToMp4] Item container is MKV — stripping from DirectPlayProfiles and DirectStreamProfiles so server remuxes.`);
         } else if (remuxMkvToMp4Setting && !isMkvItem) {
             // Item is not MKV — leave the profile untouched, let the server DirectPlay normally
             log.debug(`[RemuxMkvToMp4] Setting enabled but item container "${itemContainer}" is not MKV — skipping.`);
         }
 
 
-        // IMPORTANT: For Live TV channels, do NOT pass MediaSourceId in the PlaybackInfo request.
-        // The server dynamically generates a MediaSourceId when it opens the tuner; passing the
-        // channel's ItemId as MediaSourceId causes the server's source-matching logic to fail
-        // with "NoCompatibleStream" because it tries to find a pre-existing specific source.
-        const isLiveChannel = options.item?.Type === 'TvChannel';
-        if (options.mediaSourceId && !isLiveChannel) {
+        if (options.mediaSourceId) {
             requestBody.MediaSourceId = options.mediaSourceId;
         }
 
@@ -5335,23 +4989,6 @@ export class JellyfinPlayer extends EventEmitter {
 
         if (!result.response.ok) {
             throw new Error(`Failed to get playback info: ${result.response.status} - ${result.errorText}`);
-        }
-
-        // Some library items only expose stream metadata in PlaybackInfo. Retry once
-        // using the selected source rather than guessing from another media version.
-        const resolvedSource = options.mediaSourceId
-            ? result.body?.MediaSources?.find((ms) => ms.Id === options.mediaSourceId)
-            : result.body?.MediaSources?.[0];
-        if (autoDvRemuxEnabled && !options.autoDvRemuxRetry && !autoDvRemux &&
-            isRawPlayback(resolvedSource) && shouldAutoRemuxDolbyVision({
-                backend: this._backendType, webosVersion: platformInfo.webosVersion,
-                source: resolvedSource, item: options.item, mode: currentMode
-            })) {
-            log.info('[AutoDvRemux] Retrying negotiation with Dolby Vision source metadata.');
-            return this._getPlaybackInfo({
-                ...options, mediaSource: resolvedSource, mediaSourceId: options.mediaSourceId || resolvedSource.Id,
-                autoDvRemuxRetry: true
-            }, deviceProfile, manualBitrate);
         }
 
         return result.body;

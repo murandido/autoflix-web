@@ -90,8 +90,7 @@ test('SettingsPage source contains Admin Policy check and Libraries tab definiti
     assert.ok(settingsSource.includes("user?.Policy?.IsAdministrator"));
 
     // Assert 'libraries' tab is routed in _renderActiveTabContent
-    assert.ok(settingsSource.includes("case 'libraries':"));
-    assert.ok(settingsSource.includes("return this._renderLibrariesTab();"));
+    assert.ok(settingsSource.includes('new LibrariesTab(this)'));
 
     // Assert 'libraries' tab lifecycle setup hook is called in _switchTab
     assert.ok(settingsSource.includes("else if (tabId === 'libraries')"));

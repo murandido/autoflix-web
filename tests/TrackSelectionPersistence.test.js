@@ -358,19 +358,6 @@ test('WebOSPlayer _getContainerDefaultAudioIndex resolves first playable track w
     assert.strictEqual(resolvedDefault, 3, 'Should resolve first playable track Index 3 (AC3) rather than echoing requested Index 5');
 });
 
-test('ResponseProfiles contains only valid DLNA schema without non-standard condition properties', () => {
-    // Read WebOSProfile source and verify it does not contain the invalid 'VideoCodec' Property condition
-    const webOsProfileSource = readFileSync(
-        new URL('../src/api/profiles/WebOSProfile.js', import.meta.url),
-        'utf8'
-    );
-
-    // Assert that the rejected ResponseProfile condition is absent
-    assert.ok(
-        !webOsProfileSource.includes("Property: 'VideoCodec'"),
-        "WebOSProfile must not declare Property: 'VideoCodec' in ResponseProfiles as it violates Jellyfin ProfileConditionValue enum"
-    );
-});
 
 test('MediaHelper.formatMediaError provides descriptive error messages for all standard codes', () => {
     // Extract formatMediaError from MediaHelper source
@@ -567,14 +554,6 @@ test('Seek synchronization: backends emit seeked and defer timeupdate to native 
         new URL('../src/player/core/HtmlVideoPlayer.js', import.meta.url),
         'utf8'
     );
-    const webosSource = readFileSync(
-        new URL('../src/player/core/WebOSPlayer.js', import.meta.url),
-        'utf8'
-    );
-    const tizenSource = readFileSync(
-        new URL('../src/player/core/TizenAVPlayer.js', import.meta.url),
-        'utf8'
-    );
     const jellyfinSource = readFileSync(
         new URL('../src/player/core/JellyfinPlayer.js', import.meta.url),
         'utf8'
@@ -593,20 +572,7 @@ test('Seek synchronization: backends emit seeked and defer timeupdate to native 
         htmlSource.includes("this.onEvent({ type: 'seeked' });"),
         'HtmlVideoPlayer._onSeeked must emit seeked event'
     );
-    assert.ok(
-        webosSource.includes("this.onEvent({ type: 'seeked' });"),
-        'WebOSPlayer._onSeeked must emit seeked event'
-    );
 
-    // 2. TizenAVPlayer must emit seeked and use landedMs to align with hardware keyframe
-    assert.ok(
-        tizenSource.includes("this.onEvent({ type: 'seeked' });"),
-        'TizenAVPlayer seek callback must emit seeked event'
-    );
-    assert.ok(
-        tizenSource.includes('typeof landedMs === \'number\''),
-        'TizenAVPlayer must use landedMs when available'
-    );
 
     // 3. JellyfinPlayer suppresses subtitle ticking while seeking and only clears _isSeeking on SEEKED or PLAYING
     assert.ok(

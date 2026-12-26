@@ -78,7 +78,7 @@ function runSettleToCompletion(initialClock = 0) {
 }
 
 const { TouchHorizontalScroller, default: touchScrollerSingleton } =
-    await import('../src/android/TouchHorizontalScroller.js');
+    await import('../src/ui/TouchHorizontalScroller.js');
 const { storage } = await import('../src/utils/StorageService.js');
 
 /**

@@ -62,6 +62,7 @@ function setupGlobals(ua, { hasChrome = false } = {}) {
         configurable: true,
         writable: true
     });
+    platformInfo.reset();
 
     return { MockAudioContext, constructedArgs };
 }

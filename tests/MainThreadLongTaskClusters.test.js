@@ -610,44 +610,6 @@ test('FocusManager: eliminates getComputedStyle reflows, guards blur(), and forw
 // Cluster 6 — Bootstrap vs SmartHubManager ytresolver collision
 // ============================================================================
 
-test('SmartHubManager & Bootstrap: delegates ytresolver launch when SmartHub owns lifecycle', () => {
-    const smartHubSource = read('src/tizen/SmartHubManager.js');
-    const bootstrapSource = read('src/index.js');
-
-    // SmartHubManager must expose read-only getters used by bootstrap to detect active ownership
-    assert.ok(smartHubSource.includes('get isReady()'), 'SmartHubManager must expose isReady getter');
-    assert.ok(smartHubSource.includes('get isSupported()'), 'SmartHubManager must expose isSupported getter');
-    assert.ok(
-        smartHubSource.includes('get ownsServiceLifecycle()'),
-        'SmartHubManager must expose ownsServiceLifecycle getter'
-    );
-
-    // Bootstrap must import smartHubManager and defer ytresolver launching when SmartHub is active
-    assert.ok(
-        bootstrapSource.includes("import { smartHubManager } from './tizen/SmartHubManager.js';"),
-        'src/index.js must import smartHubManager'
-    );
-
-    const gateIdx = bootstrapSource.indexOf('idleGate.runWhenIdle(');
-    assert.ok(gateIdx !== -1, 'Bootstrap idleGate block must exist');
-    const gateBody = bootstrapSource.slice(gateIdx, gateIdx + 3500);
-
-    const delegateMarker = 'if (smartHubManager && (smartHubManager.isReady || smartHubManager.isSupported))';
-    const delegateIdx = gateBody.indexOf(delegateMarker);
-    const launchIdx = gateBody.indexOf('tizen.application.launch(');
-
-    assert.ok(delegateIdx !== -1, 'Bootstrap must check smartHubManager readiness before launching ytresolver');
-    assert.ok(launchIdx !== -1, 'Fallback tizen.application.launch must remain for Tizen < 4.0');
-    assert.ok(
-        delegateIdx < launchIdx,
-        'SmartHubManager delegation guard must execute strictly before tizen.application.launch'
-    );
-    const delegateGuardBody = sliceBetween(gateBody, delegateMarker, '}');
-    assert.ok(
-        delegateGuardBody.includes('return;'),
-        'SmartHubManager guard must return early to skip independent service launch'
-    );
-});
 
 // ============================================================================
 // Cluster 7 — HomePage final-batch cache serialization
@@ -839,16 +801,8 @@ test('SettingsPage: defers fallback fonts to IdleGate, cancels on destroy, and d
     activePage.onBeforeDestroy();
     assert.equal(harness.getLoaderUnsubCalls(), 1, 'onBeforeDestroy must unsubscribe loaderStyle listener');
 
-    // 4. Scoped _bindDisplayDeferredControls wires WOL input & pickers idempotently
+    // 4. Scoped _bindDisplayDeferredControls wires pickers idempotently
     const handlers = {};
-    const wolInput = {
-        value: 'aabbccddeeff',
-        dataset: {},
-        addEventListener(ev, fn) {
-            handlers[`wol:${ev}`] = (handlers[`wol:${ev}`] || 0) + 1;
-            handlers[`wolFn:${ev}`] = fn;
-        }
-    };
     const themeBtn = {
         dataset: {},
         addEventListener(ev, fn) {
@@ -865,7 +819,6 @@ test('SettingsPage: defers fallback fonts to IdleGate, cancels on destroy, and d
     };
     const chunkScope = {
         querySelector(sel) {
-            if (sel === '#input-wol-mac-address') return wolInput;
             if (sel === '#btn-theme-color-picker') return themeBtn;
             if (sel === '#btn-loader-style-picker') return loaderBtn;
             return null;
@@ -875,15 +828,10 @@ test('SettingsPage: defers fallback fonts to IdleGate, cancels on destroy, and d
     // Call twice on the same mounted chunk and verify listeners bind only once
     activePage._bindDisplayDeferredControls(chunkScope);
     activePage._bindDisplayDeferredControls(chunkScope);
-    assert.equal(handlers['wol:input'], 1, 'WOL input listener must not bind twice');
     assert.equal(handlers['theme:click'], 1, 'Theme color button listener must not bind twice');
     assert.equal(handlers['loader:click'], 1, 'Loader style button listener must not bind twice');
 
-    // Triggering handlers must format the 12-hex MAC and invoke modal triggers
-    handlers['wolFn:change']();
-    assert.equal(wolInput.value, 'AA:BB:CC:DD:EE:FF');
-    assert.equal(harness.saved.get('pref:wolMacAddress'), 'AA:BB:CC:DD:EE:FF');
-    assert.equal(harness.getFlushCalls(), 1);
+    // Triggering handlers must invoke modal triggers
     handlers['themeFn:click']();
     handlers['loaderFn:click']();
     assert.equal(harness.getOpenedThemeModal(), 1);
@@ -900,7 +848,7 @@ test('DisplayTab, DropdownDispatcher & Slider: progressively mount deferred sect
         'DisplayTab.render() must leave below-the-fold placeholder container'
     );
     assert.ok(
-        !renderBody.includes('input-wol-mac-address') && !renderBody.includes('btn-theme-color-picker'),
+        !renderBody.includes('btn-theme-color-picker'),
         'DisplayTab.render() must exclude deferred sections from initial innerHTML parse'
     );
 
@@ -909,8 +857,7 @@ test('DisplayTab, DropdownDispatcher & Slider: progressively mount deferred sect
     for (const methodName of [
         '_renderTimeAndScreensaverSections()',
         '_renderThemeSection()',
-        '_renderExtraAndWolSections()',
-        '_renderDeferredSections()'
+        '_renderExtraSection()'
     ]) {
         assert.ok(displaySource.includes(methodName), `DisplayTab must define ${methodName}`);
     }
@@ -962,11 +909,8 @@ test('DisplayTab, DropdownDispatcher & Slider: progressively mount deferred sect
     // Extracted Details tab must own all details-page settings; LayoutTab must not render them
     const detailsSource = read('src/pages/settings/tabs/DetailsTab.js');
     for (const detailsId of [
-        'details-layout-select',
-        'season-episode-details-layout-select',
         'episode-layout-select',
         'score-visibility-select',
-        'details-title-style-select',
         'details-overview-max-lines-select',
         'toggle-details-always-show-see-more',
         'toggle-hide-ghost-mode',
@@ -977,17 +921,10 @@ test('DisplayTab, DropdownDispatcher & Slider: progressively mount deferred sect
         'rich-metadata-select',
         'toggle-hide-next-up-section',
         'toggle-hide-cast-section',
-        'toggle-hide-similar-section',
-        'toggle-show-watch-providers',
-        'toggle-show-seerr-recommendations',
-        'watch-provider-region-select'
+        'toggle-hide-similar-section'
     ]) {
         assert.ok(detailsSource.includes(detailsId), `DetailsTab must own the ${detailsId} control`);
     }
-    assert.ok(
-        detailsSource.includes("storage.getItem('pref:detailsLayout')"),
-        'DetailsTab must compute layout-dependent title-style visibility'
-    );
     assert.ok(
         detailsSource.includes('static getActionTooltipsMode()'),
         'DetailsTab must own the Action Tooltips mode resolver'
@@ -998,7 +935,6 @@ test('DisplayTab, DropdownDispatcher & Slider: progressively mount deferred sect
             !layoutTabSource.includes('details-title-style-select') &&
             !layoutTabSource.includes('episode-layout-select') &&
             !layoutTabSource.includes('toggle-mdb-awards') &&
-            !layoutTabSource.includes('watch-provider-region-select') &&
             !layoutTabSource.includes('getActionTooltipsMode'),
         'LayoutTab must no longer render details-page settings'
     );

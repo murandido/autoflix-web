@@ -120,18 +120,6 @@ test('Web: Defers PluginManager if explicitly on /profiles with multiple session
     assert.equal(initCall, undefined, 'PluginManager.init should be deferred when sitting on /profiles on web');
 });
 
-test('TV: Defers PluginManager on cold boot when multiple sessions exist and rememberLastUser is false', () => {
-    const calls = evaluateInitBlock({
-        authenticated: true,
-        sessionCount: 2,
-        isWeb: false,
-        rememberLastUser: false,
-        initialHash: ''
-    });
-
-    const initCall = calls.find((c) => c.type === 'init');
-    assert.equal(initCall, undefined, 'PluginManager.init should be deferred on TV when multiple sessions exist');
-});
 
 test('TV: Initializes PluginManager immediately on single session boot', () => {
     const calls = evaluateInitBlock({

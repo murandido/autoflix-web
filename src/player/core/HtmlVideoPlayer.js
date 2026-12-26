@@ -14,7 +14,6 @@ import { isAudioOnlyMediaSource } from './StreamUtils.js';
 import { logger } from '../../utils/Logger.js';
 import { PlayerSettings } from '../../utils/PlayerSettings.js';
 import { getDeviceCapabilities } from '../../api/DeviceProfile.js';
-import { platformInfo } from '../../utils/PlatformInfo.js';
 import { customHeaders } from '../../utils/CustomHeaders.js';
 import { api } from '../../api/ApiClient.js';
 
@@ -78,7 +77,6 @@ const SEEK_PLAY_FALLBACK_MS = 500;
 
 /** Stall recovery jump (s); webOS ignores sub-frame jumps (see WebOSPlayer). */
 const STALL_KICK_S = 0.01;
-const STALL_KICK_WEBOS_S = 0.5;
 
 /** HLS.js fatal network errors retried (1 s, 2 s, 4 s apart) before giving up. */
 const HLS_MAX_NETWORK_RETRIES = 3;
@@ -412,7 +410,7 @@ export class HtmlVideoPlayer {
         // need it, and on WebKitGTK/WPE 2.54.0 a muted video that is hidden when loading
         // starts fails to play (https://bugs.webkit.org/show_bug.cgi?id=327551).
         // ====================================================================
-        const isLive = options.item?.Type === 'TvChannel' || options.mediaSource?.LiveStreamId;
+        const isLive = options.mediaSource?.LiveStreamId;
         const resumeSeconds = isLive ? 0 : (options.playerStartPositionTicks || 0) / 10000000;
         // ====================================================================
         // Audio & Video Suppression for Seamless Resume:
@@ -423,10 +421,6 @@ export class HtmlVideoPlayer {
         // is reached, preventing the random 0:00 frame and audio burst from leaking.
         // ====================================================================
         if (resumeSeconds > 0) {
-            if (platformInfo.isWebOS && !video.muted) {
-                video.muted = true;
-                this._resumeAudioSuppressed = true;
-            }
             this._suppressVideoForResume(video);
         }
 
@@ -469,14 +463,7 @@ export class HtmlVideoPlayer {
         // Safari has native HLS support, but we might want HLS.js for better control
         const hasNativeHls = this._checkNativeHlsSupport();
 
-        // Prefer HLS.js on most platforms for better control
-        // But use native on Tizen where HLS.js might face strict CORS/CSP issues with Blob URLs
-        const isTizen = platformInfo.isTizen;
         
-        if (isTizen && hasNativeHls) {
-            log.info('Preferring native HLS playback (Tizen detected)');
-            return false;
-        }
 
         return true;
     }
@@ -1396,7 +1383,7 @@ export class HtmlVideoPlayer {
                             log.info('HtmlVideoPlayer: Starting playback while the resume seek is pending');
                         }
                         startOnce();
-                    }, platformInfo.isWebOS ? 0 : RESUME_SEEK_PLAY_GRACE_MS);
+                    }, RESUME_SEEK_PLAY_GRACE_MS);
 
                     // Failsafe: if the seek never completes (e.g. server doesn't
                     // support Range requests), show the picture anyway after 10 s
@@ -1655,7 +1642,7 @@ export class HtmlVideoPlayer {
         // missing SeekHead Cues), the browser demuxer may silently fail to seek.
         // If this is a direct stream (non-HLS) and target >= 5s, verify after 2.5s.
         // ---------------------------------------------------------------------
-        const isLive = this._currentPlayOptions?.item?.Type === 'TvChannel' || this._currentPlayOptions?.mediaSource?.LiveStreamId;
+        const isLive = this._currentPlayOptions?.mediaSource?.LiveStreamId;
         if (!this._isHls && !isLive && targetSeconds >= 5) {
             if (this._directSeekVerifyTimeout) {
                 clearTimeout(this._directSeekVerifyTimeout);
@@ -2238,11 +2225,6 @@ export class HtmlVideoPlayer {
         // Firefox only sees the first track
         if (userAgent.includes('firefox')) return false;
         
-        // Tizen logic: Requires 5.5+, but reportedly broken on Tizen 8
-        if (platformInfo.isTizen) {
-            const version = platformInfo.tizenVersion;
-            if (version !== null && (version < 5.5 || version >= 8)) return false;
-        }
         
         return true;
     }
@@ -2883,7 +2865,7 @@ export class HtmlVideoPlayer {
                     // Small jump to trigger buffer re-evaluation. The webOS media
                     // engine ignores a jump inside the decoded frame, so it gets the
                     // 0.5 s WebOSPlayer uses, enough to re-initialise the decoder.
-                    this._videoElement.currentTime += platformInfo.isWebOS ? STALL_KICK_WEBOS_S : STALL_KICK_S;
+                    this._videoElement.currentTime += STALL_KICK_S;
                 } catch (e) {
                     log.error('Stall recovery kick failed:', e);
                 }

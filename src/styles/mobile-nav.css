@@ -438,7 +438,7 @@ html[data-litefin-portrait] .mobile-navbar:not(.hidden),
 .mobile-nav-item.active {
     background: rgba(255, 255, 255, 0.15) !important;
     color: #ffffff !important;
-    border-radius: 9999px !important;
+    border-radius: 4px !important;
     padding: 0 26px !important;
     height: 66px;
     flex-shrink: 0;
@@ -556,7 +556,7 @@ html[data-litefin-portrait] .mobile-navbar:not(.hidden),
     z-index: 1;
     background: #18181d;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 24px 24px 0 0;
+    border-radius: 4px 4px 0 0;
     box-shadow: none;
     padding: 18px 24px;
     padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
@@ -602,7 +602,7 @@ html[data-litefin-portrait] .mobile-navbar:not(.hidden),
     padding: 20px 22px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 18px;
+    border-radius: 4px;
     box-shadow: none;
     color: #ffffff;
     cursor: pointer;
@@ -691,7 +691,7 @@ html[data-litefin-portrait] .mobile-navbar:not(.hidden),
     padding: 0 18px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 18px;
+    border-radius: 4px;
     box-shadow: none;
     color: #ffffff;
     cursor: pointer;
@@ -746,7 +746,7 @@ html[data-litefin-portrait] .mobile-navbar:not(.hidden),
     padding: 20px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 18px;
+    border-radius: 4px;
     box-shadow: none;
     color: #ffffff;
     font-size: 1.4rem;
@@ -795,11 +795,7 @@ body.mobile-topbar-visible .library-page .page-content,
 body.mobile-topbar-visible .favorites-page .page-content,
 body.mobile-topbar-visible .search-page .page-content,
 body.mobile-topbar-visible .details-page .page-content,
-body.mobile-topbar-visible .seerr-details-page .page-content,
-body.mobile-topbar-visible .person-page .page-content,
-body.mobile-topbar-visible .discover-page .page-content,
-body.mobile-topbar-visible .discover-page .discover-content,
-body.mobile-topbar-visible .discover-content {
+body.mobile-topbar-visible .person-page .page-content {
     /* 145px buffer comfortably clears the 120px fixed header and notch inset */
     padding-top: calc(145px + env(safe-area-inset-top, 0px)) !important;
 }

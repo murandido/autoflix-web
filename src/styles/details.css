@@ -126,23 +126,6 @@
     pointer-events: none;
 }
 
-/*
- * Ambient Glow Mode Atmospheric Bleed:
- * In Ambient mode, the body element projects dynamic accent-colored radial gradients.
- * Easing the bottom boundary to a soft translucent veil (rgba(10, 11, 12, 0.82)) allows
- * the accent volumetric light on the body to shine through behind the cast and episode rows.
- */
-[data-theme-mode="ambient"] .backdrop-gradient {
-    background: linear-gradient(
-        to bottom,
-        rgba(10, 11, 12, 0.35) 0%,
-        rgba(10, 11, 12, 0.60) 45%,
-        rgba(10, 11, 12, 0.88) 75%,
-        rgba(10, 11, 12, 0.96) 88%,
-        rgba(10, 11, 12, 0.82) 100%
-    );
-}
-
 /* Details Content Scroller */
 .details-content,
 .details-page .page-content,
@@ -201,151 +184,6 @@
     -webkit-box-sizing: border-box;
 }
 
-/* Poster Right Aligned Layout Mode */
-.details-page.layout-poster-right .details-main-split {
-    flex-direction: row-reverse;
-}
-
-.details-page.layout-poster-right .hero-poster {
-    margin-right: 0;
-    margin-left: 40px;
-}
-
-/* Cinematic Backdrop Minimal Layout Mode */
-.details-page.layout-backdrop-minimal .hero-poster {
-    display: none !important;
-}
-
-.details-page.layout-backdrop-minimal .details-main-split {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding-top: 16vh;
-    margin-bottom: 20px;
-}
-
-.details-page.layout-backdrop-minimal .details-info-col {
-    width: 100%;
-    align-items: center;
-    padding-bottom: 0;
-}
-
-.details-page.layout-backdrop-minimal .hero-info {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-}
-
-.details-page.layout-backdrop-minimal .details-title-logo {
-    justify-content: center;
-    max-width: 600px;
-    height: 220px;
-    margin-bottom: 24px;
-}
-
-.details-page.layout-backdrop-minimal .details-title {
-    text-align: center;
-    max-width: 90%;
-    font-size: 4rem;
-}
-
-.details-page.layout-backdrop-minimal .details-original-title {
-    text-align: center;
-}
-
-.details-page.layout-backdrop-minimal .details-meta-row {
-    justify-content: center;
-    width: 100%;
-}
-
-.details-page.layout-backdrop-minimal .details-actions {
-    justify-content: center;
-    width: 100%;
-    margin-top: 12px;
-}
-
-.details-page.layout-backdrop-minimal .details-overview {
-    width: 100%;
-    text-align: left;
-    margin-top: 24px;
-}
-
-.details-page.layout-backdrop-minimal .details-backdrop {
-    /* Mask removed to prevent offscreen compositor allocations during vertical scroll */
-    -webkit-mask-image: none;
-    mask-image: none;
-}
-
-/* Cinematic Backdrop Left Aligned Layout Mode */
-.details-page.layout-backdrop-left .hero-poster {
-    display: none !important;
-}
-
-.details-page.layout-backdrop-left .details-main-split {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding-top: 16vh;
-    margin-bottom: 20px;
-}
-
-.details-page.layout-backdrop-left .details-info-col {
-    width: 100%;
-    align-items: flex-start;
-    padding-bottom: 0;
-}
-
-.details-page.layout-backdrop-left .hero-info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: 100%;
-}
-
-.details-page.layout-backdrop-left .details-title-logo {
-    justify-content: flex-start;
-    max-width: 600px;
-    height: 220px;
-    margin-bottom: 24px;
-}
-
-.details-page.layout-backdrop-left .details-title {
-    text-align: left;
-    max-width: 90%;
-    font-size: 4rem;
-}
-
-.details-page.layout-backdrop-left .details-original-title {
-    text-align: left;
-}
-
-.details-page.layout-backdrop-left .details-meta-row {
-    justify-content: flex-start;
-    width: 100%;
-}
-
-.details-page.layout-backdrop-left .details-actions {
-    justify-content: flex-start;
-    width: 100%;
-    margin-top: 12px;
-    margin-bottom: 24px;
-}
-
-.details-page.layout-backdrop-left .details-overview {
-    width: 100%;
-    text-align: left;
-    margin-top: 24px;
-}
-
-.details-page.layout-backdrop-left .details-backdrop {
-    /* Mask removed to prevent offscreen compositor allocations during vertical scroll */
-    -webkit-mask-image: none;
-    mask-image: none;
-}
-
 .hero-poster {
     width: 420px;
     flex-shrink: 0;
@@ -393,8 +231,8 @@
 html[data-layout-media-rows="modern"] .hero-poster,
 html[data-layout-media-rows="expanded"] .hero-poster,
 html[data-layout-media-rows="modern-posters"] .hero-poster {
-    border-radius: 28px;
-    -webkit-border-radius: 28px;
+    border-radius: 4px;
+    -webkit-border-radius: 4px;
 }
 
 html[data-layout-media-rows="modern"] .hero-poster img,
@@ -403,8 +241,8 @@ html[data-layout-media-rows="expanded"] .hero-poster img,
 html[data-layout-media-rows="expanded"] .hero-poster .media-fallback,
 html[data-layout-media-rows="modern-posters"] .hero-poster img,
 html[data-layout-media-rows="modern-posters"] .hero-poster .media-fallback {
-    border-radius: 28px;
-    -webkit-border-radius: 28px;
+    border-radius: 4px;
+    -webkit-border-radius: 4px;
 }
 
 /*
@@ -473,15 +311,6 @@ html[data-layout-media-rows="modern-posters"] .hero-poster .media-fallback {
     -webkit-box-orient: vertical;
 }
 
-.hero-poster .media-fallback.game-fallback .media-fallback-game-icon {
-    margin-bottom: 16px;
-}
-
-.hero-poster .media-fallback.game-fallback .media-fallback-game-icon svg {
-    width: 84px;
-    height: 84px;
-}
-
 .details-info-col {
     -webkit-box-flex: 1;
     -webkit-flex: 1;
@@ -519,86 +348,6 @@ html[data-layout-media-rows="modern-posters"] .hero-poster .media-fallback {
     /* Anchor for logo */
 }
 
-.details-logo {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 280px;
-    /* Adjust based on available space */
-    max-width: 40%;
-    height: 100px;
-    /* Constrain height */
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    pointer-events: none;
-    /* Let clicks pass through */
-}
-
-.details-logo img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    opacity: 0;
-    transition: opacity 1s ease-in-out;
-}
-
-.details-logo img.loaded {
-    opacity: 1;
-}
-
-/* 
- * ============================================================================
- * Sleek Logo As Title Display
- * ============================================================================
- * When 'logo-only' title style is enabled, we completely bypass the standard 
- * absolute positioning on the top-right and instead pull the logo into the 
- * primary in-flow layout container (like standard text headers).
- * This class is dedicated exclusively for the title-replacement logo.
- */
-.details-title-logo {
-    /* Set block/inline layout behavior to align exactly where the title is */
-    display: flex;
-    /* Left-align to match the text hierarchy */
-    justify-content: flex-start;
-    align-items: flex-end;
-    /* Balanced scale: cinematic presence without overwhelming other metadata */
-    width: 100%;
-    max-width: 360px;
-    /* Default height before JS overrides it dynamically based on aspect ratio */
-    height: 100px;
-    /* Generous breathing room above actions and meta rows (optimized from 10px) */
-    margin-top: 0px;
-    margin-bottom: 24px;
-    pointer-events: none;
-}
-
-/* 
- * Premium Spring Dynamics
- * Apply fluid spring mechanics to the logo entry by using high-tension 
- * cubic-bezier curves that scale and lift the image on successful load.
- */
-.details-title-logo img {
-    /* Scale the image elements to perfectly fit within parent constraints */
-    max-width: 100%;
-    max-height: 100%;
-    /* Keep native logo aspect ratio while scaling to prevent distortion */
-    object-fit: contain;
-    /* Initial physical state: shrunk and drifted downwards */
-    opacity: 0;
-    transform: scale(0.92) translateY(12px);
-    /* High-tension spring curve simulating lightweight mass */
-    transition: 
-        opacity 0.85s cubic-bezier(0.25, 1, 0.5, 1), 
-        transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* Smoothly snap the logo image back to resting state upon load trigger */
-.details-title-logo img.loaded {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-}
-
 
 
 .details-title {
@@ -609,55 +358,6 @@ html[data-layout-media-rows="modern-posters"] .hero-poster .media-fallback {
     color: var(--jf-text-primary);
     max-width: 60%;
     /* Prevent title from overlapping logo */
-}
-
-.details-original-title {
-    font-size: 1.75rem;
-    color: var(--jf-text-secondary);
-    margin: -8px 0 16px 0;
-    /* Tight under title */
-    font-weight: 500;
-}
-
-.details-tagline {
-    font-size: 1.4rem;
-    font-style: italic;
-    color: var(--jf-text-secondary);
-    margin: 0 0 12px 0;
-    font-weight: 300;
-    opacity: 0.9;
-}
-
-.details-episode-info {
-    color: var(--jf-accent);
-    font-size: 1.8rem;
-    margin-bottom: 16px;
-}
-
-/* Custom class when secondary title uses secondary text color preference */
-.details-episode-info.secondary-color {
-    color: var(--jf-text-secondary);
-}
-
-.clickable-subtitle {
-    cursor: pointer;
-    display: inline-block;
-    transition: opacity 0.2s ease;
-}
-
-.clickable-subtitle:hover {
-    opacity: 0.8;
-}
-
-/* Clickable logo styling for Seasons/Episodes */
-.clickable-logo {
-    cursor: pointer;
-    pointer-events: auto !important;
-    transition: opacity 0.2s ease;
-}
-
-.clickable-logo:hover {
-    opacity: 0.8 !important;
 }
 
 /* Metadata Row */
@@ -673,11 +373,6 @@ html[data-layout-media-rows="modern-posters"] .hero-poster .media-fallback {
 
 .meta-item {
     margin-right: 20px;
-}
-
-.meta-item-dates {
-    font-size: 1.4rem;
-    color: var(--jf-text-secondary);
 }
 
 .meta-item:last-child {
@@ -712,7 +407,7 @@ html[data-layout-media-rows="modern-posters"] .hero-poster .media-fallback {
 }
 
 .meta-tomato svg,
-.meta-tomato .seerr-rating-icon {
+.meta-tomato .rating-icon {
     width: 1.1em;
     height: 1.1em;
     display: inline-block;
@@ -720,135 +415,8 @@ html[data-layout-media-rows="modern-posters"] .hero-poster .media-fallback {
     flex-shrink: 0;
 }
 
-/* Ends At */
-.meta-ends-at {
-    color: var(--jf-text-secondary);
-    /* Improved readability */
-    font-size: 1.4rem;
-}
-
-/* ========================================================================= */
-/* Technical Media Specifications Row                                        */
-/* ========================================================================= */
-.details-tech-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    /* Margin-bottom adjusted to 8px to account for tech-pill vertical margins */
-    margin-bottom: 8px;
-}
-
-.tech-pill {
-    display: inline-flex;
-    align-items: center;
-    /* Physical margin provides bulletproof spacing across all layout tiers (including ultra-legacy) */
-    margin-right: 10px;
-    margin-bottom: 8px;
-    padding: 4px 12px;
-    border-radius: var(--jf-border-radius, 8px);
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: var(--jf-text-primary, #ffffff);
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    line-height: 1.4;
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.tech-pill:last-child {
-    margin-right: 0;
-}
-
-.tech-pill-res {
-    color: #ffffff;
-    font-weight: 700;
-}
-
-.tech-pill-dovi {
-    background: linear-gradient(135deg, rgba(88, 86, 214, 0.35) 0%, rgba(175, 82, 222, 0.35) 100%);
-    border-color: rgba(175, 82, 222, 0.55);
-    color: #f2e6ff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-}
-
-.tech-pill-hdr {
-    background: linear-gradient(135deg, rgba(255, 149, 0, 0.28) 0%, rgba(255, 204, 0, 0.28) 100%);
-    border-color: rgba(255, 179, 64, 0.55);
-    color: #fff4db;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-}
-
-.tech-pill-atmos {
-    background: linear-gradient(135deg, rgba(0, 122, 255, 0.28) 0%, rgba(90, 200, 250, 0.28) 100%);
-    border-color: rgba(90, 200, 250, 0.5);
-    color: #e5f6ff;
-}
-
-.tech-pill-audio {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.15);
-}
-
-.tech-pill-subtitles {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.15);
-}
-
-.tech-pill-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 16px;
-    /* Physical margin provides spacing between icon and badge label text across all tiers */
-    margin-right: 6px;
-    flex-shrink: 0;
-}
-
-.tech-pill-icon svg {
-    width: 100%;
-    height: 100%;
-    fill: currentColor;
-}
-
-.tech-pill-codec {
-    text-transform: uppercase;
-    font-weight: 600;
-}
-
-.details-actions {
-    display: flex;
-    /* --------------------------------------------------------------------- */
-    /* Responsive Fluid Actions Wrap                                         */
-    /* --------------------------------------------------------------------- */
-    /* Allow the row of circular action buttons to wrap onto multiple lines  */
-    /* dynamically if the user is running on a lower resolution viewport,   */
-    /* has the sidebar expanded, or localized button text is extremely long. */
-    flex-wrap: wrap;
-    align-items: center;
-    /* Reduce margin-bottom slightly to compensate for button margins below  */
-    margin-bottom: 44px;
-}
-
-.details-page.tooltips-disabled .details-actions {
-    margin-bottom: 20px;
-}
-
-.details-actions>* {
-    margin-right: 16px;
-}
-
-.details-actions>*:last-child {
-    margin-right: 0;
-}
-
 /* Focused Action Button Tooltip Bar */
 .details-info-col {
-    position: relative;
-}
-
-.details-actions {
     position: relative;
 }
 
@@ -936,100 +504,9 @@ html[data-layout-media-rows="modern-posters"] .hero-poster .media-fallback {
     -webkit-border-radius: var(--jf-border-radius-md, 8px) !important;
 }
 
-/* Action Buttons */
-/* Standardize buttons with border */
-.details-actions .btn {
-    height: 72px;
-    border-radius: var(--jf-border-radius-lg);
-    -webkit-border-radius: var(--jf-border-radius-lg);
-    overflow: hidden;
-    background-clip: padding-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 32px;
-    font-size: 1.5rem;
-    font-weight: 600;
-    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
-    border: 3px solid transparent;
-    background-clip: padding-box;
-}
-
-
-/* Primary Play/Resume Buttons - Unfocused style matches the rest of the buttons */
-.play-btn,
-.resume-btn {
-    background: var(--jf-action-btn-bg);
-    color: var(--jf-text-primary, #fff);
-    border: 2px solid var(--jf-action-btn-border) !important;
-}
-
-.play-btn:focus,
-.play-btn.focused,
-.resume-btn:focus,
-.resume-btn.focused {
-    -webkit-transform: scale(1.05);
-    transform: scale(1.05);
-    background: var(--jf-btn-primary-bg) !important;
-    color: var(--jf-btn-primary-color) !important;
-    border-color: var(--jf-btn-primary-border) !important;
-    outline: none !important;
-}
-
-
-/* Fallback for Play/Resume spacing on browsers without flex-gap (Tizen < 6.5) */
-.play-btn svg,
-.resume-btn svg {
-    margin-right: 12px;
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-}
-
-/* Circular Play Button when tooltips mode is active */
-.details-page:not(.tooltips-disabled) .play-btn {
-    width: 72px !important;
-    height: 72px !important;
-    min-width: 72px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    -webkit-border-radius: 50% !important;
-    justify-content: center;
-}
-
-.details-page:not(.tooltips-disabled) .play-btn span {
-    display: none !important;
-}
-
-.details-page:not(.tooltips-disabled) .play-btn svg {
-    margin-right: 0 !important;
-    width: 28px !important;
-    height: 28px !important;
-}
-
-/* Compact Resume Button when tooltips mode is active */
-.details-page:not(.tooltips-disabled) .resume-btn {
-    padding: 0 22px !important;
-    border-radius: 36px !important;
-    -webkit-border-radius: 36px !important;
-}
-
-/* Reset Button */
-.reset-btn {
-    /* Identical to other icon buttons but positioned explicitly if needed */
-    margin-right: 16px !important;
-}
-
-.reset-btn svg {
-    /* Smaller icon visually */
-    width: 28px;
-    height: 28px;
-}
-
 /* Icon Buttons (Heart/Check) */
 /* Higher specificity to override .details-actions .btn */
 .btn-icon,
-.details-actions .btn-icon,
 .person-actions-row .btn-icon {
     width: 72px !important;
     height: 72px !important;
@@ -1052,72 +529,13 @@ html[data-layout-media-rows="modern-posters"] .hero-poster .media-fallback {
    border: 2px solid var(--jf-action-btn-active-border) !important;
 }
 
-.play-btn:hover, .resume-btn:hover {
-    border: 2px solid var(--jf-accent) !important;
-}
-
-.btn-icon svg,
-.details-actions .btn-icon svg {
+.btn-icon svg {
     width: 28px;
     height: 28px;
     min-width: 28px;
     min-height: 28px;
     flex-shrink: 0;
     stroke-width: 2.5;
-    margin: 0;
-}
-
-/*
- * ── Ultra-Legacy Overrides (Chrome <47 / Tizen 2.x) ────────────────────────
- * Chrome 32 can't reliably center content in flex containers.
- * Use ghost element (::before) + inline-block technique instead.
- */
-html[data-layout-tier="ultra-legacy"] .details-actions .btn {
-    display: block;
-    text-align: center;
-    padding: 0 32px;
-    font-size: 0; /* Collapse whitespace between inline-blocks */
-    line-height: normal;
-    white-space: nowrap;
-}
-
-html[data-layout-tier="ultra-legacy"] .details-actions .btn::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-    width: 0;
-}
-
-html[data-layout-tier="ultra-legacy"] .details-actions .btn > * {
-    display: inline-block;
-    vertical-align: middle;
-    font-size: 1.5rem;
-}
-
-html[data-layout-tier="ultra-legacy"] .btn-icon,
-html[data-layout-tier="ultra-legacy"] .details-actions .btn-icon,
-html[data-layout-tier="ultra-legacy"] .person-actions-row .btn-icon {
-    display: block;
-    text-align: center;
-    font-size: 0;
-    line-height: normal;
-    white-space: nowrap;
-}
-
-html[data-layout-tier="ultra-legacy"] .btn-icon::before,
-html[data-layout-tier="ultra-legacy"] .details-actions .btn-icon::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-    width: 0;
-}
-
-html[data-layout-tier="ultra-legacy"] .btn-icon svg,
-html[data-layout-tier="ultra-legacy"] .details-actions .btn-icon svg {
-    display: inline-block;
-    vertical-align: middle;
     margin: 0;
 }
 
@@ -1162,20 +580,11 @@ html[data-layout-tier="ultra-legacy"] .details-actions .btn-icon svg {
  * or when the action button itself is marked active.
  * ============================================================================
  */
-.details-actions .btn .icon-filled,
-.details-actions .btn-icon .icon-filled,
 .person-actions-row .btn-icon .icon-filled,
 .more-btn .icon-filled {
     display: none;
 }
 
-.details-actions .btn:focus .icon-filled,
-.details-actions .btn.focused .icon-filled,
-.details-actions .btn:hover .icon-filled,
-.details-actions .btn-icon:focus .icon-filled,
-.details-actions .btn-icon.focused .icon-filled,
-.details-actions .btn-icon:hover .icon-filled,
-.details-actions .btn-icon.active .icon-filled,
 .person-actions-row .btn-icon:focus .icon-filled,
 .person-actions-row .btn-icon.focused .icon-filled,
 .person-actions-row .btn-icon:hover .icon-filled,
@@ -1187,13 +596,6 @@ html[data-layout-tier="ultra-legacy"] .details-actions .btn-icon svg {
     display: inline-block;
 }
 
-.details-actions .btn:focus .icon-outline,
-.details-actions .btn.focused .icon-outline,
-.details-actions .btn:hover .icon-outline,
-.details-actions .btn-icon:focus .icon-outline,
-.details-actions .btn-icon.focused .icon-outline,
-.details-actions .btn-icon:hover .icon-outline,
-.details-actions .btn-icon.active .icon-outline,
 .person-actions-row .btn-icon:focus .icon-outline,
 .person-actions-row .btn-icon.focused .icon-outline,
 .person-actions-row .btn-icon:hover .icon-outline,
@@ -1340,107 +742,6 @@ html[data-layout-tier="ultra-legacy"] .details-actions .btn-icon svg {
     line-clamp: unset;
     -webkit-box-orient: unset;
     overflow: visible;
-}
-
-/* Rich Metadata */
-.details-rich-meta {
-    margin: 10px 60px 50px 60px;
-    padding: 0px 20px;
-    border: 2px solid transparent;
-    border-radius: var(--jf-border-radius);
-    -webkit-border-radius: var(--jf-border-radius);
-    /* Allow visible overflow to avoid expensive rounded-rect clipping masks in Skia */
-    overflow: visible;
-    background-color: transparent;
-    /* Limit transition to border-color to prevent multi-frame background repaints */
-    transition: border-color 0.12s ease;
-    contain: layout style;
-}
-
-.details-rich-meta:focus,
-.details-rich-meta.active-table,
-.details-rich-meta.focused {
-    /* Border focus color with accent fallback */
-    border-color: var(--jf-btn-primary-bg, var(--jf-accent, #00a4dc)) !important;
-    /* Focus highlight background tint applied cleanly without continuous transition */
-    background-color: rgba(var(--jf-accent-dark-rgb,15,15,20),0.65);
-    outline: none;
-}
-
-.rich-meta-row {
-    display: flex;
-    align-items: baseline;
-    padding: 6px 0;
-    /* Row separators */
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    contain: layout style;
-}
-
-.rich-meta-row:last-child {
-    border-bottom: none;
-}
-
-.meta-label {
-    width: 120px;
-    flex-shrink: 0;
-    /* Metadata label text color with secondary text fallback */
-    color: var(--jf-text-secondary, rgba(255, 255, 255, 0.7));
-    font-size: 1.2rem;
-    font-weight: 500;
-}
-
-.meta-value-list {
-    flex: 1;
-    display: flex;
-    flex-wrap: wrap;
-}
-
-.meta-chip {
-    margin-right: 4px;
-    margin-top: 4px;
-    margin-bottom: 4px;
-    padding: 6px 10px;
-    border-radius: var(--jf-border-radius-lg, 8px);
-    -webkit-border-radius: var(--jf-border-radius-lg, 8px);
-    background: rgba(255, 255, 255, 0.05);
-    border: 2px solid rgba(255, 255, 255, 0.1) !important;
-    /* Chip primary text color with clean white fallback */
-    color: var(--jf-text-primary, #ffffff);
-    font-size: 1.1rem;
-    font-weight: 500;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    /* Idle chips have zero active transition overhead to conserve CPU cycles */
-}
-
-/*
- * ── RICH DATA METADATA CHIPS FOCUS/HOVER HIGHLIGHT ───────────────────────────
- * Enhances focused or hovered metadata chips (genres, studios, tags, directors)
- * on the details page. Dynamically maps to custom button accent colors.
- */
-.meta-chip:hover,
-.meta-chip:focus,
-.meta-chip.focused {
-    /* Focused chip background and contrast typography fallbacks */
-    background-color: var(--jf-btn-primary-focus-bg, var(--jf-accent, #00a4dc)) !important;
-    color: var(--jf-btn-primary-focus-color, #ffffff) !important;
-    border-color: var(--jf-btn-primary-focus-border, #ffffff) !important;
-    transform: scale(1.1);
-    opacity: 1;
-    outline: none !important;
-    text-decoration: none !important;
-    z-index: 5;
-    /* Promote only the focused chip to avoid unnecessary composite layers */
-    will-change: transform;
-    /* Smooth interactive scaling applied strictly to active chip */
-    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, border-color 0.18s ease;
-}
-
-/* Comma removed for chip-style design */
-.meta-chip:not(:last-child)::after {
-    content: none;
 }
 
 /* See More Button Container */
@@ -1717,48 +1018,6 @@ html[data-layout-tier="ultra-legacy"] .details-actions .btn-icon svg {
     display: none;
 }
 
-.btn-icon-text {
-    height: 56px;
-    border-radius: var(--jf-border-radius-lg);
-    -webkit-border-radius: var(--jf-border-radius-lg);
-    overflow: hidden;
-    overflow: hidden;
-    background-clip: padding-box;
-    background: var(--jf-action-btn-bg);
-    border: 2px solid var(--jf-action-btn-border);
-    display: flex;
-    align-items: center;
-    padding: 0 24px;
-    color: var(--jf-action-btn-color);
-    font-size: 1.2rem;
-    font-weight: 600;
-    transition: all 0.2s ease;
-}
-
-.btn-icon-text .icon {
-    display: flex;
-    align-items: center;
-    margin-right: 12px;
-}
-
-.btn-icon-text .icon svg {
-    width: 24px;
-    height: 24px;
-}
-
-.btn-icon-text:focus,
-.btn-icon-text.focused {
-    background: var(--jf-accent);
-    color: var(--jf-primary-btn-color, #ffffff);
-    border-color: var(--jf-button-border-focus);
-    transform: scale(1.05);
-    outline: none !important;
-}
-
-.btn-icon-text.active .icon svg {
-    fill: currentColor;
-}
-
 /* ============================================================================
  * Seerr Person Page Tab Switcher & Grid Sizing
  * ============================================================================ */
@@ -1824,35 +1083,6 @@ html[data-layout-tier="ultra-legacy"] .details-actions .btn-icon svg {
 }
 
 /* ============================================================================
- * Seerr Person Page Grids (7 items per row)
- * ============================================================================
- * Precision 7-column layout.
- * Width is calculated as 100% / 7 with 8px horizontal gutters (16px total).
- * Fixed 350px image height preserves standard 2:3 theatrical poster ratio on 1080p.
- * ============================================================================ */
-.person-grid.seerr-person-grid .media-card {
-    /* Set 7 items per row (100% / 7 = 14.2857%) minus lateral margin gutters */
-    width: calc(14.2857% - 16px) !important;
-    /* balanced 8px horizontal separation */
-    margin-right: 8px !important;
-    margin-left: 8px !important;
-    /* Generous vertical breathing room between grid rows */
-    margin-bottom: 24px !important;
-    flex: none !important;
-    max-width: unset !important;
-    min-width: 0 !important;
-}
-
-.person-grid.seerr-person-grid .card-image {
-    /* Full width card container fill with 2:3 portrait ratio */
-    position: relative;
-    width: 100%;
-    height: 0;
-    padding-bottom: 150%;
-    overflow: hidden;
-}
-
-/* ============================================================================
  * Person Page Appearances Grid (7 items per row)
  * ============================================================================
  * Precision 7-column layout.
@@ -1911,8 +1141,8 @@ html[data-layout-media-rows="modern-posters"] .person-grid .card-image,
 html[data-layout-media-rows="modern"] .person-page #person-episodes .card-image,
 html[data-layout-media-rows="expanded"] .person-page #person-episodes .card-image,
 html[data-layout-media-rows="modern-posters"] .person-page #person-episodes .card-image {
-    border-radius: 24px !important;
-    -webkit-border-radius: 24px !important;
+    border-radius: 4px !important;
+    -webkit-border-radius: 4px !important;
     border: none !important;
     background: var(--jf-surface, rgba(255, 255, 255, 0.05)) !important;
     overflow: hidden !important;
@@ -1925,8 +1155,8 @@ html[data-layout-media-rows="modern-posters"] .person-grid .card-image img,
 html[data-layout-media-rows="modern"] .person-page #person-episodes .card-image img,
 html[data-layout-media-rows="expanded"] .person-page #person-episodes .card-image img,
 html[data-layout-media-rows="modern-posters"] .person-page #person-episodes .card-image img {
-    border-radius: 24px !important;
-    -webkit-border-radius: 24px !important;
+    border-radius: 4px !important;
+    -webkit-border-radius: 4px !important;
     width: 100% !important;
     height: 100% !important;
 }
@@ -1966,534 +1196,12 @@ html[data-layout-media-rows="modern-posters"] .person-page #person-episodes .med
     left: 0;
     right: 0;
     bottom: 0;
-    border-radius: 24px;
-    -webkit-border-radius: 24px;
+    border-radius: 4px;
+    -webkit-border-radius: 4px;
     border: 4px solid var(--jf-focus-border-color, var(--jf-accent));
     box-sizing: border-box;
     z-index: 10;
     pointer-events: none;
-}
-
-
-/*
- * ── Chrome 26 Quirks Overrides: Details Page Split Layout ────────────────────
- * Forces a horizontal columns layout for the main info panel and action rows
- * using the 2009 webkit-box model and classic inline-block fallbacks on Chrome 26.
- */
-html[data-layout-quirks="c26"] .details-main-split {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal !important;
-    -webkit-box-align: start !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-}
-
-html[data-layout-quirks="c26"] .details-info-col {
-    display: -webkit-box !important;
-    -webkit-box-orient: vertical !important;
-    -webkit-box-flex: 1 !important;
-    width: 0 !important; /* Forces the box model to compute and stretch columns correctly */
-}
-
-/* Fix metadata items wrapping */
-html[data-layout-quirks="c26"] .details-meta-row {
-    display: block !important;
-}
-
-html[data-layout-quirks="c26"] .meta-item {
-    display: inline-block !important;
-    vertical-align: middle !important;
-}
-
-/* Fix action buttons horizontal alignment and exclude hidden buttons from display overrides */
-html[data-layout-quirks="c26"] .details-actions {
-    display: block !important;
-}
-
-html[data-layout-quirks="c26"] .details-actions > :not(.hidden) {
-    display: inline-block !important;
-    vertical-align: middle !important;
-}
-
-/* Disable transitions on details buttons to prevent layout and render lag on TV engines */
-html[data-layout-quirks="c26"] .details-actions .btn,
-html[data-layout-quirks="c26"] .details-actions .btn-icon {
-    -webkit-transition: none !important;
-    transition: none !important;
-}
-
-/* Force outline icons and hide filled icons across all states to prevent focus rendering glitches on Chrome 26 */
-html[data-layout-quirks="c26"] .details-actions .btn .icon-outline,
-html[data-layout-quirks="c26"] .details-actions .btn-icon .icon-outline,
-html[data-layout-quirks="c26"] .details-actions .btn:focus .icon-outline,
-html[data-layout-quirks="c26"] .details-actions .btn.focused .icon-outline,
-html[data-layout-quirks="c26"] .details-actions .btn-icon:focus .icon-outline,
-html[data-layout-quirks="c26"] .details-actions .btn-icon.focused .icon-outline,
-html[data-layout-quirks="c26"] .person-actions-row .btn-icon .icon-outline,
-html[data-layout-quirks="c26"] .person-actions-row .btn-icon:focus .icon-outline,
-html[data-layout-quirks="c26"] .person-actions-row .btn-icon.focused .icon-outline,
-html[data-layout-quirks="c26"] .more-btn .icon-outline,
-html[data-layout-quirks="c26"] .more-btn:focus .icon-outline,
-html[data-layout-quirks="c26"] .more-btn.focused .icon-outline {
-    display: inline-block !important;
-}
-
-html[data-layout-quirks="c26"] .details-actions .btn .icon-filled,
-html[data-layout-quirks="c26"] .details-actions .btn-icon .icon-filled,
-html[data-layout-quirks="c26"] .details-actions .btn:focus .icon-filled,
-html[data-layout-quirks="c26"] .details-actions .btn.focused .icon-filled,
-html[data-layout-quirks="c26"] .details-actions .btn-icon:focus .icon-filled,
-html[data-layout-quirks="c26"] .details-actions .btn-icon.focused .icon-filled,
-html[data-layout-quirks="c26"] .person-actions-row .btn-icon .icon-filled,
-html[data-layout-quirks="c26"] .person-actions-row .btn-icon:focus .icon-filled,
-html[data-layout-quirks="c26"] .person-actions-row .btn-icon.focused .icon-filled,
-html[data-layout-quirks="c26"] .more-btn .icon-filled,
-html[data-layout-quirks="c26"] .more-btn:focus .icon-filled,
-html[data-layout-quirks="c26"] .more-btn.focused .icon-filled {
-    display: none !important;
-}
-
-/* Fix rich metadata rows horizontal and vertical alignment */
-html[data-layout-quirks="c26"] .rich-meta-row {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal !important;
-    -webkit-box-align: center !important; /* Center vertically to align label text and chips */
-    width: 100% !important;
-    padding: 10px 0 !important;
-}
-
-html[data-layout-quirks="c26"] .meta-label {
-    display: block !important;
-    width: 120px !important;
-    line-height: normal !important;
-    margin: 0 !important;
-    -webkit-box-sizing: border-box !important;
-    box-sizing: border-box !important;
-}
-
-html[data-layout-quirks="c26"] .meta-value-list {
-    display: block !important;
-    -webkit-box-flex: 1 !important;
-    width: 0 !important;
-}
-
-html[data-layout-quirks="c26"] .meta-chip {
-    display: inline-block !important;
-    vertical-align: middle !important;
-    margin: 4px 8px 4px 0 !important; /* Proper spacing, no vertical overlap */
-}
-
-/* ============================================================================
- * ── Chrome 26 Quirks Overrides: Details Page Next Up & Episode List Rows ─────
- * Reconstructs the horizontal card layout using the 2009 -webkit-box model
- * so the thumbnail and metadata info panel sit side-by-side on older WebKit engines
- * (e.g. webOS 1.x/2.x and Tizen 2.4) where modern CSS Flexbox is unsupported.
- * ============================================================================ */
-
-/* Ensure the episode list container behaves as a full-width block container */
-html[data-layout-quirks="c26"] .episode-list-container {
-    display: block !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-}
-
-/* Force each episode row to lay out as a horizontal webkit-box */
-html[data-layout-quirks="c26"] .episode-row {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal !important;
-    -webkit-box-align: center !important;
-    width: 100% !important;
-    height: 250px !important;
-    margin-bottom: 24px !important;
-    box-sizing: border-box !important;
-}
-
-/* 
- * Episode card button: spans the full width of the row via -webkit-box-flex: 1,
- * and internally acts as a horizontal -webkit-box container for the thumb and info.
- */
-html[data-layout-quirks="c26"] .episode-row-card {
-    -webkit-box-flex: 1 !important;
-    width: 0 !important; /* Forces -webkit-box to calculate horizontal distribution properly */
-    height: 100% !important;
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal !important;
-    -webkit-box-align: stretch !important;
-    background: var(--jf-card-bg-darker, rgba(20, 20, 25, 0.75)) !important;
-    border-radius: var(--jf-border-radius, 12px) !important;
-    overflow: hidden !important;
-    position: relative !important;
-    box-sizing: border-box !important;
-    border: none !important;
-    text-align: left !important;
-    -webkit-transition: none !important;
-    transition: none !important;
-}
-
-/* Native outline focus feedback for older TV rendering engines */
-html[data-layout-quirks="c26"] .episode-row-card:focus,
-html[data-layout-quirks="c26"] .episode-row-card.focused {
-    background: var(--jf-card-bg-darker, rgba(30, 30, 42, 0.95)) !important;
-    outline: 3px solid var(--jf-accent, #00a4dc) !important;
-    outline-offset: -3px !important;
-    -webkit-transform: none !important;
-    transform: none !important;
-}
-
-/* Suppress heavy animated pseudo-element focus border to prevent rendering lag */
-html[data-layout-quirks="c26"] .episode-row-card:focus::after,
-html[data-layout-quirks="c26"] .episode-row-card.focused::after {
-    display: none !important;
-}
-
-/* Fixed-width thumbnail wrapper anchored to the left of the card */
-html[data-layout-quirks="c26"] .episode-row-thumb {
-    -webkit-box-flex: 0 !important;
-    width: 390px !important;
-    min-width: 390px !important;
-    max-width: 390px !important;
-    height: 100% !important;
-    position: relative !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-    border-top-left-radius: var(--jf-border-radius, 12px) !important;
-    border-bottom-left-radius: var(--jf-border-radius, 12px) !important;
-}
-
-/* Ensure thumbnail image fills the container completely */
-html[data-layout-quirks="c26"] .episode-row-thumb img {
-    display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-    -webkit-transform: none !important;
-    transform: none !important;
-}
-
-/* 
- * Episode info column: takes remaining space horizontally and aligns
- * title, metadata, and overview vertically inside the card.
- */
-html[data-layout-quirks="c26"] .episode-row-info {
-    -webkit-box-flex: 1 !important;
-    width: 0 !important;
-    height: 100% !important;
-    display: -webkit-box !important;
-    -webkit-box-orient: vertical !important;
-    -webkit-box-pack: center !important;
-    -webkit-box-align: start !important;
-    padding: 18px 24px !important;
-    box-sizing: border-box !important;
-    overflow: hidden !important;
-}
-
-/* Episode title line with clean ellipsis truncation */
-html[data-layout-quirks="c26"] .episode-row-title {
-    display: block !important;
-    width: 100% !important;
-    font-size: 1.4rem !important;
-    font-weight: 600 !important;
-    color: var(--jf-text-primary, #ffffff) !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    margin-bottom: 6px !important;
-    line-height: 1.3 !important;
-}
-
-/* Episode metadata row displaying rating, duration, and end time */
-html[data-layout-quirks="c26"] .episode-row-meta {
-    display: block !important;
-    width: 100% !important;
-    font-size: 1.2rem !important;
-    color: var(--jf-text-secondary, rgba(255, 255, 255, 0.7)) !important;
-    margin-bottom: 10px !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-}
-
-/* Inline alignment for metadata chips */
-html[data-layout-quirks="c26"] .episode-row-meta > * {
-    display: inline-block !important;
-    vertical-align: middle !important;
-    margin-right: 16px !important;
-}
-
-/* Rating score label and star icon */
-html[data-layout-quirks="c26"] .episode-row-rating {
-    display: inline-block !important;
-    vertical-align: middle !important;
-    color: #f5c518 !important;
-    font-weight: 600 !important;
-}
-
-html[data-layout-quirks="c26"] .episode-row-rating svg {
-    display: inline-block !important;
-    vertical-align: middle !important;
-    width: 18px !important;
-    height: 18px !important;
-    margin-right: 4px !important;
-    fill: currentColor !important;
-}
-
-/* Multi-line overview text clamp using webkit-box */
-html[data-layout-quirks="c26"] .episode-row-overview {
-    display: -webkit-box !important;
-    -webkit-line-clamp: 4 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-    width: 100% !important;
-    font-size: 1.3rem !important;
-    color: var(--jf-text-secondary, rgba(255, 255, 255, 0.7)) !important;
-    line-height: 1.5 !important;
-    opacity: 0.8 !important;
-}
-
-/* RTL directional adjustments for Arabic and Hebrew locales */
-html[dir="rtl"][data-layout-quirks="c26"] .episode-row-card {
-    text-align: right !important;
-}
-
-html[dir="rtl"][data-layout-quirks="c26"] .episode-row-thumb {
-    border-radius: 0 var(--jf-border-radius, 12px) var(--jf-border-radius, 12px) 0 !important;
-}
-
-html[dir="rtl"][data-layout-quirks="c26"] .episode-row-meta > * {
-    margin-right: 0 !important;
-    margin-left: 16px !important;
-}
-
-html[dir="rtl"][data-layout-quirks="c26"] .episode-row-rating svg {
-    margin-right: 0 !important;
-    margin-left: 4px !important;
-}
-
-/*
- * ============================================================================
- * JELLYEMU GAMING & EMULATOR STYLES
- * ============================================================================
- * Clean, translucent, minimal typography with modern glassmorphism and spring
- * animations. Designed for seamless readability on 10-foot TV displays.
- * ============================================================================
- */
-
-/* Game Platform & Time-To-Beat Meta Badges */
-.game-platform-pill {
-    background: rgba(0, 164, 220, 0.18) !important;
-    color: #4dc2f8 !important;
-    border: 1px solid rgba(77, 194, 248, 0.45) !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.5px !important;
-    text-transform: uppercase !important;
-}
-
-.game-ttb-pill {
-    background: rgba(255, 184, 0, 0.15) !important;
-    color: #ffc433 !important;
-    border: 1px solid rgba(255, 196, 51, 0.4) !important;
-    font-weight: 600 !important;
-}
-
-/* Standalone Emulator Page Canvas */
-.emulator-page {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: #000;
-    overflow: hidden;
-    z-index: 5000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/*
- * Internal Rendering Resolution Downscaler:
- * TV SoCs crawl when rendering WebAssembly canvas buffers at 1080p/4K.
- * By sizing the iframe at 960x540 (or 640x480) and GPU-upscaling it with
- * transform: scale() and pixelated image-rendering, the WebAssembly core
- * only renders 1/4th of the pixels while the TV's hardware display processor
- * handles the fullscreen upscale at 60 FPS.
- */
-.emulator-iframe {
-    width: 960px;
-    height: 540px;
-    border: none;
-    outline: none;
-    display: block;
-    background: #000;
-    transform-origin: center center;
-    transform: scale(2);
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-    will-change: transform;
-}
-
-/* Pause Overlay */
-.emulator-pause-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.65);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 6000;
-    opacity: 0;
-    transition: opacity 0.28s cubic-bezier(0.25, 1, 0.5, 1);
-    pointer-events: none;
-}
-
-.emulator-pause-overlay.visible {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.emulator-pause-card {
-    background: rgba(32, 33, 37, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 28px;
-    -webkit-border-radius: 28px;
-    padding: 44px 52px;
-    width: 90%;
-    max-width: 580px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 1px rgba(255, 255, 255, 0.3);
-    transform: scale(0.93) translateY(10px);
-    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.emulator-pause-overlay.visible .emulator-pause-card {
-    transform: scale(1) translateY(0);
-}
-
-.emulator-pause-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 16px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 0.95rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    margin-bottom: 20px;
-}
-
-.emulator-pause-title {
-    font-size: 2.2rem;
-    font-weight: 700;
-    color: #fff;
-    margin: 0 0 12px 0;
-    letter-spacing: -0.5px;
-}
-
-.emulator-pause-desc {
-    font-size: 1.15rem;
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.7);
-    margin: 0 0 36px 0;
-    max-width: 440px;
-}
-
-.emulator-pause-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    width: 100%;
-}
-
-.emulator-hud-btn {
-    width: 100% !important;
-    height: 56px !important;
-    border-radius: 16px !important;
-    -webkit-border-radius: 16px !important;
-    font-size: 1.25rem !important;
-    font-weight: 600 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer;
-    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, box-shadow 0.18s ease !important;
-}
-
-.emulator-hud-btn.btn-primary {
-    background: #ffffff !important;
-    color: #000000 !important;
-    border: none !important;
-}
-
-.emulator-hud-btn.btn-secondary {
-    background: rgba(255, 255, 255, 0.12) !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-}
-
-.emulator-hud-btn:focus,
-.emulator-hud-btn.focused {
-    transform: scale(1.04) !important;
-    outline: none !important;
-    box-shadow: 0 0 0 4px rgba(0, 164, 220, 0.8), 0 12px 24px rgba(0, 0, 0, 0.5) !important;
-}
-
-
-
-/* Streaming availability is informational; playback retains its normal focus order. */
-.watch-providers {
-    margin: 1rem 0;
-    color: var(--jf-text-primary);
-}
-
-.watch-providers h2 {
-    font-size: 1.2rem;
-    margin: 0 0 0.6rem;
-}
-
-.watch-provider-group h3 {
-    font-size: 1rem;
-    font-weight: normal;
-    color: var(--jf-text-secondary);
-    margin: 0 0 0.4rem;
-}
-
-.watch-provider-list {
-    display: flex;
-    flex-wrap: wrap;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.watch-provider {
-    display: flex;
-    align-items: center;
-    margin: 0 1rem 0.5rem 0;
-    font-size: 1rem;
-}
-
-.watch-provider img {
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-right: 0.5rem;
-    border-radius: var(--jf-border-radius);
-}
-
-.watch-providers-empty {
-    color: var(--jf-text-secondary);
-    font-size: 0.85rem;
-    margin: 0.3rem 0;
 }
 
 /* Rows of a details page that are far off screen are skipped by the browser (no paint,

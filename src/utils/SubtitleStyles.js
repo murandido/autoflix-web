@@ -6,7 +6,6 @@
  */
 
 import { PlayerSettings } from './PlayerSettings.js';
-import { platformInfo } from './PlatformInfo.js';
 import { getFallbackFontFamily, getFallbackFontName } from './FallbackFonts.js';
 
 /**
@@ -97,6 +96,12 @@ function _isPre174WebKit() {
     return false;
 }
 
+/** Versão principal do Chromium, ou 0 nos outros motores. */
+function _chromeMajor() {
+    const m = /Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent);
+    return m ? Number(m[1]) : 0;
+}
+
 /**
  * ============================================================================
  * Stroked Text Border Capability
@@ -117,10 +122,6 @@ function _isPre174WebKit() {
  */
 function _supportsStrokedTextBorder() {
     try {
-        // 999 = non-Chromium/unknown engine; CSS.supports is authoritative there
-        // once pre-17.4 WebKit engines are excluded.
-        const chromeVersion = typeof platformInfo !== 'undefined' ? platformInfo.chromeVersion : 999;
-
         // Require native CSS support for both properties and exclude Chromium < 123
         // and WebKit < 17.4, where paint-order parses cleanly but has no effect on
         // HTML text strokes.
@@ -129,7 +130,7 @@ function _supportsStrokedTextBorder() {
             typeof CSS.supports === 'function' &&
             CSS.supports('-webkit-text-stroke-width', '1px') &&
             CSS.supports('paint-order', 'stroke fill') &&
-            (chromeVersion === 999 ? !_isPre174WebKit() : chromeVersion >= 123)
+            (_chromeMajor() ? _chromeMajor() >= 123 : !_isPre174WebKit())
         );
     } catch (_) {
         // Fail closed to the shadow fallback if CSS/platform inspection throws.

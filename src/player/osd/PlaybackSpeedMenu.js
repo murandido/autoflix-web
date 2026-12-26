@@ -91,20 +91,9 @@ export default class PlaybackSpeedMenu extends BaseMenu {
                         this.osd?.player?._backendType || 'html5';
 
         switch (backend) {
-            case 'webos':
-                return speed >= 0.25 && speed <= 2;
-
-            case 'tizen':
-                // Samsung AVPlay trickplay engine expects integer multipliers [1, 2, 4, 8]
-                return Number.isInteger(speed) && [1, 2, 4, 8].includes(speed);
-
             case 'movi':
                 // movi-player WebCodecs WASM engine clamps playbackRate to a maximum of 2.0x
                 return speed >= 0.25 && speed <= 2;
-
-            case 'exoplayer':
-                // Android ExoPlayer with Sonic audio processor supports standard positive floats
-                return speed >= 0.25 && speed <= 8;
 
             case 'html5':
             default:

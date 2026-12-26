@@ -136,7 +136,7 @@
 .description-modal__meta-badge {
     background: rgba(255, 255, 255, 0.12);
     padding: 4px 10px;
-    border-radius: 8px;
+    border-radius: 4px;
     font-weight: 700;
     font-size: 1.1rem;
     color: #eee;
@@ -174,7 +174,7 @@
     margin-bottom: 12px; /* Vertical gap when wrapped */
     background: hsla(0, 0%, 100%, .1);
     padding: 3px 10px;
-    border-radius: 8px;
+    border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
@@ -205,7 +205,7 @@
 }
 
 .description-modal__meta-tomato svg,
-.description-modal__meta-tomato .seerr-rating-icon {
+.description-modal__meta-tomato .rating-icon {
     width: 1.1em;
     height: 1.1em;
     display: inline-block;

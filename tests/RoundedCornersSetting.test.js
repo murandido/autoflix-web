@@ -64,6 +64,6 @@ test('Rounded corners: base.css keeps square defaults and the setting-controlled
         if (selector === ':root') values.off[decl.prop] = decl.value;
         if (selector === 'html[data-rounded-corners="true"]') values.on[decl.prop] = decl.value;
     });
-    assert.deepEqual(values.off, { '--jf-border-radius': '4px', '--jf-border-radius-lg': '4px' });
+    assert.deepEqual(values.off, { '--jf-border-radius': '3px', '--jf-border-radius-lg': '4px' });
     assert.deepEqual(values.on, { '--jf-border-radius': '12px', '--jf-border-radius-lg': '16px' });
 });

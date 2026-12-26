@@ -25,33 +25,8 @@ const rootDir = path.resolve(__dirname, '..');
 // ============================================================================
 // 1. Version, Tier, and Argument Parsing
 // ============================================================================
-// Retrieve version from config.xml (Single Source of Truth for all Litefin platforms)
-let version = '1.0.0';
-const configXmlPath = path.join(rootDir, 'config.xml');
-if (fs.existsSync(configXmlPath)) {
-    const configXmlContent = fs.readFileSync(configXmlPath, 'utf8');
-    const versionMatch = configXmlContent.match(/<widget[^>]*\sversion="([^"]+)"/);
-    if (versionMatch && versionMatch[1]) {
-        version = versionMatch[1].trim();
-    }
-} else {
-    // Fallback to package.json if config.xml is missing
-    const packageJsonPath = path.join(rootDir, 'package.json');
-    if (fs.existsSync(packageJsonPath)) {
-        const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
-        version = packageJson.version || version;
-    }
-}
-
-// Ensure package.json version matches config.xml
-const packageJsonPath = path.join(rootDir, 'package.json');
-if (fs.existsSync(packageJsonPath)) {
-    const pkg = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
-    if (pkg.version !== version) {
-        pkg.version = version;
-        fs.writeFileSync(packageJsonPath, JSON.stringify(pkg, null, 4));
-    }
-}
+const packageJson = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+const version = packageJson.version || '1.0.0';
 
 // Base 4-part version stamped into Litefin.Web.csproj (dotnet publish overrides with pluginVersion)
 const baseAssemblyVersion = resolvePluginVersion(version);
@@ -86,39 +61,6 @@ const TIER_CONFIGS = {
         betaGuid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d199',
         description: 'Embedded modern Litefin client with Movi WebAssembly video player.',
         overview: 'Access Litefin directly in your browser at /litefin.'
-    },
-    normal: {
-        name: 'Litefin Client (Normal)',
-        betaName: 'Litefin Client Beta (Normal)',
-        zipSuffix: '-Normal',
-        webpackConfig: 'normal',
-        distDir: path.join(rootDir, 'dist', 'normal'),
-        guid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d124',
-        betaGuid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d198',
-        description: 'Embedded Litefin client (Normal tier for Chromium 63+ / Tizen 5.0+).',
-        overview: 'Access Litefin directly in your browser at /litefin (Chromium 63+ compatible).'
-    },
-    legacy: {
-        name: 'Litefin Client (Legacy)',
-        betaName: 'Litefin Client Beta (Legacy)',
-        zipSuffix: '-Legacy',
-        webpackConfig: 'legacy',
-        distDir: path.join(rootDir, 'dist', 'legacy'),
-        guid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d125',
-        betaGuid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d197',
-        description: 'Embedded Litefin client (Legacy tier for Chromium 38+ / Tizen 3.0+ / webOS 4.0+).',
-        overview: 'Access Litefin directly in your browser at /litefin (Chromium 38+ / ES5 compatible).'
-    },
-    'ultra-legacy': {
-        name: 'Litefin Client (Ultra-Legacy)',
-        betaName: 'Litefin Client Beta (Ultra-Legacy)',
-        zipSuffix: '-Ultra-Legacy',
-        webpackConfig: 'ultra-legacy',
-        distDir: path.join(rootDir, 'dist', 'ultra-legacy'),
-        guid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d126',
-        betaGuid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d196',
-        description: 'Embedded Litefin client (Ultra-Legacy tier for Chromium 26+ / Tizen 2.3+ / webOS 1.0+).',
-        overview: 'Access Litefin directly in your browser at /litefin (Chromium 26+ / heavy polyfills).'
     }
 };
 
@@ -242,20 +184,10 @@ if (fs.existsSync(targetWebDir)) {
 }
 fs.cpSync(distClientDir, targetWebDir, { recursive: true });
 
-/*
- * The 60 Hz clip (assets/warmup.mp4) is Tizen-only: the web client plugin runs
- * in a browser, so it never requests or needs the asset. Drop it from the bundled web/ copy (the source dist/<tier> folder is
- * left untouched for Tizen WGT packaging).
- */
-const warmupAssetPath = path.join(targetWebDir, 'assets', 'warmup.mp4');
-if (fs.existsSync(warmupAssetPath)) {
-    fs.unlinkSync(warmupAssetPath);
-}
-
 // Copy icon_oblong.png into plugin package root
-const iconOblongSrc = path.join(rootDir, 'assets', 'icon_oblong.png');
-if (fs.existsSync(iconOblongSrc)) {
-    fs.copyFileSync(iconOblongSrc, path.join(publishDir, 'icon_oblong.png'));
+const iconSrc = path.join(rootDir, 'assets', 'icon_oblong.png');
+if (fs.existsSync(iconSrc)) {
+    fs.copyFileSync(iconSrc, path.join(publishDir, 'icon_oblong.png'));
 }
 
 // Write meta.json for Jellyfin plugin discovery and catalog metadata

@@ -52,7 +52,8 @@ import CardRenderer from '../utils/CardRenderer.js';
 import { quickPlayItem } from '../utils/QuickPlay.js';
 import { homeLayoutManager } from '../utils/HomeLayoutManager.js';
 import { pluginManager } from '../plugins/PluginManager.js';
-import HeroCarousel from '../ui/HeroCarousel.js';
+import Etiqueta from '../ui/Etiqueta.js';
+import { fita } from '../ui/Fita.js';
 import { getSeriesLastWatchedDates } from '../utils/NextUpActivity.js';
 import { fireHomeRowPrefetch, consumeHomeRowPrefetch, shouldMergeResumeNextUp } from '../utils/HomeRowPrefetch.js';
 import { PlayerSettings } from '../utils/PlayerSettings.js';
@@ -80,8 +81,11 @@ import {
 // Home Screen Sections Server Plugin Integration
 // -----------------------------------------------------------------------------
 import { saveSectionList, isHomeScreenSectionsEnabled } from '../utils/HomeScreenSections.js';
-import { createAppHomeScreenSectionsProvider, isSeerrAvailable } from '../utils/HomeScreenSectionsRuntime.js';
+import { createAppHomeScreenSectionsProvider } from '../utils/HomeScreenSectionsRuntime.js';
 import { isHssPseudoId, isHssRowId } from '../utils/HomeScreenSectionsMapper.js';
+
+/** Mais que isso deixa o início comprido demais. */
+const MAX_FILEIRAS_GENERO = 6;
 
 const log = logger.create('HomePage');
 
@@ -124,7 +128,11 @@ function sameRowItems(a, b) {
         if (ix.Primary !== iy.Primary || ix.Thumb !== iy.Thumb) return false;
         const bx = x.BackdropImageTags && x.BackdropImageTags[0];
         const by = y.BackdropImageTags && y.BackdropImageTags[0];
-        if (bx !== by || x.ParentThumbImageTag !== y.ParentThumbImageTag || x.ParentPrimaryImageTag !== y.ParentPrimaryImageTag) {
+        if (
+            bx !== by ||
+            x.ParentThumbImageTag !== y.ParentThumbImageTag ||
+            x.ParentPrimaryImageTag !== y.ParentPrimaryImageTag
+        ) {
             return false;
         }
         const ux = x.UserData || {};
@@ -717,9 +725,7 @@ class HomePage extends Page {
                 if (this._hero && Array.isArray(this._hero._items)) {
                     refreshHero = this._hero._items.some(
                         (item) =>
-                            item &&
-                            (metadataIds.has(item.Id) ||
-                                (item.SeriesId && metadataIds.has(item.SeriesId)))
+                            item && (metadataIds.has(item.Id) || (item.SeriesId && metadataIds.has(item.SeriesId)))
                     );
                 }
             }
@@ -743,7 +749,11 @@ class HomePage extends Page {
                     const current = this._rowRegistry.get(id);
                     if (!current) continue;
                     const nextItems = items || [];
-                    if (!forceReplaceIds.has(id) && !imagesChanged && sameRowItems(current.virtualRow.items, nextItems)) {
+                    if (
+                        !forceReplaceIds.has(id) &&
+                        !imagesChanged &&
+                        sameRowItems(current.virtualRow.items, nextItems)
+                    ) {
                         continue;
                     }
                     this._replaceRow(desc, current, nextItems);
@@ -1119,12 +1129,6 @@ class HomePage extends Page {
                 // Libraries are loaded upfront; fetchFn is a synchronous-style wrapper
                 fetchFn: async () => {
                     if (this._libraries.length === 0) return null;
-
-                    // Filter out Live TV if the user has disabled it in settings
-                    const hideLiveTv = storage.getItem('pref:hideLiveTvInMyMedia') === 'true';
-                    if (hideLiveTv) {
-                        return this._libraries.filter((lib) => lib.CollectionType !== 'livetv');
-                    }
 
                     return this._libraries;
                 }
@@ -1830,13 +1834,13 @@ class HomePage extends Page {
                 layout:
                     lib.CollectionType === 'musicvideos' || lib.CollectionType === 'homevideos'
                         ? 'landscape'
-                        : lib.CollectionType === 'music' || lib.CollectionType === 'livetv'
+                        : lib.CollectionType === 'music'
                           ? 'square'
                           : 'portrait',
                 cardType:
                     lib.CollectionType === 'musicvideos' || lib.CollectionType === 'homevideos'
                         ? 'thumb'
-                        : lib.CollectionType === 'music' || lib.CollectionType === 'livetv'
+                        : lib.CollectionType === 'music'
                           ? 'square'
                           : 'poster',
                 contextType: 'latest',
@@ -1855,6 +1859,32 @@ class HomePage extends Page {
                         log.warn(`Failed to load latest for ${lib.Name}`, e);
                         return null;
                     }
+                }
+            });
+        }
+
+        // ── Fileiras por gênero, com a fita no lugar do nome ─────────────────
+        for (const genero of state.get('home:generos') || []) {
+            descriptors.push({
+                id: `genero-${genero.Id}`,
+                title: genero.Name,
+                genero: genero.Name,
+                priority: 2,
+                layout: 'portrait',
+                cardType: 'poster',
+                contextType: 'genero',
+                fetchFn: async () => {
+                    const resposta = await api.getItems({
+                        Genres: genero.Name,
+                        IncludeItemTypes: 'Movie,Series',
+                        Recursive: true,
+                        SortBy: 'DateCreated,SortName',
+                        SortOrder: 'Descending',
+                        Limit: homeRowLimit,
+                        Fields: 'PrimaryImageAspectRatio',
+                        EnableTotalRecordCount: false
+                    });
+                    return resposta?.Items?.length > 0 ? resposta.Items : null;
                 }
             });
         }
@@ -1903,6 +1933,38 @@ class HomePage extends Page {
 
         // Apply dynamic user layout sorting and visibility filtering
         return homeLayoutManager.applyLayout(descriptors);
+    }
+
+    /**
+     * Guarda os gêneros com mais títulos para as fileiras do início.
+     * Falhar aqui só deixa o início sem essas fileiras.
+     */
+    async _carregarGeneros() {
+        if (state.get('home:generos')) return;
+        try {
+            const resposta = await api.getGenres({ IncludeItemTypes: 'Movie,Series' });
+            const titulos = (g) => (g.MovieCount || 0) + (g.SeriesCount || 0);
+            const generos = (resposta?.Items || [])
+                .filter((g) => titulos(g) > 1)
+                .sort((a, b) => titulos(b) - titulos(a))
+                .slice(0, MAX_FILEIRAS_GENERO);
+            state.set('home:generos', generos);
+        } catch (e) {
+            log.warn('Gêneros não carregaram', e);
+        }
+    }
+
+    /** Mostra, sob o nome da fileira, o título da capa em foco. */
+    _mostrarFoco(alvo) {
+        const card = alvo?.closest?.('#home-rows .media-card[data-item-id]');
+        const destino = card?.closest('section[data-row-id]')?.querySelector('.row-foco');
+        if (this._focoMostrado && this._focoMostrado !== destino) this._focoMostrado.textContent = '';
+        this._focoMostrado = destino;
+        if (!destino) return;
+        const nome = document.createElement('b');
+        nome.textContent = card.querySelector('.card-title')?.textContent.trim() || '';
+        const detalhe = card.querySelector('.card-subtitle')?.textContent.trim() || '';
+        destino.replaceChildren(nome, detalhe);
     }
 
     /**
@@ -2188,6 +2250,7 @@ class HomePage extends Page {
                 // Libraries are shared across multiple descriptors.
                 // Check in-memory state cache first to avoid redundant network calls
                 // within the same app session.
+                const generosPromise = this._carregarGeneros();
                 const cachedLibs = state.get('home:libraries');
                 if (cachedLibs && cachedLibs.length > 0) {
                     this._libraries = cachedLibs;
@@ -2198,6 +2261,7 @@ class HomePage extends Page {
                         state.set('home:libraries', this._libraries);
                     }
                 }
+                await generosPromise;
 
                 if (!this._isMounted) return;
 
@@ -2465,9 +2529,7 @@ class HomePage extends Page {
             if (error && error.status === 503) {
                 log.warn('Server is still loading (HTTP 503). Starting 5s readiness probe...');
                 this._waitingForServerReady = true;
-                this.showError(
-                    `${error.message || 'Jellyfin Server is loading.'} (Waiting for server...)`
-                );
+                this.showError(`${error.message || 'Jellyfin Server is loading.'} (Waiting for server...)`);
                 this._hideSplash();
                 this._startServerReadyPolling();
                 return;
@@ -2596,7 +2658,7 @@ class HomePage extends Page {
             }
 
             sectionEl.innerHTML = `
-                <h2 class="row-title">${descriptor.title}</h2>
+                <div class="row-cabeca"><h2 class="row-title">${descriptor.genero ? fita(descriptor.genero) : descriptor.title}</h2></div>
                 <div class="row-items">
                     <div class="row-items-track">
                         ${staticHtml}
@@ -2876,46 +2938,6 @@ class HomePage extends Page {
         } catch (err) {
             log.debug('Batch latest pre-fetch skipped or unavailable', err);
         }
-    }
-
-    /**
-     * Loads remaining priority groups in the background after the splash overlay
-     * has been hidden. Rows within each priority group fire in parallel, but groups
-     * run sequentially to avoid overwhelming the TV's limited HTTP connection pool.
-     *
-     * Once all background rows complete, runs post-render cleanup (prewarm scroll
-     * cache, markReady, save page cache, library thumb enrichment).
-     *
-     * @param {number[]} remainingPriorities - Priority values to load
-     * @param {Map<number, RowDescriptor[]>} priorityGroups
-     */
-    async _loadBackgroundRows(remainingPriorities, priorityGroups) {
-        for (const p of remainingPriorities) {
-            if (!this._isMounted) return;
-            const group = priorityGroups.get(p);
-            if (group) {
-                // Stagger row DOM mounts when a priority bucket contains multiple rows
-                if (group.length > 1) {
-                    this._rowRenderGateActive = true;
-                    this._hasRenderedRowInTurn = false;
-                }
-                try {
-                    await Promise.all(group.map((d) => this._loadAndRenderRow(d)));
-                } finally {
-                    this._rowRenderGateActive = false;
-                    this._hasRenderedRowInTurn = false;
-                }
-            }
-        }
-
-        // ─── Post-background cleanup ──────────────────────────────────────
-        if (!this._isMounted) return;
-
-        // Mark ready right away and defer the full-row offsetTop walk + cache
-        // write until idle so scrolling stays free of synchronous layout flushes.
-        this.restoreScrollFocusWhenReady();
-        this.markReady();
-        this._scheduleDeferredBatchCacheRefresh();
     }
 
     // =========================================================================
@@ -3378,7 +3400,10 @@ class HomePage extends Page {
 
         // Replace interior with real structure (title + VirtualCardRow scaffold)
         sectionEl.innerHTML = `
-            <h2 class="row-title">${descriptor.title}</h2>
+            <div class="row-cabeca">
+                <h2 class="row-title">${descriptor.genero ? fita(descriptor.genero) : descriptor.title}</h2>
+                <p class="row-foco" aria-hidden="true"></p>
+            </div>
             <div class="row-items" id="row-items-${descriptor.id}">
                 <div class="row-items-track"></div>
             </div>
@@ -3782,20 +3807,15 @@ class HomePage extends Page {
                 });
             }
 
-            // Home Screen Sections Discover / Upcoming cards are not library items
+            // Home Screen Sections Upcoming cards are not library items
             if (isHssPseudoId(card.dataset.itemId)) {
-                this._activateHssCard(card);
                 return;
             }
 
             // Navigate based on context type
             const ctxType = card.dataset.contextType;
             if (ctxType === 'library') {
-                if (card.dataset.collectionType === 'livetv') {
-                    router.navigate('/livetv');
-                } else {
-                    router.navigate(`/library/${card.dataset.itemId}`);
-                }
+                router.navigate(`/library/${card.dataset.itemId}`);
             } else {
                 const itemType = card.dataset.type;
                 if (
@@ -3816,6 +3836,8 @@ class HomePage extends Page {
         // Activate on click only (not mousedown) so drag-scrolling and long-press
         // hold gestures on media cards can resolve before navigation fires.
         container.addEventListener('click', handleActivate);
+        container.addEventListener('mouseover', (e) => this._mostrarFoco(e.target), { passive: true });
+        this.on('focus:changed', (alvo) => this._mostrarFoco(alvo));
 
         // ── FocusIn → Sync VirtualCardRow index & lookahead prefetch ──────────
         // When focus jumps to a card via SpatialNavigator (bypassing onMove),
@@ -4044,57 +4066,9 @@ class HomePage extends Page {
     _insertHeroSkeleton() {
         const placeholder = this.$('#home-hero-placeholder');
         if (!placeholder) return;
-
-        // Fallback to high-performance immersive style by default for fluid TV navigation
-        const carouselStyle = storage.getItem('pref:heroCarouselStyle') || 'immersive-performance';
-        const isCompact = storage.getItem('pref:heroCarouselCompact') !== 'false';
-
         placeholder.className = '';
-        placeholder.classList.add(`style-${carouselStyle}`);
-        if (isCompact) {
-            placeholder.classList.add('style-compact');
-        }
-
-        // -------------------------------------------------------------------------
-        // Safe Theme Color Retrieval for Legacy Environments
-        // -------------------------------------------------------------------------
-        // On ultra-legacy webviews (such as Tizen 3.0 or legacy WebOS WebKit engines),
-        // CSSStyleDeclaration.getPropertyValue() returns null when custom CSS properties
-        // are not natively resolved or prior to polyfill injection. Calling .trim()
-        // directly on null triggers a fatal startup exception:
-        // "ERR: Cannot read property 'trim' of null".
-        // -------------------------------------------------------------------------
-        const rawPrimaryRgb = getComputedStyle(document.documentElement).getPropertyValue('--jf-primary-btn-color-rgb');
-        const primaryRgb = (rawPrimaryRgb ? rawPrimaryRgb.trim() : '') || '255, 255, 255';
-
-        placeholder.innerHTML = `
-            <div id="hero-carousel-container" 
-                 class="hero-carousel-container ${carouselStyle} ${isCompact ? 'compact' : ''} skeleton focusable" 
-                 data-focus-class="hero-focused"
-                 tabindex="0">
-                <div class="hero-carousel">
-                    <div class="hero-carousel-track">
-                        <div class="hero-item active">
-                            <div class="hero-backdrop" style="background: rgba(${primaryRgb}, 0.6);"></div>
-                            <div class="hero-content">
-                                <div class="hero-logo-skeleton" style="background: rgba(${primaryRgb}, 0.6); border-radius: 8px;"></div>
-                                <div class="hero-meta-row-skeleton" style="background: rgba(${primaryRgb}, 0.6); border-radius: 8px;"></div>
-                                <div class="hero-description-skeleton" style="background: rgba(${primaryRgb}, 0.6); border-radius: 8px;"></div>
-                                <div class="hero-description-skeleton-2" style="background: rgba(${primaryRgb}, 0.6); border-radius: 8px;"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        focusManager.register('home-hero', placeholder, {
-            orientation: 'horizontal',
-            selector: '#hero-carousel-container',
-            defaultFocusSelector: '#hero-carousel-container',
-            leaveDown: () => this._getFirstLiveRowSectionName(),
-            leaveLeft: 'sidebar'
-        });
+        placeholder.innerHTML =
+            '<section class="etiqueta etiqueta--vazia"><div class="etq-cena"></div><div class="etq-papel"></div></section>';
     }
 
     /**
@@ -4103,117 +4077,35 @@ class HomePage extends Page {
      */
     async _loadHeroCarousel() {
         try {
-            log.info('Loading Hero Carousel items...');
-            const heroCount = storage.getItem('pref:heroCarouselCount');
-            const limit = heroCount ? parseInt(heroCount, 10) : 5;
-
-            // =================================================================
-            // HERO CAROUSEL DATA FILTERS RESOLUTION
-            // =================================================================
-            // Check if the user has enabled the "Ignore Watched Content" preference.
-            // The Jellyfin 'IsUnplayed' server-side filter works for Movies but not
-            // for Series (where play state is tracked per-episode). When the filter
-            // is active we make separate requests: Movies with the server-side
-            // 'IsUnplayed' filter, and Series fetched normally then filtered
-            // client-side by checking UserData.Played.
-            const ignoreWatched = storage.getItem('pref:heroCarouselIgnoreWatched') === 'true';
-            const fields =
-                'Overview,ImageTags,ProductionYear,RunTimeTicks,OfficialRating,CommunityRating,ParentLogoImageTag,ParentLogoItemId,SeriesId,ProviderIds,MediaSourceCount';
-            const imageTypes = 'Primary,Backdrop,Logo';
-
-            let items = [];
-
-            // Try single-pass fetch via Litefin Plugin endpoint
-            const pluginHero = await api.getHomeHero({ limit, ignoreWatched });
-
-            // Validate that the plugin response is non-empty and does not contain invalid zero IDs
-            // If the server-side plugin returns Id: "0", fall back immediately to native item queries.
-            const hasInvalidIds = pluginHero?.Items?.some((item) => !item.Id || item.Id === '0');
-            if (pluginHero && Array.isArray(pluginHero.Items) && pluginHero.Items.length > 0 && !hasInvalidIds) {
-                items = pluginHero.Items;
-            } else if (ignoreWatched) {
-                // Fallback: Fetch unplayed movies (IsUnplayed works correctly for Movies)
-                const moviesResponse = await api.getItems({
-                    SortBy: 'Random',
+            const campos = 'Genres,BackdropImageTags,ParentBackdropImageTags,ProductionYear,RunTimeTicks';
+            const resposta = await api.getResumeItems();
+            let items = resposta?.Items || [];
+            if (!this._isMounted) return;
+            // Sem nada em andamento, a etiqueta mostra o que chegou por último
+            if (items.length === 0) {
+                const recentes = await api.getItems({
+                    SortBy: 'DateCreated',
+                    SortOrder: 'Descending',
                     Recursive: true,
-                    Limit: limit,
-                    Fields: fields,
-                    EnableImageTypes: imageTypes,
-                    IncludeItemTypes: 'Movie',
-                    Filters: 'HasBackdrop,IsUnplayed'
+                    Limit: 1,
+                    Fields: campos,
+                    IncludeItemTypes: 'Movie,Series'
                 });
-
                 if (!this._isMounted) return;
-
-                const movies = moviesResponse.Items || [];
-
-                // Fetch series and filter client-side (IsUnplayed doesn't work for Series)
-                const seriesResponse = await api.getItems({
-                    SortBy: 'Random',
-                    Recursive: true,
-                    Limit: limit,
-                    Fields: `${fields},UserData`,
-                    EnableImageTypes: imageTypes,
-                    IncludeItemTypes: 'Series',
-                    Filters: 'HasBackdrop'
-                });
-
-                if (!this._isMounted) return;
-
-                const series = (seriesResponse.Items || []).filter(
-                    (item) => !item.UserData || item.UserData.Played !== true
-                );
-
-                // Combine and randomly pick 'limit' items
-                const combined = [...movies, ...series];
-                items = combined.sort(() => Math.random() - 0.5).slice(0, limit);
-            } else {
-                // Fallback: No filter — single fetch for both types
-                const response = await api.getItems({
-                    SortBy: 'Random',
-                    Recursive: true,
-                    Limit: limit,
-                    Fields: fields,
-                    EnableImageTypes: imageTypes,
-                    IncludeItemTypes: 'Movie,Series',
-                    Filters: 'HasBackdrop'
-                });
-
-                if (!this._isMounted) return;
-
-                items = response.Items || [];
+                items = recentes?.Items || [];
             }
             if (items.length === 0) {
-                log.info('No hero items found, skipping carousel.');
+                const vazio = this.$('#home-hero-placeholder');
+                if (vazio) vazio.innerHTML = '';
                 return;
             }
 
             // 1. Initialize the carousel component first so the active slide mounts immediately
-            this._hero = new HeroCarousel({ items });
-
-            // 2. Enrich with MDBList Metadata in the background. If plugins are already
-            //    loaded, start staggered enrichment immediately; otherwise wait for ready.
-            if (pluginManager.isReady) {
-                this._enrichHeroItemsWithMdbList(items).catch((err) => log.warn('Hero MDBList enrichment error', err));
-            } else {
-                this._scheduleHeroMdbEnrichment(items);
-            }
+            this._hero = new Etiqueta({ items });
 
             const placeholder = this.$('#home-hero-placeholder');
             if (placeholder) {
-                // Determine current carousel style and compact settings
-                // Fallback to high-performance immersive style by default for fluid TV navigation.
-                const carouselStyle = storage.getItem('pref:heroCarouselStyle') || 'immersive-performance';
-                const isCompact = storage.getItem('pref:heroCarouselCompact') !== 'false';
-
-                // Reset existing classes to prevent state leaking when settings change
                 placeholder.className = '';
-
-                // Apply style-specific and layout-specific classes to the wrapper
-                placeholder.classList.add(`style-${carouselStyle}`);
-                if (isCompact) {
-                    placeholder.classList.add('style-compact');
-                }
 
                 // Render the hero carousel and initialize its event listeners
                 placeholder.innerHTML = this._hero.render();
@@ -4236,7 +4128,7 @@ class HomePage extends Page {
                 ) {
                     if (!focusManager.isTrapped()) {
                         this.setActiveSection('home-hero', false);
-                        focusManager.focusElement(placeholder.firstElementChild, {
+                        focusManager.focusElement(placeholder.querySelector('.etq-botao'), {
                             instantScroll: true,
                             skipScroll: true
                         });
@@ -4420,53 +4312,9 @@ class HomePage extends Page {
         }
     }
 
-    /**
-     * Handles OK / click on a Home Screen Sections pseudo card. Discover cards
-     * open the Seerr details page when Seerr is still available; Upcoming cards
-     * are display-only. Neither case surfaces an error to the user.
-     * @param {HTMLElement} card
-     * @private
-     */
-    async _activateHssCard(card) {
-        try {
-            const entry = this._getRowEntryForCard(card);
-            const items = (entry && entry.virtualRow && entry.virtualRow.items) || [];
-            const item = items.find((i) => i && i.Id === card.dataset.itemId);
-            const link = item && item._hssSeerr;
-            if (!link) return;
-
-            if (!(await isSeerrAvailable())) {
-                log.info('Seerr is not available; ignoring Home Screen Sections Discover card');
-                return;
-            }
-            if (!this._isMounted) return;
-            router.navigate(`/seerr/${link.mediaType}/${link.tmdbId}`);
-        } catch (err) {
-            log.warn('Could not open Home Screen Sections card', err);
-        }
-    }
-
     // =========================================================================
     // Performance Helpers
     // =========================================================================
-
-    /**
-     * Groups an array of RowDescriptors by their `priority` value.
-     * Returns a Map<number, RowDescriptor[]> in insertion order (already sorted).
-     *
-     * @param {RowDescriptor[]} descriptors - Pre-sorted by priority
-     * @returns {Map<number, RowDescriptor[]>}
-     */
-    _groupByPriority(descriptors) {
-        const groups = new Map();
-        for (const descriptor of descriptors) {
-            if (!groups.has(descriptor.priority)) {
-                groups.set(descriptor.priority, []);
-            }
-            groups.get(descriptor.priority).push(descriptor);
-        }
-        return groups;
-    }
 
     /**
      * Pre-warms the ScrollController offset cache for all rendered rows.
@@ -4781,8 +4629,6 @@ class HomePage extends Page {
                                     return 'MusicAlbum';
                                 case 'musicvideos':
                                     return 'MusicVideo';
-                                case 'livetv':
-                                    return 'TvChannel';
                                 case 'boxsets':
                                     return 'BoxSet';
                                 case 'photos':
@@ -4795,34 +4641,18 @@ class HomePage extends Page {
                             }
                         })();
 
-                        if (lib.CollectionType === 'livetv') {
-                            const ltvResponse = await api.getLiveTvChannels({
-                                Limit: 50,
-                                EnableImageTypes: 'Primary,Thumb,Backdrop',
-                                Fields: 'ImageTags,BackdropImageTags'
-                            });
-                            const ltvItems = ltvResponse?.Items || [];
-                            const validLtvItems = ltvItems.filter(
-                                (item) =>
-                                    item.ImageTags?.Primary ||
-                                    item.ImageTags?.Thumb ||
-                                    item.BackdropImageTags?.length > 0
-                            );
-                            items = validLtvItems.sort(() => 0.5 - Math.random()).slice(0, 5);
-                        } else {
-                            const response = await api.getItems({
-                                ParentId: lib.Id,
-                                SortBy: 'Random',
-                                Recursive: true,
-                                Limit: 5,
-                                Fields: 'BackdropImageTags,ImageTags',
-                                ImageTypeLimit: 1,
-                                IncludeItemTypes: includeItemTypes,
-                                EnableImageTypes: 'Backdrop,Thumb,Primary',
-                                Filters: 'HasImage'
-                            });
-                            items = response?.Items || [];
-                        }
+                        const response = await api.getItems({
+                            ParentId: lib.Id,
+                            SortBy: 'Random',
+                            Recursive: true,
+                            Limit: 5,
+                            Fields: 'BackdropImageTags,ImageTags',
+                            ImageTypeLimit: 1,
+                            IncludeItemTypes: includeItemTypes,
+                            EnableImageTypes: 'Backdrop,Thumb,Primary',
+                            Filters: 'HasImage'
+                        });
+                        items = response?.Items || [];
                     }
 
                     if (items && items.length > 0) {
@@ -4906,8 +4736,7 @@ class HomePage extends Page {
                             } else if (
                                 lib.CollectionType === 'photos' ||
                                 lib.CollectionType === 'homevideos' ||
-                                lib.CollectionType === 'musicvideos' ||
-                                lib.CollectionType === 'livetv'
+                                lib.CollectionType === 'musicvideos'
                             ) {
                                 if (item.ImageTags?.Primary) {
                                     resolvedUrl = api.getImageUrl(item.Id, 'Primary', {
@@ -4961,46 +4790,16 @@ class HomePage extends Page {
                             );
 
                             let fallbackResponse;
-                            if (lib.CollectionType === 'livetv') {
-                                // -----------------------------------------------------
-                                // Live TV Fallback Thumbnail Randomization
-                                // -----------------------------------------------------
-                                // Query a wider set of 50 channels with image types enabled.
-                                // We filter to channels with valid images and shuffle them locally
-                                // to guarantee a working fallback thumbnail.
-                                // -----------------------------------------------------
-                                const ltvFallback = await api.getLiveTvChannels({
-                                    Limit: 50,
-                                    EnableImageTypes: 'Primary,Thumb,Backdrop',
-                                    Fields: 'ImageTags,BackdropImageTags'
-                                });
-
-                                // Extract items safely
-                                const ltvFallbackItems = ltvFallback?.Items || [];
-
-                                // Keep only channels that have valid visual assets
-                                const validFallbackItems = ltvFallbackItems.filter(
-                                    (item) =>
-                                        item.ImageTags?.Primary ||
-                                        item.ImageTags?.Thumb ||
-                                        item.BackdropImageTags?.length > 0
-                                );
-
-                                // Randomize the list of candidate fallback cards
-                                const shuffledFallback = validFallbackItems.sort(() => 0.5 - Math.random());
-                                fallbackResponse = { Items: shuffledFallback.slice(0, 10) };
-                            } else {
-                                fallbackResponse = await api.getItems({
-                                    ParentId: lib.Id,
-                                    SortBy: 'Random',
-                                    Recursive: true,
-                                    Limit: 10,
-                                    Fields: 'BackdropImageTags,ImageTags',
-                                    ImageTypeLimit: 1,
-                                    EnableImageTypes: 'Backdrop,Thumb,Primary',
-                                    Filters: 'HasImage'
-                                });
-                            }
+                            fallbackResponse = await api.getItems({
+                                ParentId: lib.Id,
+                                SortBy: 'Random',
+                                Recursive: true,
+                                Limit: 10,
+                                Fields: 'BackdropImageTags,ImageTags',
+                                ImageTypeLimit: 1,
+                                EnableImageTypes: 'Backdrop,Thumb,Primary',
+                                Filters: 'HasImage'
+                            });
 
                             for (const item of fallbackResponse?.Items ?? []) {
                                 if (item.BackdropImageTags?.length > 0) {
@@ -5274,21 +5073,11 @@ class HomePage extends Page {
     _initHeroCarouselFromItems(items) {
         try {
             // Build the carousel instance from the cached items list
-            this._hero = new HeroCarousel({ items });
+            this._hero = new Etiqueta({ items });
 
             const placeholder = this.$('#home-hero-placeholder');
             if (placeholder) {
-                // Read style prefs fresh — user may have changed them since the cache was written
-                // Fallback to high-performance immersive style by default for fluid TV navigation.
-                const carouselStyle = storage.getItem('pref:heroCarouselStyle') || 'immersive-performance';
-                const isCompact = storage.getItem('pref:heroCarouselCompact') !== 'false';
-
-                // Reset any stale classes before applying current style
                 placeholder.className = '';
-                placeholder.classList.add(`style-${carouselStyle}`);
-                if (isCompact) {
-                    placeholder.classList.add('style-compact');
-                }
 
                 // Inject the carousel markup and wire up its event listeners
                 placeholder.innerHTML = this._hero.render();
@@ -5310,7 +5099,7 @@ class HomePage extends Page {
                 ) {
                     if (!focusManager.isTrapped()) {
                         this.setActiveSection('home-hero', false);
-                        focusManager.focusElement(placeholder.firstElementChild, {
+                        focusManager.focusElement(placeholder.querySelector('.etq-botao'), {
                             instantScroll: true,
                             skipScroll: true
                         });

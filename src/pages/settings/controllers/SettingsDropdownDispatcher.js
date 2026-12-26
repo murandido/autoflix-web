@@ -173,7 +173,6 @@ export class SettingsDropdownDispatcher {
                 layoutManager.setSidebarIconShadows(newValue === 'shadow' || newValue === 'true'),
             'osd-button-style-select': () => layoutManager.setOsdButtonStyle(newValue),
             'osd-focus-border-style-select': () => layoutManager.setOsdFocusBorderStyle(newValue),
-            'osd-button-shape-select': () => layoutManager.setOsdButtonShape(newValue),
             'osd-unfocused-button-style-select': () => layoutManager.setOsdUnfocusedButtonStyle(newValue),
             'osd-seekbar-thumb-color-select': () => layoutManager.setOsdSeekBarThumbColor(newValue),
             'osd-seekbar-progress-color-select': () => layoutManager.setOsdSeekBarProgressColor(newValue),
@@ -184,11 +183,6 @@ export class SettingsDropdownDispatcher {
             'card-label-style-select': () => layoutManager.setCardLabelStyle(newValue),
             'card-label-align-select': () => layoutManager.setCardLabelAlign(newValue),
             'hero-carousel-vignette-select': () => layoutManager.setHeroVignette(newValue),
-            'theme-mode-select': () => {
-                layoutManager.setThemeMode(newValue);
-                this.page._updateLighterBackgroundVisibility?.();
-                this.page._updateSignatureAccentVisibility?.();
-            },
             'watched-threshold-select': () => {
                 PlayerSettings.set('watchedThreshold', newValue);
                 if (newValue === 'server') {
@@ -243,10 +237,6 @@ export class SettingsDropdownDispatcher {
                 router.clearHistoryState('/library');
             }
             eventBus.emit(settingConfig.key + ':changed', newValue);
-        }
-
-        if (settingConfig.key === 'pref:detailsLayout' || settingConfig.key === 'pref:seasonEpisodeDetailsLayout') {
-            this.page._updateDetailsTitleStyleVisibility?.();
         }
 
         if (settingConfig.triggerEvent) {
@@ -342,17 +332,12 @@ export class SettingsDropdownDispatcher {
      * @private
      */
     _applyPlayerSetting(id, newValue, settingConfig) {
-        const floatKeys = ['webosBufferGate', 'subtitleAssPrescaleFactor'];
+        const floatKeys = ['subtitleAssPrescaleFactor'];
         const intKeys = [
             'skipForwardLength',
             'skipBackLength',
             'resumeRewindLength',
             'maxBitrateInternet',
-            'webosStallRecovery',
-            'webosSegmentLength',
-            'tizenInitialBuffer',
-            'tizenResumeBuffer',
-            'tizenSegmentLength',
             'html5MaxBufferLength',
             'html5MaxMaxBufferLength',
             'html5SegmentLength',
@@ -388,8 +373,6 @@ export class SettingsDropdownDispatcher {
             'maxResolution',
             'maxBitrateInternet',
             'pgsPlaybackMode',
-            'webosSegmentLength',
-            'tizenSegmentLength',
             'html5SegmentLength',
             'enableHEVC',
             'enableAV1',

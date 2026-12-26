@@ -33,7 +33,7 @@
 }
 
 :root {
-    --jf-font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --jf-font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
     /* Global typography scale multiplier (1.0 = 100%) */
     --litefin-text-scale: 1;
@@ -92,7 +92,7 @@
     --text-tertiary: var(--jf-text-tertiary);
 
     /* Global Rounded Corner Defaults (Setting-controlled) */
-    --jf-border-radius: 4px;
+    --jf-border-radius: 3px;
     --jf-border-radius-lg: 4px;
 }
 
@@ -100,184 +100,6 @@
 html[data-rounded-corners="true"] {
     --jf-border-radius: 12px;
     --jf-border-radius-lg: 16px;
-}
-
-/*
- * ============================================================================
- * Ultra-Legacy Rounded Corners Engine (Chrome <47 / Tizen 2.x / WebOS 1.x)
- * ============================================================================
- * Ancient layout engines lack CSS custom property (var()) support.
- * Properties relying exclusively on var(--jf-border-radius) drop to 0px.
- * The rules below map standard UI elements directly to static pixel values
- * following the exact --jf-border-radius (12px) and --jf-border-radius-lg (16px)
- * allocations defined across modern styles.
- * ============================================================================
- */
-
-/* Ultra-Legacy: Rounded Corners Enabled (data-rounded-corners="true") - Large (16px, matching --jf-border-radius-lg) */
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .media-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .card-image,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .card-image img,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .card-image-wrap,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .media-fallback,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .settings-modal,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .modal-content,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .modal-options,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .modal-option-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .dialog-option,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .dialog-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .dialog-content,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .dialog-container,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .quick-menu-item,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .subtitle-result-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .track-option,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .image-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .setting-item,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .setting-action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .custom-select-trigger,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .modal-action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .profile-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .server-item,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .library-controls,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .control-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .library-tab-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .filter-pill,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .sort-pill,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .pagination-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .search-container,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .search-input,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .details-poster,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .details-banner,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .season-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .episode-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .cast-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .hero-banner-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .quick-menu-dialog,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .upnext-dialog,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .syncplay-modal,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .syncplay-container,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .see-more-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .meta-chip,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .played-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .count-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .details-actions .btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .play-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .resume-btn {
-    border-radius: 16px;
-    -webkit-border-radius: 16px;
-}
-
-/* Ultra-Legacy: Rounded Corners Enabled (data-rounded-corners="true") - Standard (12px, matching --jf-border-radius) */
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .settings-menu-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .details-action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .meta-pill,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .identity-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .search-tag,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .upnext-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .syncplay-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .syncplay-action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .btn-primary,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .btn-secondary,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .player-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .tab-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .filter-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .filter-chip,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .toast,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .tech-pill,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .meta-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .episode-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .quality-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .game-card-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .card-rating-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .seerr-type-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .details-rich-meta,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .action-btn-tooltip-text,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .image-card-action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="true"] .image-tab-btn {
-    border-radius: 12px;
-    -webkit-border-radius: 12px;
-}
-
-/* Ultra-Legacy: Rounded Corners Disabled (data-rounded-corners="false") - Subtle (4px, matching base default) */
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .media-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .card-image,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .card-image img,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .card-image-wrap,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .media-fallback,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .settings-modal,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .modal-content,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .modal-options,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .modal-option-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .dialog-option,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .dialog-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .dialog-content,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .dialog-container,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .quick-menu-item,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .subtitle-result-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .track-option,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .image-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .setting-item,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .setting-action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .settings-menu-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .custom-select-trigger,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .modal-action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .profile-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .server-item,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .library-controls,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .control-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .library-tab-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .filter-pill,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .sort-pill,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .pagination-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .search-container,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .details-poster,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .details-banner,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .season-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .episode-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .cast-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .hero-banner-card,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .quick-menu-dialog,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .upnext-dialog,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .syncplay-modal,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .syncplay-container,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .details-action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .btn-primary,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .btn-secondary,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .player-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .search-input,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .tab-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .filter-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .filter-chip,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .meta-pill,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .search-tag,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .upnext-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .syncplay-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .syncplay-action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .tech-pill,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .meta-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .see-more-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .meta-chip,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .played-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .count-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .episode-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .quality-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .game-card-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .card-rating-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .seerr-type-badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .details-rich-meta,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .action-btn-tooltip-text,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .image-card-action-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .image-tab-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .details-actions .btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .play-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .resume-btn,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .badge,
-html[data-layout-tier="ultra-legacy"][data-rounded-corners="false"] .toast {
-    border-radius: 4px;
-    -webkit-border-radius: 4px;
 }
 
 /* 
@@ -400,7 +222,6 @@ html[data-hide-unfocused-borders="true"] .tab-btn:not(.active):not(:focus):not(.
 html[data-hide-unfocused-borders="true"] .control-btn:not(:focus):not(.focused),
 html[data-hide-unfocused-borders="true"] .pagination-btn:not(:focus):not(.focused),
 html[data-hide-unfocused-borders="true"] .empty-state-btn:not(:focus):not(.focused),
-html[data-hide-unfocused-borders="true"] .meta-chip:not(:focus):not(.focused),
 html[data-hide-unfocused-borders="true"] .modal-option-btn:not(.selected):not(:focus):not(.focused),
 html[data-hide-unfocused-borders="true"] .toggle-switch:not(:focus):not(.focused),
 html[data-hide-unfocused-borders="true"] .modal-action-btn:not(.apply):not(:focus):not(.focused) {
@@ -641,63 +462,6 @@ html[data-osd-focus-border-style="inverted"][data-osd-button-style="follow-globa
 
 /* 
  * ============================================================================
- * Player OSD Button Shape Overrides
- * ============================================================================
- */
-html[data-osd-button-shape="circle"] .player-osd .osd-btn,
-html[data-osd-button-shape="circle"] .player-osd .osd-btn-play {
-    border-radius: 50% !important;
-}
-html[data-osd-button-shape="rounded-square"] .player-osd .osd-btn,
-html[data-osd-button-shape="rounded-square"] .player-osd .osd-btn-play {
-    border-radius: 12px !important;
-}
-html[data-osd-button-shape="squircle"] .player-osd .osd-btn,
-html[data-osd-button-shape="squircle"] .player-osd .osd-btn-play {
-    border-radius: 38% !important;
-}
-html[data-osd-button-shape="organic-leaf"] .player-osd .osd-btn,
-html[data-osd-button-shape="organic-leaf"] .player-osd .osd-btn-play {
-    border-radius: 24px 6px 24px 6px !important;
-}
-html[data-osd-button-shape="hexagon"] .player-osd .osd-btn,
-html[data-osd-button-shape="hexagon"] .player-osd .osd-btn-play {
-    border-radius: 0px !important;
-    clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%) !important;
-}
-html[data-osd-button-shape="outline"] .player-osd .osd-btn,
-html[data-osd-button-shape="outline"] .player-osd .osd-btn-play {
-    background: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-}
-html[data-osd-button-shape="outline"] .player-osd .osd-btn:focus,
-html[data-osd-button-shape="outline"] .player-osd .osd-btn.focused,
-html[data-osd-button-shape="outline"] .player-osd .osd-btn-play:focus,
-html[data-osd-button-shape="outline"] .player-osd .osd-btn-play.focused {
-    background: transparent !important;
-    border-color: var(--jf-osd-btn-focus-border) !important;
-    color: var(--jf-osd-btn-focus-color) !important;
-}
-
-html[data-osd-button-shape="icon-only"] .player-osd .osd-btn,
-html[data-osd-button-shape="icon-only"] .player-osd .osd-btn-play {
-    background: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-}
-html[data-osd-button-shape="icon-only"] .player-osd .osd-btn:focus,
-html[data-osd-button-shape="icon-only"] .player-osd .osd-btn.focused,
-html[data-osd-button-shape="icon-only"] .player-osd .osd-btn-play:focus,
-html[data-osd-button-shape="icon-only"] .player-osd .osd-btn-play.focused {
-    background: transparent !important;
-    border-color: transparent !important;
-    color: var(--jf-osd-btn-focus-color) !important;
-    box-shadow: none !important;
-}
-
-/* 
- * ============================================================================
  * Player OSD Unfocused Button Style Overrides
  * ============================================================================
  */
@@ -728,7 +492,7 @@ html[data-ui-font="system"] {
 }
 
 html[data-ui-font="poppins"] {
-    --jf-font-family: 'Poppins', sans-serif;
+    --jf-font-family: 'Archivo', sans-serif;
 }
 
 html[data-ui-font="noto-arabic"] {
@@ -918,7 +682,6 @@ body.player-active #sidebar-container {
 /* Custom focus indicator for TV navigation is handled per-component for rounded corners */
 .media-card,
 .grid-card,
-.result-card,
 .media-card .card-image,
 .person-row .person-card,
 .person-dot {
@@ -1313,11 +1076,6 @@ p {
     display: flex;
 }
 
-
-.text-center {
-    text-align: center;
-}
-
 /* ============================================================================
    Scrollbar Hiding (Global)
    ============================================================================ */
@@ -1584,51 +1342,6 @@ html[data-layout-media-rows="expanding"] .media-card.square.has-progress .card-a
     right: 60px;
 }
 
-
-.game-card-badge {
-    height: 40px;
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    padding: 0 12px;
-    border-radius: var(--jf-border-radius);
-    -webkit-border-radius: var(--jf-border-radius);
-    font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    z-index: 8;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    background: rgba(0, 164, 220, 0.22);
-    color: #4dc2f8;
-    border: 1px solid rgba(77, 194, 248, 0.5);
-    box-sizing: border-box;
-    pointer-events: none;
-}
-
-.count-badge ~ .game-card-badge {
-    right: 60px;
-}
-
-.game-card-badge .game-badge-icon svg {
-    width: 18px;
-    height: 18px;
-    display: block;
-}
-
-.game-card-badge .icon-filled,
-.media-fallback-game-icon .icon-filled {
-    display: none !important;
-}
-
-.game-card-badge .icon-outline,
-.media-fallback-game-icon .icon-outline {
-    display: block !important;
-}
-
 /* ==========================================================================
    Anime Marker & Audio Classification Badges
    ==========================================================================
@@ -1686,8 +1399,8 @@ html[data-layout-media-rows="expanding"] .media-card.square.has-progress .card-a
     align-items: center;
     justify-content: center;
     padding: 3px 12px;
-    border-radius: 9999px !important;
-    -webkit-border-radius: 9999px !important;
+    border-radius: 4px !important;
+    -webkit-border-radius: 4px !important;
     font-size: 1.1rem;
     font-weight: 600;
     line-height: 1.35;
@@ -1704,8 +1417,8 @@ html[data-layout-media-rows="expanding"] .media-card.square.has-progress .card-a
 /* Compact pill sizing for card thumbnails and dense grids */
 .anime-pills-row.compact .anime-pill {
     padding: 2px 10px;
-    border-radius: 9999px !important;
-    -webkit-border-radius: 9999px !important;
+    border-radius: 4px !important;
+    -webkit-border-radius: 4px !important;
     font-size: 0.95rem;
     line-height: 1.25;
 }
@@ -1818,33 +1531,11 @@ html[data-layout-media-rows="expanding"] .media-card.square.has-progress .card-a
     background-color: rgba(22, 16, 32, 0.94) !important;
 }
 
-/* Game fallback cover with central gamepad icon */
-.media-fallback.game-fallback {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.media-fallback-game-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(255, 255, 255, 0.45);
-    margin-bottom: 8px;
-}
-
-.media-fallback-game-icon svg {
-    width: 52px;
-    height: 52px;
-}
-
 /* Badge Skins: Tinted vs Translucent Dark */
 html[data-badge-style="tinted"] .count-badge,
 html[data-badge-style="tinted"] .played-badge,
 html[data-badge-style="tinted"] .episode-badge,
 html[data-badge-style="tinted"] .quality-badge,
-html[data-badge-style="tinted"] .game-card-badge,
 html[data-badge-style="tinted"] .version-badge,
 html[data-badge-style="tinted"] .media-source-count-badge,
 html[data-badge-style="tinted"] .favorite-badge,
@@ -1862,7 +1553,6 @@ html[data-badge-style="dark"] .count-badge,
 html[data-badge-style="dark"] .played-badge,
 html[data-badge-style="dark"] .episode-badge,
 html[data-badge-style="dark"] .quality-badge,
-html[data-badge-style="dark"] .game-card-badge,
 html[data-badge-style="dark"] .version-badge,
 html[data-badge-style="dark"] .media-source-count-badge,
 html[data-badge-style="dark"] .favorite-badge,
@@ -1887,17 +1577,6 @@ html[data-badge-style="dark"] .favorite-badge {
  */
 body {
     cursor: default;
-}
-
-/* 
- * When the Magic Remote cursor is active, we disable component-level
- * focus scaling/transforms to prevent the 'jumping focus' visual 
- * artifact as the pointer moves across the screen.
- */
-body.webos-cursor-active :focus,
-body.webos-cursor-active .focused {
-    transform: none !important;
-    box-shadow: none !important;
 }
 
 /* ============================================================================
@@ -2000,8 +1679,7 @@ html[data-low-vram="true"] .grid-card {
 
 /* Ensure card progress bar remains visible in Low VRAM mode and on Legacy/Ultra-Legacy hardware without animations */
 html[data-low-vram="true"] .card-progress-container,
-html[data-layout-tier="legacy"] .card-progress-container,
-html[data-layout-tier="ultra-legacy"] .card-progress-container {
+html[data-layout-tier="legacy"] .card-progress-container {
     opacity: 1 !important;
     -webkit-animation: none !important;
     animation: none !important;
@@ -2009,8 +1687,7 @@ html[data-layout-tier="ultra-legacy"] .card-progress-container {
 }
 
 /* Ensure progress value has a definitive fill on Legacy and Ultra-Legacy engines */
-html[data-layout-tier="legacy"] progress.card-progress::-webkit-progress-value,
-html[data-layout-tier="ultra-legacy"] progress.card-progress::-webkit-progress-value {
+html[data-layout-tier="legacy"] progress.card-progress::-webkit-progress-value {
     background-color: #00a4dc !important;
     background-color: var(--jf-accent, #00a4dc) !important;
 }
@@ -2030,13 +1707,10 @@ html[data-disable-card-scaling="true"] .media-card:focus,
 html[data-disable-card-scaling="true"] .media-card.focused,
 html[data-disable-card-scaling="true"] .grid-card:focus,
 html[data-disable-card-scaling="true"] .grid-card.focused,
-html[data-disable-card-scaling="true"] .result-card:focus,
-html[data-disable-card-scaling="true"] .result-card.focused,
 html[data-disable-card-scaling="true"] .person-card:focus,
 html[data-disable-card-scaling="true"] .person-card.focused,
 html[data-disable-card-scaling="true"] .episode-card:focus,
 html[data-disable-card-scaling="true"] .episode-card.focused,
-/* Target internal animated elements */
 html[data-disable-card-scaling="true"] .media-card.focused .video-badge,
 html[data-disable-card-scaling="true"] .media-card:focus .video-badge,
 html[data-disable-card-scaling="true"] .media-card.focused .played-badge,
@@ -2054,7 +1728,6 @@ html[data-disable-card-scaling="true"] .media-card:focus .favorite-badge {
 /* Disable OSD show/hide transitions for snappy player feel when card scaling is off */
 html[data-disable-card-scaling="true"] .player-osd,
 html[data-disable-card-scaling="true"] .osd-main,
-html[data-disable-card-scaling="true"] .osd-top,
 html[data-disable-card-scaling="true"] .osd-bottom {
     -webkit-transition: none !important;
     transition: none !important;
@@ -3082,30 +2755,4 @@ html[data-card-label-style="titleOnly2Lines"] .view-list .media-card .card-title
     display: inline-block;
     /* Set margin to isolate from rating numeric score values */
     margin-right: 4px;
-}
-
-/*
- * ── Chrome 26 Quirks Overrides: Media Card Badges Centering ──────────────────
- * Uses the 2009 webkit-box model to align and center checkmark icons and episode 
- * numbers inside round card badges, bypassing broken flex alignments.
- */
-html[data-layout-quirks="c26"] .count-badge,
-html[data-layout-quirks="c26"] .played-badge,
-html[data-layout-quirks="c26"] .version-badge,
-html[data-layout-quirks="c26"] .favorite-badge {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal !important;
-    -webkit-box-pack: center !important;
-    -webkit-box-align: center !important;
-}
-
-html[data-layout-quirks="c26"] .count-badge,
-html[data-layout-quirks="c26"] .version-badge {
-    line-height: 39px !important;
-}
-
-html[data-layout-quirks="c26"] .played-badge svg,
-html[data-layout-quirks="c26"] .favorite-badge svg {
-    display: block !important;
-    margin: 0 !important;
 }

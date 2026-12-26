@@ -8,7 +8,6 @@
  */
 
 import { getDeviceCapabilities } from '../../../api/DeviceProfile.js';
-import { platformInfo } from '../../../utils/PlatformInfo.js';
 import { PlayerSettings } from '../../../utils/PlayerSettings.js';
 import { i18n } from '../../../utils/i18n.js';
 import { logger } from '../../../utils/Logger.js';
@@ -24,16 +23,6 @@ export function getDeviceSpecsData() {
 
     // 1. Resolve host platform display string
     let platformStr = i18n.t('BrowserValue', [caps.browserVersion]);
-    if (platformInfo.isAndroid) {
-        const ver = caps.androidVersion || platformInfo.androidVersion;
-        platformStr = ver ? `Android ${ver}` : 'Android';
-    } else if (platformInfo.isWebOS) {
-        platformStr = i18n.t('WebOSValue', [caps.webosVersion || platformInfo.webosVersion]);
-    } else if (platformInfo.isTizen) {
-        platformStr = i18n.t('TizenValue', [caps.tizenVersion || platformInfo.tizenVersion]);
-    } else if (platformInfo.isDesktop) {
-        platformStr = `Desktop (${platformInfo.operatingSystem || 'Native'})`;
-    }
 
     // 2. Resolve target screen geometry and resolution tier
     const screenW =
@@ -101,25 +90,6 @@ export function getDeviceSpecsData() {
  */
 export function openExternalUrl(url) {
     log.info(`Opening external link: ${url}`);
-
-    // Tauri Desktop bridge
-    if (typeof window !== 'undefined' && window.__TAURI_INTERNALS__?.invoke) {
-        window.__TAURI_INTERNALS__.invoke('plugin:opener|open_url', { url }).catch(() => {
-            try {
-                window.open(url, '_blank');
-            } catch (_) {}
-        });
-        return;
-    }
-
-    if (typeof window !== 'undefined' && window.__TAURI__?.core?.invoke) {
-        window.__TAURI__.core.invoke('plugin:opener|open_url', { url }).catch(() => {
-            try {
-                window.open(url, '_blank');
-            } catch (_) {}
-        });
-        return;
-    }
 
     // Generic browser window fallback
     try {

@@ -9,6 +9,7 @@
 
 // Page-scoped styles - loads with this module's chunk instead of the boot bundle
 import '../styles/details.css';
+import '../styles/ficha.css';
 import '../styles/season.css';
 
 import Page from './Page.js';
@@ -19,11 +20,8 @@ import { eventBus } from '../core/EventBus.js';
 import { state } from '../core/StateManager.js';
 import { focusManager } from '../ui/FocusManager.js';
 import { imageService } from '../utils/ImageService.js';
-import { platformInfo } from '../utils/PlatformInfo.js';
 
 import FavoriteButton from '../components/FavoriteButton.js';
-import { seerr } from '../api/seerrClient.js';
-import { renderWatchProviders, watchProviderRegion, watchProviderTarget } from '../utils/WatchProviders.js';
 import SubtitleEditorModal from '../components/SubtitleEditorModal.js';
 import { IdentifyModal } from '../components/IdentifyModal.js';
 import { ImageEditorModal } from '../components/ImageEditorModal.js';
@@ -34,6 +32,7 @@ import { TrailerPlayer } from '../components/TrailerPlayer.js';
 import AddToTargetModal from '../components/AddToTargetModal.js';
 import DescriptionModal from '../components/DescriptionModal.js';
 import { RichMetadataTable } from '../components/RichMetadataTable.js';
+import { duracao } from '../utils/Duracao.js';
 
 import BackdropManager from '../utils/BackdropManager.js';
 import { customHeaders } from '../utils/CustomHeaders.js';
@@ -59,7 +58,7 @@ import { storage } from '../utils/StorageService.js';
 import { languageManager } from '../utils/LanguageManager.js';
 import { formatDate } from '../utils/TimeUtils.js';
 import { themeSongPlayer } from '../utils/ThemeSongPlayer.js';
-import { detailsIcons, settingsIcons } from '../utils/Icons.js';
+import { detailsIcons, osdIcons } from '../utils/Icons.js';
 import {
     escapeHtml,
     getOverviewClampClass,
@@ -83,7 +82,6 @@ class DetailsPage extends Page {
         this._people = null;
 
         this._similar = null;
-        this._seerrRecommendations = null;
 
         // ====================================================================
         // Backdrop Image Cache Preservation
@@ -124,28 +122,6 @@ class DetailsPage extends Page {
     }
 
     /**
-     * Resolves the active layout mode based on the media item type.
-     * Seasons and Episodes can have an independent layout mode configured.
-     *
-     * @param {Object} [item] - The media item if available
-     * @returns {string} Layout mode identifier ('posterLeft', 'posterRight', 'backdropMinimal', 'backdropLeft')
-     */
-    _getDetailsLayout(item = this._item) {
-        // Differentiate between Season/Episode items and Movies/Series
-        const isSeasonOrEpisode = item && (item.Type === 'Season' || item.Type === 'Episode');
-        if (isSeasonOrEpisode) {
-            // Check for dedicated Season/Episode layout preference with fallback to general details layout
-            return (
-                storage.getItem('pref:seasonEpisodeDetailsLayout') ||
-                storage.getItem('pref:detailsLayout') ||
-                'posterLeft'
-            );
-        }
-        // General layout preference used for Movies, Series, BoxSets, etc.
-        return storage.getItem('pref:detailsLayout') || 'posterLeft';
-    }
-
-    /**
      * Determine the user's preferred tooltip presentation mode for action buttons.
      * Evaluates storage preference with fallback support for legacy boolean states.
      *
@@ -170,52 +146,7 @@ class DetailsPage extends Page {
         return 'floating';
     }
 
-    /**
-     * Updates the page container classes to reflect the layout mode
-     * configured for the current media item type.
-     */
-    _updateLayoutClasses() {
-        // Locate page container element
-        const pageEl = this.el || this.$('.details-page');
-        if (!pageEl) return;
-
-        // Determine layout based on current item
-        const detailsLayout = this._getDetailsLayout(this._item);
-
-        // Remove all layout variant classes
-        pageEl.classList.remove(
-            'layout-poster-left',
-            'layout-poster-right',
-            'layout-backdrop-minimal',
-            'layout-backdrop-left'
-        );
-
-        // Map layout identifier to CSS class
-        let layoutClass = 'layout-poster-left';
-        if (detailsLayout === 'posterRight') {
-            layoutClass = 'layout-poster-right';
-        } else if (detailsLayout === 'backdropMinimal') {
-            layoutClass = 'layout-backdrop-minimal';
-        } else if (detailsLayout === 'backdropLeft') {
-            layoutClass = 'layout-backdrop-left';
-        }
-
-        // Apply updated layout class
-        pageEl.classList.add(layoutClass);
-    }
-
     render() {
-        // Resolve initial layout class based on default / item layout
-        const detailsLayout = this._getDetailsLayout();
-        let layoutClass = 'layout-poster-left';
-        if (detailsLayout === 'posterRight') {
-            layoutClass = 'layout-poster-right';
-        } else if (detailsLayout === 'backdropMinimal') {
-            layoutClass = 'layout-backdrop-minimal';
-        } else if (detailsLayout === 'backdropLeft') {
-            layoutClass = 'layout-backdrop-left';
-        }
-
         // Resolve action tooltips display mode (floating text default, name cards, or hidden)
         const tooltipMode = this._getActionTooltipsMode();
         // Hide tooltips class used for layout adjustments when tooltips are disabled
@@ -224,7 +155,7 @@ class DetailsPage extends Page {
         const tooltipModeClass = `tooltip-mode-${tooltipMode}`;
 
         return `
-            <div class="page details-page ${layoutClass} ${tooltipsClass} ${tooltipModeClass}">
+            <div class="page details-page ficha ${tooltipsClass} ${tooltipModeClass}">
                 <!-- Backdrop -->
                 <div class="details-backdrop" id="backdrop">
                     <div class="backdrop-gradient"></div>
@@ -246,14 +177,25 @@ class DetailsPage extends Page {
                                 <!-- Info rendered here -->
                             </div>
 
+                            <!-- Overview -->
+                            <div id="watch-providers-container" class="hidden"></div>
+                            <div class="details-overview">
+                                <div class="overview-text ${getOverviewClampClass()}" tabindex="-1"></div>
+                                <button class="see-more-btn" tabindex="0" data-i18n="${shouldAlwaysShowOverviewButton() ? 'DetailedView' : 'ShowMore'}">${getOverviewButtonText()}</button>
+                            </div>
+
                             <!-- Actions -->
                             <section class="details-actions" id="actions">
                                 <button class="btn btn-primary play-btn" tabindex="0" data-tooltip="${i18n.t('Play')}">
-                                    ${detailsIcons.play}
-                                    <span data-i18n="Play">Play</span>
+                                    ${osdIcons.play}
+                                    <span>Assistir</span>
                                 </button>
                                 <button class="btn btn-secondary resume-btn hidden" tabindex="-1" data-tooltip="${i18n.t('ResumePlayback') || 'Resume Playback'}">
-                                    <span data-i18n="ResumePlayback">Resume Playback</span>
+                                    ${osdIcons.play}<span>Continuar</span>
+                                </button>
+                                <button class="btn rebobinar-btn hidden" tabindex="-1">Rebobinar</button>
+                                <button class="btn watched-btn" tabindex="0">
+                                    ${detailsIcons.watchedOutline}<span>Assistido</span>
                                 </button>
                                 <!-- Adjacent Episode Navigation (Visible on Episode Details pages) -->
                                 <button class="btn btn-icon prev-episode-btn hidden" tabindex="-1" aria-label="${i18n.t('PreviousEpisode') || 'Previous Episode'}" data-tooltip="${i18n.t('PreviousEpisode') || 'Previous Episode'}">
@@ -261,9 +203,6 @@ class DetailsPage extends Page {
                                 </button>
                                 <button class="btn btn-icon next-episode-btn hidden" tabindex="-1" aria-label="${i18n.t('NextEpisode') || 'Next Episode'}" data-tooltip="${i18n.t('NextEpisode') || 'Next Episode'}">
                                     ${detailsIcons.nextEpisode}
-                                </button>
-                                <button class="btn btn-icon reset-btn hidden" tabindex="-1" aria-label="${i18n.t('ResetProgress')}" data-tooltip="${i18n.t('ResetProgress')}">
-                                    ${detailsIcons.reset}
                                 </button>
                                 <button class="btn btn-icon ghost-btn hidden" tabindex="-1" aria-label="${i18n.t('GhostMode') || 'Ghost Mode'}" data-tooltip="${i18n.t('GhostMode') || 'Ghost Mode'}">
                                     ${detailsIcons.ghost}
@@ -276,9 +215,6 @@ class DetailsPage extends Page {
                                 <button class="btn btn-icon shuffle-btn hidden" tabindex="-1" aria-label="${i18n.t('Shuffle')}" data-tooltip="${i18n.t('Shuffle')}">
                                     ${detailsIcons.shuffle}
                                 </button>
-                                <button class="btn btn-icon watched-btn" tabindex="0" aria-label="${i18n.t('MarkWatched')}" data-tooltip="${i18n.t('MarkWatched')}">
-                                    ${detailsIcons.watchedOutline}
-                                </button>
                                 <!-- Favorite Button Injected Here -->
                                 <button class="btn btn-icon audio-btn" tabindex="0" aria-label="${i18n.t('AudioTracks')}" data-tooltip="${i18n.t('AudioTracks')}">
                                     ${detailsIcons.audio}
@@ -286,30 +222,23 @@ class DetailsPage extends Page {
                                 <button class="btn btn-icon subtitle-btn" tabindex="0" aria-label="${i18n.t('SubtitleTracks')}" data-tooltip="${i18n.t('SubtitleTracks')}">
                                     ${detailsIcons.subtitle}
                                 </button>
-                                <button class="btn btn-icon more-btn" tabindex="0" aria-label="${i18n.t('MoreOptions')}" data-tooltip="${i18n.t('MoreOptions')}">
-                                    ${detailsIcons.more}
-                                </button>
+                                <button class="btn more-btn" tabindex="0" aria-haspopup="dialog">Mais</button>
                                 <div class="action-btn-tooltip-bar style-${tooltipMode}" id="action-tooltip-bar">
                                     <span class="action-btn-tooltip-text" id="action-tooltip-text"></span>
                                 </div>
                             </section>
 
-                            <!-- Overview -->
-                            <div id="watch-providers-container" class="hidden"></div>
-                            <div class="details-overview">
-                                <div class="overview-text ${getOverviewClampClass()}" tabindex="-1"></div>
-                                <button class="see-more-btn" tabindex="0" data-i18n="${shouldAlwaysShowOverviewButton() ? 'DetailedView' : 'ShowMore'}">${getOverviewButtonText()}</button>
+                            <!-- Tabela do verso da caixa: gêneros e pessoas são clicáveis, o resto é texto -->
+                            <div class="ficha-tabela">
+                                <div id="rich-meta-container">
+                                    <div class="details-rich-meta" id="rich-meta"></div>
+                                </div>
+                                <div id="ficha-dados"></div>
                             </div>
-
                         </div>
                     </div>
-                    
-                    <!-- Rich Metadata (Genres, People, Studios, Tags) -->
-                    <!-- Note: NOT marked as media-row to prevent aggressive 700px top-snapping on focus -->
-                    <div id="rich-meta-container">
-                        <div class="details-rich-meta" id="rich-meta" tabindex="0"></div>
-                    </div>
 
+                    
                     <!-- Collection Movies (BoxSet) -->
                     <section class="details-collection-movies media-row hidden" id="collection-movies-section">
                         <h2 class="row-title" data-i18n="Movies">Movies</h2>
@@ -438,11 +367,6 @@ class DetailsPage extends Page {
                         <div class="similar-row" id="similar-row"></div>
                     </section>
 
-                    <!-- Seerr Recommendations -->
-                    <section class="details-seerr-recommendations media-row hidden" id="seerr-recommendations-section">
-                        <h2 class="row-title" data-i18n="SeerrRecommendations">${i18n.t('SeerrRecommendations')}</h2>
-                        <div class="seerr-recommendations-row" id="seerr-recommendations-row"></div>
-                    </section>
                 </div>
                 
 
@@ -675,11 +599,11 @@ class DetailsPage extends Page {
             watchedBtn.addEventListener('click', (e) => handleActivate(e, () => this._toggleWatched()));
         }
 
-        // Reset button
-        const resetBtn = this.$('.reset-btn');
-        if (resetBtn) {
-            resetBtn.addEventListener('mousedown', (e) => handleActivate(e, () => this._resetProgress()));
-            resetBtn.addEventListener('click', (e) => handleActivate(e, () => this._resetProgress()));
+        // Rebobinar: assiste do começo sem apagar o andamento antes da hora
+        const rebobinar = this.$('.rebobinar-btn');
+        if (rebobinar) {
+            rebobinar.addEventListener('mousedown', (e) => handleActivate(e, () => this._play()));
+            rebobinar.addEventListener('click', (e) => handleActivate(e, () => this._play()));
         }
 
         // Ghost button
@@ -782,7 +706,7 @@ class DetailsPage extends Page {
 
             // Check if the focused element is an action button inside #actions
             const actionsContainer = this.$('#actions');
-            if (actionsContainer && actionsContainer.contains(targetEl)) {
+            if (actionsContainer && actionsContainer.contains(targetEl) && targetEl.classList.contains('btn-icon')) {
                 let text = targetEl.getAttribute('data-tooltip') || targetEl.getAttribute('aria-label');
                 if (!text) {
                     const span = targetEl.querySelector('span[data-i18n], span');
@@ -969,58 +893,16 @@ class DetailsPage extends Page {
             }
 
             // 5. Update layout classes and text info
-            this._updateLayoutClasses();
             this._renderHeroText();
             this._setupFavoriteButton();
             this._renderRichMetadata();
-            void this._loadWatchProviders();
             this._updateTrailerButton();
 
             // 6. Immediately re-fetch and render visual artwork (poster & backdrop)
             this._loadImages();
 
-            // 7. Re-fetch or clear logo
-            const logoContainer = this.$('#details-logo');
-            const hasLogo = !!(item.ImageTags?.Logo || item.ParentLogoImageTag);
-            if (hasLogo) {
-                await this._loadLogoAsync();
-            } else if (logoContainer) {
-                logoContainer.innerHTML = '';
-            }
         } catch (err) {
             log.error('Failed to refresh item data:', err.message || err);
-        }
-    }
-
-    async _loadWatchProviders() {
-        const container = this.$('#watch-providers-container');
-        if (!container) return;
-
-        const requestId = (this._watchProvidersRequestId || 0) + 1;
-        this._watchProvidersRequestId = requestId;
-        container.classList.add('hidden');
-        container.innerHTML = '';
-        if (storage.getItem('pref:showWatchProviders') !== 'true') return;
-        const target = watchProviderTarget(this._item);
-        if (!target) return;
-        const isCurrent = () =>
-            !this._isDestroyed &&
-            this._watchProvidersRequestId === requestId &&
-            storage.getItem('pref:showWatchProviders') === 'true';
-        try {
-            if (!(await seerr.isAvailable()) || !isCurrent()) return;
-            const details = await seerr.details(target.mediaType, target.tmdbId);
-            if (!isCurrent()) return;
-            container.innerHTML = renderWatchProviders(
-                details.WatchProviders,
-                watchProviderRegion(storage.getItem('pref:watchProviderRegion')),
-                (key) => i18n.t(key),
-                i18n.currentLang
-            );
-            container.classList.remove('hidden');
-        } catch (err) {
-            // Availability is optional; playback and Jellyfin metadata remain usable.
-            log.warn('Unable to load streaming availability', err);
         }
     }
 
@@ -1065,8 +947,6 @@ class DetailsPage extends Page {
     }
 
     async _loadDetails() {
-        // Invalidate optional metadata before starting a different item load.
-        this._watchProvidersRequestId = (this._watchProvidersRequestId || 0) + 1;
         const providersContainer = this.$('#watch-providers-container');
         if (providersContainer) providersContainer.classList.add('hidden');
         this.setLoading(true);
@@ -1149,9 +1029,6 @@ class DetailsPage extends Page {
             // Reconcile with authoritative client state if server database commit is still in flight
             this._reconcileItemWithLastStopped(this._item);
 
-            // Synchronize container layout class once item type is determined
-            this._updateLayoutClasses();
-
             // Cache Series item for reuse across child Season/Episode detail pages
             if (item.Type === 'Series') {
                 state.set(`details:series:${item.Id}`, item);
@@ -1173,7 +1050,6 @@ class DetailsPage extends Page {
             this._renderHeroText();
             this._setupFavoriteButton();
             this._renderRichMetadata();
-            void this._loadWatchProviders();
             this._updateTrailerButton();
 
             // Load adjacent episode navigation buttons if the active media item is an Episode
@@ -1204,18 +1080,6 @@ class DetailsPage extends Page {
             // 2. Fire background images (non-blocking)
             // ────────────────────────────────────────────────────────────────────────
             this._loadImages();
-
-            // ────────────────────────────────────────────────────────────────────────
-            // 3. Load logo — await for backdrop layouts (where logo is the primary
-            //    title), fire-and-forget for poster layouts (text title is sufficient)
-            // ────────────────────────────────────────────────────────────────────────
-            const detailsLayout = this._getDetailsLayout(this._item);
-            const isBackdropLayout = detailsLayout === 'backdropMinimal' || detailsLayout === 'backdropLeft';
-            if (isBackdropLayout) {
-                await this._loadLogoAsync();
-            } else {
-                this._loadLogo();
-            }
 
             // ────────────────────────────────────────────────────────────────────────
             // 4. Hide loading — main text content is visible, images/logo loading in bg
@@ -1255,8 +1119,6 @@ class DetailsPage extends Page {
             if (this._item.Type === 'Movie' || this._item.Type === 'Series') {
                 await this._loadItemCollections();
             }
-            // Fetch and display Seerr recommendations row for movies, series, seasons, and episodes
-            await this._loadSeerrRecommendations();
 
             // Trigger theme song background audio if user has activated it
             if (storage.getItem('pref:playThemeSongs') === 'true') {
@@ -1491,13 +1353,7 @@ class DetailsPage extends Page {
             );
         }
 
-        // =====================================================================
-        // Refresh Prewarm With Reconciled Tracks
-        // =====================================================================
-        // Trigger background prewarm for playable media items with the reconciled tracks
-        const isGameItem = this._isGame(this._item);
         if (
-            !isGameItem &&
             this._item &&
             (this._item.Type === 'Movie' ||
                 this._item.Type === 'Episode' ||
@@ -1601,21 +1457,12 @@ class DetailsPage extends Page {
         // Determine Aspect Ratio Type
         let posterType = 'poster';
         if (item.Type === 'Episode') posterType = 'landscape';
-        if (
-            item.Type === 'MusicAlbum' ||
-            item.Type === 'MusicArtist' ||
-            item.Type === 'Audio' ||
-            item.Type === 'TvChannel'
-        )
-            posterType = 'square';
+        if (item.Type === 'MusicAlbum' || item.Type === 'MusicArtist' || item.Type === 'Audio') posterType = 'square';
 
         // Apply class for CSS aspect ratio
         posterContainer.classList.remove('landscape', 'square', 'tv-channel-poster');
         if (posterType !== 'poster') {
             posterContainer.classList.add(posterType);
-        }
-        if (item.Type === 'TvChannel') {
-            posterContainer.classList.add('tv-channel-poster');
         }
         posterContainer.setAttribute('data-type', item.Type || '');
 
@@ -1629,7 +1476,7 @@ class DetailsPage extends Page {
 
             // Resolve Poster BlurHash (defaults to disabled on c26 / ancient Chrome)
             const blurhashPref = storage.getItem('litefin:disableBlurhash');
-            const isBlurHashDisabled = blurhashPref !== null ? blurhashPref === 'true' : platformInfo.isAncientChrome;
+            const isBlurHashDisabled = blurhashPref === 'true';
             let posterBlurHash = '';
             if (!isBlurHashDisabled && item.ImageBlurHashes?.Primary) {
                 const keys = Object.keys(item.ImageBlurHashes.Primary);
@@ -1703,7 +1550,7 @@ class DetailsPage extends Page {
                     // If native interception was used and the direct request failed, fallback to JS fetch & blob
                     if (customHeaders?.hasCustomHeaders?.() && effectivePosterUrl === posterUrl) {
                         customHeaders
-                            .resolveImageUrl(posterUrl, null, { bypassNative: true })
+                            .resolveImageUrl(posterUrl)
                             .then((blobUrl) => {
                                 if (blobUrl && blobUrl !== posterUrl) {
                                     img.src = blobUrl;
@@ -2115,8 +1962,8 @@ class DetailsPage extends Page {
     _rebuildNavigationChain() {
         // Get all registered sections and rebuild their leaveUp/leaveDown links
         const sectionOrder = [
-            'details-actions',
             'details-see-more',
+            'details-actions',
             'details-rich-meta',
             'collection-movies-section',
             'collection-shows-section',
@@ -2138,8 +1985,7 @@ class DetailsPage extends Page {
             'artists-section',
             'guest-stars-section',
             'details-item-collections',
-            'details-similar',
-            'details-seerr-recommendations'
+            'details-similar'
         ];
 
         // For each section that exists, update its links
@@ -2531,7 +2377,7 @@ class DetailsPage extends Page {
         }
 
         if (genres && genres.length > 0) {
-            htmlParts.push(RichMetadataTable.createChipRow('Genres', genres));
+            htmlParts.push(RichMetadataTable.createChipRow('Gênero', 'genres', genres));
         }
 
         // Directors (shown in 'all', 'genres-studios-writers', or 'genres-writers')
@@ -2543,7 +2389,7 @@ class DetailsPage extends Page {
         ) {
             const directors = (item.People || []).filter((p) => p.Type === 'Director');
             if (directors.length > 0) {
-                htmlParts.push(RichMetadataTable.createChipRow('Directors', directors));
+                htmlParts.push(RichMetadataTable.createChipRow('Direção', 'directors', directors));
             }
         }
 
@@ -2555,21 +2401,21 @@ class DetailsPage extends Page {
         ) {
             const writers = (item.People || []).filter((p) => p.Type === 'Writer');
             if (writers.length > 0) {
-                htmlParts.push(RichMetadataTable.createChipRow('Writers', writers));
+                htmlParts.push(RichMetadataTable.createChipRow('Roteiro', 'writers', writers));
             }
         }
 
         // Studios (shown in 'all' or 'genres-studios-writers')
         if (richMetadataStyle === 'all' || richMetadataStyle === 'genres-studios-writers') {
             if (item.Studios && item.Studios.length > 0) {
-                htmlParts.push(RichMetadataTable.createChipRow('Studios', item.Studios));
+                htmlParts.push(RichMetadataTable.createChipRow('Estúdio', 'studios', item.Studios));
             }
         }
 
         // Tags (only shown in 'all')
         if (richMetadataStyle === 'all') {
             if (item.Tags && item.Tags.length > 0) {
-                htmlParts.push(RichMetadataTable.createChipRow('Tags', item.Tags));
+                htmlParts.push(RichMetadataTable.createChipRow('Marcadores', 'tags', item.Tags));
             }
         }
 
@@ -2609,48 +2455,22 @@ class DetailsPage extends Page {
 
         container = this.$('#rich-meta');
         if (container) {
-            // Auto-deactivate trap mode if rich metadata was previously active to avoid orphaned traps
-            if (this._isRichMetaActive) {
-                this._deactivateRichMeta();
-            }
-
             container.innerHTML = htmlParts.join('');
+            container.onclick = (e) => {
+                const etiqueta = e.target.closest('.meta-chip');
+                if (etiqueta) this._handleMetaClick(etiqueta);
+            };
 
-            // Make container focusable as a single unit
-            if (htmlParts.length > 0) {
-                container.setAttribute('tabindex', '0');
-                container.classList.add('focusable');
-
-                // Bind Click AND Keydown (Enter) to activate "Trap Mode"
-                const activateHandler = (e) => {
-                    // Only Enter (13) if key event
-                    if (e.type === 'keydown' && e.keyCode !== 13) return;
-
-                    // Prevent bubbling if clicking internal chips already valid
-                    if (e.target.classList.contains('meta-chip') && this._isRichMetaActive) {
-                        return;
-                    }
-
-                    e.preventDefault();
-                    e.stopPropagation();
-                    this._activateRichMeta();
-                };
-
-                // Both click and Enter key activate the trap mode
-                container.onclick = activateHandler;
-                container.onkeydown = activateHandler;
-
+            if (container.querySelector('.meta-chip')) {
                 // Register Focus Section
-                // Restrict section target specifically to the table container element (#rich-meta)
-                // so FocusManager returns the focusable unit in O(1) without querying or filtering child chips
                 const upwardLink =
                     this._getPreviousVisibleSection('details-rich-meta')?.targetName || 'details-actions';
                 const nextSection = this._getNextVisibleSection('details-rich-meta');
                 const leaveDownTarget = nextSection ? nextSection.targetName : null;
 
                 this.registerFocusSection('details-rich-meta', this.$('#rich-meta-container'), {
-                    orientation: 'vertical',
-                    selector: '#rich-meta',
+                    orientation: 'grid',
+                    selector: '.meta-chip',
                     leaveUp: upwardLink,
                     leaveDown: leaveDownTarget,
                     leaveLeft: 'sidebar',
@@ -2663,88 +2483,6 @@ class DetailsPage extends Page {
         }
     }
 
-    _activateRichMeta() {
-        if (this._isRichMetaActive) return;
-
-        const container = this.$('#rich-meta'); // The Table
-        if (!container) return;
-
-        this._isRichMetaActive = true;
-        container.classList.add('active-table');
-
-        // Enable chips
-        const chips = container.querySelectorAll('.meta-chip');
-        chips.forEach((chip) => chip.setAttribute('tabindex', '0'));
-
-        // Disable container from auto-focus
-        container.setAttribute('tabindex', '-1');
-
-        // Async focus shift to ensure attributes apply
-        requestAnimationFrame(() => {
-            // Re-query chips to be sure
-            const validChips = container.querySelectorAll('.meta-chip');
-            if (validChips.length === 0) {
-                log.error('RichMeta: No chips found after render, reverting');
-                this._deactivateRichMeta();
-                return;
-            }
-
-            // Bind navigation handlers to each chip
-            validChips.forEach((chip) => {
-                // Click handler
-                chip.onclick = (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    this._deactivateRichMeta();
-                    this._handleMetaClick(chip);
-                };
-
-                // Enter key handler
-                chip.onkeydown = (e) => {
-                    if (e.keyCode === 13) {
-                        // Enter
-                        e.preventDefault();
-                        e.stopPropagation();
-                        this._deactivateRichMeta();
-                        this._handleMetaClick(chip);
-                    }
-                };
-            });
-
-            // Push focus trap with specific chip selector
-            focusManager.pushTrap(container, {
-                selector: '.meta-chip',
-                orientation: 'grid'
-            });
-
-            // Force focus
-            focusManager.focusElement(validChips[0]);
-        });
-    }
-
-    _deactivateRichMeta() {
-        if (!this._isRichMetaActive) return;
-
-        const container = this.$('#rich-meta');
-        if (!container) return;
-
-        this._isRichMetaActive = false;
-        container.classList.remove('active-table');
-
-        // Disable chips
-        const chips = container.querySelectorAll('.meta-chip');
-        chips.forEach((chip) => chip.setAttribute('tabindex', '-1'));
-
-        // Pop trap (Restores focus to previous element = container)
-        focusManager.popTrap();
-
-        // Restore container visibility
-        container.setAttribute('tabindex', '0');
-
-        // Ensure focus is on container (redundant but safe)
-        focusManager.focusElement(container);
-    }
-
     onBack() {
         // 1. Track Menu (Higher priority if overlay)
         if (this._isTrackMenuOpen) {
@@ -2752,133 +2490,7 @@ class DetailsPage extends Page {
             return true;
         }
 
-        // 2. Rich Meta Trap
-        if (this._isRichMetaActive) {
-            log.debug('RichMeta: Back pressed, exiting trap');
-            this._deactivateRichMeta();
-            return true;
-        }
         return super.onBack();
-    }
-
-    _loadLogo() {
-        return this._loadLogoAsync();
-    }
-
-    /**
-     * Load the logo image and return a promise that resolves when the logo
-     * is loaded (or immediately if no logo exists).
-     * @returns {Promise<void>}
-     */
-    _loadLogoAsync() {
-        const item = this._item;
-        const logoTag = item.ImageTags?.Logo || item.ParentLogoImageTag;
-        const logoItemId = item.ImageTags?.Logo ? item.Id : item.ParentLogoItemId || item.SeriesId;
-
-        if (!logoItemId || !logoTag) return Promise.resolve();
-
-        const params = imageService.getParams('details-logo');
-        let titleStyle = storage.getItem('pref:detailsTitleStyle') || 'both';
-        const detailsLayout = this._getDetailsLayout(item);
-        if (detailsLayout === 'backdropMinimal' || detailsLayout === 'backdropLeft') {
-            titleStyle = 'logo-only';
-        }
-        const isLogoOnly = titleStyle === 'logo-only';
-        let baseWidth = isLogoOnly ? 360 : 280;
-        let baseHeight = isLogoOnly ? 140 : 100;
-        if (detailsLayout === 'backdropMinimal' || detailsLayout === 'backdropLeft') {
-            baseWidth = 540;
-            baseHeight = 220;
-        }
-        const dpr = window.devicePixelRatio || 1;
-
-        const logoUrl = api.getImageUrl(logoItemId, 'Logo', {
-            fillWidth: Math.round(baseWidth * dpr),
-            fillHeight: Math.round(baseHeight * dpr),
-            quality: params.quality,
-            tag: logoTag
-        });
-        const img = new Image();
-        if (item.Type === 'Season' || item.Type === 'Episode') {
-            const targetId = item.SeriesId;
-            if (targetId) {
-                img.classList.add('clickable-logo');
-                img.onclick = (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    log.info('Logo clicked, navigating to series details:', targetId);
-                    router.navigate(`/details/${targetId}`);
-                };
-            }
-        }
-
-        return new Promise((resolve) => {
-            // When logo image finishes loading, calculate aspect ratio and display container
-            img.onload = () => {
-                const logoContainer = this.$('#details-logo');
-                if (logoContainer) {
-                    const aspect = img.naturalWidth / img.naturalHeight || 1;
-                    let maxW = isLogoOnly ? 360 : 280;
-                    let minHeight = isLogoOnly ? 60 : 50;
-                    let maxHeight = isLogoOnly ? 140 : 100;
-                    if (detailsLayout === 'backdropMinimal' || detailsLayout === 'backdropLeft') {
-                        maxW = 540;
-                        minHeight = 100;
-                        maxHeight = 220;
-                    }
-                    const targetHeight = maxW / aspect;
-                    const containerHeight = Math.min(maxHeight, Math.max(minHeight, Math.round(targetHeight)));
-
-                    // Update container dimensions to prevent layout shifts
-                    logoContainer.style.height = `${containerHeight}px`;
-
-                    // Mount logo image element into DOM
-                    logoContainer.innerHTML = '';
-                    logoContainer.appendChild(img);
-                    img.classList.add('loaded');
-                }
-                resolve();
-            };
-
-            // Error recovery: fall back to JS fetch and Blob URL when native network request fails
-            img.onerror = () => {
-                if (customHeaders?.hasCustomHeaders?.() && !img.dataset.nativeFallbackTried) {
-                    img.dataset.nativeFallbackTried = 'true';
-                    customHeaders
-                        .resolveImageUrl(logoUrl, null, { bypassNative: true })
-                        .then((blobUrl) => {
-                            if (blobUrl && blobUrl !== logoUrl) {
-                                img.removeAttribute('crossorigin');
-                                img.src = blobUrl;
-                                return;
-                            }
-                            resolve();
-                        })
-                        .catch(() => resolve());
-                } else {
-                    resolve();
-                }
-            };
-
-            // Resolve logo URL via CustomHeadersManager if reverse proxy authentication is required
-            if (customHeaders?.hasCustomHeaders?.()) {
-                const cached = customHeaders.getCachedBlobUrl(logoUrl);
-                if (cached) {
-                    img.src = cached;
-                } else {
-                    customHeaders
-                        .resolveImageUrl(logoUrl)
-                        .then((resolvedUrl) => {
-                            img.src = resolvedUrl;
-                        })
-                        .catch(() => {
-                            img.src = logoUrl;
-                        });
-                }
-            } else {
-                img.src = logoUrl;
-            }
-        });
     }
 
     /**
@@ -2997,7 +2609,7 @@ class DetailsPage extends Page {
         }
 
         if (resLabel) {
-            pills.push(`<span class="tech-pill tech-pill-res">${resLabel}</span>`);
+            pills.push(resLabel);
         }
 
         // --------------------------------------------------------------------
@@ -3029,7 +2641,7 @@ class DetailsPage extends Page {
                 formattedVideoCodec = rawVideoCodec.toUpperCase();
             }
 
-            pills.push(`<span class="tech-pill tech-pill-codec">${escapeHtml(formattedVideoCodec)}</span>`);
+            pills.push(escapeHtml(formattedVideoCodec));
         }
 
         // --------------------------------------------------------------------
@@ -3080,14 +2692,14 @@ class DetailsPage extends Page {
 
         // Push appropriate dynamic range badges
         if (isDovi) {
-            pills.push(`<span class="tech-pill tech-pill-dovi">Dolby Vision</span>`);
+            pills.push('Dolby Vision');
         }
         if (isHdr10Plus) {
-            pills.push(`<span class="tech-pill tech-pill-hdr">HDR10+</span>`);
+            pills.push('HDR10+');
         } else if (isHdr && !isDovi) {
-            pills.push(`<span class="tech-pill tech-pill-hdr">HDR</span>`);
+            pills.push('HDR');
         } else if (isHlg && !isDovi) {
-            pills.push(`<span class="tech-pill tech-pill-hdr">HLG</span>`);
+            pills.push('HLG');
         }
 
         // --------------------------------------------------------------------
@@ -3168,11 +2780,11 @@ class DetailsPage extends Page {
             if (isAtmos) {
                 audioFullString =
                     `${audioCodecLabel ? audioCodecLabel + ' ' : ''}Atmos${channelText ? ' ' + channelText : ''}`.trim();
-                pills.push(`<span class="tech-pill tech-pill-atmos">${escapeHtml(audioFullString)}</span>`);
+                pills.push(escapeHtml(audioFullString));
             } else {
                 audioFullString = `${audioCodecLabel}${channelText ? ' ' + channelText : ''}`.trim();
                 if (audioFullString) {
-                    pills.push(`<span class="tech-pill tech-pill-audio">${escapeHtml(audioFullString)}</span>`);
+                    pills.push(escapeHtml(audioFullString));
                 }
             }
         }
@@ -3187,11 +2799,7 @@ class DetailsPage extends Page {
                     ? `1 ${i18n.t('Subtitle') || 'Subtitle'}`
                     : `${subtitleCount} ${i18n.t('Subtitles') || 'Subtitles'}`;
 
-            pills.push(`
-                <span class="tech-pill tech-pill-subtitles">
-                    <span>${escapeHtml(subLabel)}</span>
-                </span>
-            `);
+            pills.push(escapeHtml(subLabel));
         }
 
         // --------------------------------------------------------------------
@@ -3201,15 +2809,15 @@ class DetailsPage extends Page {
         let bitrateLabel = '';
         if (source.Bitrate) {
             if (source.Bitrate >= 1000000) {
-                bitrateLabel = `${(source.Bitrate / 1000000).toFixed(1)} Mbps`;
+                bitrateLabel = `${(source.Bitrate / 1000000).toFixed(1).replace('.', ',')} Mbps`;
             } else {
                 bitrateLabel = `${Math.round(source.Bitrate / 1000)} Kbps`;
             }
         }
 
         if (container || bitrateLabel) {
-            const containerBitrate = [container, bitrateLabel].filter(Boolean).join(' • ');
-            pills.push(`<span class="tech-pill">${escapeHtml(containerBitrate)}</span>`);
+            const containerBitrate = [container, bitrateLabel].filter(Boolean).join(', ');
+            pills.push(escapeHtml(containerBitrate));
         }
 
         // If no pills were generated, return empty string
@@ -3217,8 +2825,7 @@ class DetailsPage extends Page {
             return '';
         }
 
-        // Wrap generated badges inside the technical row container
-        return `<div class="details-tech-row">${pills.join('')}</div>`;
+        return pills.join(', ');
     }
 
     /**
@@ -3284,7 +2891,7 @@ class DetailsPage extends Page {
             }
         } else if (pills.length > 0) {
             // Fallback insertion into metadata row if container was not previously rendered
-            const metaRow = this.$('.details-meta-row');
+            const metaRow = this.$('#ficha-dados');
             if (metaRow) {
                 const pillsHtml = animeMarkerService.renderPillsHtml(pills, { compact: false });
                 metaRow.insertAdjacentHTML(
@@ -3298,67 +2905,34 @@ class DetailsPage extends Page {
     _renderHeroText() {
         const item = this._item;
 
-        // Build meta items (Year, Runtime, Ratings)
-        const year = item.ProductionYear || '';
+        const linhas = [];
+        const linha = (nome, valor) => linhas.push(RichMetadataTable.createTextRow(nome, valor));
 
-        let runtimeText = '';
-        let endsAtText = '';
-
+        // Ano e duração, com o que falta quando já começou
+        let tamanho = '';
         if (item.Type === 'Photo') {
-            if (item.Width && item.Height) {
-                runtimeText = `${item.Width} × ${item.Height}`;
-            }
+            if (item.Width && item.Height) tamanho = `${item.Width} × ${item.Height}`;
         } else if (item.RunTimeTicks) {
-            const totalMinutes = Math.round(item.RunTimeTicks / 600000000);
-            const hours = Math.floor(totalMinutes / 60);
-            const minutes = totalMinutes % 60;
-            runtimeText = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
-
-            // Ends At
-            // Use timeManager.now() so offline Tizen/WebOS TVs accurately reflect local time
-            const endTime = new Date(timeManager.now().getTime() + item.RunTimeTicks / 10000);
-            const timeString = i18n.formatLocalTime(endTime);
-            endsAtText = i18n.t('EndsAtValue', [timeString]);
+            const posicao = item.UserData?.PlaybackPositionTicks || 0;
+            tamanho = duracao(item.RunTimeTicks);
+            if (posicao > 0) tamanho += ` (faltam ${duracao(item.RunTimeTicks - posicao)})`;
         }
+        const ano = item.ProductionYear ? String(item.ProductionYear) : '';
+        linha(
+            [ano && 'Ano', tamanho && (item.Type === 'Photo' ? 'tamanho' : 'duração')]
+                .filter(Boolean)
+                .join(' e ')
+                .replace(/^./, (letra) => letra.toUpperCase()),
+            [ano, tamanho].filter(Boolean).join(', ')
+        );
 
-        const rating = item.OfficialRating;
-        const starRating =
-            item.CommunityRating && shouldShowScore(item)
-                ? `${detailsIcons.ratingStar}${item.CommunityRating.toFixed(1)}`
-                : '';
-        const criticScore = item.CriticRating
-            ? String(item.CriticRating).endsWith('%')
-                ? item.CriticRating
-                : `${Math.round(item.CriticRating)}%`
-            : '';
-        const criticRating =
-            item.CriticRating && shouldShowScore(item) ? `${detailsIcons.rottenTomatoesFresh}${criticScore}` : '';
-
-        const isGameItem = this._isGame(item);
-        const gamePlatform = isGameItem ? this._getGamePlatformTag(item) : '';
-        const ttbRaw = isGameItem && item.ProviderIds ? item.ProviderIds.IgdbTTB : null;
-        let ttbLabel = '';
-        if (ttbRaw) {
-            const parts = ttbRaw.split(',');
-            const map = {};
-            parts.forEach((p) => {
-                if (p.length > 1) map[p[0]] = p.substring(1);
-            });
-            if (map.M) ttbLabel = `Main: ${map.M}h`;
-            else if (map.H) ttbLabel = `Main+Extras: ${map.H}h`;
-            else if (map.C) ttbLabel = `Completionist: ${map.C}h`;
+        if (shouldShowScore(item)) {
+            const notas = [];
+            if (item.CommunityRating) notas.push(`${item.CommunityRating.toFixed(1).replace('.', ',')} do público`);
+            if (item.CriticRating) notas.push(`${Math.round(parseFloat(item.CriticRating))}% da crítica`);
+            linha('Nota', notas.join(', '));
         }
-
-        let metaHtml = '';
-        if (gamePlatform)
-            metaHtml += `<span class="meta-item meta-badge game-platform-pill">${escapeHtml(gamePlatform)}</span>`;
-        if (ttbLabel) metaHtml += `<span class="meta-item meta-badge game-ttb-pill">${escapeHtml(ttbLabel)}</span>`;
-        if (year) metaHtml += `<span class="meta-item">${year}</span>`;
-        if (runtimeText) metaHtml += `<span class="meta-item">${runtimeText}</span>`;
-        if (rating) metaHtml += `<span class="meta-item meta-badge">${rating}</span>`;
-        if (starRating) metaHtml += `<span class="meta-item meta-star">${starRating}</span>`;
-        if (criticRating) metaHtml += `<span class="meta-item meta-tomato">${criticRating}</span>`;
-        if (endsAtText) metaHtml += `<span class="meta-item meta-ends-at">${endsAtText}</span>`;
+        linha('Classificação', escapeHtml(item.OfficialRating || ''));
 
         // --- Added & Aired Dates ---
         // Retrieve merged dates display setting with graceful fallback to legacy preferences
@@ -3405,45 +2979,7 @@ class DetailsPage extends Page {
             datesFormattedString = airedText;
         }
 
-        if (datesFormattedString) {
-            metaHtml += `<span class="meta-item meta-item-dates">${datesFormattedString}</span>`;
-        }
-        let titleStyle = storage.getItem('pref:detailsTitleStyle') || 'both';
-        const detailsLayout = this._getDetailsLayout(item);
-        if (detailsLayout === 'backdropMinimal' || detailsLayout === 'backdropLeft') {
-            titleStyle = 'logo-only';
-        }
-
-        // Retrieve and check for logo references using Jellyfin image tags.
-        // Determines if a localized image tag or series/parent image tag is available.
-        const logoTag = item.ImageTags?.Logo || item.ParentLogoImageTag;
-        const logoItemId = item.ImageTags?.Logo ? item.Id : item.ParentLogoItemId || item.SeriesId;
-        const hasLogo = !!(logoItemId && logoTag);
-
-        // Control flags for rendering logo and text title dynamically.
-        let showLogo = false;
-        let showTitle = true;
-        let logoClass = 'details-logo';
-
-        // Apply chosen Title Display Style preference with elegant fallbacks.
-        if (titleStyle === 'text-only') {
-            // Completely hide the logo and force text title display.
-            showLogo = false;
-            showTitle = true;
-        } else if (titleStyle === 'logo-only' && hasLogo) {
-            // Display only the logo icon and hide the text title.
-            // Assign a completely separate details-title-logo CSS class.
-            // This prevents inheriting any absolute alignment styling from details-logo.
-            showLogo = true;
-            showTitle = false;
-            logoClass = 'details-title-logo';
-        } else {
-            // Default option ('both'): render both if a logo exists.
-            // Fall back to this mode if 'logo-only' was chosen but no logo image exists for this item.
-            showLogo = hasLogo;
-            showTitle = true;
-            logoClass = 'details-logo';
-        }
+        linha('Datas', escapeHtml(datesFormattedString));
 
         // Retrieve setting to hide the original language title on the details page.
         // It defaults to 'false' (off), so it's shown unless explicitly toggled to 'true'.
@@ -3462,67 +2998,26 @@ class DetailsPage extends Page {
                   : ''
         );
 
-        // Build the dynamic inner HTML for the hero-info block.
-        let heroHtml = '';
-
-        // If enabled, prepend the logo container div at the top of the header info.
-        if (showLogo) {
-            heroHtml += `<div id="details-logo" class="${logoClass}"></div>`;
-        }
-
-        // If enabled, append the h1 details title.
-        if (showTitle) {
-            // If there is no logo displayed, style the title to span the full width of the container.
-            const titleStyleAttr = !showLogo ? 'style="max-width: 100%;"' : '';
-            heroHtml += `<h1 class="details-title" ${titleStyleAttr}>${escapeHtml(displayTitle)}</h1>`;
-        }
-
-        // Add the subtitle element underneath if present.
-        if (displaySubtitle && displaySubtitle !== displayTitle) {
-            heroHtml += `<h2 class="details-original-title">${escapeHtml(displaySubtitle)}</h2>`;
-        }
-
-        // Render episode season/number details for TV episodes.
+        // Etiqueta com o título; a segunda linha situa episódios e temporadas
+        let heroHtml = `<h1 class="details-title">${escapeHtml(displayTitle)}</h1>`;
         if (item.Type === 'Episode') {
-            // When in 'logo-only' mode with a logo, the main header visual is the Series Logo.
-            // Since the text title (Episode Name) is hidden, we dynamically swap the subtitle
-            // text from showing the Series Name to showing the Episode Name (item.Name).
-            // Under any other mode (where text title is shown as the header), we keep
-            // the classic 'SxxExx - Series Name' pattern.
-            const showLogoAsTitle = titleStyle === 'logo-only' && hasLogo;
-
-            // Format the episode identification string (SxxExx)
-            const seasonPrefix = `S${(item.ParentIndexNumber || 0).toString().padStart(2, '0')}`;
-            const episodePrefix = `E${(item.IndexNumber || 0).toString().padStart(2, '0')}`;
-
-            // Construct the final display string based on layout preferences
-            const subtitleText = showLogoAsTitle
-                ? `${seasonPrefix}${episodePrefix} - ${item.Name}`
-                : `${seasonPrefix}${episodePrefix} - ${item.SeriesName}`;
-
-            const useSecondaryColor = storage.getItem('pref:secondaryTitleSecondaryColor') !== 'false';
-            const colorClass = useSecondaryColor ? 'secondary-color' : '';
-
-            heroHtml += `<p class="details-episode-info clickable-subtitle ${colorClass}" id="episode-subtitle-link">${escapeHtml(i18n.ensureBiDi(subtitleText))}</p>`;
+            const numero = [
+                item.ParentIndexNumber != null && `T${item.ParentIndexNumber}`,
+                item.IndexNumber != null && `E${item.IndexNumber}`
+            ]
+                .filter(Boolean)
+                .join(' ');
+            const texto = [item.SeriesName, numero].filter(Boolean).join(', ');
+            heroHtml += `<p class="details-episode-info" id="episode-subtitle-link">${escapeHtml(i18n.ensureBiDi(texto))}</p>`;
+        } else if (displaySubtitle && displaySubtitle !== displayTitle) {
+            heroHtml += `<p class="details-original-title">${escapeHtml(displaySubtitle)}</p>`;
         }
 
-        // Conditionally construct technical details badges row if enabled by user settings
-        let techHtml = '';
         if (storage.getItem('pref:showTechnicalDetails') !== 'false') {
-            techHtml = this._renderTechnicalDetails();
+            linha('Arquivo', this._renderTechnicalDetails());
         }
-
-        // Render anime content and audio classification badges for hero header
-        const heroAnimeBadgesHtml = this._renderHeroAnimeBadges();
-
-        // Finish appending standard metadata row and technical specifications.
-        heroHtml += `
-            <div class="details-meta-row">
-                ${metaHtml}
-                ${heroAnimeBadgesHtml}
-            </div>
-            ${techHtml}
-        `;
+        const dados = this.$('#ficha-dados');
+        if (dados) dados.innerHTML = linhas.join('') + this._renderHeroAnimeBadges();
 
         const heroInfoContainer = this.$('#hero-info');
         if (heroInfoContainer) {
@@ -3612,7 +3107,7 @@ class DetailsPage extends Page {
 
                 if (['Audio', 'MusicAlbum', 'MusicArtist', 'MusicGenre'].includes(type) || this._item.AlbumId) {
                     targetCollectionType = 'music';
-                } else if (['Series', 'Season', 'Episode', 'TvChannel'].includes(type) || this._item.SeriesId) {
+                } else if (['Series', 'Season', 'Episode'].includes(type) || this._item.SeriesId) {
                     targetCollectionType = 'tvshows';
                 } else if (['Movie', 'BoxSet', 'Video'].includes(type)) {
                     targetCollectionType = 'movies';
@@ -3672,31 +3167,6 @@ class DetailsPage extends Page {
         }
     }
 
-    /**
-     * Determines whether the given item represents a JellyEmu game.
-     * ROM items imported through the JellyEmu plugin are resolved as Books with 'JellyEmu' tag.
-     * @param {Object} item
-     * @returns {boolean}
-     * @private
-     */
-    _isGame(item = this._item) {
-        if (!item || !item.Tags) return false;
-        return Array.isArray(item.Tags) && item.Tags.includes('JellyEmu');
-    }
-
-    /**
-     * Resolves the primary gaming platform tag for display badges.
-     * @param {Object} item
-     * @returns {string} Platform name (e.g. 'SNES', 'GBA', 'PlayStation')
-     * @private
-     */
-    _getGamePlatformTag(item = this._item) {
-        if (!item || !Array.isArray(item.Tags)) return '';
-        // Skip generic markers, return first specific console platform tag
-        const skipTags = new Set(['JellyEmu', 'Game', 'MultiDisc', 'Unknown', 'Unsupported']);
-        return item.Tags.find((t) => !skipTags.has(t)) || '';
-    }
-
     _updateButtons() {
         const item = this._item;
         const userData = item.UserData || {};
@@ -3733,11 +3203,11 @@ class DetailsPage extends Page {
                 resumeBtn.setAttribute('tabindex', '0'); // Make focusable when visible
             }
 
-            // Show Reset Button when Resume is active
-            const resetBtn = this.$('.reset-btn');
-            if (resetBtn) {
-                resetBtn.classList.remove('hidden');
-                resetBtn.setAttribute('tabindex', '0');
+            // Rebobinar só aparece com algo em andamento
+            const rebobinar = this.$('.rebobinar-btn');
+            if (rebobinar) {
+                rebobinar.classList.remove('hidden');
+                rebobinar.setAttribute('tabindex', '0');
             }
         } else {
             // No resume point: Show Play, Hide Resume & Reset
@@ -3751,10 +3221,10 @@ class DetailsPage extends Page {
                 resumeBtn.setAttribute('tabindex', '-1');
             }
 
-            const resetBtn = this.$('.reset-btn');
-            if (resetBtn) {
-                resetBtn.classList.add('hidden');
-                resetBtn.setAttribute('tabindex', '-1');
+            const rebobinar = this.$('.rebobinar-btn');
+            if (rebobinar) {
+                rebobinar.classList.add('hidden');
+                rebobinar.setAttribute('tabindex', '-1');
             }
         }
 
@@ -3765,7 +3235,7 @@ class DetailsPage extends Page {
             const isSyncPlayActive = window.__syncPlayManager && window.__syncPlayManager.isEnabled;
 
             // Check if user has toggled the preference option to hide the button entirely.
-            const isHiddenByPref = storage.getItem('pref:hideGhostMode') === 'true';
+            const isHiddenByPref = storage.getItem('pref:hideGhostMode') !== 'false';
 
             // Determine playability (non-photos and not in sync play, and not hidden by user preference).
             const isPlayable = item.Type !== 'Photo' && !isSyncPlayActive && !isHiddenByPref;
@@ -3812,46 +3282,6 @@ class DetailsPage extends Page {
             resumeBtn.classList.remove('btn-secondary');
             resumeBtn.classList.add('btn-primary');
 
-            // Retrieve the resume position from UserData playback position.
-            // Convert playback ticks to total minutes. Note that 1 minute is equivalent to 600,000,000 ticks.
-            const resumeTime = Math.round(userData.PlaybackPositionTicks / 600000000);
-
-            // Define a variable to store our sleekly formatted timestamp string.
-            let timeString = '';
-
-            // Check if the user has watched past 59 minutes (i.e. at least 60 minutes).
-            // If so, we format the time using a premium hour-and-minute pattern (e.g., "1h 15m").
-            if (resumeTime >= 60) {
-                // Compute the absolute number of whole hours.
-                const hours = Math.floor(resumeTime / 60);
-                // Calculate the remaining minutes left over.
-                const minutes = resumeTime % 60;
-
-                // Format the string elegantly. If there are no remaining minutes (e.g. exactly 1 hour),
-                // show only the hour to maintain a clean and beautiful minimal aesthetic.
-                timeString = minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
-            } else {
-                // Under 60 minutes, display in simple minute format (e.g., "45m").
-                timeString = `${resumeTime}m`;
-            }
-
-            // Apply localization to the formatted time label to construct the full button label text.
-            const resumeLabel = i18n.t('ResumeAt', [timeString]);
-            // Check tooltip display mode
-            const tooltipMode = this._getActionTooltipsMode();
-            const showTooltips = tooltipMode !== 'hidden';
-
-            if (showTooltips) {
-                // When tooltips are enabled, display timestamp only on the button pill
-                // and present "Resume Playback" in the tooltip bar.
-                resumeBtn.innerHTML = `${detailsIcons.play} <span>${timeString}</span>`;
-                resumeBtn.setAttribute('data-tooltip', i18n.t('ResumePlayback') || 'Resume Playback');
-            } else {
-                // When tooltips are disabled, display full "Resume at {time}" inside the button.
-                resumeBtn.innerHTML = `${detailsIcons.play} <span>${resumeLabel}</span>`;
-                resumeBtn.setAttribute('data-tooltip', resumeLabel);
-            }
-
             // We hid the Play button, so move focus to the Resume button.
             resumeBtn.focus();
             this._onFocusChangedForTooltip?.(resumeBtn);
@@ -3859,13 +3289,10 @@ class DetailsPage extends Page {
 
         // Watched button
         if (watchedBtn) {
-            if (userData.Played) {
-                watchedBtn.classList.add('active');
-                watchedBtn.innerHTML = detailsIcons.watchedFilled;
-            } else {
-                watchedBtn.classList.remove('active');
-                watchedBtn.innerHTML = detailsIcons.watchedOutline;
-            }
+            const visto = Boolean(userData.Played);
+            watchedBtn.classList.toggle('active', visto);
+            watchedBtn.setAttribute('aria-pressed', String(visto));
+            watchedBtn.innerHTML = `${visto ? detailsIcons.watchedFilled : detailsIcons.watchedOutline}<span>Assistido</span>`;
         }
 
         // Shuffle Button Visibility
@@ -3963,52 +3390,6 @@ class DetailsPage extends Page {
             }
         }
 
-        // ── JellyEmu Game Overrides ──────────────────────────────────────────────
-        // If this item is a JellyEmu game ROM, present it cleanly as a console game:
-        // - Replace Play icon with Gamepad icon and label "Play Game"
-        // - Hide irrelevant media buttons (audio, subtitle, ghost mode, reset progress, trailers)
-        if (this._isGame(item)) {
-            if (playBtn) {
-                const gameIcon = detailsIcons.gamepad || detailsIcons.play;
-                const gameLabel = i18n.t('PlayGame') || 'Play Game';
-                playBtn.innerHTML = `${gameIcon} <span data-i18n="PlayGame">${gameLabel}</span>`;
-                playBtn.setAttribute('data-tooltip', gameLabel);
-                playBtn.classList.remove('hidden');
-                playBtn.setAttribute('tabindex', '0');
-            }
-            if (resumeBtn) {
-                resumeBtn.classList.add('hidden');
-                resumeBtn.setAttribute('tabindex', '-1');
-            }
-            const resetBtn = this.$('.reset-btn');
-            if (resetBtn) {
-                resetBtn.classList.add('hidden');
-                resetBtn.setAttribute('tabindex', '-1');
-            }
-            if (ghostBtn) {
-                ghostBtn.classList.add('hidden');
-                ghostBtn.setAttribute('tabindex', '-1');
-            }
-            if (audioBtn) {
-                audioBtn.classList.add('hidden');
-                audioBtn.setAttribute('tabindex', '-1');
-            }
-            if (subtitleBtn) {
-                subtitleBtn.classList.add('hidden');
-                subtitleBtn.setAttribute('tabindex', '-1');
-            }
-            const trailerBtn = this.$('.trailer-btn');
-            if (trailerBtn) {
-                trailerBtn.classList.add('hidden');
-                trailerBtn.setAttribute('tabindex', '-1');
-            }
-            const shuffleBtn = this.$('.shuffle-btn');
-            if (shuffleBtn) {
-                shuffleBtn.classList.add('hidden');
-                shuffleBtn.setAttribute('tabindex', '-1');
-            }
-        }
-
         // Ensure tooltip is evaluated and displayed for whichever action button is currently active/focused (Play or Resume)
         requestAnimationFrame(() => {
             const activeActionsBtn =
@@ -4016,8 +3397,6 @@ class DetailsPage extends Page {
                     ? document.activeElement
                     : this.$('.resume-btn:not(.hidden)') || this.$('.play-btn');
             this._onFocusChangedForTooltip?.(activeActionsBtn);
-            // Balance action buttons evenly across 2 rows for mobile portrait orientation
-            this._balanceMobileActionRows();
         });
     }
 
@@ -4868,20 +4247,16 @@ class DetailsPage extends Page {
         // If content height exceeds container bounds OR always-show option is enabled with text, expose button
         if ((alwaysShow && hasText) || isTruncated) {
             seeMoreBtn.style.display = 'block';
-
-            // 1. Determine what is below the See More button
-            const nextSection = this._getNextVisibleSection('details-see-more');
-            const downTarget = nextSection ? nextSection.targetName : null;
-
-            // 2. Register See More Section
             this.registerFocusSection('details-see-more', this.$('.details-overview'), {
                 orientation: 'vertical',
-                leaveUp: 'details-actions',
-                leaveDown: downTarget
+                leaveDown: 'details-actions',
+                leaveLeft: 'sidebar'
             });
-
-            // 3. Link Actions -> See More
-            this._updateLeaveDown('details-actions', 'details-see-more');
+            const acoes = focusManager.getSectionConfig('details-actions');
+            if (acoes) {
+                acoes.leaveUp = 'details-see-more';
+                focusManager.register('details-actions', acoes.container, acoes);
+            }
         } else {
             // Unclamped or short overview does not require truncation expansion
             seeMoreBtn.style.display = 'none';
@@ -4896,14 +4271,13 @@ class DetailsPage extends Page {
         };
 
         const sections = [
-            // Actions is always first and visible - needed so we can find what's after it
-            { name: 'details-actions', elementId: '#actions', isVisible: () => true },
             {
                 name: 'details-see-more',
                 elementId: '#details-overview',
                 isVisible: () => this.$('.see-more-btn')?.style?.display !== 'none'
             },
-            { name: 'details-rich-meta', elementId: '#rich-meta', isVisible: () => !!this.$('#rich-meta')?.innerHTML },
+            { name: 'details-actions', elementId: '#actions', isVisible: () => true },
+            { name: 'details-rich-meta', elementId: '#rich-meta', isVisible: () => !!this.$('#rich-meta .meta-chip') },
             // Collection rows (BoxSet contents)
             {
                 name: 'collection-movies-section',
@@ -4996,12 +4370,7 @@ class DetailsPage extends Page {
                 elementId: '#item-collections-row',
                 isVisible: () => isNotHidden('#item-collections-section')
             },
-            { name: 'details-similar', elementId: '#similar-row', isVisible: () => isNotHidden('#similar-section') },
-            {
-                name: 'details-seerr-recommendations',
-                elementId: '#seerr-recommendations-row',
-                isVisible: () => isNotHidden('#seerr-recommendations-section')
-            }
+            { name: 'details-similar', elementId: '#similar-row', isVisible: () => isNotHidden('#similar-section') }
         ];
 
         let foundCurrent = false;
@@ -5025,11 +4394,6 @@ class DetailsPage extends Page {
         };
 
         const sections = [
-            {
-                name: 'details-seerr-recommendations',
-                elementId: '#seerr-recommendations-row',
-                isVisible: () => isNotHidden('#seerr-recommendations-section')
-            },
             { name: 'details-similar', elementId: '#similar-row', isVisible: () => isNotHidden('#similar-section') },
             {
                 name: 'details-item-collections',
@@ -5125,13 +4489,13 @@ class DetailsPage extends Page {
                 isVisible: () => isNotHidden('#collection-movies-section')
             },
             // Standard
-            { name: 'details-rich-meta', elementId: '#rich-meta', isVisible: () => !!this.$('#rich-meta')?.innerHTML },
+            { name: 'details-rich-meta', elementId: '#rich-meta', isVisible: () => !!this.$('#rich-meta .meta-chip') },
+            { name: 'details-actions', elementId: '#actions', isVisible: () => true },
             {
                 name: 'details-see-more',
                 elementId: '#details-overview',
                 isVisible: () => this.$('.see-more-btn')?.style?.display !== 'none'
-            },
-            { name: 'details-actions', elementId: '#actions', isVisible: () => true } // Actions are always visible
+            }
         ];
 
         let foundCurrent = false;
@@ -5314,8 +4678,7 @@ class DetailsPage extends Page {
     _renderSimilar() {
         if (!this._similar || this._similar.length === 0) return;
 
-        const useSquare =
-            this._item.Type === 'MusicAlbum' || this._item.Type === 'Audio' || this._item.Type === 'TvChannel';
+        const useSquare = this._item.Type === 'MusicAlbum' || this._item.Type === 'Audio';
 
         this._renderVirtualRow({
             sectionId: 'similar-section',
@@ -5403,160 +4766,6 @@ class DetailsPage extends Page {
         }
 
         return series;
-    }
-
-    /**
-     * Resolves the media type and TMDb ID required for querying Seerr recommendations.
-     * Handles movies directly and resolves TV series parent metadata for seasons and episodes.
-     *
-     * @returns {Promise<{ mediaType: string, tmdbId: string|number }|null>}
-     */
-    async _resolveSeerrTarget() {
-        if (!this._item) return null;
-
-        const type = this._item.Type;
-
-        // 1. Movie handling
-        if (type === 'Movie') {
-            const tmdbId = this._item.ProviderIds?.Tmdb || this._item.ProviderIds?.tmdb || this._item.ProviderIds?.TMDB;
-            if (!tmdbId) return null;
-            return { mediaType: 'movie', tmdbId };
-        }
-
-        // 2. TV Series, Season, and Episode handling
-        if (type === 'Series' || type === 'Season' || type === 'Episode') {
-            const series = await this._getParentSeriesItem();
-            const tmdbId =
-                series?.ProviderIds?.Tmdb ||
-                series?.ProviderIds?.tmdb ||
-                series?.ProviderIds?.TMDB ||
-                series?.SeriesTmdbId ||
-                this._item.SeriesTmdbId ||
-                this._item.SeriesProviderIds?.Tmdb ||
-                this._item.SeriesProviderIds?.tmdb;
-
-            if (!tmdbId) return null;
-            return { mediaType: 'tv', tmdbId };
-        }
-
-        return null;
-    }
-
-    /**
-     * Loads recommendations from Seerr companion service for movies, series, seasons, and episodes.
-     * Evaluates user preferences and service availability before dispatching network requests.
-     */
-    async _loadSeerrRecommendations() {
-        // -------------------------------------------------------------------------
-        // 1. User Preference & Service Availability Check
-        // -------------------------------------------------------------------------
-        const isEnabled = storage.getItem('pref:SeerrRecommendations') !== 'false';
-        const section = this.$('#seerr-recommendations-section');
-
-        if (!isEnabled) {
-            if (section) section.classList.add('hidden');
-            return;
-        }
-
-        // Verify that Seerr companion service is configured and reachable
-        let isAvailable = false;
-        try {
-            isAvailable = await seerr.isAvailable();
-        } catch (e) {
-            log.warn('Failed to verify Seerr availability:', e);
-        }
-
-        if (!isAvailable) {
-            if (section) section.classList.add('hidden');
-            return;
-        }
-
-        // -------------------------------------------------------------------------
-        // 2. TMDb Identification & Media Type Resolution
-        // -------------------------------------------------------------------------
-        const target = await this._resolveSeerrTarget();
-        if (!target || !target.tmdbId) {
-            if (section) section.classList.add('hidden');
-            return;
-        }
-
-        // -------------------------------------------------------------------------
-        // 3. Data Retrieval with In-Memory Caching
-        // -------------------------------------------------------------------------
-        try {
-            const cacheKey = `details:seerr-recommendations:${target.mediaType}:${target.tmdbId}`;
-            const cached = state.get(cacheKey);
-
-            if (cached && Array.isArray(cached) && cached.length > 0) {
-                this._seerrRecommendations = cached;
-            } else {
-                const recs = await seerr.recommendations(target.mediaType, target.tmdbId);
-                this._seerrRecommendations = Array.isArray(recs) ? recs : [];
-                if (this._seerrRecommendations.length > 0) {
-                    state.set(cacheKey, this._seerrRecommendations);
-                }
-            }
-
-            // -------------------------------------------------------------------------
-            // 4. Render Virtual Card Row
-            // -------------------------------------------------------------------------
-            if (this._seerrRecommendations && this._seerrRecommendations.length > 0) {
-                this._renderSeerrRecommendations(target.mediaType);
-            } else {
-                if (section) section.classList.add('hidden');
-            }
-        } catch (error) {
-            log.warn('Failed to load Seerr recommendations:', error);
-            if (section) section.classList.add('hidden');
-        }
-    }
-
-    /**
-     * Renders the Seerr recommendations virtual row using poster cards and status badges.
-     * Handles card click navigation to Seerr details with focus restoration state.
-     *
-     * @param {string} fallbackMediaType - Default media type ('movie'|'tv')
-     */
-    _renderSeerrRecommendations(fallbackMediaType = 'movie') {
-        if (!this._seerrRecommendations || this._seerrRecommendations.length === 0) return;
-
-        this._renderVirtualRow({
-            sectionId: 'seerr-recommendations-section',
-            listId: 'seerr-recommendations-row',
-            items: this._seerrRecommendations,
-            isLandscape: false,
-            renderCard: (item) => {
-                // CardRenderer natively formats Seerr items with status badges and poster artwork
-                return CardRenderer.createCardHtml(item, { type: 'poster' });
-            },
-            focusSectionName: 'details-seerr-recommendations',
-            cardType: 'poster',
-            onClick: (card) => {
-                // Resolve clicked item metadata
-                const cardId = card.dataset.itemId || card.dataset.id;
-                const target =
-                    this._seerrRecommendations?.find(
-                        (i) => String(i.Id) === String(cardId) || String(i._tmdbId) === String(cardId)
-                    ) || null;
-
-                const tmdbId = card.dataset.tmdbId || target?._tmdbId;
-                const mediaType = card.dataset.mediaType || target?._mediaType || fallbackMediaType;
-
-                if (tmdbId) {
-                    // Record last focused item for back-navigation restoration
-                    const stateKey = `details:lastFocusedItem:${this._itemId}`;
-                    if (storage.getItem('pref:disableFocusRestore') !== 'true') {
-                        state.set(stateKey, {
-                            itemId: cardId || target?.Id || tmdbId,
-                            sectionId: 'details-seerr-recommendations'
-                        });
-                    }
-
-                    log.info(`Navigating to Seerr details page: /seerr/${mediaType}/${tmdbId}`);
-                    router.navigate(`/seerr/${mediaType}/${tmdbId}`);
-                }
-            }
-        });
     }
 
     /**
@@ -5716,24 +4925,7 @@ class DetailsPage extends Page {
          */
         let itemToPlay = targetItem || this._item;
 
-        // If this item is a JellyEmu game ROM, bypass video player completely
-        // and navigate directly to the dedicated EmulatorPage host.
-        if (this._isGame(this._item)) {
-            log.info('JellyEmu Game detected. Navigating to EmulatorPage for item ID:', this._item.Id);
-            router.navigate(`/emulator/${this._item.Id}`);
-            return;
-        }
-
-        // If it's a Live TV Program, play the parent Channel instead
-        if (this._item.Type === 'Program' && this._item.ChannelId) {
-            log.info('Live TV Program detected. Playing parent Channel instead.');
-            itemToPlay = {
-                Id: this._item.ChannelId,
-                Type: 'TvChannel',
-                Name: this._item.ChannelName || this._item.Name
-                // Pass along other context if needed, but Id and Type are the critical ones for PlayQueue
-            };
-        } else if (this._item.Type === 'BoxSet') {
+        if (this._item.Type === 'BoxSet') {
             try {
                 // Fetch first item in collection (recursive)
                 // We prefer Movies over Episodes to match the visual row priority
@@ -5793,7 +4985,7 @@ class DetailsPage extends Page {
                 if (!itemToPlay.CollectionType) {
                     if (['MusicAlbum', 'MusicArtist', 'Audio', 'MusicGenre'].includes(itemToPlay.Type)) {
                         itemToPlay.CollectionType = 'music';
-                    } else if (['Series', 'Season', 'Episode', 'TvChannel'].includes(itemToPlay.Type)) {
+                    } else if (['Series', 'Season', 'Episode'].includes(itemToPlay.Type)) {
                         itemToPlay.CollectionType = 'tvshows';
                     } else if (['Movie', 'BoxSet'].includes(itemToPlay.Type)) {
                         itemToPlay.CollectionType = 'movies';
@@ -6377,11 +5569,6 @@ class DetailsPage extends Page {
             this._currentUser = state.get('user:data');
         }
 
-        // Auto-deactivate rich metadata trap if it was active to avoid trap stack conflicts
-        if (this._isRichMetaActive) {
-            this._deactivateRichMeta();
-        }
-
         // Store focus context for restoration (prioritize transitionContext if provided)
         if (transitionContext?.prevFocus && document.contains(transitionContext.prevFocus)) {
             this._prevFocus = transitionContext.prevFocus;
@@ -6431,26 +5618,6 @@ class DetailsPage extends Page {
             await this._getParentSeriesItem();
         }
 
-        const tmdbId =
-            this._item?.ProviderIds?.Tmdb ||
-            this._item?.ProviderIds?.tmdb ||
-            this._item?.ProviderIds?.TMDB ||
-            this._item?.SeriesTmdbId ||
-            this._item?.SeriesProviderIds?.Tmdb ||
-            this._item?.SeriesProviderIds?.tmdb ||
-            this._parentSeries?.ProviderIds?.Tmdb ||
-            this._parentSeries?.ProviderIds?.tmdb ||
-            this._parentSeries?.SeriesTmdbId;
-
-        const isTvType =
-            this._item?.Type === 'Series' || this._item?.Type === 'Season' || this._item?.Type === 'Episode';
-
-        const isSeerrAvailable = await seerr.isAvailable();
-
-        if (isSeerrAvailable && tmdbId) {
-            options.push({ id: 'seerr-details', label: i18n.t('SeerrDetails') || 'Seerr Details' });
-        }
-
         if (this._item?.MediaSources?.length > 1) {
             options.push({ id: 'select-version', label: i18n.t('SelectVersion') });
         }
@@ -6467,11 +5634,10 @@ class DetailsPage extends Page {
         // Following jellyfin-web logic: only administrators can manage metadata & images
         if (this._currentUser?.Policy?.IsAdministrator) {
             const i = this._item;
-            const invalidRefreshTypes = ['Timer', 'SeriesTimer', 'Program', 'TvChannel'];
-            const isLiveTv = i.CollectionType === 'livetv';
+            const invalidRefreshTypes = ['Timer', 'SeriesTimer', 'Program'];
             const isIncompleteRecording = i.Type === 'Recording' && i.Status !== 'Completed';
 
-            if (!invalidRefreshTypes.includes(i.Type) && !isLiveTv && !isIncompleteRecording) {
+            if (!invalidRefreshTypes.includes(i.Type) && !isIncompleteRecording) {
                 options.push({ id: 'refresh', label: i18n.t('RefreshMetadata') || 'Refresh metadata' });
 
                 // Identify Remote Metadata (supported on Movies, Series, BoxSets, MusicAlbums, Persons, etc.)
@@ -6501,7 +5667,7 @@ class DetailsPage extends Page {
             const p = this._currentUser.Policy || {};
             const isOffline = i.LocationType === 'Offline';
             const isVirtual = i.LocationType === 'Virtual';
-            const invalidSubtitleTypes = ['TvChannel', 'Program', 'Timer', 'SeriesTimer', 'UserRootFolder', 'UserView'];
+            const invalidSubtitleTypes = ['Program', 'Timer', 'SeriesTimer', 'UserRootFolder', 'UserView'];
 
             if (i.MediaType === 'Video' && !isOffline && !isVirtual && !invalidSubtitleTypes.includes(i.Type)) {
                 if (p.EnableSubtitleManagement || p.IsAdministrator) {
@@ -6729,10 +5895,6 @@ class DetailsPage extends Page {
                         fromMoreOptions: true,
                         oldOnBack: oldOnBack
                     });
-                } else if (id === 'seerr-details') {
-                    this._closeMoreMenu();
-                    const targetMediaType = isTvType ? 'tv' : 'movie';
-                    router.navigate(`/seerr/${targetMediaType}/${tmdbId}`);
                 } else if (id === 'refresh') {
                     this._isMoreMenuOpen = false;
                     overlay.classList.remove('visible');
@@ -7267,19 +6429,6 @@ class DetailsPage extends Page {
         this._hasLocalTrailers = (item.LocalTrailerCount || 0) > 0;
         this._hasRemoteTrailers = !!(item.RemoteTrailers && item.RemoteTrailers.length > 0);
 
-        // Fallback Crawler Activation: Force remote trailers flag for standard media
-        // if the node proxy is enabled, since the crawler can fetch them dynamically.
-        const isStandardMedia = ['Movie', 'Series', 'Season'].includes(item.Type);
-        const mode = PlayerSettings.get('trailerPlaybackMode');
-        const isProxyEnabled = mode === 'internal_proxy' && PlayerSettings.get('enableBackgroundService') !== false;
-
-        if (!this._hasRemoteTrailers && isStandardMedia && isProxyEnabled) {
-            this._hasRemoteTrailers = true;
-            this._isProxyFallback = true;
-        } else {
-            this._isProxyFallback = false;
-        }
-
         const btn = this.$('.trailer-btn');
         if (!btn) return;
 
@@ -7290,11 +6439,9 @@ class DetailsPage extends Page {
 
             // Let FocusManager know there is a new element in this section
             focusManager.invalidateCache('details-actions');
-            // Re-evaluate mobile portrait 2-row balancing with the new trailer button
-            this._balanceMobileActionRows();
 
             log.debug(
-                `Trailer button visible — local: ${this._hasLocalTrailers}, remote: ${this._hasRemoteTrailers} (Fallback: ${this._isProxyFallback})`
+                `Trailer button visible — local: ${this._hasLocalTrailers}, remote: ${this._hasRemoteTrailers} (Fallback: ${false})`
             );
         }
     }
@@ -7396,8 +6543,6 @@ class DetailsPage extends Page {
 
         // Invalidate spatial navigation cache so focus immediately recognizes available buttons
         focusManager.invalidateCache('details-actions');
-        // Re-evaluate mobile portrait 2-row balancing with adjacent episode navigation
-        this._balanceMobileActionRows();
     }
 
     /**
@@ -7635,19 +6780,6 @@ class DetailsPage extends Page {
         const mode = PlayerSettings.get('trailerPlaybackMode');
 
         let trailers = this._item.RemoteTrailers || [];
-        if (this._isProxyFallback && trailers.length === 0) {
-            trailers = [
-                {
-                    Name: (this._item.Name || this._item.OriginalTitle || 'Video') + ' Trailer',
-                    Url: '',
-                    IsProxyFallback: true,
-                    TmdbId: this._item.ProviderIds?.Tmdb,
-                    ItemName: this._item.OriginalTitle || this._item.Name,
-                    ItemYear: this._item.ProductionYear,
-                    ItemType: this._item.Type
-                }
-            ];
-        }
 
         if (mode === 'external') {
             TrailerPlayer.launchExternal(trailers, this);
@@ -7704,8 +6836,6 @@ class DetailsPage extends Page {
 
         // Refresh focus cache so FocusManager sees the newly mounted button
         focusManager.invalidateCache('details-actions');
-        // Re-evaluate mobile portrait 2-row balancing with mounted favorite button
-        this._balanceMobileActionRows();
     }
 
     async _toggleWatched() {
@@ -7723,19 +6853,8 @@ class DetailsPage extends Page {
         }
 
         try {
-            if (isPlayed) {
-                await api.unmarkPlayed(this._itemId);
-                if (btn) {
-                    btn.classList.remove('active');
-                    btn.innerHTML = detailsIcons.watchedOutline;
-                }
-            } else {
-                await api.markPlayed(this._itemId);
-                if (btn) {
-                    btn.classList.add('active');
-                    btn.innerHTML = detailsIcons.watchedFilled;
-                }
-            }
+            if (isPlayed) await api.unmarkPlayed(this._itemId);
+            else await api.markPlayed(this._itemId);
 
             this._item.UserData = this._item.UserData || {};
             this._item.UserData.Played = !isPlayed;
@@ -7743,6 +6862,7 @@ class DetailsPage extends Page {
             this._item.UserData.PlaybackPositionTicks = 0;
 
             this._updateCachedPlayedStatus();
+            this._renderHeroText();
         } catch (error) {
             log.error('Failed to toggle watched', error);
         }
@@ -7803,67 +6923,6 @@ class DetailsPage extends Page {
         this._loadMoreFromSeason();
     }
 
-    async _resetProgress() {
-        try {
-            // Use unmarkPlayed API - this clears PlaybackPositionTicks AND marks as unwatched.
-            // Jellyfin doesn't have a dedicated "reset progress" endpoint.
-            // DELETE /Users/{userId}/PlayedItems/{itemId} does both.
-            await api.unmarkPlayed(this._itemId);
-
-            // Update local state to reflect changes
-            if (this._item.UserData) {
-                this._item.UserData.PlaybackPositionTicks = 0;
-                this._item.UserData.Played = false;
-            }
-
-            // Refresh button visibility
-            this._updateButtons();
-
-            // CRITICAL: Invalidate focus cache so FocusManager knows Resume/Reset are gone
-            // and Play button is now the primary focusable in this section.
-            focusManager.invalidateCache('details-actions');
-
-            // Force focus to Play button since Reset/Resume are now hidden
-            const playBtn = this.$('.play-btn');
-            if (playBtn) {
-                requestAnimationFrame(() => {
-                    focusManager.focusElement(playBtn);
-                });
-            }
-        } catch (error) {
-            log.error('Failed to reset progress', error);
-        }
-    }
-
-    /**
-     * Balances action buttons evenly across exactly 2 rows in mobile portrait orientation.
-     * Evaluates all visible action buttons inside the action bar and dynamically injects
-     * a .mobile-action-break element at Math.ceil(total / 2) so that:
-     * - 8 buttons split into exactly 4 and 4
-     * - 9 buttons split into 5 and 4
-     * - 7 buttons split into 4 and 3
-     * - 6 buttons split into 3 and 3
-     * On desktop/TV/landscape viewports, CSS suppresses the break with display: none.
-     */
-    _balanceMobileActionRows() {
-        const actionsContainer = this.$('#actions');
-        if (!actionsContainer) return;
-
-        // Clean up any previously inserted break elements
-        const existingBreaks = actionsContainer.querySelectorAll('.mobile-action-break');
-        existingBreaks.forEach((b) => b.remove());
-
-        // Select all currently visible button elements
-        const visibleBtns = Array.from(actionsContainer.querySelectorAll('button:not(.hidden)'));
-        if (visibleBtns.length < 4) return;
-
-        // Calculate the halfway mark to divide items into two uniform rows
-        const splitIndex = Math.ceil(visibleBtns.length / 2);
-        const breakEl = document.createElement('div');
-        breakEl.className = 'mobile-action-break';
-        visibleBtns[splitIndex - 1].after(breakEl);
-    }
-
     destroy() {
         // --------------------------------------------------------------------
         // Flag this instance as destroyed.
@@ -7916,10 +6975,6 @@ class DetailsPage extends Page {
 
         // Release cached backdrop URL reference
         this._backdropUrl = null;
-
-        if (this._isRichMetaActive) {
-            this._deactivateRichMeta();
-        }
 
         if (this._playlistGrid) {
             this._playlistGrid.destroy();

@@ -11,10 +11,8 @@ import '../styles/search.css';
 
 import Page from './Page.js';
 import { api } from '../api/index.js';
-import { seerr } from '../api/seerrClient.js';
 import { focusManager } from '../ui/FocusManager.js';
 import MediaGrid from '../components/MediaGrid.js';
-import CardRenderer from '../utils/CardRenderer.js';
 import { logger } from '../utils/Logger.js';
 import { i18n } from '../utils/i18n.js';
 import { storage } from '../utils/StorageService.js';
@@ -34,9 +32,6 @@ class SearchPage extends Page {
         this._lastSearchedQuery = ''; // Track to prevent redundant searches
         this._results = [];
         this._debounceTimer = null;
-        // Provider state: 'jellyfin' (default) or 'seerr'
-        this._provider = storage.getItem('search:provider') || 'jellyfin';
-        this._seerrAvailable = false;
     }
 
     render() {
@@ -56,20 +51,6 @@ class SearchPage extends Page {
                                 autocomplete="off"
                                 tabindex="0"
                             >
-                        </div>
-                        <div class="search-provider-toggle hidden" id="search-provider-toggle">
-                            <button 
-                                class="provider-btn focusable" 
-                                id="provider-jellyfin" 
-                                data-provider="jellyfin"
-                                tabindex="0"
-                            >Jellyfin</button>
-                            <button 
-                                class="provider-btn focusable" 
-                                id="provider-seerr" 
-                                data-provider="seerr"
-                                tabindex="0"
-                            >Seerr</button>
                         </div>
                     </div>
                     
@@ -106,33 +87,6 @@ class SearchPage extends Page {
     async onInit() {
         this.title = i18n.t('Search');
         this._searchInput = this.$('#search-input');
-        this._providerToggle = this.$('#search-provider-toggle');
-        this._btnJellyfin = this.$('#provider-jellyfin');
-        this._btnSeerr = this.$('#provider-seerr');
-
-        // Check if Seerr plugin is configured and available
-        try {
-            const status = await seerr.status();
-            if (status && status.available) {
-                this._seerrAvailable = true;
-                if (this._providerToggle) {
-                    this._providerToggle.classList.remove('hidden');
-                }
-            } else {
-                this._seerrAvailable = false;
-                this._provider = 'jellyfin';
-                if (this._providerToggle) {
-                    this._providerToggle.classList.add('hidden');
-                }
-            }
-        } catch (e) {
-            log.debug('Seerr status check failed on search page', e);
-            this._seerrAvailable = false;
-            this._provider = 'jellyfin';
-        }
-
-        // Apply active class styling to provider buttons
-        this._updateProviderUI();
 
         // Bind events
         this._bindEvents();
@@ -167,10 +121,6 @@ class SearchPage extends Page {
             this._query = searchState.query || '';
             this._results = searchState.results || [];
             this._lastSearchedQuery = searchState.query || '';
-            if (searchState.provider && this._seerrAvailable) {
-                this._provider = searchState.provider;
-                this._updateProviderUI();
-            }
 
             if (this._searchInput) {
                 this._searchInput.value = this._query;
@@ -180,11 +130,7 @@ class SearchPage extends Page {
             this.$('#search-empty')?.classList.add('hidden');
 
             if (this._results && this._results.length > 0) {
-                if (this._provider === 'seerr') {
-                    this._renderSeerrResults();
-                } else {
-                    this._renderResults();
-                }
+                this._renderResults();
 
                 // Restore Focus
                 requestAnimationFrame(() => {
@@ -223,47 +169,7 @@ class SearchPage extends Page {
         this.restoreScrollFocusWhenReady();
     }
 
-    _updateProviderUI() {
-        if (this._btnJellyfin) {
-            this._btnJellyfin.classList.toggle('active', this._provider === 'jellyfin');
-        }
-        if (this._btnSeerr) {
-            this._btnSeerr.classList.toggle('active', this._provider === 'seerr');
-        }
-    }
-
-    _setProvider(provider) {
-        if (this._provider === provider) return;
-        this._provider = provider;
-        storage.setItem('search:provider', provider);
-        this._updateProviderUI();
-
-        // Reset last query to force a fresh search with new provider
-        this._lastSearchedQuery = '';
-
-        if (this._query) {
-            this._search();
-        } else {
-            this._clearResults();
-            this.$('#search-empty')?.classList.remove('hidden');
-        }
-    }
-
     _bindEvents() {
-        // Provider toggle button click/enter handlers
-        if (this._btnJellyfin) {
-            this._btnJellyfin.addEventListener('click', () => this._setProvider('jellyfin'));
-            this._btnJellyfin.addEventListener('keydown', (e) => {
-                if (e.keyCode === 13) this._setProvider('jellyfin');
-            });
-        }
-        if (this._btnSeerr) {
-            this._btnSeerr.addEventListener('click', () => this._setProvider('seerr'));
-            this._btnSeerr.addEventListener('keydown', (e) => {
-                if (e.keyCode === 13) this._setProvider('seerr');
-            });
-        }
-
         // Search input logic for specific Keyboard behavior
         if (this._searchInput) {
             // 1. On Input: Handle text changes
@@ -294,20 +200,16 @@ class SearchPage extends Page {
                     e.preventDefault();
                     // Move focus to first row's items - use RAF to ensure DOM is ready
                     requestAnimationFrame(() => {
-                        const sectionOrder =
-                            this._provider === 'seerr'
-                                ? ['seerr']
-                                : [
-                                      'movies',
-                                      'series',
-                                      'episodes',
-                                      'people',
-                                      'artists',
-                                      'albums',
-                                      'songs',
-                                      'collections',
-                                      'channels'
-                                  ];
+                        const sectionOrder = [
+                            'movies',
+                            'series',
+                            'episodes',
+                            'people',
+                            'artists',
+                            'albums',
+                            'songs',
+                            'collections'
+                        ];
                         const firstType = sectionOrder.find((type) => this._grids[type]);
                         if (firstType) {
                             const sectionId = `${this._grids[firstType].id}-items`;
@@ -392,69 +294,13 @@ class SearchPage extends Page {
         this.setLoading(true);
 
         try {
-            if (this._provider === 'seerr') {
-                await this._searchSeerr();
-            } else {
-                await this._searchJellyfin();
-            }
+            await this._searchJellyfin();
         } catch (error) {
             log.error('Search failed', error);
         } finally {
             // Guarantee spinner is dismissed regardless of success or failure
             this.setLoading(false);
         }
-    }
-
-    async _searchSeerr() {
-        log.info(`Searching Seerr for "${this._query}"`);
-        try {
-            const results = await seerr.search(this._query);
-            this._results = results || [];
-
-            if (this._results.length > 0) {
-                this._renderSeerrResults();
-            } else {
-                this._clearResults();
-                const noResultsEl = this.$('#no-results');
-                const noResultsText = this.$('#no-results-text');
-                if (noResultsEl && noResultsText) {
-                    noResultsText.innerHTML = i18n.t('SearchResultsEmpty', [this._query]);
-                    noResultsEl.classList.remove('hidden');
-                }
-            }
-        } catch (err) {
-            log.warn('Seerr search failed', err);
-            this._clearResults();
-            const noResultsEl = this.$('#no-results');
-            const noResultsText = this.$('#no-results-text');
-            if (noResultsEl && noResultsText) {
-                noResultsText.innerHTML =
-                    err.message === 'SeerrUnauthorized' ? i18n.t('SeerrSessionExpired') : i18n.t('SeerrLoadFailed');
-                noResultsEl.classList.remove('hidden');
-            }
-        }
-    }
-
-    _renderSeerrResults() {
-        const container = this.$('#search-results');
-        container.innerHTML = '';
-        this._grids = {};
-
-        CardRenderer.clearCache();
-
-        this._grids.seerr = new MediaGrid({
-            id: 'search-seerr',
-            title: i18n.t('SearchResults'),
-            items: this._results,
-            type: 'poster',
-            contextType: 'discover',
-            limit: 30,
-            allowSeeMore: false,
-            onClick: (card) => this._saveStateAndNavigate('search-seerr-items', card)
-        });
-        this._grids.seerr.mount(container);
-
-        this._registerSearchFocus();
     }
 
     async _searchJellyfin() {
@@ -467,8 +313,7 @@ class SearchPage extends Page {
             { type: 'MusicArtist,Artist' },
             { type: 'MusicAlbum' },
             { type: 'Audio' },
-            { type: 'BoxSet' },
-            { type: 'TvChannel' }
+            { type: 'BoxSet' }
         ];
 
         /*
@@ -508,21 +353,10 @@ class SearchPage extends Page {
         const albums = normalize(responses[4]);
         const songs = normalize(responses[5]);
         const collections = normalize(responses[6]);
-        const channels = normalize(responses[7]);
         const people = normalize(responses[8], 'Person');
 
         // Combine results into a single list for the grouping renderer
-        this._results = [
-            ...movies,
-            ...series,
-            ...episodes,
-            ...people,
-            ...artists,
-            ...albums,
-            ...songs,
-            ...collections,
-            ...channels
-        ];
+        this._results = [...movies, ...series, ...episodes, ...people, ...artists, ...albums, ...songs, ...collections];
 
         log.debug(
             `Search returned: ${movies.length} movies, ${series.length} series, ${episodes.length} episodes, ${people.length} people`
@@ -550,7 +384,6 @@ class SearchPage extends Page {
         const movies = this._results.filter((i) => i.Type === 'Movie');
         const series = this._results.filter((i) => i.Type === 'Series');
         const episodes = this._results.filter((i) => i.Type === 'Episode');
-        const channels = this._results.filter((i) => i.Type === 'TvChannel');
         const artists = this._results.filter((i) => i.Type === 'MusicArtist' || i.Type === 'Artist');
         const albums = this._results.filter((i) => i.Type === 'MusicAlbum');
         const songs = this._results.filter((i) => i.Type === 'Audio');
@@ -680,30 +513,12 @@ class SearchPage extends Page {
             this._grids.collections.mount(container);
         }
 
-        // 9. Live TV Channels
-        if (channels.length > 0) {
-            this._grids.channels = new MediaGrid({
-                id: 'search-channels',
-                title: i18n.t('LiveTv'),
-                items: channels,
-                type: 'square',
-                contextType: 'search',
-                limit: 10,
-                moreUrl: `/library/all?searchTerm=${queryParam}&includeItemTypes=TvChannel`,
-                onClick: (card) => this._saveStateAndNavigate('search-channels-items', card)
-            });
-            this._grids.channels.mount(container);
-        }
-
         // Register focus
         this._registerSearchFocus();
     }
 
     _registerSearchFocus() {
-        const sectionOrder =
-            this._provider === 'seerr'
-                ? ['seerr']
-                : ['movies', 'series', 'episodes', 'people', 'artists', 'albums', 'songs', 'collections', 'channels'];
+        const sectionOrder = ['movies', 'series', 'episodes', 'people', 'artists', 'albums', 'songs', 'collections'];
         const activeTypes = sectionOrder.filter((type) => this._grids[type]);
 
         // Register Header Focus Section (includes input and provider toggle buttons)
@@ -795,38 +610,9 @@ class SearchPage extends Page {
             state.set('search:state', {
                 query: this._query,
                 results: this._results,
-                provider: this._provider,
                 focusItemId: card.dataset.itemId,
                 focusSectionId: sectionId
             });
-        }
-
-        // Seerr navigation logic
-        if (this._provider === 'seerr' || card.dataset.contextType === 'discover') {
-            const cardId = card.dataset.itemId || card.getAttribute('data-id');
-            const found = this._results.find((i) => i.Id === cardId || String(i._tmdbId) === String(cardId));
-            if (found) {
-                const isPerson =
-                    found.mediaType === 'person' ||
-                    found._mediaType === 'person' ||
-                    found.Type === 'Person' ||
-                    card.dataset.type === 'Person' ||
-                    (typeof cardId === 'string' && cardId.startsWith('tmdb-person-'));
-
-                const cleanTmdbId =
-                    found._tmdbId ||
-                    found.id ||
-                    (typeof cardId === 'string' ? cardId.replace(/^tmdb-(?:movie|tv|person)-/, '') : cardId);
-
-                if (isPerson) {
-                    router.navigate(`/seerr/person/${cleanTmdbId}`);
-                    return;
-                }
-
-                const mediaType = found._mediaType || (found.Type === 'Series' ? 'tv' : 'movie');
-                router.navigate(`/seerr/${mediaType}/${cleanTmdbId}`);
-                return;
-            }
         }
 
         // Jellyfin navigation logic

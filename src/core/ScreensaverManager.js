@@ -9,14 +9,9 @@
 
 import { eventBus } from './EventBus.js';
 import { storage } from '../utils/StorageService.js';
-import { tizenAdapter } from '../tizen/TizenAdapter.js';
-import { webosAdapter } from '../webos/WebOSAdapter.js';
-import { desktopAdapter } from '../desktop/DesktopAdapter.js';
 import { webAdapter } from '../web/WebAdapter.js';
-import { platformInfo } from '../utils/PlatformInfo.js';
 import { auth } from '../api/index.js';
 import { logger } from '../utils/Logger.js';
-import { cssVarsPolyfill } from '../utils/CssVarsPolyfill.js';
 import { LogoScreensaver } from './screensaver/LogoScreensaver.js';
 import { BackdropScreensaver } from './screensaver/BackdropScreensaver.js';
 import { BlackScreensaver } from './screensaver/BlackScreensaver.js';
@@ -53,39 +48,8 @@ class ScreensaverManager {
      * @returns {Object} The platform-specific adapter instance.
      */
     _getPlatformAdapter() {
-        // LG webOS TV adapter
-        if (platformInfo.isWebOS) {
-            return webosAdapter;
-        }
-
-        // Desktop application adapter (Tauri windowing)
-        if (platformInfo.isDesktop) {
-            return desktopAdapter;
-        }
-
-        // Samsung Tizen TV adapter (dedicated to Tizen hardware)
-        if (platformInfo.isTizen) {
-            return tizenAdapter;
-        }
-
         // Standard web browser fallback
         return webAdapter;
-    }
-
-    /**
-     * Lazily loads the Android adapter. AndroidAdapter is Android-only code
-     * (MediaSession/back-button/keep-screen-on management) that is not part
-     * of the statically parsed boot bundle on TV tiers; it is fetched the
-     * first time any screensaver functionality actually needs it.
-     *
-     * @private
-     * @returns {Promise<Object>} The AndroidAdapter singleton.
-     */
-    _getAndroidAdapter() {
-        if (!this._androidAdapterPromise) {
-            this._androidAdapterPromise = import('../android/AndroidAdapter.js').then((m) => m.androidAdapter);
-        }
-        return this._androidAdapterPromise;
     }
 
     /**
@@ -94,13 +58,8 @@ class ScreensaverManager {
      * @private
      */
     _resetPlatformIdle() {
-        if (!platformInfo.isAndroid) {
-            this._getPlatformAdapter().reportInput?.();
-            return;
-        }
-        this._getAndroidAdapter()
-            .then((adapter) => adapter.reportInput?.())
-            .catch((err) => log.warn('Failed to reset Android idle counter:', err));
+        this._getPlatformAdapter().reportInput?.();
+        return;
     }
 
     init() {
@@ -178,12 +137,10 @@ class ScreensaverManager {
         // screensaver is disabled (the default), keeping it out of boot.
         if (this._delaySeconds > 0 && !this._stylesLoaded) {
             this._stylesLoaded = true;
-            import(/* webpackChunkName: "screensaver-css" */ '../styles/screensaver.css')
-                .then(() => cssVarsPolyfill.ensureStylesResolved())
-                .catch((err) => {
-                    this._stylesLoaded = false;
-                    log.warn('Screensaver stylesheet chunk failed:', err);
-                });
+            import(/* webpackChunkName: "screensaver-css" */ '../styles/screensaver.css').catch((err) => {
+                this._stylesLoaded = false;
+                log.warn('Screensaver stylesheet chunk failed:', err);
+            });
         }
 
         this._startPolling();
@@ -214,20 +171,6 @@ class ScreensaverManager {
 
         // Query idle time from the active platform adapter
         const minIdleTimeMs = this._delaySeconds * 1000;
-
-        if (platformInfo.isAndroid) {
-            // AndroidAdapter is lazily imported; evaluate idle time once the
-            // module has loaded (the next interval tick re-checks normally).
-            this._getAndroidAdapter()
-                .then((adapter) => {
-                    if (adapter.idleTime >= minIdleTimeMs) {
-                        log.info('System idle time reached limit, showing screensaver');
-                        this.show();
-                    }
-                })
-                .catch((err) => log.debug('Android idle time unavailable:', err));
-            return;
-        }
 
         const platformAdapter = this._getPlatformAdapter();
 

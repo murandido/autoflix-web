@@ -17,6 +17,7 @@ import { storage } from '../utils/StorageService.js';
 import { logger } from '../utils/Logger.js';
 import { gamepadManager } from '../utils/GamepadManager.js';
 import { mouseRowScroller } from '../ui/MouseRowScroller.js';
+import { touchHorizontalScroller } from '../ui/TouchHorizontalScroller.js';
 import { platformInfo } from '../utils/PlatformInfo.js';
 
 // Initialize dedicated logger for Web adapter events
@@ -62,6 +63,17 @@ const WEB_KEYS = {
     REWIND: 227
 };
 
+// Media Session action -> callback name passed to updateMediaSession()
+const MEDIA_SESSION_ACTIONS = {
+    play: 'onPlay',
+    pause: 'onPause',
+    stop: 'onStop',
+    nexttrack: 'onNext',
+    previoustrack: 'onPrevious',
+    seekforward: 'onSeekForward',
+    seekbackward: 'onSeekBackward'
+};
+
 class WebAdapter {
     constructor() {
         // Enforce singleton initialization lifecycle
@@ -72,6 +84,10 @@ class WebAdapter {
 
         // Tracks timestamp of last user interaction for screensaver coordination
         this._lastInputTime = Date.now();
+
+        // Screen Wake Lock held while a video plays, and whether the player is open
+        this._wakeLock = null;
+        this._inPlayback = false;
     }
 
     /**
@@ -123,11 +139,18 @@ class WebAdapter {
         if (typeof mouseRowScroller !== 'undefined' && typeof mouseRowScroller.init === 'function') {
             mouseRowScroller.init();
         }
+        // No celular, o arrasto das fileiras com o dedo
+        touchHorizontalScroller.init();
 
         // Synchronize HTML5 fullscreen changes with web client state
         document.addEventListener('fullscreenchange', () => {
             const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
             eventBus.emit('window:fullscreen', isFs);
+        });
+
+        // The browser drops the wake lock whenever the tab is hidden
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && this._inPlayback) this._requestWakeLock();
         });
 
         // Query browser platform device identity
@@ -508,6 +531,100 @@ class WebAdapter {
 
     /**
      * ========================================================================
+     * Playback Session
+     * ========================================================================
+     * Keeps the screen awake while the player is open. Phones and tablets also
+     * go fullscreen in landscape; browsers that refuse either (iPhone Safari,
+     * or a call without a user gesture) simply keep the current layout.
+     */
+    enterPlayback() {
+        this._inPlayback = true;
+        this._requestWakeLock();
+        if (platformInfo.isMobile) this._enterMobileFullscreen();
+    }
+
+    /**
+     * Release everything enterPlayback() and updateMediaSession() acquired.
+     */
+    leavePlayback() {
+        this._inPlayback = false;
+        this._wakeLock?.release().catch(() => {});
+        this._wakeLock = null;
+        this._clearMediaSession();
+
+        if (platformInfo.isMobile) {
+            try {
+                screen.orientation?.unlock?.();
+            } catch (_) {}
+            if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+        }
+    }
+
+    /** @private */
+    async _requestWakeLock() {
+        if (!navigator.wakeLock || document.hidden) return;
+        try {
+            const lock = await navigator.wakeLock.request('screen');
+            // The player may have closed while the request was pending
+            if (!this._inPlayback) {
+                lock.release().catch(() => {});
+                return;
+            }
+            if (this._wakeLock && this._wakeLock !== lock) this._wakeLock.release().catch(() => {});
+            this._wakeLock = lock;
+        } catch (err) {
+            log.debug('Screen wake lock refused:', err?.message);
+        }
+    }
+
+    /** @private */
+    async _enterMobileFullscreen() {
+        try {
+            if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+            if (this._inPlayback) await screen.orientation?.lock?.('landscape');
+        } catch (err) {
+            log.debug('Mobile fullscreen refused:', err?.message);
+        }
+    }
+
+    /**
+     * Publish what is playing to the system: lock screen, headset and media keys.
+     * @param {{title?: string, artist?: string, album?: string, artworkUrl?: string}} metadata
+     * @param {Object<string, Function>} callbacks - onPlay, onPause, onStop, onNext, ...
+     */
+    updateMediaSession(metadata, callbacks) {
+        if (!navigator.mediaSession) return;
+        if (typeof MediaMetadata === 'function') {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: metadata.title || '',
+                artist: metadata.artist || '',
+                album: metadata.album || '',
+                artwork: metadata.artworkUrl ? [{ src: metadata.artworkUrl }] : []
+            });
+        }
+        for (const [action, callback] of Object.entries(MEDIA_SESSION_ACTIONS)) {
+            this._setMediaAction(action, callbacks[callback] || null);
+        }
+    }
+
+    /** @private */
+    _clearMediaSession() {
+        if (!navigator.mediaSession) return;
+        navigator.mediaSession.metadata = null;
+        for (const action of Object.keys(MEDIA_SESSION_ACTIONS)) this._setMediaAction(action, null);
+    }
+
+    /** @private */
+    _setMediaAction(action, handler) {
+        try {
+            navigator.mediaSession.setActionHandler(action, handler);
+        } catch (_) {
+            // This browser does not know the action
+        }
+    }
+
+    /**
+     * ========================================================================
      * Device Information Discovery
      * ========================================================================
      * Identifies the web browser brand using centralized platformInfo
@@ -515,7 +632,7 @@ class WebAdapter {
      * @private
      */
     _loadDeviceInfo() {
-        const browserName = typeof platformInfo !== 'undefined' ? platformInfo.browserName : 'Browser';
+        const browserName = platformInfo.browserName;
         this._deviceName = `Litefin Web (${browserName})`;
         log.info(`Detected web platform: ${this._deviceName}`);
     }

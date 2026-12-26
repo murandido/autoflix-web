@@ -50,34 +50,6 @@ function createSubtitleManager(options = {}, settingsMock = {}, fetchMock) {
     return new SubtitleManagerClass(options);
 }
 
-test('Android direct play renders the selected embedded text without a Jellyfin subtitle request', async () => {
-    const cues = [];
-    const selections = [];
-    const manager = createSubtitleManager({ onPrimaryCue: cue => cues.push(cue.text) }, {}, () => {
-        assert.fail('native text should not request subtitle extraction');
-    });
-    const track = { Type: 'Subtitle', Index: 4, Codec: 'subrip', Language: 'eng' };
-    manager.setMediaContext({
-        itemId: 'item', mediaSourceId: 'source', backendType: 'exoplayer', playMethod: 'DirectPlay',
-        mediaStreams: [track],
-        selectNativeText: async value => {
-            selections.push(value);
-            return Boolean(value);
-        }
-    });
-    assert.equal(await manager.setPrimaryTrack(4), 'embedded_native');
-    manager.handleEmbeddedSubtitleEvent({ text: 'Embedded dialogue' });
-    assert.equal(cues.at(-1), 'Embedded dialogue');
-    const positioned = [];
-    manager._onPrimaryCue = cue => positioned.push(cue);
-    manager.handleEmbeddedSubtitleEvent({ text: 'Top dialogue', position: 'top' });
-    assert.equal(positioned.at(-1).position, 'top');
-    manager._onPrimaryCue = cue => cues.push(cue.text);
-    assert.equal(selections[0], track);
-    await manager.setPrimaryTrack(-1);
-    assert.equal(selections.at(-1), null);
-    assert.equal(cues.at(-1), '');
-});
 
 test('Android falls back to Jellyfin when a native match is unavailable', async () => {
     let requests = 0;

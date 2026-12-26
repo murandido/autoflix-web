@@ -2,7 +2,6 @@ import BaseMenu from './BaseMenu.js';
 import { osdIcons } from '../../utils/Icons.js';
 import { logger } from '../../utils/Logger.js';
 import { i18n } from '../../utils/i18n.js';
-import { platformInfo } from '../../utils/PlatformInfo.js';
 
 const log = logger.create('AspectRatioMenu');
 
@@ -34,22 +33,6 @@ export default class AspectRatioMenu extends BaseMenu {
      * @returns {Array<{id: string, label: string, key: string}>}
      */
     _getSupportedOptions() {
-        // Detect whether current player backend is Tizen AVPlay via backend type or runtime globals
-        const isAvPlay = this.osd?.player?.backendType === 'tizen' ||
-            platformInfo.isTizen ||
-            (typeof window !== 'undefined' && Boolean(window.webapis?.avplay || window.tizen));
-
-        // When using Samsung AVPlay backend, offer Auto, Video Aspect Ratio, and Stretch (omit zoom)
-        if (isAvPlay) {
-            return [
-                // Standard letterbox mode preserving geometry with borders
-                { id: 'auto', label: i18n.t('Auto'), key: 'Auto' },
-                // AVPlay hardware display mode honoring stream DAR / PAR tags
-                { id: 'video_aspect_ratio', label: i18n.t('VideoAspectRatio') || 'Video Aspect Ratio', key: 'VideoAspectRatio' },
-                // Fullscreen stretch mode filling the physical display panel
-                { id: 'stretch', label: i18n.t('Stretch'), key: 'Stretch' }
-            ];
-        }
 
         // Standard web, ExoPlayer, and WebOS platforms supporting crop zoom
         return [

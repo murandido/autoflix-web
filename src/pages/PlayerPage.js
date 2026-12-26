@@ -14,8 +14,10 @@
  */
 
 // Page-scoped styles - loads with this module's chunk instead of the boot bundle
+import { escolherMotor } from '../player/core/escolherMotor.js';
 import '../styles/player-page.css';
 import '../styles/player-osd.css';
+import '../styles/player-etiqueta.css';
 import '../styles/player-modals.css';
 import '../styles/upnext.css';
 import '../styles/syncplay-menu.css';
@@ -44,10 +46,7 @@ import { PlayerSettings } from '../utils/PlayerSettings.js';
 import { storage } from '../utils/StorageService.js';
 import { logger } from '../utils/Logger.js';
 import { pluginManager } from '../plugins/PluginManager.js';
-import { platformInfo } from '../utils/PlatformInfo.js';
-import { webosAdapter } from '../webos/WebOSAdapter.js';
-import { androidAdapter } from '../android/AndroidAdapter.js';
-import { tizenAdapter } from '../tizen/TizenAdapter.js';
+import { webAdapter } from '../web/WebAdapter.js';
 import { syncPlayManager } from '../core/syncplay/SyncPlayManager.js';
 import { globalClock } from '../ui/GlobalClock.js';
 import { osdIcons } from '../utils/Icons.js';
@@ -372,18 +371,8 @@ class PlayerPage extends Page {
             document.body.classList.add('player-active');
             document.documentElement.classList.add('player-active');
 
-            // Enter immersive fullscreen mode during video playback on mobile
-            if (platformInfo.isAndroid) {
-                androidAdapter.setFullscreen(true);
-                // Prevent Android system screensaver / display sleep during active playback
-                androidAdapter.setKeepScreenOn(true);
-            } else if (platformInfo.isWebOS) {
-                // Prevent LG webOS system screensaver / display sleep during active playback
-                webosAdapter.setKeepScreenOn(true);
-            }
-
-            // Automatically switch mobile viewport to landscape orientation for video playback
-            androidAdapter.setOrientation('landscape');
+            // Keep the screen awake; phones also go fullscreen in landscape
+            webAdapter.enterPlayback();
 
             // Expose debug helper to force player error screen anytime via console
             window.__forcePlayerError = (msg = 'Simulated playback error for UI testing') => this._showError(msg);
@@ -462,11 +451,6 @@ class PlayerPage extends Page {
 
             this._item = itemResult;
             this.title = this._item.Name;
-
-            // Update title for Live TV items to show current program
-            if (this._item.Type === 'TvChannel') {
-                this._updateLiveTvTitle();
-            }
 
             // Initialize Play Queue
             /*
@@ -732,14 +716,6 @@ class PlayerPage extends Page {
                 log.info('Remote: SetVolume', volume);
                 if (this._player?.setVolume) {
                     this._player.setVolume(volume);
-                } else if (typeof tizen !== 'undefined' && tizen.tvaudiocontrol) {
-                    // Tizen system volume (0-100)
-                    try {
-                        tizen.tvaudiocontrol.setVolume(Math.round(volume));
-                        log.info('Set Tizen system volume to', volume);
-                    } catch (e) {
-                        log.warn('Tizen volume control failed:', e);
-                    }
                 } else {
                     log.warn('No volume control available');
                 }
@@ -762,12 +738,6 @@ class PlayerPage extends Page {
                     if (this._osd && !this._osd.isOsdVisible) {
                         this._osd.showStealthHud('volume', `${Math.round(nextVol)}%`);
                     }
-                } else if (typeof tizen !== 'undefined' && tizen.tvaudiocontrol) {
-                    try {
-                        tizen.tvaudiocontrol.setVolumeUp();
-                    } catch (e) {
-                        log.warn('Tizen volume up failed:', e);
-                    }
                 }
             };
             this.on('remote:volumeup', lockCheck(this._onRemoteVolumeUp));
@@ -784,12 +754,6 @@ class PlayerPage extends Page {
                     if (this._osd && !this._osd.isOsdVisible) {
                         this._osd.showStealthHud('volume', `${Math.round(nextVol)}%`);
                     }
-                } else if (typeof tizen !== 'undefined' && tizen.tvaudiocontrol) {
-                    try {
-                        tizen.tvaudiocontrol.setVolumeDown();
-                    } catch (e) {
-                        log.warn('Tizen volume down failed:', e);
-                    }
                 }
             };
             this.on('remote:volumedown', lockCheck(this._onRemoteVolumeDown));
@@ -798,12 +762,6 @@ class PlayerPage extends Page {
                 log.info('Remote: Mute', muted);
                 if (this._player?.setMuted) {
                     this._player.setMuted(muted);
-                } else if (typeof tizen !== 'undefined' && tizen.tvaudiocontrol) {
-                    try {
-                        tizen.tvaudiocontrol.setMute(muted);
-                    } catch (e) {
-                        log.warn('Tizen mute control failed:', e);
-                    }
                 }
                 // Report mute state to server
                 this._reportPlaybackProgress('timeupdate');
@@ -824,13 +782,6 @@ class PlayerPage extends Page {
                         } else {
                             this._osd.showStealthHud('volume', `${Math.round(this._player.getVolume?.() ?? 100)}%`);
                         }
-                    }
-                } else if (typeof tizen !== 'undefined' && tizen.tvaudiocontrol) {
-                    try {
-                        const isMuted = tizen.tvaudiocontrol.isMute();
-                        tizen.tvaudiocontrol.setMute(!isMuted);
-                    } catch (e) {
-                        log.warn('Tizen toggle mute failed:', e);
                     }
                 }
                 // Report mute state to server
@@ -943,11 +894,7 @@ class PlayerPage extends Page {
             eventBus.on('remote:userdatachanged', this._onRemoteUserDataChanged);
 
             // Channel Up/Down for Live TV
-            this._onChannelUp = () => this._handleChannelChange(1);
-            this.on('key:channelUp', lockCheck(this._onChannelUp));
 
-            this._onChannelDown = () => this._handleChannelChange(-1);
-            this.on('key:channelDown', lockCheck(this._onChannelDown));
 
             // ================================================================
             // MAGIC CURSOR SUPPORT (WebOS / Tizen Pointer)
@@ -980,12 +927,6 @@ class PlayerPage extends Page {
                 // Screen lock takes precedence — show HUD lock badge and bail out
                 if (this._isScreenLocked) {
                     this._showLockIndicator();
-                    return;
-                }
-
-                // On WebOS, if the Magic Remote pointer is currently inactive (D-pad mode),
-                // do not wake the OSD on ambient gyro tremor from holding or clicking the remote.
-                if (platformInfo.isWebOS && !document.body.classList.contains('webos-cursor-active')) {
                     return;
                 }
 
@@ -1078,33 +1019,24 @@ class PlayerPage extends Page {
                  * window, the timer is cleared and play/pause is prevented from executing.
                  * ====================================================================
                  */
-                if (platformInfo.isDesktop || platformInfo.isWeb) {
-                    // Reset any pending single-click timer
-                    if (this._bgClickTimer) {
-                        clearTimeout(this._bgClickTimer);
-                        this._bgClickTimer = null;
-                    }
+                // Reset any pending single-click timer
+                if (this._bgClickTimer) {
+                    clearTimeout(this._bgClickTimer);
+                    this._bgClickTimer = null;
+                }
 
-                    // If this click is part of a multi-click sequence (e.g. 2nd click),
-                    // discard immediately so play/pause cannot override the double-click
-                    if (e.detail > 1) {
-                        return;
-                    }
-
-                    // Buffer single-click play/pause execution
-                    this._bgClickTimer = setTimeout(() => {
-                        this._bgClickTimer = null;
-                        this._onRemotePlayPause();
-                    }, 250);
+                // If this click is part of a multi-click sequence (e.g. 2nd click),
+                // discard immediately so play/pause cannot override the double-click
+                if (e.detail > 1) {
                     return;
                 }
 
-                // Click landed on the raw video background on TV platforms.
-                // In all layouts, clicking the video background is the standard media player convention to toggle playback.
-                // - In stealth mode (hidden layout): _onRemotePlayPause shows the transient stealth HUD without waking the full OSD.
-                // - In standard layout: _onRemotePlayPause toggles playback and reveals/focuses the Play/Pause button.
-                // OSD buttons, seekbars, and modals are fully guarded by the contains() check above.
-                this._onRemotePlayPause();
+                // Buffer single-click play/pause execution
+                this._bgClickTimer = setTimeout(() => {
+                    this._bgClickTimer = null;
+                    this._onRemotePlayPause();
+                }, 250);
+                return;
             });
 
             /*
@@ -1116,48 +1048,46 @@ class PlayerPage extends Page {
              * pending single-click play/pause buffer to guarantee pure fullscreen toggling.
              * ====================================================================
              */
-            if (platformInfo.isDesktop || platformInfo.isWeb) {
-                this.el.addEventListener('dblclick', (e) => {
-                    // Discard gesture when playback controls are locked
-                    if (this._isScreenLocked) return;
+            this.el.addEventListener('dblclick', (e) => {
+                // Discard gesture when playback controls are locked
+                if (this._isScreenLocked) return;
 
-                    // Immediately abort pending single-click play/pause toggle
-                    if (this._bgClickTimer) {
-                        clearTimeout(this._bgClickTimer);
-                        this._bgClickTimer = null;
+                // Immediately abort pending single-click play/pause toggle
+                if (this._bgClickTimer) {
+                    clearTimeout(this._bgClickTimer);
+                    this._bgClickTimer = null;
+                }
+
+                // Clear OSD level background buffer if active
+                if (this._osd && typeof this._osd._clearBackgroundClickTimeout === 'function') {
+                    this._osd._clearBackgroundClickTimeout();
+                }
+
+                // If double-click landed on interactive controls, menus, or modals, ignore
+                const osdOverlay = this.el.querySelector('#osd-overlay');
+                if (osdOverlay && osdOverlay.contains(e.target)) {
+                    if (
+                        e.target.closest?.(
+                            'button, input, [data-action], .osd-btn, .osd-volume-group, .osd-volume-slider-container, .osd-slider-container, .track-menu, .settings-menu, .modal, .osd-menu, .osd-overlays > *'
+                        ) ||
+                        this._osd?.isModalOpen
+                    ) {
+                        return;
                     }
+                }
 
-                    // Clear OSD level background buffer if active
-                    if (this._osd && typeof this._osd._clearBackgroundClickTimeout === 'function') {
-                        this._osd._clearBackgroundClickTimeout();
-                    }
+                // Ignore double-clicks on playback error dialog
+                if (e.target.closest?.('.error-panel')) return;
 
-                    // If double-click landed on interactive controls, menus, or modals, ignore
-                    const osdOverlay = this.el.querySelector('#osd-overlay');
-                    if (osdOverlay && osdOverlay.contains(e.target)) {
-                        if (
-                            e.target.closest?.(
-                                'button, input, [data-action], .osd-btn, .osd-volume-group, .osd-volume-slider-container, .osd-slider-container, .track-menu, .settings-menu, .modal, .osd-menu, .osd-overlays > *'
-                            ) ||
-                            this._osd?.isModalOpen
-                        ) {
-                            return;
-                        }
-                    }
+                // Consume the event completely
+                e.preventDefault();
+                e.stopPropagation();
 
-                    // Ignore double-clicks on playback error dialog
-                    if (e.target.closest?.('.error-panel')) return;
-
-                    // Consume the event completely
-                    e.preventDefault();
-                    e.stopPropagation();
-
-                    // Delegate to OSD controller fullscreen presentation toggle
-                    if (this._osd && typeof this._osd._toggleFullscreen === 'function') {
-                        this._osd._toggleFullscreen();
-                    }
-                });
-            }
+                // Delegate to OSD controller fullscreen presentation toggle
+                if (this._osd && typeof this._osd._toggleFullscreen === 'function') {
+                    this._osd._toggleFullscreen();
+                }
+            });
 
             // ================================================================
             // PHYSICAL REMOTE CONTROL HANDLERS (WebOS/Tizen)
@@ -1171,8 +1101,6 @@ class PlayerPage extends Page {
             this.on('key:stop', () => this._onRemoteStop());
             this.on('key:next', () => this._onRemoteNext());
             this.on('key:previous', () => this._onRemotePrevious());
-            this.on('key:channelUp', () => this._onRemoteChannelUp());
-            this.on('key:channelDown', () => this._onRemoteChannelDown());
 
             this.on('key:rewind', () => {
                 if (this._isScreenLocked) {
@@ -1285,43 +1213,25 @@ class PlayerPage extends Page {
      * Directly imports JellyfinPlayer as an ES module — no UMD bundle or
      * window global required.
      */
-    async _initPlayer(forcedBackend = null) {
+    async _initPlayer(motorPedido = null) {
+        // Quem escolheu o motor nas configurações manda; senão, decide o arquivo
+        const forcedBackend =
+            motorPedido ||
+            (storage.getItem('player:playerBackend') === null
+                ? escolherMotor(this._item, this._initialSelection?.mediaSourceId)
+                : null);
         log.info('_initPlayer called, forcedBackend:', forcedBackend);
 
         // Resolve backend choice
         const playerBackend = forcedBackend || PlayerSettings.get('playerBackend') || 'auto';
-        let useTizenPlayer = this._isTizen();
 
-        if (playerBackend === 'avplay') {
-            useTizenPlayer = true;
-        } else if (
-            playerBackend === 'html5' ||
-            playerBackend === 'movi' ||
-            playerBackend === 'webos' ||
-            playerBackend === 'exoplayer'
-        ) {
-            useTizenPlayer = false;
-        }
-
-        /*
-         * ====================================================================
-         * Player Backend Resolution Log
-         * ====================================================================
-         * Log the resolved backend setting along with the active device platform.
-         * The useTizenPlayer boolean is only attached when running on Samsung Tizen
-         * hardware to avoid confusing logs on other platforms (Android, WebOS, Desktop, Web).
-         */
-        const tizenDiagnostic = platformInfo.isTizen ? ` (useTizenPlayer: ${useTizenPlayer})` : '';
-        log.info(
-            `Resolved player backend: ${playerBackend} | platform: ${platformInfo.platformString}${tizenDiagnostic}`
-        );
+        log.info(`Resolved player backend: ${playerBackend}`);
 
         // Construct the player directly — no bridge, no window global
         this._player = new JellyfinPlayer({
             container: this.$('#player-container'),
             serverUrl: api.serverUrl,
             authToken: api.accessToken,
-            useTizenPlayer: useTizenPlayer,
             ...(forcedBackend ? { playerBackend: forcedBackend } : {})
         });
         log.info('Player initialized:', !!this._player);
@@ -1530,7 +1440,7 @@ class PlayerPage extends Page {
             // If OSD is already up (restarting playback), update its title/metadata
             if (this._osd) {
                 // If we have a cached program for this channel, prefer it over the generic channel item
-                const metadataItem = this._currentLiveTvProgram || this._item;
+                const metadataItem = this._item;
                 // Use setMetadata rather than updateItem because this is an in-place metadata enrichment
                 this._osd.setMetadata(metadataItem);
             }
@@ -1971,7 +1881,7 @@ class PlayerPage extends Page {
         const mediaSessionMetadata = {
             title: item.Name,
             artist: item.ProductionYear ? item.ProductionYear.toString() : '',
-            album: item.SeriesName || 'Litefin',
+            album: item.SeriesName || 'Autoflix',
             artworkUrl: api.getImageUrl(item.Id, 'Primary', { maxWidth: 400 })
         };
         const mediaSessionCallbacks = {
@@ -1992,11 +1902,7 @@ class PlayerPage extends Page {
             }
         };
 
-        if (platformInfo.isWebOS) {
-            webosAdapter.updateMediaSession(mediaSessionMetadata, mediaSessionCallbacks);
-        } else if (platformInfo.isAndroid) {
-            androidAdapter.updateMediaSession(mediaSessionMetadata, mediaSessionCallbacks);
-        }
+        webAdapter.updateMediaSession(mediaSessionMetadata, mediaSessionCallbacks);
 
         // ====================================================================
         // Playback Start Reporting (Mirroring jellyfin-web onPlaybackStarted)
@@ -2315,50 +2221,6 @@ class PlayerPage extends Page {
     }
 
     /**
-     * Build the stream URL from media source
-     */
-    _buildStreamUrl(mediaSource) {
-        const baseUrl = api.serverUrl;
-
-        // If direct stream URL is available, use it
-        if (mediaSource.DirectStreamUrl) {
-            return `${baseUrl}${mediaSource.DirectStreamUrl}`;
-        }
-
-        /*
-         * Build HLS URL for transcoding — this URL is given directly to the <video>
-         * element, so we must use a query param for auth (no headers possible).
-         * For Emby, we use the lowercase 'api_key' parameter name.
-         * For Jellyfin, we use the camelCase 'ApiKey' parameter name.
-         */
-        const params = new URLSearchParams({
-            DeviceId: api.deviceId,
-            MediaSourceId: mediaSource.Id,
-            VideoCodec: 'h264',
-            AudioCodec: 'aac',
-            MaxStreamingBitrate: 120000000,
-            TranscodingMaxAudioChannels: (() => {
-                // Check dedicated transcode channel cap first, then direct play cap, then fallback 6 (5.1)
-                const userTransChannels = PlayerSettings.get('transcodeMaxAudioChannels');
-                if (userTransChannels && userTransChannels > 0) return userTransChannels;
-                const userChannels = PlayerSettings.get('allowedAudioChannels');
-                return userChannels && userChannels > 0 ? userChannels : 6;
-            })(),
-            SegmentContainer: 'ts',
-            MinSegments: 1,
-            BreakOnNonKeyFrames: true
-        });
-
-        if (api.isEmby()) {
-            params.set('api_key', api.accessToken);
-        } else {
-            params.set('ApiKey', api.accessToken);
-        }
-
-        return `${baseUrl}/Videos/${this._item.Id}/master.m3u8?${params.toString()}`;
-    }
-
-    /**
      * Initialize the OSD controller.
      * Creates a PlayerOSD Component instance and mounts it into the overlay container.
      * The OSD subscribes to EventBus key events and manages its own focus.
@@ -2430,16 +2292,6 @@ class PlayerPage extends Page {
         // Register as child component for automatic cleanup on page destroy
         this.addChild(this._osd);
 
-        // SYNC INITIAL METADATA:
-        // If _updateLiveTvTitle already fetched the program before the OSD was ready,
-        // push it now so the title element populates immediately on render.
-        // We call setMetadata rather than updateItem because this is an in-place guide
-        // data enrichment, not a media item / track transition.
-        if (this._currentLiveTvProgram) {
-            log.info('OSD ready - Syncing cached program metadata:', this._currentLiveTvProgram.Name);
-            this._osd.setMetadata(this._currentLiveTvProgram);
-        }
-
         if (this._player) {
             const resolvedSource = this._player.getCurrentMediaSource?.();
             if (resolvedSource?.Id) {
@@ -2461,13 +2313,6 @@ class PlayerPage extends Page {
         const speed = PlayerSettings.getRememberedSpeed(item, api.userId);
         if (speed !== 1 && this._player?.isPlaybackSpeedSupported?.(speed) === false) return 1;
         return speed;
-    }
-
-    /**
-     * Check if running on Tizen platform
-     */
-    _isTizen() {
-        return platformInfo.isTizen;
     }
 
     // ========================================================================
@@ -2772,12 +2617,6 @@ class PlayerPage extends Page {
                 this._osd.resetLyrics();
             }
 
-            // Update title for Live TV items to show current program
-            if (this._item.Type === 'TvChannel') {
-                this._currentLiveTvProgram = null;
-                this._updateLiveTvTitle();
-            }
-
             // Restart playback
             await this._startPlayback();
 
@@ -2909,12 +2748,6 @@ class PlayerPage extends Page {
                         this._osd.resetLyrics();
                     }
 
-                    // Update title for Live TV items to show current program
-                    if (this._item.Type === 'TvChannel') {
-                        this._currentLiveTvProgram = null;
-                        this._updateLiveTvTitle();
-                    }
-
                     await this._startPlayback();
 
                     this._showLoading(false);
@@ -2976,12 +2809,6 @@ class PlayerPage extends Page {
                     // Reset Up Next and Lyrics state
                     this._osd.resetUpNext();
                     this._osd.resetLyrics();
-                }
-
-                // Update title for Live TV items to show current program
-                if (this._item.Type === 'TvChannel') {
-                    this._currentLiveTvProgram = null;
-                    this._updateLiveTvTitle();
                 }
 
                 await this._startPlayback();
@@ -3199,11 +3026,6 @@ class PlayerPage extends Page {
                 /* Reset OSD states so they trigger fresh for the new item. */
                 this._osd.resetUpNext();
                 this._osd.resetLyrics();
-            }
-
-            // Update title for Live TV items to show current program
-            if (this._item.Type === 'TvChannel') {
-                this._updateLiveTvTitle();
             }
 
             await this._startPlayback();
@@ -4643,7 +4465,7 @@ class PlayerPage extends Page {
                 (img.src === backdropUrl || !img.src.startsWith('blob:'))
             ) {
                 customHeaders
-                    .resolveImageUrl(backdropUrl, null, { bypassNative: true })
+                    .resolveImageUrl(backdropUrl)
                     .then((blobUrl) => {
                         if (blobUrl && blobUrl !== backdropUrl) {
                             img.src = blobUrl;
@@ -5270,8 +5092,7 @@ class PlayerPage extends Page {
             // Live streams (TV channels, infinite streams, or active live stream IDs) have
             // rolling buffer durations (e.g. 5s chunks) and must never trigger PlayedToCompletion
             // position overrides.
-            const isLive =
-                item?.Type === 'TvChannel' || Boolean(mediaSource?.LiveStreamId || mediaSource?.IsInfiniteStream);
+            const isLive = Boolean(mediaSource?.LiveStreamId || mediaSource?.IsInfiniteStream);
             const thresholdFraction = this._getWatchedThresholdFraction();
             const _isNearComplete =
                 !isLive &&
@@ -5541,18 +5362,6 @@ class PlayerPage extends Page {
             }
         }
 
-        // Suspend the AVPlay decoder to release hardware resources back to the OS.
-        // We pass the pre-pause wasPlaying flag explicitly so TizenAVPlayer preserves
-        // true playback intent rather than seeing an artificial PAUSED state.
-        const backend = this._player?._backend;
-        if (typeof backend?.suspend === 'function') {
-            try {
-                backend.suspend(wasPlaying);
-            } catch (e) {
-                log.warn('Failed to suspend AVPlay:', e);
-            }
-        }
-
         // Prepare the takeover while the app is still hidden. webOS may paint the
         // video surface before the first foreground callback, so waiting until
         // app:visible would briefly expose the previous stream.
@@ -5561,78 +5370,12 @@ class PlayerPage extends Page {
         }
     }
 
-    /**
-     * Handle app returning to foreground — restore suspended decoder if needed.
-     * Restores hardware media plane and resumes playback if stream was active before suspend.
-     */
-    async _handleAppVisible() {
+    /** Volta do segundo plano. */
+    _handleAppVisible() {
         if (this._isExiting) return;
 
         // Reset background preparation guard when profile selection is inactive
         if (!this._resumeProfileSelectionActive) this._backgroundPrepared = false;
-
-        log.info('App foregrounded, checking decoder restoration state');
-
-        const backend = this._player?._backend;
-        if (backend && typeof backend.isSuspended === 'function' && backend.isSuspended()) {
-            const url = backend.getCurrentUrl?.();
-            const mediaSource = this._player?.getCurrentMediaSource?.();
-
-            // All streams loaded in AVPlay have a playback URL (direct play, HLS, or Live TV).
-            // Do not gate on playSessionId so all stream types can be properly restored.
-            if (url) {
-                log.info('[AVPlay] Attempting decoder restoration from background state');
-                const { success, wasPlaying } = await backend.restore(url, 0);
-
-                if (success) {
-                    log.info('[AVPlay] Decoder successfully restored from background');
-
-                    // Resume playback immediately if user was watching before backgrounding
-                    // and profile selection modal is not currently holding the screen.
-                    if (wasPlaying && !this._resumeProfileSelectionActive) {
-                        try {
-                            this._isPaused = false;
-                            if (typeof this._player?.unpause === 'function') {
-                                this._player.unpause();
-                            } else if (typeof backend.unpause === 'function') {
-                                backend.unpause();
-                            }
-                            this._reportPlaybackProgress('unpause');
-                            if (this._osd) {
-                                this._osd.updatePlayPauseButton();
-                            }
-                        } catch (e) {
-                            log.warn('Failed to resume playback after AVPlay restore:', e);
-                        }
-                    }
-                } else {
-                    // Watchdog Recovery: If restoreAsync fails (e.g. Tizen OS evicted hardware surface
-                    // due to memory pressure while in background), perform seamless stream reload
-                    log.warn('[AVPlay] Decoder restore failed or surface evicted; triggering recovery watchdog');
-
-                    const savedMs =
-                        typeof backend.getSuspendedPositionMs === 'function' ? backend.getSuspendedPositionMs() : 0;
-                    const savedTicks = savedMs > 0 ? savedMs * 10000 : this._player?.getCurrentPositionTicks?.() || 0;
-
-                    log.info(
-                        `[RestoreWatchdog] Seamlessly reloading stream from ${(savedTicks / 10000000).toFixed(1)}s`
-                    );
-
-                    this._resumePosition = savedTicks;
-                    this._showLoading(true);
-                    try {
-                        await this._startPlayback();
-                    } catch (err) {
-                        log.error('[RestoreWatchdog] Playback recovery failed:', err);
-                        this._reportPlaybackStopped(mediaSource, savedTicks, false);
-                    } finally {
-                        this._showLoading(false);
-                    }
-                }
-            } else {
-                log.warn('[AVPlay] Decoder suspended but URL is missing, cannot restore');
-            }
-        }
     }
 
     // ========================================================================
@@ -5805,9 +5548,7 @@ class PlayerPage extends Page {
                     const thresholdFraction = this._getWatchedThresholdFraction();
 
                     // Live television streams have rolling buffer durations and must not trigger completion
-                    const isLive =
-                        this._item?.Type === 'TvChannel' ||
-                        Boolean(mediaSource?.LiveStreamId || mediaSource?.IsInfiniteStream);
+                    const isLive = Boolean(mediaSource?.LiveStreamId || mediaSource?.IsInfiniteStream);
 
                     // Determine whether playback completed naturally or crossed the user threshold
                     const isNearComplete =
@@ -5929,73 +5670,7 @@ class PlayerPage extends Page {
         // ----------------------------------------------------------------
         if (!navigateAfterStop) return;
 
-        const isTvChannel = this._item?.Type === 'TvChannel';
-        const shouldNavigateTv =
-            isTvChannel && (this.params.fromGuide === 'true' || this.params.fromDetails === 'true');
-
-        if (
-            this._item &&
-            this._item.Id &&
-            !this._item.isIntro &&
-            this._item.Type !== 'Trailer' &&
-            (!isTvChannel || shouldNavigateTv)
-        ) {
-            // Determine exit destination path:
-            // Standard items and details-launched channels route back to details.
-            // Guide-launched Live TV channels route back to the guide screen.
-            let targetPath = `/details/${this._item.Id}`;
-            if (isTvChannel && this.params.fromGuide === 'true') {
-                targetPath = '/livetv';
-            } else if (this._item.Type === 'Audio') {
-                /*
-                 * ====================================================================
-                 * MUSIC PLAYBACK RETURN PATH RESOLUTION
-                 * ====================================================================
-                 * Individual audio tracks do not have standalone detail views. Returning
-                 * the user to the track's own ID results in a broken/blank screen.
-                 *
-                 * 1. If we have a stored context container (like a Playlist or a BoxSet)
-                 *    that matches the active session, route back to that playlist/boxset.
-                 * 2. Otherwise, if the song item carries an AlbumId, route back to the
-                 *    MusicAlbum Details page.
-                 * 3. Fallback: navigate to the track's own Details page (legacy path).
-                 * ====================================================================
-                 */
-                if ((this._contextType === 'playlist' || this._contextType === 'boxset') && this._contextId) {
-                    targetPath = `/details/${this._contextId}`;
-                } else if (this._item.AlbumId) {
-                    targetPath = `/details/${this._item.AlbumId}`;
-                }
-            }
-
-            // The PlayerPage normally replaces the page that launched it in history (to prevent bloat)
-            // and returns to the item's Details page on stop.
-            // HOWEVER: if we came from a slideshow or a browse-page Play key, the player was PUSHED
-            // (not replaced) by App.js, and we want to go BACK to that originating page exactly where
-            // we left off — not synthesize a Details page the user never visited. So we call router.back().
-            //
-            // Web and Android Mobile exception:
-            // On standard web and Android mobile platforms, the Details page was preserved in history
-            // rather than replaced, so router.back() cleanly pops the player off the navigation stack.
-            //
-            // Desktop and TV platforms (Tizen, webOS, Android TV):
-            // On desktop and TV platforms, player entry replaced the Details page in history.
-            // Therefore, on exit we replace-navigate back to the targetPath with isBack: true.
-            const isWebOrMobile = platformInfo.isWeb || (platformInfo.isAndroid && !platformInfo.isAndroidTv);
-            if (
-                this.params.fromSlideshow === 'true' ||
-                this.params.fromBrowse === 'true' ||
-                this.params.fromGuide === 'true' ||
-                isWebOrMobile
-            ) {
-                router.back();
-            } else {
-                router.navigate(targetPath, { replace: true, isBack: true });
-            }
-        } else {
-            // Standard back navigation for special types (Live TV default, Intros) or if no item state exists.
-            router.back();
-        }
+        router.back();
     }
 
     showResumeProfileSelector() {
@@ -6113,12 +5788,6 @@ class PlayerPage extends Page {
                 }
             }, 3000);
         }
-    }
-
-    _startUnlockHold() {
-        // No-op: replaced by _handleUnlockPress() for TV compatibility.
-        // TVs send repeated keydown events and do not reliably fire keyup for held keys,
-        // so we use a 3-press counter instead of a hold timer.
     }
 
     _stopUnlockHold() {
@@ -6315,43 +5984,8 @@ class PlayerPage extends Page {
         document.body.classList.remove('player-active', 'lyrics-active');
         document.documentElement.classList.remove('player-active');
 
-        // ---------------------------------------------------------------------
-        // Kick WAM compositor layer on Tizen to exit video overlay punch-through
-        // ---------------------------------------------------------------------
-        // Dropping .player-active removes CSS transparency, but older Samsung
-        // Web Application Manager (WAM) compositors can remain locked in video
-        // overlay plane mode unless forced to re-evaluate the layer stack.
-        // ---------------------------------------------------------------------
-        try {
-            if (tizenAdapter && typeof tizenAdapter.resetCompositorLayer === 'function') {
-                tizenAdapter.resetCompositorLayer();
-            }
-        } catch (_) {
-            // Non-fatal if platform lacks Tizen compositor hooks
-        }
-
-        // ---------------------------------------------------------------------
-        // Restore Android Window & Fullscreen Configuration
-        // ---------------------------------------------------------------------
-        // Video playback runs locked to immersive fullscreen. Upon exit, restore
-        // the user's mobile preference (or maintain fullscreen on dedicated TVs).
-        // ---------------------------------------------------------------------
-        if (platformInfo.isAndroid) {
-            const shouldBeFs = androidAdapter.isAndroidTv || androidAdapter.isMobileFullscreenEnabled();
-            androidAdapter.setFullscreen(shouldBeFs);
-
-            // Release keep-screen-on wake lock upon exiting player view
-            androidAdapter.setKeepScreenOn(false);
-
-            // Clear registered MediaSession action handlers and reset system transport state
-            androidAdapter.clearMediaSession();
-        } else if (platformInfo.isWebOS) {
-            // Release webOS screensaver suppression and power keepalive
-            webosAdapter.setKeepScreenOn(false);
-        }
-
-        // Restore natural screen auto-rotation upon exiting the video player
-        androidAdapter.setOrientation('auto');
+        // Release the wake lock, media keys and mobile fullscreen
+        webAdapter.leavePlayback();
 
         // Restore global clock visibility when leaving playback
         globalClock.setVisibility(true);
@@ -6362,185 +5996,6 @@ class PlayerPage extends Page {
 
         log.info('destroy() complete');
         super.destroy();
-    }
-    // ========================================================================
-    // Live TV Handlers
-    // ========================================================================
-
-    /**
-     * Update the page title and OSD for Live TV to show current program info.
-     * TV Channels use the channel name as base, but for UX we want to show
-     * the specific show/program that is currently airing.
-     * @private
-     */
-    async _updateLiveTvTitle() {
-        if (!this._item || this._item.Type !== 'TvChannel') return;
-
-        const channelIdAtStart = this._item.Id;
-
-        try {
-            log.info('Fetching current program for channel:', this._item.Name);
-            const programs = await api.getLiveTvPrograms({
-                ChannelIds: this._item.Id,
-                IsAiring: true,
-                Limit: 1
-            });
-
-            if (programs && programs.Items && programs.Items.length > 0) {
-                // IMPORTANT: Only apply if we are still on the SAME channel
-                if (this._item.Id !== channelIdAtStart) {
-                    log.info('Program fetch returned but channel has changed. Ignoring.');
-                    return;
-                }
-
-                const program = programs.Items[0];
-                log.info('Current program:', program.Name);
-
-                // Enrich program with channel info for better OSD display
-                program.ChannelName = this._item.Name;
-                program.ChannelNumber = this._item.Number || this._item.ChannelNumber;
-
-                // Cache for OSD init sync and playback start sync
-                this._currentLiveTvProgram = program;
-
-                // Update OSD title/logo with program metadata without triggering a track transition
-                if (this._osd) {
-                    this._osd.setMetadata(program);
-                }
-            }
-        } catch (err) {
-            log.warn('Failed to fetch current program info:', err);
-        }
-    }
-
-    /**
-     * Handle physical channel up/down button presses.
-     * @param {number} direction - 1 for Up, -1 for Down
-     * @private
-     */
-    _onRemoteChannelUp() {
-        log.info('Remote: Channel Up');
-        this._handleChannelChange(1);
-    }
-
-    _onRemoteChannelDown() {
-        log.info('Remote: Channel Down');
-        this._handleChannelChange(-1);
-    }
-
-    async _handleChannelChange(direction) {
-        if (this._isSwitching) return;
-        if (!this._item || this._item.Type !== 'TvChannel') {
-            log.debug('Channel change ignored - current item is not a Live TV channel');
-            return;
-        }
-
-        this._isSwitching = true;
-        this._showLoading(true);
-
-        try {
-            // 1. Ensure we have the channel list
-            if (!this._channels || this._channels.length === 0) {
-                this._channels = playQueue.getQueue() || [];
-                log.info(`Using ${this._channels.length} channels from PlayQueue for navigation.`);
-            }
-
-            if (this._channels.length <= 1) {
-                log.info('Only one channel available - nothing to switch to');
-                this._showLoading(false);
-                this._isSwitching = false;
-                return;
-            }
-
-            // 2. Find current channel index
-            const currentIndex = this._channels.findIndex((c) => c.Id === this._item.Id);
-            if (currentIndex === -1) {
-                log.warn(
-                    `Current channel (${this._item.Name}, ${this._item.Id}) not found in navigation list. Falling back to first channel.`
-                );
-                const firstChannel = this._channels[0];
-                if (firstChannel.Id === this._item.Id) {
-                    log.info('Fallback channel is already playing - ignoring switch.');
-                    this._showLoading(false);
-                    this._isSwitching = false;
-                    return;
-                }
-                await this._switchChannel(firstChannel);
-                return;
-            }
-
-            // 3. Calculate next index (with wrapping)
-            let nextIndex = currentIndex + direction;
-            if (nextIndex < 0) nextIndex = this._channels.length - 1;
-            if (nextIndex >= this._channels.length) nextIndex = 0;
-
-            const nextChannel = this._channels[nextIndex];
-            log.info(`Switching channel ${direction > 0 ? 'UP' : 'DOWN'} to: ${nextChannel.Name}`);
-
-            // 4. Perform the switch
-            await this._switchChannel(nextChannel);
-        } catch (err) {
-            log.error('Channel switch error:', err);
-            this._showError('Failed to switch channel');
-        } finally {
-            this._isSwitching = false;
-        }
-    }
-
-    /**
-     * Perform an in-place channel switch.
-     * This handles stopping the current stream and initializing the new one.
-     * @param {Object} nextChannel - The channel iten to play
-     * @private
-     */
-    async _switchChannel(nextChannel) {
-        if (!nextChannel || nextChannel.Id === this._item.Id) {
-            log.debug('Ignoring channel switch: already on this channel or invalid target');
-            return;
-        }
-
-        log.info(
-            `[ChannelSwitch] Transitioning from ${this._item.Name} (${this._item.Id}) to ${nextChannel.Name} (${nextChannel.Id})`
-        );
-
-        // Stop current playback cleanly
-        if (this._player?.stop) {
-            // Capture current info for reporting before stopping
-            const mediaSource = this._player.getCurrentMediaSource();
-            const positionTicks = this._player.getCurrentPositionTicks();
-            const durationTicks =
-                this._player?.getDurationTicks?.() || mediaSource?.RunTimeTicks || this._item?.RunTimeTicks || 0;
-
-            await this._player.stop();
-            await this._reportPlaybackStoppedOnSwitch(mediaSource, positionTicks, durationTicks);
-        }
-
-        // Briefly settle hardware to prevent decoder state overlaps
-        await new Promise((r) => setTimeout(r, 400));
-
-        // Update state for new channel
-        this._item = nextChannel;
-        this.title = nextChannel.Name;
-        this._resumePosition = 0;
-        this._hasReportedStart = false;
-        this._cachedMediaSource = null;
-        this._currentLiveTvProgram = null;
-
-        // Fetch current program info asynchronously so we don't block start
-        this._updateLiveTvTitle();
-
-        // Notify OSD
-        if (this._osd) {
-            this._osd.updateItem(nextChannel);
-            this._osd.resetUpNext();
-        }
-
-        log.info('[ChannelSwitch] State updated, initializing new playback session...');
-
-        // Start new playback
-        await this._startPlayback();
-
-        this._showLoading(false);
     }
 }
 

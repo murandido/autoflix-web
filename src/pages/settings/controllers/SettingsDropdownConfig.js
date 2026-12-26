@@ -60,7 +60,6 @@ export function getSettingsDropdownMap() {
         'card-label-style-select': { key: 'pref:cardLabelStyle', type: 'local' },
         'card-label-align-select': { key: 'pref:cardLabelAlign', type: 'local' },
         'card-label-scale-select': { key: 'pref:cardLabelScale', type: 'local' },
-        'theme-mode-select': { key: 'themeMode', type: 'local', triggerEvent: true },
         'ui-font-select': { key: 'uiFont', type: 'local' },
         'jellyfin-fallback-font-select': { key: 'pref:jellyfinFallbackFont', type: 'local', triggerEvent: true },
         'image-quality-select': { key: 'imageQuality', type: 'service' },
@@ -69,7 +68,6 @@ export function getSettingsDropdownMap() {
         // Video Player & Playback Pipeline Controls
         'max-resolution-select': { key: 'maxResolution', type: 'player' },
         'player-backend-select': { key: 'playerBackend', type: 'player' },
-        'starfish-launch-mode-select': { key: 'starfishLaunchMode', type: 'player' },
         'max-bitrate-select': { key: 'maxBitrateInternet', type: 'player' },
         'trailer-playback-select': { key: 'trailerPlaybackMode', type: 'player' },
         'audio-lang-select': { key: 'pref:audioLang', type: 'local' },
@@ -171,15 +169,7 @@ export function getSettingsDropdownMap() {
         'transcode-audio-codec-select': { type: 'player', key: 'transcodeAudioCodec' },
         'watched-threshold-select': { type: 'player', key: 'watchedThreshold' },
 
-        // WebOS Specific Hardware Buffer Gates
-        'webos-buffer-gate-select': { type: 'player', key: 'webosBufferGate' },
-        'webos-stall-recovery-select': { type: 'player', key: 'webosStallRecovery' },
-        'webos-segment-length-select': { type: 'player', key: 'webosSegmentLength' },
-
-        // Tizen & HTML5 Streaming Buffer Thresholds
-        'tizen-initial-buffer-select': { type: 'player', key: 'tizenInitialBuffer' },
-        'tizen-resume-buffer-select': { type: 'player', key: 'tizenResumeBuffer' },
-        'tizen-segment-length-select': { type: 'player', key: 'tizenSegmentLength' },
+        // HTML5 Streaming Buffer Thresholds
         'html5-max-buffer-select': { type: 'player', key: 'html5MaxBufferLength' },
         'html5-max-max-buffer-select': { type: 'player', key: 'html5MaxMaxBufferLength' },
         'html5-segment-length-select': { type: 'player', key: 'html5SegmentLength' },
@@ -190,12 +180,9 @@ export function getSettingsDropdownMap() {
         'score-visibility-select': { key: 'pref:scoreVisibility', type: 'local' },
         'card-rating-source-select': { key: 'pref:cardRatingSource', type: 'local' },
         'card-rating-icon-select': { key: 'pref:cardRatingIcon', type: 'local' },
-        'details-title-style-select': { key: 'pref:detailsTitleStyle', type: 'local' },
         'show-action-tooltips-select': { key: 'pref:showActionTooltips', type: 'local' },
         'details-overview-max-lines-select': { key: 'pref:detailsOverviewMaxLines', type: 'local' },
         'watch-provider-region-select': { key: 'pref:watchProviderRegion', type: 'local' },
-        'details-layout-select': { key: 'pref:detailsLayout', type: 'local' },
-        'season-episode-details-layout-select': { key: 'pref:seasonEpisodeDetailsLayout', type: 'local' },
         'episode-layout-select': { key: 'pref:episodeLayout', type: 'local' },
         'show-dates-select': { key: 'pref:showDates', type: 'local' },
         'rich-metadata-select': { key: 'pref:richMetadataStyle', type: 'local' },
@@ -225,7 +212,6 @@ export function getSettingsDropdownMap() {
         'sidebar-logo-color-select': { key: 'litefin:sidebarLogoColor', type: 'local' },
         'osd-button-style-select': { key: 'litefin:osdButtonStyle', type: 'local' },
         'osd-focus-border-style-select': { key: 'litefin:osdFocusBorderStyle', type: 'local' },
-        'osd-button-shape-select': { key: 'litefin:osdButtonShape', type: 'local' },
         'osd-unfocused-button-style-select': { key: 'litefin:osdUnfocusedButtonStyle', type: 'local' },
         'osd-focus-mode-select': { type: 'player', key: 'osdFocusRestoreMode' },
         'osd-time-display-select': { type: 'player', key: 'osdTimeDisplayMode' },
@@ -261,7 +247,6 @@ export function getSettingsDropdownMap() {
             key: 'pref:trendingSeriesCollection',
             type: 'local',
             triggerEvent: true
-        },
-        'default-livetv-tab-select': { key: 'pref:defaultLiveTvTab', type: 'local' }
+        }
     };
 }

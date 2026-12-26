@@ -61,8 +61,7 @@
 }
 
 /* Ensure the central loading indicator is elevated above the backdrop layer */
-.player-page .page-loading .loading-spinner,
-.player-page .page-loading .loading-spinner-container {
+.player-page .page-loading .loading-spinner {
     position: relative;
     z-index: 1;
 }
@@ -112,17 +111,6 @@ html[data-platform="webos"] .player-container {
    hardware video plane rendered behind the Chromium webview. */
 html[data-platform="webos"] .player-container video {
     background: transparent !important;
-}
-
-/* ExoPlayer Surface Proxy:
-   Kept 100% transparent so the zero-copy hardware SurfaceView beneath
-   the WebView remains visible with zero compositor overhead. */
-.player-container .exoplayer-surface-proxy {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: transparent !important;
-    pointer-events: none;
 }
 
 /* ==========================================================================
@@ -192,7 +180,7 @@ body.lyrics-active .audio-player-center {
     position: relative;
     width: 550px;
     height: 550px;
-    border-radius: 18px;
+    border-radius: 4px;
     background-size: cover;
     background-position: center;
     box-shadow: 0 25px 40px rgba(0, 0, 0, 0.35);
@@ -337,7 +325,7 @@ html[data-light-music-player="true"] .audio-subtitle {
 .error-panel {
     width: 960px;
     padding: 50px 60px;
-    border-radius: 40px;
+    border-radius: 4px;
     background: rgba(28, 28, 30, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.15);
 
@@ -454,7 +442,7 @@ html[data-light-music-player="true"] .audio-subtitle {
 .error-actions .btn-primary:focus,
 .error-actions .btn-primary.focused {
     background: var(--jf-accent);
-    color: #fff;
+    color: var(--jf-accent-content-color, #111111);
     -webkit-transform: scale(1.05);
     transform: scale(1.05);
     box-shadow: var(--jf-shadow-md);
@@ -479,7 +467,7 @@ html[data-light-music-player="true"] .audio-subtitle {
     .error-panel {
         width: 92vw;
         padding: 32px 24px;
-        border-radius: 28px;
+        border-radius: 4px;
     }
 
     .error-actions {
@@ -527,30 +515,6 @@ html[data-light-music-player="true"] .audio-subtitle {
     margin: 0 0 8px 0;
 }
 
-.osd-subtitle {
-    font-size: 18px;
-    color: var(--jf-text-secondary, rgba(255, 255, 255, 0.7));
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-}
-
-/* OSD Footer (Controls) */
-.osd-footer {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 60px;
-    background: linear-gradient(to top,
-            var(--osd-gradient-dark, rgba(0, 0, 0, 0.9)) 0%,
-            rgba(0, 0, 0, 0.7) 50%,
-            rgba(0, 0, 0, 0) 100%);
-}
-
-/* Progress Bar */
-.osd-progress {
-    margin-bottom: 24px;
-}
-
 /* Time Display */
 .osd-time {
     display: -webkit-flex;
@@ -560,16 +524,6 @@ html[data-light-music-player="true"] .audio-subtitle {
     font-size: 1.2em;
     color: var(--jf-text-primary);
     margin-top: 2px;
-}
-
-/* Control Buttons */
-.osd-controls {
-    display: -webkit-flex;
-    display: flex;
-    -webkit-justify-content: center;
-    justify-content: center;
-    -webkit-align-items: center;
-    align-items: center;
 }
 
 
@@ -584,21 +538,6 @@ html[data-light-music-player="true"] .audio-subtitle {
 .osd-btn-play svg {
     width: 32px;
     height: 32px;
-}
-
-/* Secondary Controls (Right Side) */
-.osd-secondary-controls {
-    position: absolute;
-    right: 60px;
-    bottom: 160px;
-    display: -webkit-flex;
-    display: flex;
-    -webkit-flex-direction: column;
-    flex-direction: column;
-}
-
-.osd-secondary-controls .osd-btn {
-    margin-bottom: 12px;
 }
 
 /* ==========================================================================
@@ -829,7 +768,7 @@ html[data-litefin-touch] .subtitle-overlay {
 html[data-litefin-scaled] .subtitle-line,
 html[data-litefin-touch] .subtitle-line {
     padding: 8px 18px;
-    border-radius: 12px;
+    border-radius: 4px;
     max-width: 94%;
     word-break: break-word;
 }
@@ -847,7 +786,7 @@ html[data-litefin-touch] .subtitle-line {
     html[data-litefin-touch] .subtitle-line {
         font-size: calc(var(--litefin-app-h, 100vh) * 0.038) !important;
         padding: 6px 14px;
-        border-radius: 8px;
+        border-radius: 4px;
     }
 }
 
@@ -1037,7 +976,7 @@ html[data-layout-tier="ultra-legacy"] .subtitle-line {
     /* High-performance solid dark background without GPU-heavy blur or shadows on TV chips */
     background: #141418;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 9999px;
+    border-radius: 4px;
     min-width: 320px;
     max-width: 90vw;
 }
@@ -1151,8 +1090,3 @@ html[data-layout-tier="ultra-legacy"] .subtitle-line {
         transform: scale(1.15);
     }
 }
-
-
-/* Phase4: leave the native video plane uncovered, without changing the HTML OSD. */
-html[data-platform="webos"] #player-container.starfish-integrated-active { background: transparent !important; background-color: transparent !important; }
-.player-container.starfish-integrated-active video { visibility: hidden !important; opacity: 0 !important; }

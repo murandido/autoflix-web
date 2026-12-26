@@ -28,14 +28,10 @@
 
 import { eventBus } from '../core/EventBus.js';
 import { state } from '../core/StateManager.js';
-import { api, ServerUnreachableError, sendWakeOnLan, cancelWakeOnLan } from './ApiClient.js';
-import { tizenAdapter } from '../tizen/TizenAdapter.js';
-import { webosAdapter } from '../webos/WebOSAdapter.js';
-import { desktopAdapter } from '../desktop/DesktopAdapter.js';
+import { api, ServerUnreachableError } from './ApiClient.js';
 import { webAdapter } from '../web/WebAdapter.js';
-import { platformInfo } from '../utils/PlatformInfo.js';
 import { storage } from '../utils/StorageService.js';
-import { buildJellyfinProfile, clearCapabilitiesCache } from './DeviceProfile.js';
+import { buildJellyfinProfile } from './DeviceProfile.js';
 import { focusManager } from '../ui/FocusManager.js';
 import { imageCache } from '../utils/ImageCache.js';
 import { customHeaders } from '../utils/CustomHeaders.js';
@@ -129,7 +125,6 @@ class AuthManager {
     constructor() {
         // Bind methods that are wired to external event sources
         this._onUnauthorized = this._onUnauthorized.bind(this);
-        this._onWebosDeviceInfo = this._onWebosDeviceInfo.bind(this);
 
         // Track active login/probe lifecycle to prevent candidate credential
         // failures (such as empty-password checks) from invalidating existing sessions.
@@ -137,7 +132,6 @@ class AuthManager {
 
         // Listen for unauthorized events from API
         eventBus.on('api:unauthorized', this._onUnauthorized);
-        eventBus.on('webos:deviceInfoReady', this._onWebosDeviceInfo);
 
         // Splash-hide coordination for deferred boot handshakes.
         // The webOS adapter resolves device info asynchronously during boot
@@ -212,32 +206,9 @@ class AuthManager {
             log.info('Generated new device ID');
         }
 
-        // NOTE: AndroidAdapter is lazily imported inside the platform dispatch
-        // below - it is Android-only code that does not belong in the boot
-        // bundle parsed by TV tiers.
+        const deviceName = webAdapter.getDeviceName();
 
-        // Resolve device name from the corresponding platform adapter
-        let deviceName;
-        if (platformInfo.isWebOS) {
-            // LG webOS TV device name (e.g., "LG OLED55...")
-            deviceName = webosAdapter.getDeviceName();
-        } else if (platformInfo.isAndroid) {
-            // Android / Fire TV device model name — adapter is loaded on
-            // demand so TV tiers never parse the Android-only module.
-            const { androidAdapter } = await import('../android/AndroidAdapter.js');
-            deviceName = androidAdapter.getDeviceName();
-        } else if (platformInfo.isDesktop) {
-            // Desktop Tauri client (e.g., "Litefin Desktop (Windows)")
-            deviceName = desktopAdapter.getDeviceName();
-        } else if (platformInfo.isTizen) {
-            // Samsung Tizen TV model name
-            deviceName = tizenAdapter.getDeviceName();
-        } else {
-            // Generic browser client (e.g., "Litefin Web (Chrome)")
-            deviceName = webAdapter.getDeviceName();
-        }
-
-        log.info(`Identification check: platform=${platformInfo.platformString}, deviceName="${deviceName}"`);
+        log.info(`Identification check: deviceName="${deviceName}"`);
         api.setDevice(deviceId, deviceName);
     }
 
@@ -342,23 +313,6 @@ class AuthManager {
         log.info('API configured with saved credentials');
 
         // =====================================================================
-        // WAKE-ON-LAN (WOL) INVOCATION
-        // =====================================================================
-        // If Wake-on-LAN on startup is enabled and a server MAC address exists
-        // in settings, take the BLOCKING validation path. We DO NOT fire the
-        // Magic Packet prematurely at 0ms before checking if the server is
-        // already awake; if the initial probe fails or times out, WOL is
-        // broadcast immediately by _blockingRestoreSession.
-        // =====================================================================
-        const enableWol = storage.getItem('pref:enableWolOnStartup') === 'true';
-        const wolMac = storage.getItem('pref:wolMacAddress');
-
-        if (enableWol && wolMac) {
-            log.info(`Wake-on-LAN on startup is active. Verifying server reachability before WOL dispatch...`);
-            return this._blockingRestoreSession(session, sessions, activeUserId);
-        }
-
-        // =====================================================================
         // OPTIMISTIC SESSION RESTORE
         // =====================================================================
         // With credentials armed, publish the authenticated state straight from
@@ -408,149 +362,6 @@ class AuthManager {
             error instanceof ServerUnreachableError ||
             (error.status === undefined && error.message && error.message.toLowerCase().includes('fetch'))
         );
-    }
-
-    /**
-     * Wake-on-LAN restore path: blocking token validation with the retry loop
-     * (up to ~18s, or ~90s with Extended Wait) while the server boots. On
-     * success the session is committed with the authoritative user record.
-     *
-     * Capabilities reporting and the WebSocket open are NOT done here - App
-     * calls {@link establishSessionTelemetry} once the splash screen hides so
-     * the handshake requests never contend with first-paint data fetches on
-     * Chromium 38's 6-connection HTTP/1.1 pool.
-     *
-     * @param {Object} session - Stored active session
-     * @param {Array<Object>} sessions - All stored sessions
-     * @param {string} activeUserId - Active user ID
-     * @returns {Promise<boolean>} True when the session validated
-     * @private
-     */
-    async _blockingRestoreSession(session, sessions, activeUserId) {
-        // Read Extended Wait preference key to allow cold shutdown server boots (~90s total)
-        const extendedWait = storage.getItem('pref:enableWolExtendedWait') === 'true';
-
-        // WOL is guaranteed active on this path: 25 attempts (~90s) with Extended Wait, else 6 (~18s)
-        const maxAttempts = extendedWait ? 25 : 6;
-        const retryDelayMs = 3000;
-
-        // Track whether Wake-on-LAN packet has been dispatched during this restore attempt
-        let wolDispatched = false;
-
-        // Active authenticated user object resolved from validation probe
-        let user = null;
-
-        try {
-            for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-                try {
-                    log.info(`Validating token by fetching current user (attempt ${attempt}/${maxAttempts})...`);
-
-                    // Fire getPublicInfo in parallel with getCurrentUser.
-                    // We use shorter timeouts on retries to fail-fast and move onto the next try.
-                    // Suppress global api:offline events and nested WOL timeout loops here because
-                    // _blockingRestoreSession owns the boot WOL retry cycle; routing to /offline
-                    // on attempt 1 would flash OfflinePage while the server is still waking up.
-                    const currentTimeout = attempt === 1 ? 5000 : 3000;
-                    const probeOptions = {
-                        timeout: currentTimeout,
-                        suppressOfflineEvent: true,
-                        _isWolTimeoutRetry: true
-                    };
-                    const userPromise = api.getCurrentUser(probeOptions);
-
-                    const serverInfoPromise = api
-                        .getPublicInfo(probeOptions)
-                        .then((info) => {
-                            state.set('server:info', info);
-                            this._saveServerInfo(api.serverUrl, info);
-                        })
-                        .catch((e) => log.warn(`Failed to fetch server info on attempt ${attempt}:`, e));
-
-                    // Await user profiles check first
-                    user = await userPromise;
-                    log.info('Token valid, user:', user?.Name);
-
-                    // Wait for the parallel server info check to settle too
-                    try {
-                        await serverInfoPromise;
-                    } catch (_) {}
-
-                    // Server is confirmed online — cancel any active WOL retry loops immediately
-                    cancelWakeOnLan();
-
-                    // Break out of the retry loop upon successful connection
-                    break;
-                } catch (error) {
-                    log.warn(`Token validation failed on attempt ${attempt}/${maxAttempts}:`, error);
-
-                    const isUnreachable = this._isUnreachableError(error);
-
-                    // Only fire Wake-on-LAN when the server is verified unreachable/timed out
-                    const enableWol = storage.getItem('pref:enableWolOnStartup') === 'true';
-                    const wolMac = storage.getItem('pref:wolMacAddress');
-                    if (isUnreachable && enableWol && wolMac && !wolDispatched) {
-                        wolDispatched = true;
-                        log.info(
-                            `Initial server probe unreachable. Broadcasting Wake-on-LAN magic packet to ${wolMac}...`
-                        );
-                        sendWakeOnLan(wolMac, { urgent: true }).catch((err) => {
-                            log.warn('Failed to send WOL magic packet:', err);
-                        });
-                    }
-
-                    // If this is the last allowed attempt, or the error is a definitive failure
-                    // (like 401/403 Unauthorized which won't change on retry), propagate it.
-                    if (attempt === maxAttempts || !isUnreachable) {
-                        throw error;
-                    }
-
-                    // Wait for the defined cooldown interval before attempting another probe
-                    log.info(`Server is unreachable. Waiting ${retryDelayMs}ms for Wake-on-LAN boot cycle...`);
-                    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
-                }
-            }
-
-            // Sync the stored session with fresh user data from the server
-            this._saveSession({
-                userId: user.Id,
-                accessToken: session.accessToken,
-                userName: user.Name || '',
-                primaryImageTag: user.PrimaryImageTag || null
-            });
-
-            // Publish authenticated state
-            state.set('user:data', user);
-            state.set('user:authenticated', true);
-            state.set('server:connected', true);
-            state.set('server:offline', false);
-            state.set('user:sessionCount', this._loadSessions().length);
-
-            return true;
-        } catch (error) {
-            if (error instanceof ServerUnreachableError) {
-                // Server unreachable — keep credentials for when it comes back
-                log.warn('Server unreachable during restore. Preserving credentials for retry.');
-                state.set('server:connected', false);
-                state.set('server:offline', true);
-                state.set('user:authenticated', false);
-                state.set('user:sessionCount', sessions.length);
-                return false;
-            }
-
-            if (error.status === 401 || error.status === 403) {
-                // Token explicitly rejected by server — prune this specific session
-                log.warn('Session expired or unauthorized. Removing this session from storage.');
-                this._removeSession(activeUserId);
-                storage.removeItem(STORAGE_KEYS.ACTIVE_USER);
-                api.clearAuth();
-            } else {
-                // Unexpected error (500, parse failure) — don't nuke the session
-                log.warn(`Unexpected restore error (status ${error.status ?? '??'}) — preserving session.`, error);
-            }
-
-            state.set('user:sessionCount', this._loadSessions().length);
-            return false;
-        }
     }
 
     /**
@@ -765,91 +576,40 @@ class AuthManager {
             log.info(`Active reverse proxy headers for ${serverUrl}: [${headerKeys.join(', ')}]`);
         }
 
-        // =====================================================================
-        // WAKE-ON-LAN (WOL) CONFIGURATION FOR CONNECT TO SERVER
-        // =====================================================================
-        // Read Wake-on-LAN preference settings directly from global storage.
-        // We do not dispatch WOL unconditionally before probing; if the first
-        // connection probe fails or times out, WOL is broadcast immediately.
-        const enableWol = storage.getItem('pref:enableWolOnStartup') === 'true';
-        const wolMac = storage.getItem('pref:wolMacAddress');
+        let info;
+        try {
+            // Short timeout so the UI doesn't lock up on dead addresses
+            info = await api.getPublicInfo({ timeout: 5000 });
+        } catch (error) {
+            log.warn('Server connection probe failed:', error);
+            state.set('server:connected', false);
+            throw new Error(`Failed to connect: ${error.message}`);
+        }
 
-        // Read Extended Wait preference key to allow cold shutdown server boots (~90s total)
-        const extendedWait = storage.getItem('pref:enableWolExtendedWait') === 'true';
+        // Persist the server URL
+        storage.setItem(STORAGE_KEYS.SERVER_URL, serverUrl);
 
-        // Set max retry attempts: 25 attempts (~90s) if Extended Wait is active, else 6 attempts (~18s)
-        const maxAttempts = enableWol && wolMac ? (extendedWait ? 25 : 6) : 1;
-        const retryDelayMs = 3000;
-        let lastError = null;
-        let wolDispatched = false;
-
-        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        // Persist the server name for friendly display in saved servers list
+        if (info && info.ServerName) {
             try {
-                log.info(`Attempting server connection probe (attempt ${attempt}/${maxAttempts})...`);
-
-                // Short timeout per probe so UI doesn't lock up on dead addresses.
-                // When WOL is active, suppress api:offline and nested WOL timeout retries so
-                // connectToServer can finish its wake-up loop without redirecting to /offline.
-                const currentTimeout = attempt === 1 ? 5000 : 3000;
-                const probeOptions =
-                    enableWol && wolMac
-                        ? { timeout: currentTimeout, suppressOfflineEvent: true, _isWolTimeoutRetry: true }
-                        : { timeout: currentTimeout };
-                const info = await api.getPublicInfo(probeOptions);
-
-                // Connection succeeded — immediately cancel any pending Wake-on-LAN retry cycles
-                cancelWakeOnLan();
-
-                // Persist the server URL
-                storage.setItem(STORAGE_KEYS.SERVER_URL, serverUrl);
-
-                // Persist the server name for friendly display in saved servers list
-                if (info && info.ServerName) {
-                    try {
-                        let namesMap = {};
-                        const rawNames = storage.getItem(STORAGE_KEYS.SERVER_NAMES);
-                        if (rawNames) namesMap = JSON.parse(rawNames);
-                        namesMap[serverUrl] = info.ServerName;
-                        storage.setItem(STORAGE_KEYS.SERVER_NAMES, JSON.stringify(namesMap));
-                    } catch (e) {
-                        log.warn('Failed to save server name to map', e);
-                    }
-                }
-
-                state.set('server:connected', true);
-                state.set('server:offline', false);
-                state.set('server:info', info);
-                this._saveServerInfo(serverUrl, info);
-
-                eventBus.emit('auth:serverConnected', info);
-
-                log.info(`Connected to ${info.ServerName} (v${info.Version})`);
-                return info;
-            } catch (error) {
-                lastError = error;
-                log.warn(`Connection attempt ${attempt}/${maxAttempts} failed:`, error);
-
-                // If connection probe failed and WOL is enabled, broadcast Magic Packet now that we know server is asleep
-                if (attempt === 1 && enableWol && wolMac && !wolDispatched) {
-                    wolDispatched = true;
-                    log.info(
-                        `Initial connection probe failed; server may be asleep. Broadcasting Wake-on-LAN to ${wolMac}...`
-                    );
-                    sendWakeOnLan(wolMac, { urgent: true }).catch((wolErr) => {
-                        log.warn('Failed to send WOL magic packet during connectToServer:', wolErr);
-                    });
-                }
-
-                // Wait before next retry iteration if more attempts remain
-                if (attempt < maxAttempts) {
-                    log.info(`Waiting ${retryDelayMs}ms for server to boot before next retry probe...`);
-                    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
-                }
+                const rawNames = storage.getItem(STORAGE_KEYS.SERVER_NAMES);
+                const namesMap = rawNames ? JSON.parse(rawNames) : {};
+                namesMap[serverUrl] = info.ServerName;
+                storage.setItem(STORAGE_KEYS.SERVER_NAMES, JSON.stringify(namesMap));
+            } catch (e) {
+                log.warn('Failed to save server name to map', e);
             }
         }
 
-        state.set('server:connected', false);
-        throw new Error(`Failed to connect: ${lastError ? lastError.message : 'Server unreachable'}`);
+        state.set('server:connected', true);
+        state.set('server:offline', false);
+        state.set('server:info', info);
+        this._saveServerInfo(serverUrl, info);
+
+        eventBus.emit('auth:serverConnected', info);
+
+        log.info(`Connected to ${info.ServerName} (v${info.Version})`);
+        return info;
     }
 
     /**
@@ -1184,24 +944,6 @@ class AuthManager {
     // ========================================================================
 
     /**
-     * Clears the Seerr client response cache after a login or user switch so
-     * user-scoped requests and watchlist data are refetched. The module is
-     * dynamically imported: seerrClient is only ever needed by the Seerr
-     * feature pages and UI probes, so keeping this reference lazy lets the
-     * bundler drop it (and its normalize/genre helpers) out of the initial
-     * main bundle on TV tiers.
-     *
-     * @private
-     */
-    _clearSeerrCache() {
-        import('./seerrClient.js')
-            .then((module) => module.seerr.clearCache())
-            .catch(() => {
-                /* seerr plugin not configured for this server — nothing to clear */
-            });
-    }
-
-    /**
      * Switch the active user to another stored session without requiring
      * a password. The ApiClient credentials are swapped, capabilities are
      * re-reported, and the WebSocket is reset to the new user's token.
@@ -1233,10 +975,6 @@ class AuthManager {
         state.clearByPrefix('search:');
         state.clearByPrefix('person:');
         state.clearByPrefix('player:');
-        state.clearByPrefix('discover:');
-
-        // Wipe Seerr client response cache so user-scoped requests and watchlist are refetched
-        this._clearSeerrCache();
 
         // Clear focus memory so old user's spatial focus targets don't persist
         focusManager.clearMemory();
@@ -1337,10 +1075,6 @@ class AuthManager {
         state.clearByPrefix('search:');
         state.clearByPrefix('person:');
         state.clearByPrefix('player:');
-        state.clearByPrefix('discover:');
-
-        // Wipe Seerr client response cache so user-scoped requests and watchlist are refetched
-        this._clearSeerrCache();
 
         // Clear focus manager memory
         focusManager.clearMemory();
@@ -1612,44 +1346,6 @@ class AuthManager {
             eventBus.emit('auth:switchToProfiles');
         } else {
             eventBus.emit('auth:expired');
-        }
-    }
-
-    /**
-     * Update the device name and capabilities once webOS reports the hardware
-     * (it arrives asynchronously after startup). Fixes "LG WebOS TV" generic
-     * names, and a profile built from the startup fallbacks: until deviceInfo
-     * arrives a 4K panel looks like 1080p (40 Mbps, H.264 level 4.1) and Dolby
-     * Vision is off. The capability cache is dropped first, so the re-report
-     * carries the real profile instead of the cached fallback one; the
-     * PrewarmManager drops a PlaybackInfo prewarmed with it on the same event.
-     * @param {Object} info - Device info from webOS adapter
-     * @private
-     */
-    _onWebosDeviceInfo(info) {
-        if (!info || !platformInfo.isWebOS) return;
-
-        clearCapabilitiesCache();
-
-        const deviceId = storage.getItem(STORAGE_KEYS.DEVICE_ID);
-        if (!deviceId) return;
-
-        if (info.modelName) {
-            log.info(`Updating API device name to WebOS model: ${info.modelName}`);
-            api.setDevice(deviceId, info.modelName);
-        }
-
-        // Re-report so the server and dashboard see the real device name and profile.
-        // Deferred until after the initial splash screen hides when boot is
-        // still in the cold-start window: on Chromium 38 (Tizen 3.0 / old
-        // webOS) the HTTP/1.1 pool has only 6 sockets and the entry page's
-        // data fetches (Views / Resume / NextUp) need every one of them.
-        if (this.isAuthenticated()) {
-            if (this._splashHidden) {
-                this._reportCapabilitiesNow();
-            } else {
-                this._pendingCapsAfterSplash = true;
-            }
         }
     }
 

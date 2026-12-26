@@ -7,7 +7,6 @@ import {
     assignSlotIds,
     viewModeToLayout,
     absoluteUrl,
-    mapDiscoverItem,
     mapUpcomingItem,
     mapSectionItems,
     isHssPseudoId,
@@ -49,8 +48,7 @@ test('filterSections: drops native duplicates and keeps server order', () => {
             section('RecentlyAddedArtists', { OrderIndex: 5 }),
             section('LatestMovies', { OrderIndex: 6 }),
             { DisplayText: 'no type' }
-        ],
-        { seerrAvailable: true }
+        ]
     );
     // Release-date "Latest" rows and artist rows are not duplicates of Litefin's rows
     assert.deepEqual(
@@ -59,18 +57,17 @@ test('filterSections: drops native duplicates and keeps server order', () => {
     );
 });
 
-test('filterSections: removes Discover sections when Seerr is not available', () => {
+test('filterSections: removes Discover sections', () => {
     const items = [section('Discover'), section('DiscoverMovies'), section('DiscoverTV'), section('UpcomingShows')];
     assert.deepEqual(
-        filterSections(items, { seerrAvailable: false }).map((s) => s.Section),
+        filterSections(items).map((s) => s.Section),
         ['UpcomingShows']
     );
-    assert.equal(filterSections(items, { seerrAvailable: true }).length, 4);
 });
 
 test('filterSections: tolerates a missing or malformed response', () => {
-    assert.deepEqual(filterSections(undefined, { seerrAvailable: true }), []);
-    assert.deepEqual(filterSections(null, { seerrAvailable: true }), []);
+    assert.deepEqual(filterSections(undefined), []);
+    assert.deepEqual(filterSections(null), []);
 });
 
 test('assignSlotIds: numbers repeated section types instead of naming their content', () => {
@@ -103,31 +100,6 @@ test('absoluteUrl: resolves plugin-relative image URLs', () => {
     assert.equal(absoluteUrl('', SERVER), null);
 });
 
-test('mapDiscoverItem: builds a Seerr link card and skips entries without a TMDB id', () => {
-    const card = mapDiscoverItem(
-        {
-            Name: 'Dune',
-            SourceType: 'movie',
-            CommunityRating: 8.1,
-            PremiereDate: '2021-10-22T00:00:00Z',
-            ProviderIds: { Jellyseerr: '438631', JellyseerrPoster: '/HomeScreen/CachedImage/k1' }
-        },
-        SERVER
-    );
-    assert.equal(card.Id, 'hss-seerr-movie-438631');
-    assert.equal(card.Type, 'Movie');
-    assert.equal(card.ProductionYear, 2021);
-    assert.equal(card._imageUrl, `${SERVER}/HomeScreen/CachedImage/k1`);
-    assert.deepEqual(card._hssSeerr, { mediaType: 'movie', tmdbId: '438631' });
-    // _mediaType would trigger the Discover-page badges whose CSS is not loaded on Home
-    assert.equal('_mediaType' in card, false);
-
-    const tv = mapDiscoverItem({ Name: 'Show', SourceType: 'tv', ProviderIds: { Jellyseerr: 1 } }, SERVER);
-    assert.equal(tv.Type, 'Series');
-    assert.equal(tv._hssSeerr.mediaType, 'tv');
-
-    assert.equal(mapDiscoverItem({ Name: 'x', ProviderIds: {} }, SERVER), null);
-});
 
 test('mapUpcomingItem: display-only card that never keeps the random server id', () => {
     const card = mapUpcomingItem(
@@ -152,7 +124,6 @@ test('mapUpcomingItem: display-only card that never keeps the random server id',
     assert.equal(card.Name, 'New Show');
     assert.equal(card._subtitleOverride, 'S01E01 · in 2 days');
     assert.equal(card._hssDisplayOnly, true);
-    assert.equal(card._hssSeerr, null);
 
     const movie = mapUpcomingItem({ Type: 'Movie', Name: 'Film', ProviderIds: { RadarrMovieId: '9' } }, SERVER, 1);
     assert.equal(movie.Type, 'Movie');
@@ -160,11 +131,6 @@ test('mapUpcomingItem: display-only card that never keeps the random server id',
     assert.equal(movie._subtitleOverride, null);
 });
 
-test('pseudo cards share one object shape', () => {
-    const discover = mapDiscoverItem({ Name: 'a', SourceType: 'movie', ProviderIds: { Jellyseerr: '1' } }, SERVER);
-    const upcoming = mapUpcomingItem({ Type: 'Movie', Name: 'b', ProviderIds: {} }, SERVER, 0);
-    assert.deepEqual(Object.keys(discover), Object.keys(upcoming));
-});
 
 test('mapSectionItems: ranks Top Ten, hides labels on request and applies the row limit', () => {
     const items = [{ Id: 'a' }, { Id: 'b' }, { Id: 'c' }, null, { Name: 'no id' }];
@@ -194,7 +160,7 @@ test('mapSectionItems: ranks Top Ten, hides labels on request and applies the ro
 
 const httpError = (status) => Object.assign(new Error(`HTTP ${status}`), { status });
 
-function makeProvider({ routes, seerr = true, seerrThrows = false }) {
+function makeProvider({ routes }) {
     const calls = [];
     const errors = [];
     const provider = createHomeScreenSectionsProvider({
@@ -207,10 +173,6 @@ function makeProvider({ routes, seerr = true, seerrThrows = false }) {
         serverUrl: SERVER,
         userId: 'u1',
         language: 'de',
-        isSeerrAvailable: async () => {
-            if (seerrThrows) throw new Error('companion plugin missing');
-            return seerr;
-        },
         onError: (msg, err) => errors.push(msg)
     });
     return { provider, calls, errors };
@@ -249,7 +211,7 @@ test('provider: loads every section in one request with user and language', asyn
     assert.deepEqual(req.params, { UserId: 'u1', Language: 'de' });
 });
 
-test('provider: without Seerr, Discover sections are never requested', async () => {
+test('provider: Discover sections are never requested', async () => {
     const routes = {
         '/HomeScreen/Meta': () => ({ Enabled: true }),
         '/HomeScreen/Sections': () => ({
@@ -257,8 +219,8 @@ test('provider: without Seerr, Discover sections are never requested', async () 
         }),
         '/HomeScreen/Section/TopTen': () => ({ Items: [{ Id: 'x' }] })
     };
-    for (const opts of [{ seerr: false }, { seerrThrows: true }]) {
-        const { provider, calls, errors } = makeProvider({ routes, ...opts });
+    {
+        const { provider, calls, errors } = makeProvider({ routes });
         const sections = await provider.loadSections();
         assert.deepEqual(
             sections.map((s) => s.section),
@@ -278,11 +240,11 @@ test('provider: a failing section resolves to null instead of throwing', async (
     const { provider } = makeProvider({
         routes: {
             '/HomeScreen/Meta': () => ({ Enabled: true }),
-            '/HomeScreen/Sections': () => ({ Items: [section('Discover'), section('MyJellyseerrRequests')] }),
-            '/HomeScreen/Section/Discover': () => {
+            '/HomeScreen/Sections': () => ({ Items: [section('TopTen'), section('MyRequests')] }),
+            '/HomeScreen/Section/TopTen': () => {
                 throw httpError(500);
             },
-            '/HomeScreen/Section/MyJellyseerrRequests': () => ({ Items: [] })
+            '/HomeScreen/Section/MyRequests': () => ({ Items: [] })
         }
     });
     const descriptors = provider.buildDescriptors(await provider.loadSections(), 12);
@@ -292,29 +254,26 @@ test('provider: a failing section resolves to null instead of throwing', async (
     }
 });
 
-test('provider: descriptors map Discover items and pass AdditionalData', async () => {
+test('provider: descriptors map items and pass AdditionalData', async () => {
     const { provider, calls } = makeProvider({
         routes: {
             '/HomeScreen/Meta': () => ({ Enabled: true }),
             '/HomeScreen/Sections': () => ({
                 Items: [
-                    section('DiscoverMovies', { ViewMode: 'Portrait' }),
+                    section('TopTen', { ViewMode: 'Portrait' }),
                     section('Genre', { AdditionalData: 'Sci-Fi', ViewMode: 'Landscape' })
                 ]
             }),
-            '/HomeScreen/Section/DiscoverMovies': () => ({
-                Items: [{ Name: 'A', SourceType: 'movie', ProviderIds: { Jellyseerr: '5' } }]
-            }),
+            '/HomeScreen/Section/TopTen': () => ({ Items: [{ Id: 't5' }] }),
             '/HomeScreen/Section/Genre': () => ({ Items: [{ Id: 'g1' }] })
         }
     });
-    const [discover, genre] = provider.buildDescriptors(await provider.loadSections(), 12);
-    assert.equal(discover.contextType, 'hss');
-    assert.equal(discover.priority, 2);
+    const [topTen, genre] = provider.buildDescriptors(await provider.loadSections(), 12);
+    assert.equal(topTen.contextType, 'hss');
+    assert.equal(topTen.priority, 2);
     assert.equal(genre.layout, 'landscape');
 
-    const discoverItems = await discover.fetchFn();
-    assert.equal(discoverItems[0]._hssSeerr.tmdbId, '5');
+    assert.equal((await topTen.fetchFn())[0].Id, 't5');
 
     await genre.fetchFn();
     const req = calls.find((c) => c.endpoint === '/HomeScreen/Section/Genre');
@@ -355,11 +314,9 @@ test('HomePage: pseudo cards never reach details or playback', () => {
     const source = readFileSync(path.resolve('src/pages/HomePage.js'), 'utf8');
     assert.match(
         source,
-        /if \(isHssPseudoId\(card\.dataset\.itemId\)\) \{\s*this\._activateHssCard\(card\);\s*return;/
+        /if \(isHssPseudoId\(card\.dataset\.itemId\)\) \{\s*return;/
     );
     assert.match(source, /if \(isHssPseudoId\(itemId\)\) return;/);
-    assert.match(source, /if \(!\(await isSeerrAvailable\(\)\)\)/);
-    assert.match(source, /router\.navigate\(`\/seerr\/\$\{link\.mediaType\}\/\$\{link\.tmdbId\}`\)/);
 });
 
 test('HomePage: Home Screen Sections rows follow the plugin switch and are cached with the page', () => {

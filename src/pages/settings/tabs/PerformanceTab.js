@@ -9,7 +9,6 @@
  */
 
 import { storage } from '../../../utils/StorageService.js';
-import { platformInfo } from '../../../utils/PlatformInfo.js';
 import { layoutManager } from '../../../ui/LayoutManager.js';
 import { normalizeScrollPhysics, resolveScrollSmoothingDuration } from '../../../ui/SpringPhysics.js';
 import { PlayerSettings } from '../../../utils/PlayerSettings.js';
@@ -54,9 +53,8 @@ export class PerformanceTab {
      * @returns {string} Serialized HTML template
      */
     render() {
-        const isTv = platformInfo.isTizen || platformInfo.isWebOS || platformInfo.isAndroid;
         const savedReloadPref = storage.getItem('pref:reloadOnResume');
-        const reloadOnResumeEnabled = savedReloadPref !== null ? savedReloadPref === 'true' : isTv;
+        const reloadOnResumeEnabled = savedReloadPref === 'true';
 
         const vertScrollMode = scrollController.getVerticalScrollMode();
         // Compositor camera (motion runs off the main thread); offered where Web Animations exist
@@ -73,36 +71,21 @@ export class PerformanceTab {
          * Vertical scroll smoothing duration resolution.
          * Defaults to 'instant' on c26 / ancient Chrome and 'smooth' elsewhere.
          */
-        const scrollSmoothing = resolveScrollSmoothingDuration(
-            storage.getItem('pref:scrollSmoothingDuration'),
-            platformInfo.isAncientChrome
-        );
+        const scrollSmoothing = resolveScrollSmoothingDuration(storage.getItem('pref:scrollSmoothingDuration'), false);
         /*
          * Scroll motion physics engine resolution.
          * Defaults to 'easing' (classic) on c26 / ancient Chrome and 'spring' elsewhere.
          */
-        const scrollPhysics = normalizeScrollPhysics(
-            storage.getItem('pref:scrollPhysics'),
-            platformInfo.isAncientChrome ? 'easing' : 'spring'
-        );
+        const scrollPhysics = normalizeScrollPhysics(storage.getItem('pref:scrollPhysics'), 'spring');
         const scrollAlignment = storage.getItem('pref:verticalScrollAlignment') || 'bottom';
         const libraryPageSize = storage.getItem('pref:libraryPageSize') || 50;
         const queueEpisodeLimit = PlayerSettings.get('playQueueEpisodeLimit') || 50;
         // Tizen-only display setting
-        const tizenDisplaySetting = platformInfo.isTizen
-            ? `
-                <div class="setting-item">
-                    <div class="setting-label"><span class="setting-name" data-i18n="LabelKeepDisplay60Hz">${i18n.t('LabelKeepDisplay60Hz') || 'Keep the Display at 60 Hz (Tizen)'}</span><span class="setting-description" data-i18n="KeepDisplay60HzDescription">${i18n.t('KeepDisplay60HzDescription') || 'After startup, standby or 25/50 fps video, some Samsung TVs show the app at 50 Hz, which makes scrolling judder. Plays a short hidden clip to switch the display back to 60 Hz.'}</span></div>
-                    <div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:keepDisplay60Hz') !== 'false' ? 'active' : ''}" id="toggle-keep-display-60hz" tabindex="0"></button></div>
-                </div>
-            `
-            : '';
 
         return `
             <div class="settings-tab-content">
                 <h2 class="content-title" data-i18n="Performance">${i18n.t('Performance') || 'Performance'}</h2>
                 <p class="content-subtitle" data-i18n="PerformanceTabDescription">${i18n.t('PerformanceTabDescription') || 'Optimize memory usage, scrolling animations, cache policies, and rendering speed.'}</p>
-${tizenDisplaySetting}
                 <div class="setting-item">
                     <div class="setting-label"><span class="setting-name" data-i18n="LabelReloadOnResume">${i18n.t('LabelReloadOnResume') || 'Reload Page on Resume'}</span><span class="setting-description" data-i18n="ReloadOnResumeDescription">${i18n.t('ReloadOnResumeDescription') || 'Automatically reload the active view when returning from background or waking from sleep.'}</span></div>
                     <div class="setting-control"><button class="toggle-switch ${reloadOnResumeEnabled ? 'active' : ''}" id="toggle-reload-on-resume" tabindex="0"></button></div>
@@ -349,9 +332,8 @@ ${tizenDisplaySetting}
         const reloadResumeToggle = root.querySelector('#toggle-reload-on-resume');
         if (reloadResumeToggle) {
             this._addListener(reloadResumeToggle, 'click', () => {
-                const isTv = platformInfo.isTizen || platformInfo.isWebOS || platformInfo.isAndroid;
                 const current = storage.getItem('pref:reloadOnResume');
-                const isEnabled = current !== null ? current === 'true' : isTv;
+                const isEnabled = current === 'true';
                 const nextState = !isEnabled;
                 storage.setItem('pref:reloadOnResume', String(nextState));
                 reloadResumeToggle.classList.toggle('active', nextState);
@@ -531,7 +513,7 @@ ${tizenDisplaySetting}
                 cssPruningToggle.classList.toggle('active', nextState);
                 if (nextState) cssPruner.stop();
                 // Same engines as at app start (App.js): modern tier only
-                else if (!platformInfo.isLegacyEngine && platformInfo.layoutTier === 'modern') cssPruner.start();
+                else cssPruner.start();
                 log.info(`Disable CSS pruning set to: ${nextState}`);
             });
         }

@@ -163,63 +163,11 @@ test('WebAdapter: Escape inside input field emits key:back and prevents default'
     assert.equal(harness.emittedEvents.some(e => e.event === 'key:back'), true, 'Escape should emit key:back');
 });
 
-test('DesktopAdapter: DESKTOP_KEYS does not contain bogus media aliases for W, X, U', () => {
-    const { KEYS } = setupAdapterTest('./src/desktop/DesktopAdapter.js', 'desktopAdapter', 'DESKTOP_KEYS');
 
-    assert.equal(KEYS.MEDIA_PLAY_PAUSE_ALT, undefined, 'MEDIA_PLAY_PAUSE_ALT (85) must be removed');
-    assert.equal(KEYS.MEDIA_NEXT_ALT, undefined, 'MEDIA_NEXT_ALT (87) must be removed');
-    assert.equal(KEYS.MEDIA_PREV_ALT, undefined, 'MEDIA_PREV_ALT (88) must be removed');
-});
 
-test('DesktopAdapter: All letters (including W, X, U) are allowed in text inputs without preventDefault', () => {
-    const harness = setupAdapterTest('./src/desktop/DesktopAdapter.js', 'desktopAdapter', 'DESKTOP_KEYS');
-
-    harness.setActiveElement({
-        tagName: 'INPUT',
-        type: 'text'
-    });
-
-    // Test 'w' / 'W' (keyCode 87)
-    let res = harness.dispatchKey('w', 87);
-    assert.equal(res.prevented, false, "'w' must not be prevented in input");
-
-    // Test 'x' / 'X' (keyCode 88)
-    res = harness.dispatchKey('x', 88);
-    assert.equal(res.prevented, false, "'x' must not be prevented in input");
-
-    // Test 'u' / 'U' (keyCode 85)
-    res = harness.dispatchKey('u', 85);
-    assert.equal(res.prevented, false, "'u' must not be prevented in input");
-
-    // Test textarea element as well
-    harness.setActiveElement({
-        tagName: 'TEXTAREA'
-    });
-    res = harness.dispatchKey('u', 85);
-    assert.equal(res.prevented, false, "'u' must not be prevented in textarea");
-
-    // Verify no media events were emitted while typing
-    assert.equal(harness.emittedEvents.length, 0, 'No media shortcuts should be emitted when typing in input');
-});
-
-test('DesktopAdapter: Outside inputs during video playback, media shortcuts still function', () => {
-    const harness = setupAdapterTest('./src/desktop/DesktopAdapter.js', 'desktopAdapter', 'DESKTOP_KEYS');
-
-    // Outside input (e.g. focused on container or button)
-    harness.setActiveElement({
-        tagName: 'DIV'
-    });
-    harness.mockWindow.location.hash = '#/player';
-
-    // Press 'k' for play/pause
-    const res = harness.dispatchKey('k', 75);
-    assert.equal(res.prevented, true, "'k' in player outside inputs should call preventDefault");
-    assert.equal(harness.emittedEvents.some(e => e.event === 'key:playPause'), true, "'k' should emit key:playPause");
-});
 
 for (const [file, name, keys] of [
-    ['./src/web/WebAdapter.js', 'webAdapter', 'WEB_KEYS'],
-    ['./src/desktop/DesktopAdapter.js', 'desktopAdapter', 'DESKTOP_KEYS']
+    ['./src/web/WebAdapter.js', 'webAdapter', 'WEB_KEYS']
 ]) {
     test(`${name}: Up and Down go through a plugin list that has the focus, and change the volume otherwise`, () => {
         const harness = setupAdapterTest(file, name, keys);

@@ -15,7 +15,7 @@ import test from 'node:test';
 
 test('SettingsPage: remoteButtonOptions contains playerToggleOsdLayout option', () => {
     // Read SettingsPage source
-    const settingsPath = path.resolve('src/pages/settings/SettingsPage.js');
+    const settingsPath = path.resolve('src/pages/settings/tabs/ControlsTab.js');
     const source = readFileSync(settingsPath, 'utf8');
 
     // Verify option value exists
@@ -28,7 +28,7 @@ test('SettingsPage: remoteButtonOptions contains playerToggleOsdLayout option', 
     // Verify option label uses localized key
     assert.match(
         source,
-        /label:\s*i18n\.t\(['"]OptionPlayerToggleOsdLayout['"]\)/,
+        /label:\s*['"]OptionPlayerToggleOsdLayout['"]/,
         'remoteButtonOptions must use OptionPlayerToggleOsdLayout i18n label'
     );
 });

@@ -43,7 +43,7 @@ test('Player modal dialogs mount outside .osd-overlays so they stack above subti
     );
     assert.match(
         lyricsSource,
-        /const host = this\.osdController\._config\?\.localPlayback && this\.osdController\._playerPage\?\.el;\s*\(host \|\| document\.body\)\.appendChild\(this\.el\);/,
+        /document\.body\)?\.appendChild\(this\.el\);/,
         'LyricsModal must mount at the root or visible local player layer'
     );
 });

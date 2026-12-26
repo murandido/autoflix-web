@@ -358,7 +358,7 @@ function loadSeekMethod(file, signature, timerApi = {}) {
     });
 }
 
-for (const backend of ['WebOSPlayer', 'HtmlVideoPlayer']) {
+for (const backend of ['HtmlVideoPlayer']) {
     for (const paused of [true, false]) {
         test(`${backend}: confirmed seek uses Jellyfin subtitle/event path and preserves paused=${paused}`, () => {
             const { osd, seeks, advance, timerApi } = setup(true, paused);
@@ -868,29 +868,8 @@ test('JellyfinPlayer: unpause queues execution while seeking and unpauses upon S
     );
 });
 
-test('Hardware player backends (Tizen, WebOS, HTML5) implement isSeeking and post-seek unpause guards', () => {
-    const tizenSource = readFileSync(new URL('../src/player/core/TizenAVPlayer.js', import.meta.url), 'utf8');
-    const webosSource = readFileSync(new URL('../src/player/core/WebOSPlayer.js', import.meta.url), 'utf8');
+test('HtmlVideoPlayer implements isSeeking and post-seek unpause guards', () => {
     const htmlSource = readFileSync(new URL('../src/player/core/HtmlVideoPlayer.js', import.meta.url), 'utf8');
-
-    // 1. TizenAVPlayer
-    assert.ok(tizenSource.includes('get isSeeking()'), 'TizenAVPlayer must implement isSeeking getter');
-    assert.ok(
-        tizenSource.includes("this._pendingOpAfterSeek = 'play'"),
-        'TizenAVPlayer.unpause must queue play when seeking or deferred'
-    );
-    assert.ok(
-        tizenSource.includes('SUBTITLE_TRACK_CHANGE_COOLDOWN_MS') &&
-        tizenSource.includes('this._deferredSeekTimerId !== null'),
-        'TizenAVPlayer.seek must track subtitle cooldown deferral without deadlocking _seekInProgress'
-    );
-
-    // 2. WebOSPlayer
-    assert.ok(webosSource.includes('get isSeeking()'), 'WebOSPlayer must implement isSeeking getter');
-    assert.ok(
-        webosSource.includes('this._pendingPlayAfterSeek = true;'),
-        'WebOSPlayer.unpause must queue play when video is seeking'
-    );
 
     // 3. HtmlVideoPlayer
     assert.ok(htmlSource.includes('get isSeeking()'), 'HtmlVideoPlayer must implement isSeeking getter');
@@ -900,14 +879,8 @@ test('Hardware player backends (Tizen, WebOS, HTML5) implement isSeeking and pos
     );
 });
 
-test('WebOSPlayer and HtmlVideoPlayer implement resume video presentation suppression to prevent frame 0 flash', () => {
-    const webosSource = readFileSync(new URL('../src/player/core/WebOSPlayer.js', import.meta.url), 'utf8');
+test('HtmlVideoPlayer implements resume video presentation suppression to prevent frame 0 flash', () => {
     const htmlSource = readFileSync(new URL('../src/player/core/HtmlVideoPlayer.js', import.meta.url), 'utf8');
-
-    // 1. WebOSPlayer must suppress and restore video presentation for resume
-    assert.ok(webosSource.includes('_resumeVideoSuppressed'), 'WebOSPlayer must track resume video suppression state');
-    assert.ok(webosSource.includes('_suppressVideoForResume'), 'WebOSPlayer must implement _suppressVideoForResume');
-    assert.ok(webosSource.includes('_restoreVideoAfterResume'), 'WebOSPlayer must implement _restoreVideoAfterResume');
 
     // 2. HtmlVideoPlayer must suppress and restore video presentation for resume
     assert.ok(htmlSource.includes('_resumeVideoSuppressed'), 'HtmlVideoPlayer must track resume video suppression state');

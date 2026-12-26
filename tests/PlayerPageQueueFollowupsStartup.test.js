@@ -99,9 +99,8 @@ function createPage({ handOver = {} } = {}) {
         eventBus: { on: (event) => calls.listeners.push(`eventBus:${event}`), off: noop },
         globalClock: { setVisibility: noop },
         focusManager: { suspend: noop, resume: noop, unregister: noop, invalidateCache: noop },
-        platformInfo: { isAndroid: false, isWebOS: true },
-        webosAdapter: { setKeepScreenOn: noop },
-        androidAdapter: { setOrientation: noop },
+        platformInfo: { isMobile: false },
+        webAdapter: { enterPlayback: noop, leavePlayback: noop, updateMediaSession: noop, setKeepScreenOn: noop },
         SubtitleStyles: { getCurrentFontId: () => null },
         FontLoader: { loadFont: () => Promise.resolve() },
         // Prewarm cache manager mock providing query and invalidation hooks

@@ -35,7 +35,6 @@ export const REMOTE_BUTTON_OPTIONS = [
     { value: 'playerToggleOsdLayout', label: 'OptionPlayerToggleOsdLayout' },
     { value: 'playerPreviousChapter', label: 'OptionPlayerPreviousChapter' },
     { value: 'playerNextChapter', label: 'OptionPlayerNextChapter' },
-    { value: 'sendWol', label: 'OptionSendWakeOnLan' },
     { value: 'randomItem', label: 'OptionRandomItem' }
 ];
 

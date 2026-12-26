@@ -12,7 +12,6 @@ import { router } from '../core/Router.js';
 import { focusManager } from '../ui/FocusManager.js';
 import { imageService } from '../utils/ImageService.js';
 import { storage } from '../utils/StorageService.js';
-import { platformInfo } from '../utils/PlatformInfo.js';
 import MediaGrid from '../components/MediaGrid.js';
 import { i18n } from '../utils/i18n.js';
 import { compareText } from '../utils/TextCollation.js';
@@ -20,7 +19,6 @@ import { state } from '../core/StateManager.js';
 
 import { eventBus } from '../core/EventBus.js';
 import FavoriteButton from '../components/FavoriteButton.js';
-import { seerr } from '../api/seerrClient.js';
 import DescriptionModal from '../components/DescriptionModal.js';
 import { ImageEditorModal } from '../components/ImageEditorModal.js';
 import BackdropManager from '../utils/BackdropManager.js';
@@ -152,7 +150,7 @@ class PersonPage extends Page {
                                 <button class="see-more-btn" tabindex="0" data-i18n="${shouldAlwaysShowOverviewButton() ? 'DetailedView' : 'ShowMore'}" style="display: none;">${getOverviewButtonText()}</button>
                             </div>
 
-                            <!-- Actions (Favorite, Seerr) -->
+                            <!-- Actions (Favorite) -->
                             <div class="person-actions-row" id="person-fav-actions">
                                 <div class="action-btn-tooltip-bar style-${tooltipMode}" id="action-tooltip-bar">
                                     <span class="action-btn-tooltip-text" id="action-tooltip-text"></span>
@@ -415,36 +413,6 @@ class PersonPage extends Page {
             // Trigger immediate tooltip evaluation for the mounted buttons
             this._onFocusChangedForTooltip?.(document.activeElement);
 
-            // Mount Seerr rounded button beside the favorite button if Seerr is configured and TMDB ID is present
-            const tmdbPersonId = p.ProviderIds?.Tmdb || p.ProviderIds?.tmdb || p.ProviderIds?.TMDB;
-            const isSeerrAvailable = await seerr.isAvailable();
-            if (isSeerrAvailable && tmdbPersonId) {
-                const seerrBtn = document.createElement('button');
-                seerrBtn.className = 'btn btn-icon btn-seerr focusable';
-                seerrBtn.id = 'btn-person-seerr';
-                seerrBtn.setAttribute('title', i18n.t('SeerrDetails') || 'Seerr Details');
-                seerrBtn.setAttribute('aria-label', i18n.t('SeerrDetails') || 'Seerr Details');
-                seerrBtn.setAttribute('data-tooltip', i18n.t('SeerrDetails') || 'Seerr Details');
-                seerrBtn.setAttribute('tabindex', '0');
-                seerrBtn.innerHTML = `
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="28" height="28">
-                        <path fill="currentColor" fill-rule="evenodd" d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256s256-114.6 256-256S397.4 0 256 0M64 256c0 11.8-9.6 21.3-21.3 21.3c-11.8 0-21.3-9.6-21.3-21.3c-.1-129.6 105-234.7 234.6-234.7c11.8 0 21.3 9.6 21.3 21.3c0 11.8-9.5 21.4-21.3 21.4c-106 0-192 86-192 192m224.1 191.9c-88.4 0-160-71.6-160-160c0-1.3 0-2.7.1-4c-.1-2.2-.2-4.4-.2-6.6c0-15.3 2.3-30.1 6.6-44c11.7 25.9 37.8 44 68.1 44c41.2 0 74.7-33.4 74.7-74.7c0-30.3-18-56.4-44-68.1c13.9-4.3 28.7-6.6 44-6.6c2.1 0 4.3.1 6.4.2c-.4 0-.7 0-1.1-.1c1.8-.1 3.6-.1 5.4-.1c88.4 0 160 71.6 160 160s-71.6 160-160 160"/>
-                    </svg>
-                `;
-
-                seerrBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    router.navigate(`/seerr/person/${tmdbPersonId}`);
-                };
-
-                // Insert seerrBtn BEFORE tooltipBar so tooltipBar stays at the end of the container
-                if (tooltipBar && tooltipBar.parentNode === favContainer) {
-                    favContainer.insertBefore(seerrBtn, tooltipBar);
-                } else {
-                    favContainer.appendChild(seerrBtn);
-                }
-            }
-
             // ────────────────────────────────────────────────────────────
             // 3. Mount 3-dots More Options button for administrators
             // ────────────────────────────────────────────────────────────
@@ -536,8 +504,7 @@ class PersonPage extends Page {
 
                 // Resolve person poster blurhash if enabled in preferences (defaults to off on c26)
                 const blurhashPref = storage.getItem('litefin:disableBlurhash');
-                const isBlurHashDisabled =
-                    blurhashPref !== null ? blurhashPref === 'true' : platformInfo.isAncientChrome;
+                const isBlurHashDisabled = blurhashPref === 'true';
                 let posterBlurHash = '';
                 if (!isBlurHashDisabled && p.ImageBlurHashes?.Primary) {
                     const keys = Object.keys(p.ImageBlurHashes.Primary);
@@ -603,7 +570,7 @@ class PersonPage extends Page {
                         // If native direct request failed, fallback to authenticated JS fetch & blob
                         if (customHeaders?.hasCustomHeaders?.() && effectivePosterUrl === posterUrl) {
                             customHeaders
-                                .resolveImageUrl(posterUrl, null, { bypassNative: true })
+                                .resolveImageUrl(posterUrl)
                                 .then((blobUrl) => {
                                     if (blobUrl && blobUrl !== posterUrl) {
                                         img.src = blobUrl;

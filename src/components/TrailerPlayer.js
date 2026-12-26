@@ -4,8 +4,6 @@ import { focusManager } from '../ui/FocusManager.js';
 import { i18n } from '../utils/i18n.js';
 // Centralized icon utility library hosting standard SVG mappings.
 import { osdIcons } from '../utils/Icons.js';
-import { tizenAdapter } from '../tizen/TizenAdapter.js';
-import { webosAdapter } from '../webos/WebOSAdapter.js';
 import { PlayerSettings } from '../utils/PlayerSettings.js';
 import { api } from '../api/index.js';
 /**
@@ -18,7 +16,6 @@ export class TrailerPlayer extends Component {
         super();
         this._trailers = trailers;
         this._parentPage = parentPage;
-        this._isProxy = isProxy;
 
         this._currentIndex = 0;
         this._ytPlayer = null;
@@ -46,7 +43,6 @@ export class TrailerPlayer extends Component {
         this._onYTReady = this._onYTReady.bind(this);
         this._onYTStateChange = this._onYTStateChange.bind(this);
         this._updateProgress = this._updateProgress.bind(this);
-        this._onProxyMessage = this._onProxyMessage.bind(this);
         this._onMouseMove = this._onMouseMove.bind(this);
         this._onOverlayClick = this._onOverlayClick.bind(this);
         this._onThrottledMouseMove = this._onThrottledMouseMove.bind(this);
@@ -89,13 +85,7 @@ export class TrailerPlayer extends Component {
         }
 
         if (ytId) {
-            if (tizenAdapter.isTizen()) {
-                tizenAdapter.launchYouTube(ytId);
-            } else if (webosAdapter.isWebOS) {
-                webosAdapter.launchYouTube(ytId);
-            } else {
-                window.open(`https://www.youtube.com/watch?v=${ytId}`, '_blank');
-            }
+            window.open(`https://www.youtube.com/watch?v=${ytId}`, '_blank');
         } else {
             // Fallback for non-YouTube URLs
             this.show(trailers, parentPage);
@@ -219,13 +209,7 @@ export class TrailerPlayer extends Component {
 
             const percent = parseFloat(e.target.value);
 
-            if (this._isProxy) {
-                if (this._proxyDuration) {
-                    const targetTime = (percent / 100) * this._proxyDuration;
-                    this._proxyCurrentTime = targetTime; // Optimistic jump visually
-                    this._sendProxyCommand('seek', targetTime * 1000);
-                }
-            } else if (this._ytPlayer && this._ytPlayer.getDuration) {
+            if (this._ytPlayer && this._ytPlayer.getDuration) {
                 const duration = this._ytPlayer.getDuration();
                 const targetTime = (percent / 100) * duration;
                 if (this._ytPlayer.seekTo) this._ytPlayer.seekTo(targetTime, true);
@@ -278,9 +262,6 @@ export class TrailerPlayer extends Component {
             this._overlay.removeEventListener('mousemove', this._onThrottledMouseMove);
         }
 
-        if (this._isProxy) {
-            window.removeEventListener('message', this._onProxyMessage);
-        }
         if (this._progressTimer) clearInterval(this._progressTimer);
         if (this._autoHideTimer) clearTimeout(this._autoHideTimer);
         if (this._mouseMoveThrottle) clearTimeout(this._mouseMoveThrottle);
@@ -456,8 +437,6 @@ export class TrailerPlayer extends Component {
         this._totalTimeEl.textContent = '00:00';
         this._positionFillEl.style.width = '0%';
         this._positionSliderEl.value = 0;
-        this._proxyCurrentTime = 0;
-        this._proxyDuration = 0;
         this._isSeeking = false;
 
         // Visual play state initial toggle
@@ -513,11 +492,6 @@ export class TrailerPlayer extends Component {
             }
         }
 
-        if (trailer.IsProxyFallback) {
-            this._executeFallbackSearch(trailer);
-            return;
-        }
-
         const url = trailer.Url || '';
         console.log('[TrailerPlayer] _loadCurrentTrailer url=', url);
 
@@ -526,43 +500,12 @@ export class TrailerPlayer extends Component {
         console.log('[TrailerPlayer] extracted ytId=', ytId);
 
         if (ytId) {
-            if (this._isProxy) {
-                this._initProxyPlayer(ytId);
-            } else {
-                this._initYouTubePlayer(ytId);
-            }
+            this._initYouTubePlayer(ytId);
         } else {
             // Fallback: generic iframe — no API control
             console.log('[TrailerPlayer] No YouTube ID, falling back to raw iframe');
             const iframeRow = this._overlay.querySelector('#trailerIframeContainer');
             iframeRow.innerHTML = `<iframe src="${url}" width="100%" height="100%" frameborder="0" allowfullscreen allow="autoplay"></iframe>`;
-        }
-    }
-
-    async _executeFallbackSearch(trailer) {
-        this._titleEl.textContent = i18n.t('Searching') || 'Searching for trailer...';
-        const iframeRow = this._overlay.querySelector('#trailerIframeContainer');
-        iframeRow.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font-size:1.5rem;"><div class="spinner" style="margin-right:16px;"></div>${i18n.t('Searching') || 'Searching for trailer...'}</div>`;
-
-        try {
-            // Use i18n.currentLang — the i18n module stores the active language there
-            const lang = i18n.currentLang || 'en';
-            const qs = `?tmdbId=${trailer.TmdbId || ''}&title=${encodeURIComponent(trailer.ItemName || '')}&year=${trailer.ItemYear || ''}&lang=${lang}&type=${trailer.ItemType === 'Series' ? 'tv' : 'movie'}`;
-            console.log('[TrailerPlayer] Querying fallback crawler:', `http://localhost:8123/trailer${qs}`);
-            const res = await fetch(`http://localhost:8123/trailer${qs}`);
-            const data = await res.json();
-
-            if (data && data.key) {
-                console.log('[TrailerPlayer] Crawler found key:', data.key, 'source:', data.source);
-                this._titleEl.textContent = trailer.Name || 'Trailer';
-                this._initProxyPlayer(data.key);
-            } else {
-                console.warn('[TrailerPlayer] Crawler returned no key:', data);
-                iframeRow.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font-size:1.5rem;">${i18n.t('NoTrailerFound') || 'No trailer found.'}</div>`;
-            }
-        } catch (e) {
-            console.error('[TrailerPlayer] Fallback crawler failed:', (e && e.message) || e);
-            iframeRow.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font-size:1.5rem;">${i18n.t('NoTrailerFound') || 'No trailer found.'}</div>`;
         }
     }
 
@@ -1029,9 +972,7 @@ export class TrailerPlayer extends Component {
                 if (Date.now() - this._mountTime < 600) {
                     return;
                 }
-                if (this._isProxy) {
-                    this._sendProxyCommand(this._isPlaying ? 'pause' : 'play');
-                } else if (this._ytPlayer) {
+                if (this._ytPlayer) {
                     if (this._isPlaying) {
                         this._ytPlayer.pauseVideo();
                     } else {
@@ -1042,12 +983,7 @@ export class TrailerPlayer extends Component {
             case 'rewind': {
                 let targetSecs = 0,
                     durationSecs = 0;
-                if (this._isProxy && this._proxyCurrentTime !== undefined && this._proxyDuration) {
-                    targetSecs = Math.max(0, this._proxyCurrentTime - 5);
-                    durationSecs = this._proxyDuration;
-                    this._proxyCurrentTime = targetSecs;
-                    this._sendProxyCommand('seek', targetSecs * 1000);
-                } else if (this._ytPlayer && this._ytPlayer.getCurrentTime && this._ytPlayer.getDuration) {
+                if (this._ytPlayer && this._ytPlayer.getCurrentTime && this._ytPlayer.getDuration) {
                     const ct = this._ytPlayer.getCurrentTime();
                     durationSecs = this._ytPlayer.getDuration();
                     targetSecs = Math.max(0, ct - 5);
@@ -1076,12 +1012,7 @@ export class TrailerPlayer extends Component {
             case 'fastForward': {
                 let targetSecs = 0,
                     durationSecs = 0;
-                if (this._isProxy && this._proxyCurrentTime !== undefined && this._proxyDuration) {
-                    targetSecs = Math.min(this._proxyDuration, this._proxyCurrentTime + 5);
-                    durationSecs = this._proxyDuration;
-                    this._proxyCurrentTime = targetSecs;
-                    this._sendProxyCommand('seek', targetSecs * 1000);
-                } else if (this._ytPlayer && this._ytPlayer.getCurrentTime && this._ytPlayer.getDuration) {
+                if (this._ytPlayer && this._ytPlayer.getCurrentTime && this._ytPlayer.getDuration) {
                     const ct = this._ytPlayer.getCurrentTime();
                     durationSecs = this._ytPlayer.getDuration();
                     targetSecs = Math.min(durationSecs, ct + 5);
@@ -1366,14 +1297,6 @@ export class TrailerPlayer extends Component {
             this._osdEl.querySelectorAll('.magic-hover').forEach((el) => el.classList.remove('magic-hover'));
         }
         this._lastHoveredEl = null;
-    }
-
-    _toggleOsd() {
-        if (this._isOsdVisible) {
-            this._hideOsd();
-        } else {
-            this._showOsd();
-        }
     }
 
     _resetAutoHide() {
@@ -1675,112 +1598,6 @@ export class TrailerPlayer extends Component {
     }
 
     _close() {
-        if (this._isProxy) {
-            this._sendProxyCommand('stop');
-        }
         this.destroy();
-    }
-
-    _initProxyPlayer(videoId) {
-        const container = this._overlay.querySelector('#trailerIframeContainer');
-        // Clear fallback mode class to enforce isolated headless styling
-        if (container) {
-            container.classList.remove('trailer-fallback-mode');
-        }
-        container.innerHTML = `<iframe id="ytProxyIframe" src="http://localhost:8123/player.html?videoId=${encodeURIComponent(videoId)}" width="100%" height="100%" frameborder="0" allow="autoplay; encrypted-media; fullscreen"></iframe>`;
-        this._proxyIframe = this._overlay.querySelector('#ytProxyIframe');
-
-        window.removeEventListener('message', this._onProxyMessage);
-        window.addEventListener('message', this._onProxyMessage);
-
-        this._proxyDuration = 0;
-        this._proxyCurrentTime = 0;
-    }
-
-    _onProxyMessage(ev) {
-        if (!ev.data || !ev.data.__ytbridge) return;
-        const msg = ev.data;
-
-        // Playing (1), paused (2) or ended (0), from a state change or the 500 ms time heartbeat
-        let ytState = null;
-        if (msg.event === 'playing') ytState = 1;
-        else if (msg.event === 'paused') ytState = 2;
-        else if (msg.type === 'state') ytState = msg.data;
-        else if (msg.type === 'time') ytState = msg.s;
-        if (ytState === 1 || ytState === 2 || ytState === 0) {
-            this._reportTrailerPlaying(ytState === 1);
-        }
-
-        if (msg.event === 'playing') {
-            this._isPlaying = true;
-            this._playPauseBtn.innerHTML = osdIcons.pause;
-            this._hideLoading();
-            this._resetAutoHide();
-        } else if (msg.event === 'paused') {
-            this._isPlaying = false;
-            this._playPauseBtn.innerHTML = osdIcons.play;
-            this._resetAutoHide();
-        } else if (msg.type === 'time') {
-            this._proxyCurrentTime = msg.t / 1000;
-            this._proxyDuration = msg.d / 1000;
-
-            if (this._proxyDuration > 0) {
-                this._currentTimeEl.textContent = this._formatTicks(this._proxyCurrentTime * 10000000);
-
-                const timeDisplayMode = PlayerSettings.get('osdTimeDisplayMode') || 'total';
-                const isRemaining = timeDisplayMode === 'remaining';
-                const durationDisplaySecs = isRemaining
-                    ? this._proxyDuration - this._proxyCurrentTime
-                    : this._proxyDuration;
-                const totalStr = (isRemaining ? '-' : '') + this._formatTicks(durationDisplaySecs * 10000000);
-                this._totalTimeEl.textContent = totalStr;
-
-                const percent = (this._proxyCurrentTime / this._proxyDuration) * 100;
-
-                // Only force slider value/visuals if user isn't actively interacting with it
-                if (!this._isDraggingSlider && !this._isSeeking) {
-                    this._positionFillEl.style.width = `${percent}%`;
-                    this._positionSliderEl.value = Math.max(0, Math.min(100, percent));
-                }
-            }
-
-            // Sync playback state indicator without triggering auto-advance loops.
-            // Note: Auto-advance (next trailer) is strictly handled by discrete 'state'
-            // events below to prevent 500ms heartbeat polling from triggering repetitive calls.
-            if (msg.s !== undefined && msg.s !== -1) {
-                if (msg.s === 1) {
-                    this._isPlaying = true;
-                    this._playPauseBtn.innerHTML = osdIcons.pause;
-                } else if (msg.s === 2) {
-                    this._isPlaying = false;
-                    this._playPauseBtn.innerHTML = osdIcons.play;
-                }
-            }
-        } else if (msg.type === 'state') {
-            const state = msg.data;
-            if (state === 1) {
-                this._isPlaying = true;
-                this._playPauseBtn.innerHTML = osdIcons.pause;
-                this._hideLoading();
-                this._resetAutoHide();
-            } else if (state === 2) {
-                this._isPlaying = false;
-                this._playPauseBtn.innerHTML = osdIcons.play;
-                this._resetAutoHide();
-            } else if (state === 0) {
-                // Discrete completion event from playback engine: advance to next trailer
-                this._executeAction('next');
-            }
-        } else if (msg.type === 'title') {
-            if (msg.data && this._titleEl.textContent !== msg.data) {
-                this._titleEl.textContent = msg.data;
-            }
-        }
-    }
-
-    _sendProxyCommand(cmd, val) {
-        if (this._proxyIframe && this._proxyIframe.contentWindow) {
-            this._proxyIframe.contentWindow.postMessage({ __ytbridge_cmd: true, cmd: cmd, val: val }, '*');
-        }
     }
 }

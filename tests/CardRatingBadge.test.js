@@ -84,7 +84,7 @@ test('CardRatingBadge: renders critic score as a rounded percentage', () => {
 test('CardRatingBadge: source icon mode uses the tomato for critic ratings', () => {
     enable({ source: 'critic', icon: 'source' });
     const html = CardRenderer.getCardRatingBadgeHtml(movie);
-    assert.ok(html.includes('seerr-rating-icon'));
+    assert.ok(html.includes('rating-icon'));
     assert.ok(!html.includes('rating-star-icon'));
 });
 

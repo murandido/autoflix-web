@@ -78,6 +78,8 @@ function setupAdapterTest(filePath, adapterExportName) {
         gamepadManager: { init() {}, update() {}, destroy() {} },
         // Mouse and trackpad horizontal row scrolling subsystem mock
         mouseRowScroller: { init() {} },
+        touchHorizontalScroller: { init() {} },
+        platformInfo: { isMobile: false, browserName: 'Chrome' },
         console,
         Boolean,
         Date
@@ -133,30 +135,6 @@ test('Icons: osdIcons exposes volumeUp, volumeDown, volumeOff, and volumeMute SV
     }
 });
 
-test('DesktopAdapter: ArrowUp, ArrowDown, and M keyboard shortcuts trigger volume and mute events', () => {
-    const { adapter, emittedEvents, triggerKeydown } = setupAdapterTest(
-        new URL('../src/desktop/DesktopAdapter.js', import.meta.url),
-        'desktopAdapter'
-    );
-
-    // Initialize adapter listeners
-    adapter.init();
-
-    // 1. Test ArrowUp -> remote:volumeup
-    triggerKeydown('ArrowUp', 38);
-    const upEvent = emittedEvents.find(e => e.event === 'remote:volumeup');
-    assert.ok(upEvent, 'ArrowUp must emit remote:volumeup');
-
-    // 2. Test ArrowDown -> remote:volumedown
-    triggerKeydown('ArrowDown', 40);
-    const downEvent = emittedEvents.find(e => e.event === 'remote:volumedown');
-    assert.ok(downEvent, 'ArrowDown must emit remote:volumedown');
-
-    // 3. Test M -> remote:togglemute
-    triggerKeydown('m', 77);
-    const muteEvent = emittedEvents.find(e => e.event === 'remote:togglemute');
-    assert.ok(muteEvent, 'M key must emit remote:togglemute');
-});
 
 test('WebAdapter: ArrowUp, ArrowDown, and M keyboard shortcuts trigger volume and mute events', () => {
     const { adapter, emittedEvents, triggerKeydown } = setupAdapterTest(
@@ -193,7 +171,7 @@ function selectorMatchesClasses(selector, classes) {
     });
 }
 
-test('Desktop/Web adapters: ArrowUp and ArrowDown navigate the active OSD modal instead of changing volume', () => {
+test('WebAdapter: ArrowUp and ArrowDown navigate the active OSD modal instead of changing volume', () => {
     const modalRoots = [
         ['modal-overlay', 'visible'],
         ['track-menu-overlay', 'visible'],
@@ -206,7 +184,6 @@ test('Desktop/Web adapters: ArrowUp and ArrowDown navigate the active OSD modal 
     ];
 
     for (const [label, file, exportName] of [
-        ['DesktopAdapter', new URL('../src/desktop/DesktopAdapter.js', import.meta.url), 'desktopAdapter'],
         ['WebAdapter', new URL('../src/web/WebAdapter.js', import.meta.url), 'webAdapter']
     ]) {
         const { adapter, mockDocument, emittedEvents, triggerKeydown } = setupAdapterTest(file, exportName);

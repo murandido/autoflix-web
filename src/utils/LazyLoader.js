@@ -849,7 +849,7 @@ class LazyLoader {
             if (!img.dataset.nativeFallbackTried && customHeaders?.hasCustomHeaders?.() && targetSrc) {
                 img.dataset.nativeFallbackTried = 'true';
                 customHeaders
-                    .resolveImageUrl(targetSrc, null, { bypassNative: true })
+                    .resolveImageUrl(targetSrc)
                     .then((blobUrl) => {
                         if (blobUrl && blobUrl !== targetSrc && img.isConnected) {
                             img.removeAttribute('crossorigin');
@@ -953,14 +953,6 @@ class LazyLoader {
 
         // Fast path: if no custom headers configured, assign src directly with standard anonymous crossOrigin
         if (!customHeaders?.hasCustomHeaders?.()) {
-            img.crossOrigin = 'anonymous';
-            img.src = targetSrc;
-            return;
-        }
-
-        // Fast path: if native platform request interception is active (Android TV AuthenticatedWebViewClient),
-        // headers are attached at OS level. Assign URL directly without JS fetch or blob allocation.
-        if (customHeaders?.hasNativeInterception?.(targetSrc)) {
             img.crossOrigin = 'anonymous';
             img.src = targetSrc;
             return;

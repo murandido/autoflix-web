@@ -82,14 +82,6 @@
     padding-left: 40px;
 }
 
-[dir="rtl"] .select-option {
-    text-align: right;
-}
-
-[dir="rtl"] .identity-card {
-    text-align: right !important;
-}
-
 /* Duplicate rule removed */
 
 /* Base translation offset to keep icons in view when collapsed */
@@ -239,11 +231,6 @@ html[dir="rtl"]:not([data-sidebar-family="modern"]) body:not(.sidebar-mode-hidde
     margin-right: 0.6em;
 }
 
-[dir="rtl"] .time-slider-container {
-    direction: ltr; /* Timelines always progress left-to-right */
-}
-
-[dir="rtl"] .volume-slider-container,
 [dir="rtl"] .osd-volume-slider-container {
     margin-left: 0;
     margin-right: 0.5em;
@@ -276,25 +263,8 @@ html[dir="rtl"]:not([data-sidebar-family="modern"]) body:not(.sidebar-mode-hidde
     padding-right: 0;
 }
 
-[dir="rtl"] .virtual-card {
-    margin-right: 0;
-    margin-left: 20px; /* Gap between cards */
-}
-
 [dir="rtl"] .library-grid.view-list .media-card .card-image {
-    border-radius: 0 12px 12px 0 !important;
-}
-
-
-/* ================== COMPONENTS ================== */
-[dir="rtl"] .metadata-item {
-    margin-right: 0;
-    margin-left: 15px;
-}
-
-[dir="rtl"] .metadata-item:not(:last-child)::after {
-    right: auto;
-    left: -10px;
+    border-radius: 0 4px 4px 0 !important;
 }
 
 [dir="rtl"] .played-badge {
@@ -477,12 +447,6 @@ html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="
     margin-left: 60px;
 }
 
-[dir="rtl"] .details-logo {
-    right: auto;
-    left: 0;
-    justify-content: flex-start;
-}
-
 [dir="rtl"] .meta-item {
     margin-right: 0;
     margin-left: 20px;
@@ -492,61 +456,14 @@ html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="
     margin-left: 0;
 }
 
-[dir="rtl"] .details-actions > *:not(:last-child) {
-    margin-right: 0;
-    margin-left: 16px;
-}
-
-[dir="rtl"] .play-btn svg,
-[dir="rtl"] .resume-btn svg {
-    margin-right: 0;
-    margin-left: 12px;
-    transform: scaleX(-1);
-}
-
-[dir="rtl"] .reset-btn {
-    margin-right: 0 !important;
-    margin-left: 16px !important;
-}
-
-[dir="rtl"] .details-rich-meta {
-    padding-left: 20px;
-    padding-right: 20px;
-}
-
 [dir="rtl"] .overview-text {
     direction: ltr;
     text-align: right;
 }
 
-[dir="rtl"] .meta-label {
-    text-align: right;
-}
-
-[dir="rtl"] .meta-value-list {
-    direction: ltr;
-    justify-content: flex-end;
-}
-
-/* Metadata values are forced to LTR (mostly English), so we use LTR margins */
-[dir="rtl"] .meta-value-list .meta-chip {
-    margin-left: 0;
-    margin-right: 8px;
-}
-
-[dir="rtl"] .meta-value-list .meta-chip:not(:last-child)::after {
-    margin-left: 0;
-    margin-right: 6px;
-}
-
 [dir="rtl"] .person-grid .media-card {
     margin-right: 12px !important;
     margin-left: 12px !important;
-}
-
-[dir="rtl"] .btn-icon-text .icon {
-    margin-right: 0;
-    margin-left: 12px;
 }
 
 [dir="rtl"] .trailer-option-icon {
@@ -684,12 +601,6 @@ html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="
     border-left: none;
 }
 
-/* ================== LOGIN PAGE ================== */
-[dir="rtl"] .login-logo-svg {
-    margin-right: 0;
-    margin-left: 20px;
-}
-
 [dir="rtl"] .server-section {
     text-align: right;
 }
@@ -762,19 +673,11 @@ html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="
     margin-right: 12px;
 }
 
-[dir="rtl"] .identity-card {
-    text-align: right !important;
-}
-
 /* ================== MISC / PUNCTUATION FIXES ================== */
 [dir="rtl"] .meta-item,
 [dir="rtl"] .episode-number,
 [dir="rtl"] .episode-title,
 [dir="rtl"] .setting-label,
-[dir="rtl"] .select-option,
-[dir="rtl"] .rich-meta-row,
-[dir="rtl"] .details-original-title,
-[dir="rtl"] .meta-ends-at,
 [dir="rtl"] .hero-info p,
 [dir="rtl"] .overview-text {
     unicode-bidi: isolate;
@@ -866,29 +769,6 @@ html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="
     right: 30px;
 }
 
-/* Seerr Media Type Badges */
-[dir="rtl"] .seerr-type-badge {
-    left: auto;
-    right: 10px;
-}
-
-/* ========================================================================= */
-/* Details Page Technical Badges RTL Flipping                                */
-/* ========================================================================= */
-[dir="rtl"] .tech-pill {
-    margin-right: 0;
-    margin-left: 10px;
-}
-
-[dir="rtl"] .tech-pill:last-child {
-    margin-left: 0;
-}
-
-[dir="rtl"] .tech-pill-icon {
-    margin-right: 0;
-    margin-left: 6px;
-}
-
 /* ========================================================================= */
 /* Image Editor Modal RTL Flipping                                           */
 /* ========================================================================= */
@@ -921,17 +801,4 @@ html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="
 [dir="rtl"] .osd-volume-fill {
     left: auto;
     right: 0;
-}
-
-
-
-/* Seerr download progress */
-[dir="rtl"] .seerr-status-fill {
-    left: auto;
-    right: 0;
-}
-
-[dir="rtl"] .seerr-status-spinner {
-    margin-left: 0;
-    margin-right: 8px;
 }

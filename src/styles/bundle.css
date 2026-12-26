@@ -30,6 +30,9 @@
 /* Application shell and shared structural styles */
 @import './sidebar.css';
 
+/* Visual único */
+@import '../themes/black.css';
+
 /* Overlay dialogs that must exist before any async chunk can load */
 @import './offline.css';
 @import './screensaver.css';
@@ -46,3 +49,5 @@
 
 /* TV-shared GPU/instant row scroll compositing (kept on all tiers) */
 @import './scroll-compositing.css';
+@import './fileiras.css';
+@import './fita.css';

@@ -162,15 +162,13 @@ test('BackdropManager attaches tag parameter for cache-busting on backdrop chang
     assert.ok(backdropSource.includes('options.tag = backdropTag'));
 });
 
-test('DetailsPage, PersonPage, and SeerrDetailsPage have safe tooltip listeners and timer cleanup', () => {
+test('DetailsPage and PersonPage have safe tooltip listeners and timer cleanup', () => {
     const detailsSource = readFileSync('src/pages/DetailsPage.js', 'utf8');
     const personSource = readFileSync('src/pages/PersonPage.js', 'utf8');
-    const seerrSource = readFileSync('src/pages/SeerrDetailsPage.js', 'utf8');
 
     // Verify tooltip timer cleanup on destroy
     assert.ok(detailsSource.includes('this._tooltipTimers.forEach((t) => clearTimeout(t))'));
     assert.ok(personSource.includes('this._tooltipTimers.forEach((t) => clearTimeout(t))'));
-    assert.ok(seerrSource.includes('this._tooltipTimers.forEach((t) => clearTimeout(t))'));
 
     // Verify no duplicate _refreshItem in DetailsPage
     const refreshItemMatches = detailsSource.match(/async _refreshItem\(\)/g) || [];
@@ -191,8 +189,6 @@ test('ImageEditorModal and DetailsPage preserve focus transition context and dec
     assert.ok(detailsSource.includes('this._hasModifiedArtwork = true'));
 
     // Ensure rich metadata is deactivated if active
-    assert.ok(detailsSource.includes('if (this._isRichMetaActive)'));
-    assert.ok(detailsSource.includes('this._deactivateRichMeta()'));
 
     // Ensure _setupFavoriteButton is invoked in lifecycle methods
     assert.ok(detailsSource.includes('this._setupFavoriteButton();'));

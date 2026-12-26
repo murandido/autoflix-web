@@ -574,7 +574,7 @@ export default class UpNextDialog extends BaseMenu {
                     if (customHeaders?.hasCustomHeaders?.() && !imgEl.dataset.nativeFallbackTried) {
                         imgEl.dataset.nativeFallbackTried = 'true';
                         customHeaders
-                            .resolveImageUrl(url, null, { bypassNative: true })
+                            .resolveImageUrl(url)
                             .then((blobUrl) => {
                                 if (blobUrl && blobUrl !== url) {
                                     imgEl.removeAttribute('crossorigin');

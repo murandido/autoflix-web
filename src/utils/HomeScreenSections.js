@@ -5,7 +5,7 @@
  *
  * Loads the sections configured in the Home Screen Sections server plugin
  * (IAmParadox27/jellyfin-plugin-home-sections) and turns them into Home row
- * descriptors. The API calls and the Seerr availability check are injected by
+ * descriptors. The API calls are injected by
  * HomePage, so this module stays testable without the app runtime.
  *
  * Endpoints (all need an authenticated user, admin rights are not required):
@@ -47,7 +47,6 @@ export function isHomeScreenSectionsEnabled(storage) {
  * @param {string} deps.serverUrl - Base URL used to resolve relative plugin image URLs
  * @param {string} deps.userId
  * @param {string} deps.language - UI language passed on so the plugin translates titles
- * @param {() => Promise<boolean>} deps.isSeerrAvailable - Whether Seerr is usable in Litefin
  * @param {(msg: string, err?: any) => void} [deps.onError] - Unexpected failures
  * @param {(msg: string, err?: any) => void} [deps.onDebug] - Expected failures (e.g. a section without data)
  */
@@ -56,20 +55,10 @@ export function createHomeScreenSectionsProvider({
     serverUrl,
     userId,
     language,
-    isSeerrAvailable,
     onError = () => {},
     onDebug = () => {}
 }) {
     let sectionsPromise = null;
-
-    const seerrAvailable = async () => {
-        try {
-            return !!(await isSeerrAvailable());
-        } catch (err) {
-            onDebug('Home Screen Sections: Seerr availability check failed', err);
-            return false;
-        }
-    };
 
     const fetchSections = async () => {
         let meta = null;
@@ -85,11 +74,8 @@ export function createHomeScreenSectionsProvider({
         }
         if (!meta || meta.Enabled === false) return [];
 
-        const [response, seerr] = await Promise.all([
-            getJson('/HomeScreen/Sections', { UserId: userId, Language: language }),
-            seerrAvailable()
-        ]);
-        return assignSlotIds(filterSections(response && response.Items, { seerrAvailable: seerr }));
+        const response = await getJson('/HomeScreen/Sections', { UserId: userId, Language: language });
+        return assignSlotIds(filterSections(response && response.Items));
     };
 
     /**

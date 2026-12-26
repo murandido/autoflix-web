@@ -40,12 +40,12 @@ function extractMethod(signature) {
 }
 
 const methods = vm.runInContext(
-    `({\n${extractMethod('update() {')},\n${extractMethod('_restoreScroll(content, position) {')}\n})`,
+    `({\n${extractMethod('update() {')}\n})`,
     vm.createContext({
         MediaHelper,
         PlayerSettings: { get: () => null },
         i18n: { t: (key) => key },
-        platformInfo: { isWebOS: true }
+        platformInfo: {}
     })
 );
 
@@ -73,8 +73,7 @@ function render(source, playMethod) {
         $el: { querySelector: () => content },
         osd: { api: { serverUrl: 'http://srv' } },
         player: {
-            backendType: 'webos',
-            useTizenPlayer: false,
+            backendType: 'html5',
             getCurrentMediaSource: () => source,
             getCurrentAudioStreamIndex: () => 1,
             getMaxBitrate: () => 0,

@@ -266,9 +266,7 @@ export default class SubtitleManager {
 
     canTryNativeText(streamIndex) {
         const track = this._findSubtitleTrack(streamIndex);
-        return this._backendType === 'exoplayer' && this._playMethod === 'DirectPlay' &&
-            Boolean(this._selectNativeText && track && !track.IsExternal && !track.IsExternalUrl &&
-                ['subrip', 'srt', 'webvtt', 'vtt', 'mov_text', 'tx3g'].includes(track.Codec?.toLowerCase()));
+        return false;
     }
 
     /**
@@ -558,13 +556,7 @@ export default class SubtitleManager {
         switch (this._primaryDelivery) {
             case DeliveryMethod.EMBEDDED_NATIVE: {
                 // For native playback, distinguish based on the target OS environment.
-                if (this._backendType === 'webos') {
-                    return 'WebOS Native';
-                } else if (this._backendType === 'tizen') {
-                    return 'Tizen AVPlayer Native';
-                } else {
-                    return 'HTML5 Native';
-                }
+                return 'HTML5 Native';
             }
             case DeliveryMethod.EXTERNAL_TEXT:
                 // DOM rendering of parsed text-based formats (VTT, SRT, etc.).
@@ -851,20 +843,6 @@ export default class SubtitleManager {
         const codec = (track.Codec || '').toLowerCase();
         const isExternal = track.IsExternal === true;
         const isEmbedded = !isExternal;
-
-        // Priority 1: Embedded subtitle on Tizen AVPlay backend
-        // AVPlay can natively render embedded text subtitles, BUT ONLY if DirectPlaying.
-        // When Transcoding/Remuxing (HLS), native text tracks are unreliable or missing.
-        // We restrict this to known text formats to avoid selecting unsupported tracks.
-        if (isEmbedded && this._backendType === 'tizen' && this._playMethod === 'DirectPlay') {
-            // Samsung AVPlay claims to support mov_text/tx3g natively, but it frequently fails
-            // to display them on-screen. We exclude them from native rendering to force
-            // fallback to server-side extraction (EXTERNAL_TEXT).
-            if (this._isTextFormat(codec) && codec !== 'mov_text' && codec !== 'tx3g') {
-                log.debug(`Track "${track.DisplayTitle}" is embedded text + Tizen DirectPlay → EMBEDDED_NATIVE`);
-                return DeliveryMethod.EMBEDDED_NATIVE;
-            }
-        }
 
         // Priority 2: ASS/SSA → ASS_CANVAS
         if (codec === 'ass' || codec === 'ssa') {
@@ -1296,41 +1274,6 @@ export default class SubtitleManager {
                     ? parseInt(contentRange.split('/')[1], 10)
                     : parseInt(contentLength || '0', 10);
                 
-                // Tizen Chunked Download Fallback for very large DirectPlay PGS streams
-                if (platformInfo.isTizen && totalBytes > 0) {
-                    const sizeLabel = `${(totalBytes / 1024 / 1024).toFixed(1)} MB`;
-                    log.info(`Tizen detected — downloading external PGS via 5MB chunks (Total: ${sizeLabel})...`);
-                    const chunkSize = 5 * 1024 * 1024;
-                    const buffer = new Uint8Array(totalBytes);
-                    let offset = 0;
-                    let lastPercent = 0;
-
-                    while (offset < totalBytes) {
-                        if (isStale()) return;
-                        const end = Math.min(offset + chunkSize - 1, totalBytes - 1);
-                        const chunkResp = await this._fetchWithHeaders(url, {
-                            headers: { Range: `bytes=${offset}-${end}` }
-                        });
-
-                        if (!chunkResp.ok) throw new Error(`Chunk fetch failed: ${chunkResp.status}`);
-                        const chunkArray = new Uint8Array(await chunkResp.arrayBuffer());
-                        buffer.set(chunkArray, offset);
-                        offset += chunkArray.byteLength;
-
-                        const percent = Math.floor((offset / totalBytes) * 100);
-                        if (percent >= lastPercent + 25 || offset === totalBytes) {
-                            log.debug(`PGS Download progress: ${percent}%`);
-                            lastPercent = percent;
-                        }
-                    }
-
-                    if (isStale()) return;
-                    
-                    // Progressive parsing fix
-                    const blob = new Blob([buffer.buffer], { type: 'application/octet-stream' });
-                    subUrl = URL.createObjectURL(blob);
-                    log.info(`Blob URL created for progressive parsing: ${subUrl.slice(0, 40)}...`);
-                }
             } else {
                 log.info(`Skipping probe for embedded PGS track — handing URL directly to renderer.`);
             }

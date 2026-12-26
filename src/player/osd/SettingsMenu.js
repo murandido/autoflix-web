@@ -85,15 +85,6 @@ export default class SettingsMenu extends BaseMenu {
             { id: 'playbackInfo', label: i18n.t('PlaybackData'), key: 'PlaybackData', icon: osdIcons.info }
         ];
 
-        if (this.osd._config.localPlayback) {
-            // Keep server-specific features out of the USB menu. Use the real
-            // OSD track selectors and local repeat/text subtitle settings.
-            options = [
-                { id: 'audio', label: i18n.t('Audio'), key: 'Audio', icon: osdIcons.audiotrack },
-                { id: 'subtitles', label: i18n.t('Subtitles'), key: 'Subtitles', icon: osdIcons.closedCaption },
-                ...options.filter(o => ['repeatMode', 'subtitleAppearance', 'playbackInfo'].includes(o.id))
-            ];
-        }
         this.focusIndex = Math.max(0, Math.min(this.focusIndex, options.length - 1));
         const optionsHtml = options.map((opt, i) => `
             <button class="track-option track-item" data-id="${opt.id}" data-menu-index="${i}">

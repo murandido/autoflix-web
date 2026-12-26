@@ -11,7 +11,6 @@ import { api } from '../api/index.js';
 import { imageService } from './ImageService.js';
 
 import { storage } from './StorageService.js';
-import { platformInfo } from './PlatformInfo.js';
 import { customHeaders } from './CustomHeaders.js';
 import { logger } from './Logger.js';
 
@@ -146,7 +145,7 @@ class BackdropManager {
 
         // Check if BlurHash is disabled globally (defaults to disabled on c26 / ancient Chrome)
         const blurhashPref = storage.getItem('litefin:disableBlurhash');
-        const isBlurHashDisabled = blurhashPref !== null ? blurhashPref === 'true' : platformInfo.isAncientChrome;
+        const isBlurHashDisabled = blurhashPref === 'true';
         let canvas = null;
 
         // Check if only BlurHash backdrop mode is active
@@ -297,7 +296,7 @@ class BackdropManager {
                 // If native direct request failed, fallback to authenticated JS fetch & blob
                 if (customHeaders?.hasCustomHeaders?.() && (effectiveUrl === url || !img.src.startsWith('blob:'))) {
                     customHeaders
-                        .resolveImageUrl(url, null, { bypassNative: true })
+                        .resolveImageUrl(url)
                         .then((blobUrl) => {
                             if (blobUrl && blobUrl !== url) {
                                 img.src = blobUrl;

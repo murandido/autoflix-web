@@ -25,8 +25,7 @@ export default class BaseMenu {
     // USB playback hides the rest of the app to reveal the hardware video plane.
     // Mount its menus inside that same visible player, not in the hidden body layer.
     mountMenuOverlay() {
-        const host = this.osd._config?.localPlayback && this.osd._playerPage?.el;
-        (host || document.body).appendChild(this.$el);
+        (document.body).appendChild(this.$el);
     }
 
     destroy() {

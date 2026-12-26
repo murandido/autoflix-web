@@ -30,14 +30,14 @@ test('PerformanceTab: camera first, then smooth, with the controller defaults', 
     assert.match(tabSource, /vertScrollMode\s*=\s*scrollController\.getVerticalScrollMode\(\)/);
 });
 
-test('ScrollController: camera on modern-tier TVs with Web Animations, native elsewhere', () => {
+test('ScrollController: native (smooth) by default', () => {
     const controllerPath = path.resolve('src/ui/ScrollController.js');
     const controllerSource = readFileSync(controllerPath, 'utf8');
 
     assert.match(
         controllerSource,
-        /_defaultScrollMode\(\)\s*\{\s*const modern = !platformInfo\.isLegacyEngine && platformInfo\.layoutTier === 'modern';\s*return platformInfo\.isTv && modern && isCameraSupported\(\) \? 'camera' : 'native';/,
-        'default mode must be camera only on modern-tier TVs that support it'
+        /_defaultScrollMode\(\)\s*\{\s*return 'native';/,
+        'default mode must be native'
     );
     assert.match(controllerSource, /getVerticalScrollMode\(\)\s*\{[\s\S]*?return this\._defaultScrollMode\(\);/);
     assert.match(

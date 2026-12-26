@@ -94,7 +94,7 @@ export default class LibassWasmRenderer {
      * @param {number} [options.height] - Video height (required if video not provided)
      * @param {number} [options.videoFrameRate] - Video framerate (for render sync)
      */
-    constructor({ container, video, width, height, videoFrameRate, getTime, avplayLatency }) {
+    constructor({ container, video, width, height, videoFrameRate, getTime }) {
         // Assert WebAssembly capability prior to performing hardware or DOM setup
         if (!LibassWasmRenderer.isSupported()) {
             throw new Error('LibassWasmRenderer is not supported on this platform (WebAssembly unavailable)');
@@ -117,13 +117,6 @@ export default class LibassWasmRenderer {
         this._videoHeight = height || 1080;
         this._videoFrameRate = videoFrameRate || 24;
         this._getTime = typeof getTime === 'function' ? getTime : null;
-        // AVPlay's getCurrentTime() leads the actual displayed frame by
-        // the hardware decode pipeline depth (~1-2 frames). Only apply this 0.06s
-        // compensation when running specifically on Tizen AVPlay hardware.
-        const isAvplay = typeof window !== 'undefined' && Boolean(window.webapis?.avplay || window.tizen?.avplay);
-        this._avplayLatency = typeof avplayLatency === 'number'
-            ? Math.max(0, avplayLatency)
-            : (isAvplay ? 0.06 : 0);
 
         this._fontFamily = null;
         this._fontClass = null;
@@ -192,19 +185,6 @@ export default class LibassWasmRenderer {
                 : -1;
         }
 
-        // Query native Tizen AVPlay API directly as fallback
-        try {
-            const avplay = window.webapis?.avplay || window.tizen?.avplay;
-            if (avplay && typeof avplay.getCurrentTime === 'function') {
-                const timeMs = Number(avplay.getCurrentTime());
-                if (!isNaN(timeMs) && timeMs >= 0) {
-                    // Compensate for hardware decode pipeline depth and prevent negative results
-                    return Math.max(0, (timeMs / 1000) - this._avplayLatency);
-                }
-            }
-        } catch (e) {
-            // AVPlay API query trapped; return unavailable sentinel
-        }
         return -1;
     }
 

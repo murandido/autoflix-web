@@ -60,7 +60,6 @@ export class DebugTab {
         const logsEnabled = debugOverlay.isLogsEnabled;
         const overlayEnabled = debugOverlay.isOverlayEnabled;
         const moviLogsEnabled = storage.getItem('debug_movi_logs') === 'true';
-        const exoLogsEnabled = storage.getItem('debug_exoplayer_logs') === 'true';
         const perfOverlayEnabled = isPerformanceOverlayEnabled();
         const perfCollectorEnabled = isPerformanceCollectorEnabled();
         const perfMode = storage.getItem('debug_perf_mode') || 'full';
@@ -105,15 +104,6 @@ export class DebugTab {
                         <span class="setting-description" data-i18n="EnableMoviDebugLogsDescription">${i18n.t('EnableMoviDebugLogsDescription') || 'Output low-level WebAssembly demuxer, FFmpeg, and decoding logs from movi-player to the logger.'}</span>
                     </div>
                     <div class="setting-control"><button class="toggle-switch ${moviLogsEnabled ? 'active' : ''}" id="toggle-debug-movi-logs" tabindex="0"></button></div>
-                </div>
-
-                <!-- Media3 ExoPlayer Android Bridge Logs -->
-                <div class="setting-item">
-                    <div class="setting-label">
-                        <span class="setting-name" data-i18n="EnableExoPlayerDebugLogs">${i18n.t('EnableExoPlayerDebugLogs') || 'Enable ExoPlayer Debug Logs'}</span>
-                        <span class="setting-description" data-i18n="EnableExoPlayerDebugLogsDescription">${i18n.t('EnableExoPlayerDebugLogsDescription') || 'Output low-level Media3 ExoPlayer playback and state events to the console.'}</span>
-                    </div>
-                    <div class="setting-control"><button class="toggle-switch ${exoLogsEnabled ? 'active' : ''}" id="toggle-debug-exoplayer-logs" tabindex="0"></button></div>
                 </div>
 
                 <!-- Debug Overlay Width Dimension -->
@@ -409,16 +399,6 @@ export class DebugTab {
             toggle.classList.toggle('active');
             storage.setItem('debug_movi_logs', newState);
             eventBus.emit('prefChanged:debug_movi_logs', newState);
-        });
-
-        // Engine logs: ExoPlayer native Android bridge
-        addListener('#toggle-debug-exoplayer-logs', 'click', () => {
-            const toggle = root.querySelector('#toggle-debug-exoplayer-logs');
-            if (!toggle) return;
-            const newState = !toggle.classList.contains('active');
-            toggle.classList.toggle('active');
-            storage.setItem('debug_exoplayer_logs', newState);
-            eventBus.emit('prefChanged:debug_exoplayer_logs', newState);
         });
 
         // Client telemetry log upload action button

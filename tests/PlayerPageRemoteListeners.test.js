@@ -73,9 +73,8 @@ function createSession() {
         eventBus: bus,
         globalClock: { setVisibility: noop },
         focusManager: { suspend: noop, resume: noop, unregister: noop, invalidateCache: noop },
-        platformInfo: { isAndroid: false, isWebOS: true },
-        webosAdapter: { setKeepScreenOn: noop },
-        androidAdapter: { setOrientation: noop },
+        platformInfo: { isMobile: false },
+        webAdapter: { enterPlayback: noop, leavePlayback: noop, updateMediaSession: noop, setKeepScreenOn: noop },
         SubtitleStyles: { getCurrentFontId: () => null },
         FontLoader: { loadFont: async () => {} },
         // Prewarm cache manager mock providing query and invalidation hooks
@@ -157,7 +156,7 @@ function createSession() {
 test('PlayerPage: destroy() removes every listener the page added to the event bus', async () => {
     const { bus, added, openPage, leave } = createSession();
     const { page } = await openPage('movie');
-    assert.ok(added.has('remote:next') && added.has('key:channelUp'), 'the remote control handlers were not added');
+    assert.ok(added.has('remote:next'), 'the remote control handlers were not added');
 
     leave(page);
 

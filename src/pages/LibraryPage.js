@@ -7,6 +7,8 @@
  */
 
 // Page-scoped styles - loads with this module's chunk instead of the boot bundle
+import { escapeHtml } from '../utils/Utils.js';
+import { fita } from '../ui/Fita.js';
 import '../styles/library.css';
 import '../styles/library_rows.css';
 
@@ -22,25 +24,12 @@ import { imageService } from '../utils/ImageService.js';
 import { imageCache } from '../utils/ImageCache.js';
 import { VirtualCardRow } from '../components/VirtualCardRow.js';
 import { lazyLoader } from '../utils/LazyLoader.js';
-import { loadVisibleLibraryPosters } from '../utils/LibraryPosterResume.js';
-import { platformInfo } from '../utils/PlatformInfo.js';
 import { logger } from '../utils/Logger.js';
 import { i18n } from '../utils/i18n.js';
 import { sortByLabel } from '../utils/TextCollation.js';
 import { state } from '../core/StateManager.js';
 import { storage } from '../utils/StorageService.js';
 import { eventBus } from '../core/EventBus.js';
-import { catalogQueryFromLibraryParams, fetchCatalogPage, seerrSortParam } from '../api/SeerrCatalog.js';
-import {
-    getGenreNameById,
-    getStudioNameById,
-    getNetworkNameById,
-    MOVIE_GENRES_FALLBACK,
-    TV_GENRES_FALLBACK,
-    SEERR_LANGUAGES,
-    SEERR_MOVIE_CERTIFICATIONS,
-    SEERR_TV_CERTIFICATIONS
-} from '../utils/seerrGenres.js';
 
 const log = logger.create('Library');
 
@@ -249,6 +238,7 @@ class LibraryPage extends Page {
 
                     <!-- Main Content Grid -->
                     <main class="library-content" id="library-content">
+                        <aside class="fitas" id="fitas" aria-label="Gêneros" hidden></aside>
                         <div class="library-grid" id="library-grid">
                             <!-- VirtualGrid / CardRenderer items here -->
                         </div>
@@ -352,7 +342,8 @@ class LibraryPage extends Page {
                 return 1;
             case 'poster':
             default:
-                return 7;
+                // Com as fitas ao lado sobra menos largura, e a capa fica maior
+                return this._temFitas() ? 4 : 7;
         }
     }
 
@@ -389,11 +380,8 @@ class LibraryPage extends Page {
         const effectiveMode = isForcedLandscape ? 'thumb' : viewMode;
         let columns = this.state.gridColumns;
         if (isForcedLandscape && viewMode !== 'thumb') {
-            const isSeerr = this.state.libraryId === 'seerr' || this.state.libraryInfo?.CollectionType === 'seerr';
             const savedThumbCols = parseInt(
-                storage.getItem(
-                    isSeerr ? 'pref:seerr:gridColumns:thumb' : `pref:library:gridColumns:${this.state.libraryId}:thumb`
-                ),
+                storage.getItem(`pref:library:gridColumns:${this.state.libraryId}:thumb`),
                 10
             );
             columns = !isNaN(savedThumbCols) ? savedThumbCols : this._getDefaultColumnsForMode('thumb');
@@ -531,7 +519,6 @@ class LibraryPage extends Page {
 
         // Special handling for 'virtual' library IDs (e.g. 'all' for search expansion, 'seerr' for Seerr discovery)
         const isVirtualLibrary = this.state.libraryId === 'all';
-        const isSeerrLibrary = this.state.libraryId === 'seerr';
 
         if (this.params.char) {
             this.state.nameStartsWith = decodeURIComponent(this.params.char);
@@ -583,35 +570,12 @@ class LibraryPage extends Page {
         if (this.params.page) {
             const pageNum = parseInt(this.params.page, 10);
             if (!isNaN(pageNum) && pageNum > 0) {
-                const pageLimit = isSeerrLibrary ? 100 : this.state.limit;
+                const pageLimit = this.state.limit;
                 this.state.startIndex = (pageNum - 1) * pageLimit;
             }
         }
 
-        if (isSeerrLibrary) {
-            const rawMediaType = this.params.mediaType || (this.params.seerrType === 'network' ? 'tv' : 'movie');
-            const mediaType =
-                rawMediaType === 'tv' || rawMediaType === 'series' || rawMediaType === 'tvshows' ? 'tv' : 'movie';
-            let seerrTitle = this.params.name ? decodeURIComponent(this.params.name) : '';
-            const gId = this.params.genreId || this.params.genre;
-            if (!seerrTitle) {
-                const sId = this.params.studioId || this.params.studio;
-                const nId = this.params.networkId || this.params.network;
-                if (gId) seerrTitle = getGenreNameById(gId, mediaType) || i18n.t('HeaderGenre') || 'Genre';
-                else if (sId) seerrTitle = getStudioNameById(sId) || i18n.t('HeaderStudio') || 'Studio';
-                else if (nId) seerrTitle = getNetworkNameById(nId) || i18n.t('Network') || 'Network';
-                else seerrTitle = i18n.t('Discover') || 'Discover';
-            }
-            if (gId && !this.state.filters.genre) {
-                this.state.filters.genre = gId.toString();
-            }
-            this.state.libraryInfo = {
-                Name: seerrTitle,
-                CollectionType: 'seerr'
-            };
-            this.$('#library-title').textContent = seerrTitle;
-            this.title = seerrTitle;
-        } else if (!isVirtualLibrary) {
+        if (!isVirtualLibrary) {
             await this._fetchLibraryInfo();
         } else {
             // Setup default state for virtual library
@@ -638,8 +602,6 @@ class LibraryPage extends Page {
                         typeLabel = i18n.t('HeaderSeasons') || 'Seasons';
                     } else if (this.params.includeItemTypes.includes('Episode')) {
                         typeLabel = i18n.t('Episodes') || 'Episodes';
-                    } else if (this.params.includeItemTypes.includes('TvChannel')) {
-                        typeLabel = i18n.t('LiveTv') || 'Live TV';
                     } else if (this.params.includeItemTypes.includes('Person')) {
                         typeLabel = i18n.t('People') || 'People';
                     } else if (this.params.includeItemTypes.includes('MusicArtist')) {
@@ -948,11 +910,6 @@ class LibraryPage extends Page {
         // Build an async task that resolves the human-readable title from the server.
         // Year and tag don't need a network call and resolve synchronously.
         const infoFetchPromise = (async () => {
-            // Seerr virtual libraries resolve titles locally and must not call api.getItem()
-            if (this.state.libraryId === 'seerr' || this.state.libraryInfo?.CollectionType === 'seerr') {
-                return;
-            }
-
             if (this.params.genreId) {
                 try {
                     // Fetch basic item and fail gracefully (MusicGenres often 404 on raw getItem)
@@ -1084,6 +1041,7 @@ class LibraryPage extends Page {
         focusManager.clearMemory('library-grid');
         focusManager.clearMemory('row-0');
         focusManager.clearMemory('library-tabs');
+        focusManager.clearMemory('fitas');
         focusManager.clearMemory('library-controls');
         focusManager.clearMemory('empty-state-btn');
 
@@ -1189,11 +1147,10 @@ class LibraryPage extends Page {
 
                 // Determine whether current library or tab has an explicit custom preference
                 const isTabSpecific = Boolean(this.state.viewType && this.state.viewType !== 'Items');
-                const isSeerr = this.state.libraryId === 'seerr' || this.state.libraryInfo?.CollectionType === 'seerr';
                 const tabStorageKey = isTabSpecific
                     ? `pref:library:viewMode:${this.state.libraryId}:${this.state.viewType}`
                     : null;
-                const libStorageKey = isSeerr ? 'pref:seerr:viewMode' : `pref:library:viewMode:${this.state.libraryId}`;
+                const libStorageKey = `pref:library:viewMode:${this.state.libraryId}`;
                 const hasCustomViewMode = Boolean(
                     (tabStorageKey && storage.getItem(tabStorageKey)) || storage.getItem(libStorageKey)
                 );
@@ -1236,11 +1193,14 @@ class LibraryPage extends Page {
                 if (!current || !document.contains(current)) {
                     this._setupFocus();
                 }
-                if (platformInfo.isWebOS) this._schedulePosterResume();
             };
             eventBus.on('app:visible', this._onAppVisible);
         }
 
+        this.$('#fitas')?.addEventListener('click', (e) => {
+            const botao = e.target.closest('.fita-botao');
+            if (botao) this._filtrarPorFita(botao.dataset.genero);
+        });
         this.$('#btn-prev')?.addEventListener('click', () => this._handlePageChange(-1));
         this.$('#btn-next')?.addEventListener('click', () => this._handlePageChange(1));
         this.$('#btn-prev-top')?.addEventListener('click', () => this._handlePageChange(-1));
@@ -1419,9 +1379,7 @@ class LibraryPage extends Page {
                 ? new Map(this._pendingUserDataChanges)
                 : null;
         const metadataIds =
-            this._pendingMetadataIds && this._pendingMetadataIds.size > 0
-                ? new Set(this._pendingMetadataIds)
-                : null;
+            this._pendingMetadataIds && this._pendingMetadataIds.size > 0 ? new Set(this._pendingMetadataIds) : null;
         const metadataAll = this._pendingMetadataAll;
 
         this._pendingUserDataChanges = new Map();
@@ -1513,41 +1471,10 @@ class LibraryPage extends Page {
             super.reobserveImages();
             return;
         }
-        // On webOS the restored focus can be on pagination/sidebar, and even a
-        // focused card need not describe the whole visible viewport. Wait until
-        // scroll restoration and foreground layout have settled.
-        if (platformInfo.isWebOS) {
-            this._schedulePosterResume();
-            return;
-        }
         const focused = this._resumeFocus && grid.contains(this._resumeFocus) ? this._resumeFocus : null;
         const rowEl = focused && focused.closest('.virtual-grid-row');
         const currentRow = rowEl ? parseInt(rowEl.dataset.rowIndex, 10) || 0 : 0;
         this._loadVisibleGridRows(grid, currentRow, Math.ceil(items.length / columns));
-    }
-
-    /** Re-arm visible poster loading without route reload, scroll or focus changes. */
-    _schedulePosterResume() {
-        this._cancelPosterResume();
-        const run = () => {
-            if (this._isDestroyed || this._suspended || document.hidden || router.getCurrentPage() !== this) return;
-            const grid = this.$('#library-grid');
-            const viewport = this.$('#library-scroll-container') || this.el?.querySelector('.page-content');
-            if (!grid || !viewport || !grid.isConnected) return;
-            loadVisibleLibraryPosters(grid, viewport, lazyLoader, window.innerWidth, window.innerHeight);
-        };
-        // The first frame can still have stale layout after webOS foregrounds
-        // the app. A second frame and one bounded retry also cover late images.
-        this._posterResumeFrame = requestAnimationFrame(() => {
-            this._posterResumeFrame = requestAnimationFrame(() => {
-                this._posterResumeFrame = null;
-                run();
-            });
-        });
-        this._posterResumeTimer = setTimeout(() => {
-            this._posterResumeTimer = null;
-            run();
-        }, 500);
     }
 
     _cancelPosterResume() {
@@ -1684,7 +1611,6 @@ class LibraryPage extends Page {
 
         // Reveal page layout now that focus has securely landed on target item
         this.setLoading(false);
-        if (platformInfo.isWebOS) this._schedulePosterResume();
     }
 
     destroy() {
@@ -1834,7 +1760,7 @@ class LibraryPage extends Page {
                     item.CollectionType = this.params.collectionType;
                 } else if (['MusicAlbum', 'MusicArtist', 'Audio', 'MusicGenre', 'Artist'].includes(item.Type)) {
                     item.CollectionType = 'music';
-                } else if (['Series', 'Season', 'Episode', 'TvChannel', 'TvProgram'].includes(item.Type)) {
+                } else if (['Series', 'Season', 'Episode', 'TvProgram'].includes(item.Type)) {
                     item.CollectionType = 'tvshows';
                 } else if (item.Type === 'MusicVideo') {
                     item.CollectionType = 'musicvideos';
@@ -1847,62 +1773,20 @@ class LibraryPage extends Page {
                 }
             }
 
-            // Identify media collections that must NEVER be misidentified as game libraries
-            const isMediaCol =
-                item.CollectionType === 'homevideos' ||
-                item.CollectionType === 'photos' ||
-                item.CollectionType === 'movies' ||
-                item.CollectionType === 'tvshows' ||
-                item.CollectionType === 'music' ||
-                item.CollectionType === 'musicvideos' ||
-                item.CollectionType === 'playlists' ||
-                item.CollectionType === 'boxsets';
-
-            // Detect Game libraries (JellyEmu collections or libraries specifically named after games/roms using word boundaries)
-            const libNameLower = (item.Name || '').toLowerCase();
-            const isGameKeyword = /\b(games?|roms?|emulators?|emulation|jellyemu|retroarch|retrogames?)\b/i.test(
-                libNameLower
-            );
-
-            if (
-                !isMediaCol &&
-                (item.CollectionType === 'games' ||
-                    (isGameKeyword && item.CollectionType !== 'books') ||
-                    this.params.isGame === 'true')
-            ) {
-                this.state.isGameLibrary = true;
-            } else {
-                this.state.isGameLibrary = false;
-            }
-
             // If the item fetched is a Folder, we are in a sub-folder view.
             this.state.isSubFolder =
                 item.Type === 'Folder' || (item.Type === 'CollectionFolder' && !item.CollectionType && item.ParentId);
-
-            // Inherit isGameLibrary if we are inside a verified games library
-            // or if the console folder explicitly matches a gaming console name under an existing game context.
-            if (!isMediaCol && !this.state.isGameLibrary && this.state.isSubFolder && this.params.isGame === 'true') {
-                const isConsoleName =
-                    /\b(nintendo|sega|sony|atari|game boy|gameboy|gba|gbc|snes|nes|n64|playstation|psx|ps1|ps2|genesis|megadrive|game gear|dreamcast|mame|arcade|neogeo)\b/i.test(
-                        libNameLower
-                    );
-                if (isConsoleName) {
-                    this.state.isGameLibrary = true;
-                }
-            }
 
             // Flag this as a folder-based library if it matches 'folders' type,
             // or is a generic collection without a specific media type.
             // For game libraries: ONLY the root library is treated as folders (to list console folders).
             // Once inside a console folder, isFolderLibrary is false so all games are loaded directly/recursively.
             this.state.isFolderLibrary =
-                (this.state.isGameLibrary && !this.state.isSubFolder) ||
-                (!this.state.isGameLibrary &&
-                    (item.CollectionType === 'folders' ||
-                        item.CollectionType === 'homevideos' ||
-                        item.CollectionType === 'photos' ||
-                        (!item.CollectionType &&
-                            (item.Type === 'CollectionFolder' || item.Type === 'UserView' || item.Type === 'Folder'))));
+                item.CollectionType === 'folders' ||
+                item.CollectionType === 'homevideos' ||
+                item.CollectionType === 'photos' ||
+                (!item.CollectionType &&
+                    (item.Type === 'CollectionFolder' || item.Type === 'UserView' || item.Type === 'Folder'));
 
             this.state.libraryInfo = item;
             let title = item.Name;
@@ -1934,65 +1818,6 @@ class LibraryPage extends Page {
 
     async _loadItems() {
         this.setLoading(true);
-
-        // Special handling for Seerr discovery library
-        if (this.state.libraryId === 'seerr') {
-            // Filters → Seerr call dispatch lives in SeerrCatalog (shared with Discover custom rows)
-            const seerrSortBy = seerrSortParam(this.state.sortBy, this.state.sortOrder);
-            const catalogQuery = catalogQueryFromLibraryParams(this.params, this.state.filters, seerrSortBy);
-            const mediaType = catalogQuery.mediaType;
-            const selectedGenre = catalogQuery.genre;
-
-            // Dynamically update title if genre filter changed
-            if (selectedGenre) {
-                const genreIds = selectedGenre.split(',').filter(Boolean);
-                if (genreIds.length === 1) {
-                    const gName = getGenreNameById(genreIds[0], mediaType);
-                    if (gName) {
-                        this.$('#library-title').textContent = gName;
-                        this.title = gName;
-                    }
-                } else if (genreIds.length > 1) {
-                    const names = genreIds.map((id) => getGenreNameById(id, mediaType)).filter(Boolean);
-                    const titleStr = names.join(' & ');
-                    this.$('#library-title').textContent = titleStr || i18n.t('Genres') || 'Genres';
-                    this.title = titleStr || i18n.t('Genres') || 'Genres';
-                }
-            }
-
-            // Calculate active page for Seerr request (each page contains 100 items merged from 5 upstream pages)
-            const seerrPage = Math.floor(this.state.startIndex / 100) + 1;
-
-            let items = [];
-            try {
-                items = await fetchCatalogPage(catalogQuery, seerrPage);
-            } catch (err) {
-                log.error('Failed to load Seerr category items', err);
-                items = [];
-            }
-
-            this._lastFetchContext = {
-                viewType: 'seerr',
-                isSeerr: true,
-                catalogQuery
-            };
-            this.state.items = items || [];
-            this.state.limit = 100;
-            this.state.totalRecordCount =
-                items.totalResults ||
-                (items.totalPages ? items.totalPages * 100 : items.length ? (seerrPage + 1) * 100 : 0);
-
-            const grid = this.$('#library-grid');
-            if (grid) {
-                grid.style.display = '';
-                this._renderGrid(this.state.items);
-            }
-            this._updatePaginationUI();
-            if (!this._pendingNavState) {
-                this.setLoading(false);
-            }
-            return;
-        }
 
         // Capture starting viewType to prevent race conditions
         const capturedViewType = this.state.viewType;
@@ -2123,8 +1948,7 @@ class LibraryPage extends Page {
             // Store active query context for infinite scroll batch fetching
             this._lastFetchContext = {
                 viewType: capturedViewType,
-                params,
-                isSeerr: false
+                params
             };
 
             // Only set ParentId if it's not the virtual 'all' library
@@ -2150,8 +1974,6 @@ class LibraryPage extends Page {
             // When inside a Game console subfolder, ensure Recursive is true so all games within are loaded.
             if (this.state.isFolderLibrary || this.state.viewType === 'Folders') {
                 params.Recursive = false;
-            } else if (this.state.isGameLibrary && this.state.isSubFolder) {
-                params.Recursive = true;
             }
 
             // Apply Filters
@@ -2177,15 +1999,9 @@ class LibraryPage extends Page {
                 info?.CollectionType === 'music' ||
                 ['MusicAlbum', 'MusicArtist', 'Audio', 'MusicGenre'].includes(info?.Type);
             const isTv =
-                info?.CollectionType === 'tvshows' ||
-                ['Series', 'Season', 'Episode', 'TvChannel', 'TvProgram'].includes(info?.Type);
-            const isGame =
-                this.state.isGameLibrary ||
-                (info?.CollectionType === 'games' &&
-                    info?.CollectionType !== 'homevideos' &&
-                    info?.CollectionType !== 'photos');
+                info?.CollectionType === 'tvshows' || ['Series', 'Season', 'Episode', 'TvProgram'].includes(info?.Type);
 
-            if (isGame || info?.CollectionType === 'books') {
+            if (info?.CollectionType === 'books') {
                 subViewItemTypes = 'Book';
             } else if (isMusic) {
                 subViewItemTypes = 'MusicAlbum,Audio';
@@ -2332,17 +2148,7 @@ class LibraryPage extends Page {
                 });
             } else if (viewType === 'Items' || viewType === 'Movies' || viewType === 'Shows') {
                 // Standard Item Fetch
-                if (this.state.isGameLibrary || this.state.libraryInfo?.CollectionType === 'games') {
-                    // When browsing a Game library at root as folders, do not restrict to 'Book'
-                    // so that Jellyfin returns top-level console Folders.
-                    // Inside subfolders, query 'Book' items (game ROMs).
-                    if (this.state.isSubFolder) {
-                        params.IncludeItemTypes = 'Book';
-                    } else {
-                        // At root folder level: leave IncludeItemTypes empty to return console Folders
-                        params.IncludeItemTypes = '';
-                    }
-                } else if (this.state.libraryInfo?.CollectionType === 'books') {
+                if (this.state.libraryInfo?.CollectionType === 'books') {
                     params.IncludeItemTypes = 'Book';
                 } else if (this.state.libraryInfo?.CollectionType === 'tvshows') {
                     params.IncludeItemTypes = 'Series';
@@ -3008,8 +2814,6 @@ class LibraryPage extends Page {
             this.state.libraryInfo?.CollectionType === 'photos' ||
             (this.params.includeItemTypes && this.params.includeItemTypes.includes('Episode'));
 
-        const isSeerr = this.state.libraryId === 'seerr' || this.state.libraryInfo?.CollectionType === 'seerr';
-
         /*
          * =====================================================================
          * Tab-Specific & Sub-View Storage Key Resolution
@@ -3022,7 +2826,7 @@ class LibraryPage extends Page {
         const tabStorageKey = isTabSpecific
             ? `pref:library:viewMode:${this.state.libraryId}:${this.state.viewType}`
             : null;
-        const libStorageKey = isSeerr ? 'pref:seerr:viewMode' : `pref:library:viewMode:${this.state.libraryId}`;
+        const libStorageKey = `pref:library:viewMode:${this.state.libraryId}`;
 
         // ---------------------------------------------------------------------
         // 1. Resolve Active View Mode
@@ -3053,7 +2857,7 @@ class LibraryPage extends Page {
 
             if (saved) {
                 // Validate that the persisted library-specific value is still an allowed option
-                const allowedModes = isSeerr ? ['poster', 'small-poster'] : validModes;
+                const allowedModes = validModes;
                 this.state.viewMode = allowedModes.includes(saved) ? saved : isLandscape ? 'thumb' : defaultMode;
             } else {
                 // Universal default is 'thumb' for landscape collections/tabs, user-configured default otherwise
@@ -3076,7 +2880,7 @@ class LibraryPage extends Page {
         const tabModeKey = isTabSpecific
             ? `pref:library:gridMode:${this.state.libraryId}:${this.state.viewType}`
             : null;
-        const libModeKey = isSeerr ? 'pref:seerr:gridMode' : `pref:library:gridMode:${this.state.libraryId}`;
+        const libModeKey = `pref:library:gridMode:${this.state.libraryId}`;
         const savedMode = (tabModeKey && storage.getItem(tabModeKey)) || storage.getItem(libModeKey);
         this.state.gridMode = savedMode === 'static' ? 'static' : 'dynamic';
 
@@ -3084,9 +2888,7 @@ class LibraryPage extends Page {
         const tabColsKey = isTabSpecific
             ? `pref:library:gridColumns:${this.state.libraryId}:${this.state.viewType}:${effectiveMode}`
             : null;
-        const colsKey = isSeerr
-            ? `pref:seerr:gridColumns:${effectiveMode}`
-            : `pref:library:gridColumns:${this.state.libraryId}:${effectiveMode}`;
+        const colsKey = `pref:library:gridColumns:${this.state.libraryId}:${effectiveMode}`;
         const savedCols = parseInt((tabColsKey && storage.getItem(tabColsKey)) || storage.getItem(colsKey), 10);
         this.state.gridColumns = !isNaN(savedCols) ? savedCols : this._getDefaultColumnsForMode(effectiveMode);
     }
@@ -3096,19 +2898,11 @@ class LibraryPage extends Page {
             return; // Sub-views should fallback to defaults
         }
 
-        const isSeerr = this.state.libraryId === 'seerr' || this.state.libraryInfo?.CollectionType === 'seerr';
         const sortByKey = `pref:library:sortBy:${this.state.libraryId}`;
         const sortOrderKey = `pref:library:sortOrder:${this.state.libraryId}`;
 
         const savedSortBy = storage.getItem(sortByKey);
         const savedSortOrder = storage.getItem(sortOrderKey);
-
-        if (isSeerr) {
-            const validSeerrSorts = ['popularity', 'release_date', 'first_air_date', 'vote_average', 'original_title'];
-            this.state.sortBy = savedSortBy && validSeerrSorts.includes(savedSortBy) ? savedSortBy : 'popularity';
-            this.state.sortOrder = savedSortOrder || 'Descending';
-            return;
-        }
 
         if (savedSortBy) {
             this.state.sortBy = savedSortBy;
@@ -3188,7 +2982,7 @@ class LibraryPage extends Page {
         }
 
         // Custom layout requests from deep links (Music, TV Channels, Artists, People)
-        const squareTypes = ['TvChannel', 'MusicAlbum', 'MusicArtist,Artist', 'MusicArtist', 'Audio'];
+        const squareTypes = ['MusicAlbum', 'MusicArtist,Artist', 'MusicArtist', 'Audio'];
         if (
             this.state.libraryInfo?.CollectionType === 'musicvideos' ||
             this.state.libraryInfo?.CollectionType === 'homevideos'
@@ -3227,6 +3021,86 @@ class LibraryPage extends Page {
         }
     }
 
+    /** Filmes e Séries têm as fitas de gênero ao lado da grade. */
+    _temFitas() {
+        const tipo = this.state.libraryInfo?.CollectionType;
+        return (tipo === 'movies' || tipo === 'tvshows') && this.state.viewType === 'Items' && !this._isSubView();
+    }
+
+    /** Mostra ou esconde as fitas conforme a aba, buscando os gêneros uma vez. */
+    async _montarFitas() {
+        const lateral = this.$('#fitas');
+        if (!lateral) return;
+        const mostrar = this._temFitas();
+        this.$('#library-content')?.classList.toggle('com-fitas', mostrar);
+        lateral.hidden = !mostrar;
+        if (!mostrar) {
+            focusManager.unregister('fitas');
+            return;
+        }
+
+        if (!this._generos) {
+            try {
+                const resposta = await api.getGenres({
+                    ParentId: this.state.libraryId,
+                    IncludeItemTypes: this.state.libraryInfo.CollectionType === 'tvshows' ? 'Series' : 'Movie'
+                });
+                this._generos = (resposta?.Items || []).map((g) => g.Name);
+            } catch (e) {
+                log.warn('Gêneros não carregaram', e);
+                return;
+            }
+            // A pessoa pode ter saído ou trocado de aba enquanto carregava
+            if (this._isDestroyed || !this._temFitas()) return;
+        }
+
+        // Só remonta quando a lista muda: refazer os botões perderia o foco
+        if (lateral.childElementCount !== this._generos.length + 1) {
+            lateral.innerHTML = ['', ...this._generos]
+                .map(
+                    (g) =>
+                        `<button type="button" class="fita-botao focusable" data-genero="${escapeHtml(g)}" tabindex="0">${fita(g || 'Todos')}</button>`
+                )
+                .join('');
+        }
+        this._marcarFita();
+        focusManager.register('fitas', lateral, {
+            orientation: 'vertical',
+            selector: '.fita-botao',
+            leaveUp: 'library-controls',
+            leaveLeft: 'sidebar',
+            leaveRight: 'library-grid',
+            enterTo: 'active-element'
+        });
+        const grade = focusManager.getSectionConfig('library-grid');
+        if (grade) grade.leaveLeft = 'fitas';
+    }
+
+    _marcarFita() {
+        const atual = this.state.filters?.Genres || '';
+        this.$('#fitas')
+            ?.querySelectorAll('.fita-botao')
+            .forEach((b) => {
+                const ativa = b.dataset.genero === atual;
+                b.classList.toggle('active', ativa);
+                b.setAttribute('aria-pressed', ativa);
+            });
+    }
+
+    /** Filtra pelo gênero; o filtro vale só para esta visita. */
+    _filtrarPorFita(genero) {
+        if ((this.state.filters?.Genres || '') === genero) return;
+        this.state.filters = { ...this.state.filters };
+        if (genero) this.state.filters.Genres = genero;
+        else delete this.state.filters.Genres;
+        this.state.startIndex = 0;
+        delete this.params.page;
+        delete this.params.filters;
+        this._marcarFita();
+        this._updateControlsVisibility();
+        this._loadItems();
+    }
+
     _isSubView() {
         return !!(
             this.params.genreId ||
@@ -3263,13 +3137,7 @@ class LibraryPage extends Page {
         // Define tabs based on collection type
         let tabs = [];
 
-        if (this.state.isGameLibrary || collectionType === 'games') {
-            tabs = [
-                { id: 'Items', label: 'Games' },
-                { id: 'Suggestions', label: 'Suggestions' },
-                { id: 'Genres', label: 'Genres' }
-            ];
-        } else if (collectionType === 'books') {
+        if (collectionType === 'books') {
             tabs = [
                 { id: 'Items', label: 'Books' },
                 { id: 'Suggestions', label: 'Suggestions' },
@@ -3280,7 +3148,6 @@ class LibraryPage extends Page {
                 { id: 'Items', label: 'TypeOptionPluralSeries' },
                 { id: 'Suggestions', label: 'Suggestions' },
                 { id: 'Upcoming', label: 'TabUpcoming' },
-                { id: 'Genres', label: 'Genres' },
                 { id: 'Networks', label: 'TabNetworks' },
                 { id: 'Episodes', label: 'Episodes' }
             ];
@@ -3289,8 +3156,7 @@ class LibraryPage extends Page {
                 { id: 'Items', label: 'Movies' },
                 { id: 'Suggestions', label: 'Suggestions' },
                 { id: 'Favorites', label: 'Favorites' }, // TODO: Filter logic?
-                { id: 'Collections', label: 'Collections' },
-                { id: 'Genres', label: 'Genres' }
+                { id: 'Collections', label: 'Collections' }
             ];
         } else if (collectionType === 'music') {
             tabs = [
@@ -3356,8 +3222,6 @@ class LibraryPage extends Page {
     }
 
     _renderAlphaPicker() {
-        // Always show Alpha Picker as requested
-        const showPicker = true;
         const container = this.$('#alpha-picker-container');
         const isRightPos = layoutManager.getAlphaPickerPosition() === 'right';
 
@@ -3381,8 +3245,6 @@ class LibraryPage extends Page {
                 }
             }
         }
-
-        if (!showPicker) return;
 
         const picker = this.$('#alpha-picker');
         if (!picker) return;
@@ -3602,9 +3464,9 @@ class LibraryPage extends Page {
                 // Register Empty State Button for focus with position awareness
                 const isRightPosEmpty = layoutManager.getAlphaPickerPosition() === 'right';
                 focusManager.register('empty-state-btn', this.$('#empty-state'), {
-                    leaveUp: isRightPosEmpty ? 'library-controls' : 'alpha-picker',
-                    leaveLeft: 'sidebar',
-                    leaveRight: isRightPosEmpty && shouldShowControls ? 'alpha-picker' : null,
+                    leaveUp: isRightPosEmpty || this._temFitas() ? 'library-controls' : 'alpha-picker',
+                    leaveLeft: focusManager.getSectionConfig('fitas') ? 'fitas' : 'sidebar',
+                    leaveRight: isRightPosEmpty && !this._temFitas() && shouldShowControls ? 'alpha-picker' : null,
                     selector: '#btn-reset-filters'
                 });
 
@@ -3980,7 +3842,14 @@ class LibraryPage extends Page {
         const isFolderMain = this.state.isFolderLibrary && viewType === 'Items';
         const isEpisodes = viewType === 'Episodes';
         const isAlphaVisible =
-            isMovieMain || isTVMain || isMusicMain || isEpisodes || isCollections || isFolderMain || this._isSubView();
+            !this._temFitas() &&
+            (isMovieMain ||
+                isTVMain ||
+                isMusicMain ||
+                isEpisodes ||
+                isCollections ||
+                isFolderMain ||
+                this._isSubView());
 
         // Update Alpha Picker navigation to point to grid based on current orientation
         const isRightPosNav = layoutManager.getAlphaPickerPosition() === 'right';
@@ -4025,7 +3894,7 @@ class LibraryPage extends Page {
                     : this.state.isInfinite
                       ? null
                       : 'library-pagination',
-            leaveLeft: 'sidebar',
+            leaveLeft: focusManager.getSectionConfig('fitas') ? 'fitas' : 'sidebar',
             leaveRight: isRightPosNav && isAlphaVisible ? 'alpha-picker' : null,
             selector: '.media-card',
             scrollOffsetTop: 100,
@@ -4270,13 +4139,11 @@ class LibraryPage extends Page {
                     isLandscape: isCardLandscape,
                     type: this.state.viewMode === 'banner' ? 'banner' : resolvedCardType,
                     contextType:
-                        this.state.libraryId === 'seerr' || this.state.libraryInfo?.CollectionType === 'seerr'
-                            ? 'discover'
-                            : this.state.viewType === 'Upcoming'
-                              ? 'upcoming'
-                              : this.state.viewType === 'Albums'
-                                ? 'music'
-                                : 'library',
+                        this.state.viewType === 'Upcoming'
+                            ? 'upcoming'
+                            : this.state.viewType === 'Albums'
+                              ? 'music'
+                              : 'library',
                     showMeta: !isLandscape && this.state.viewMode === 'list',
                     isGrid: true,
                     cardWidth: cardWidth
@@ -4972,7 +4839,6 @@ class LibraryPage extends Page {
      * @private
      */
     _canKeepAllGridRows() {
-        if (platformInfo.isLegacyEngine || platformInfo.layoutTier !== 'modern') return false;
         return document.documentElement.getAttribute('data-low-vram') !== 'true';
     }
 
@@ -5446,97 +5312,6 @@ class LibraryPage extends Page {
                 focusManager.invalidateCache(`row-${rowIndex}`);
             });
         });
-    }
-
-    async _fetchGenreItems(genreId, listId) {
-        const listContainer = this.$(`#${listId}`);
-        if (!listContainer) return;
-
-        try {
-            // Determine item types based on library collection type
-            const collectionType = this.state.libraryInfo?.CollectionType;
-            let includeItemTypes = 'Movie,Series'; // Default
-
-            if (collectionType === 'tvshows') {
-                includeItemTypes = 'Series'; // Only show series, not seasons or episodes
-            } else if (collectionType === 'movies') {
-                includeItemTypes = 'Movie'; // Only movies
-            } else if (collectionType === 'musicvideos') {
-                includeItemTypes = 'MusicVideo';
-            }
-
-            const result = await api.getItems({
-                ParentId: this.state.libraryId,
-                GenreIds: genreId,
-                Limit: 10,
-                Fields: 'ProductionYear',
-                IncludeItemTypes: includeItemTypes,
-                Recursive: true,
-                SortBy: 'Random' // Randomize to make it look interesting?
-            });
-
-            const items = result.Items || [];
-
-            if (items.length === 0) {
-                log.info(`Row "${listId}" is empty, hiding row...`);
-
-                // HIDE the entire row completely
-                const rowSection = listContainer.closest('.media-row');
-                if (rowSection) {
-                    rowSection.style.display = 'none';
-                }
-
-                // Clear the list container (removes skeleton loaders)
-                listContainer.innerHTML = '';
-
-                // Note: We no longer need to manually patch navigation!
-                // FocusManager._leaveSection now auto-skips sections with no focusables
-                // Note: We no longer need to manually patch navigation!
-                // FocusManager._leaveSection now auto-skips sections with no focusables
-
-                return;
-            }
-
-            const html = items
-                .map((item) =>
-                    // ==========================================================
-                    // Sub-Grid Item Rendering
-                    // ==========================================================
-                    // These genre category row items are rendered as a vertical grid
-                    // (.genre-grid-items), so they must use isGrid: true to avoid
-                    // horizontal expansions that would overlap column siblings.
-                    // ==========================================================
-                    CardRenderer.createCardHtml(item, {
-                        isLandscape: false, // Genres usually mix, but mostly posters
-                        type: 'poster',
-                        isGrid: true
-                    })
-                )
-                .join('');
-
-            listContainer.innerHTML = html;
-
-            // Lazy Load Images for this new row
-            lazyLoader.observe(listContainer);
-
-            // Trigger fade-in animation by adding 'loaded' class
-            // NOTE: Removed per-card staggered animation delays (index * 50ms)
-            // which caused significant rendering lag on TV devices
-            const rowSection = listContainer.closest('.media-row');
-            if (rowSection) {
-                rowSection.classList.add('loaded');
-            }
-
-            // Invalidate FocusManager cache so it re-queries the new elements
-            focusManager.invalidateCache(listId);
-        } catch (e) {
-            log.error('Failed to load genre items', e);
-            // Hide row on error too
-            const rowSection = listContainer?.closest('.media-row');
-            if (rowSection) {
-                rowSection.style.display = 'none';
-            }
-        }
     }
 
     // ========================================================================
@@ -6100,32 +5875,6 @@ class LibraryPage extends Page {
         if (!this._lastFetchContext) return [];
         const ctx = this._lastFetchContext;
 
-        if (ctx.isSeerr) {
-            const seerrPage = Math.floor(startIndex / 100) + 1;
-            let items = [];
-            try {
-                // Contexts restored from older navigation snapshots predate catalogQuery
-                const catalogQuery =
-                    ctx.catalogQuery ||
-                    catalogQueryFromLibraryParams(
-                        {
-                            seerrType: ctx.seerrType,
-                            mediaType: ctx.mediaType,
-                            keywordId: ctx.keywordId,
-                            studioId: ctx.studioId,
-                            networkId: ctx.networkId
-                        },
-                        { genre: ctx.genreId, language: ctx.language, certification: ctx.certification },
-                        ctx.seerrSortBy
-                    );
-                items = await fetchCatalogPage(catalogQuery, seerrPage);
-            } catch (err) {
-                log.warn('Failed to load Seerr batch', err);
-                items = [];
-            }
-            return items || [];
-        }
-
         const batchParams = {
             ...ctx.params,
             StartIndex: startIndex,
@@ -6564,13 +6313,6 @@ class LibraryPage extends Page {
         const itemId = card.dataset.itemId;
         if (!itemId) return;
 
-        // Special handling for Seerr items: navigate to SeerrDetailsPage
-        if (card.dataset.mediaType && card.dataset.tmdbId) {
-            log.info('Navigating to Seerr details:', card.dataset.mediaType, card.dataset.tmdbId);
-            router.navigate(`/seerr/${card.dataset.mediaType}/${card.dataset.tmdbId}`);
-            return;
-        }
-
         // Special handling for Networks view: navigate to studio-filtered library
         if (this.state.viewType === 'Networks') {
             log.debug('Navigating to Studio:', itemId);
@@ -6600,10 +6342,8 @@ class LibraryPage extends Page {
         if (card.dataset.type === 'Folder' || card.dataset.type === 'CollectionFolder') {
             log.info('Navigating into folder:', itemId);
             const parentColType = this.state.libraryInfo?.CollectionType || this.params.collectionType || '';
-            const isGame = this.state.isGameLibrary;
             const q = new URLSearchParams();
             if (parentColType) q.set('collectionType', parentColType);
-            if (isGame) q.set('isGame', 'true');
             const qStr = q.toString();
             router.navigate(`/library/${itemId}${qStr ? `?${qStr}` : ''}`);
             return;
@@ -6628,45 +6368,13 @@ class LibraryPage extends Page {
 
     async _handlePageChange(direction) {
         if (this.state.isInfinite) return;
-        // ====================================================================
-        // RELIABLE PAGE-BASED PAGINATION
-        // ====================================================================
-        // Derive targetPage directly from the current page number rather than
-        // raw byte/item offsets, which eliminates rounding mismatches caused by
-        // dynamic column limit alignment (e.g., 100 aligned to 105).
-        // ====================================================================
-        const isSeerr = this.state.libraryId === 'seerr';
-        const pageLimit = isSeerr ? 100 : this.state.limit || 100;
+        const pageLimit = this.state.limit || 100;
         const currentPage = Math.floor(this.state.startIndex / pageLimit) + 1;
         const totalPages = Math.ceil(this.state.totalRecordCount / pageLimit) || 1;
         const targetPage = currentPage + direction;
 
         // Bounds check: ensure target page stays within valid [1, totalPages] range
         if (targetPage < 1 || targetPage > totalPages) return;
-
-        if (isSeerr) {
-            const currentParams = new URLSearchParams();
-            if (this.params.seerrType) currentParams.set('seerrType', this.params.seerrType);
-            if (this.params.mediaType) currentParams.set('mediaType', this.params.mediaType);
-            // Preserve Seerr filter selections across pages
-            const activeGenre = this.state.filters?.genre || this.params.genreId || this.params.genre;
-            if (activeGenre) currentParams.set('genreId', activeGenre);
-            const activeLang = this.state.filters?.language || this.params.language;
-            if (activeLang) currentParams.set('language', activeLang);
-            const activeCert = this.state.filters?.certification || this.params.certification;
-            if (activeCert) currentParams.set('certification', activeCert);
-            if (this.params.studioId || this.params.studio)
-                currentParams.set('studioId', this.params.studioId || this.params.studio);
-            if (this.params.networkId || this.params.network)
-                currentParams.set('networkId', this.params.networkId || this.params.network);
-            if (this.params.keywordId || this.params.keywords || this.params.keyword)
-                currentParams.set('keywordId', this.params.keywordId || this.params.keywords || this.params.keyword);
-            if (this.params.name) currentParams.set('name', this.params.name);
-            currentParams.set('page', targetPage);
-
-            router.navigate(`/library/seerr?${currentParams.toString()}`);
-            return;
-        }
 
         // ====================================================================
         // PRESERVE ROUTE QUERY PARAMETERS ACROSS PAGE CHANGES
@@ -6834,40 +6542,13 @@ class LibraryPage extends Page {
         this._renderAlphaPicker();
         this._updateControlsVisibility();
 
+        this._montarFitas();
+
         // Reload items
         this._loadItems();
     }
 
     _handleSort() {
-        const isSeerr = this.state.libraryId === 'seerr' || this.state.libraryInfo?.CollectionType === 'seerr';
-
-        if (isSeerr) {
-            const rawMediaType = this.params.mediaType || (this.params.seerrType === 'network' ? 'tv' : 'movie');
-            const isTv = rawMediaType === 'tv' || rawMediaType === 'series' || rawMediaType === 'tvshows';
-
-            const sortOptions = isTv
-                ? [
-                      { label: 'OptionPopularity', fallback: 'Popularity', value: 'popularity' },
-                      { label: 'OptionFirstAirDate', fallback: 'First Air Date', value: 'first_air_date' },
-                      { label: 'OptionTmdbRating', fallback: 'TMDB Rating', value: 'vote_average' },
-                      { label: 'OptionTitle', fallback: 'Title (A-Z)', value: 'original_title' }
-                  ]
-                : [
-                      { label: 'OptionPopularity', fallback: 'Popularity', value: 'popularity' },
-                      { label: 'OptionReleaseDate', fallback: 'Release Date', value: 'release_date' },
-                      { label: 'OptionTmdbRating', fallback: 'TMDB Rating', value: 'vote_average' },
-                      { label: 'OptionTitle', fallback: 'Title (A-Z)', value: 'original_title' }
-                  ];
-
-            const orderOptions = [
-                { label: 'Descending', fallback: 'Descending', value: 'Descending' },
-                { label: 'Ascending', fallback: 'Ascending', value: 'Ascending' }
-            ];
-
-            this._renderSortModal(sortOptions, orderOptions);
-            return;
-        }
-
         // Define Order Options (Common)
         const orderOptions = [
             { label: 'Ascending', value: 'Ascending' },
@@ -6959,8 +6640,6 @@ class LibraryPage extends Page {
             this.state.libraryInfo?.CollectionType === 'homevideos' ||
             this.state.libraryInfo?.CollectionType === 'photos';
 
-        const isSeerr = this.state.libraryId === 'seerr' || this.state.libraryInfo?.CollectionType === 'seerr';
-
         // Pre-select the currently active view mode
         const current = this.state.viewMode || (isLandscape ? 'thumb' : 'poster');
         let tempMode = current;
@@ -6982,9 +6661,7 @@ class LibraryPage extends Page {
         const initialTabColsKey = isTabSpecific
             ? `pref:library:gridColumns:${this.state.libraryId}:${this.state.viewType}:${tempMode}`
             : null;
-        const initialColsKey = isSeerr
-            ? `pref:seerr:gridColumns:${tempMode}`
-            : `pref:library:gridColumns:${this.state.libraryId}:${tempMode}`;
+        const initialColsKey = `pref:library:gridColumns:${this.state.libraryId}:${tempMode}`;
         const initialSavedCols = parseInt(
             (initialTabColsKey && storage.getItem(initialTabColsKey)) || storage.getItem(initialColsKey),
             10
@@ -7077,7 +6754,7 @@ class LibraryPage extends Page {
         ];
 
         // For Seerr discovery, limit view mode options to Poster and Small Poster
-        const modes = isSeerr ? allModes.filter((m) => m.value === 'poster' || m.value === 'small-poster') : allModes;
+        const modes = allModes;
 
         const updateModalUI = () => {
             const hasGridOptions = tempMode !== 'list';
@@ -7215,9 +6892,7 @@ class LibraryPage extends Page {
                 // When switching layout styles, load this mode's saved column preference
                 // if valid, or fall back to the exact default column count for this mode.
                 const defaultCols = this._getDefaultColumnsForMode(tempMode);
-                const colsKey = isSeerr
-                    ? `pref:seerr:gridColumns:${tempMode}`
-                    : `pref:library:gridColumns:${this.state.libraryId}:${tempMode}`;
+                const colsKey = `pref:library:gridColumns:${this.state.libraryId}:${tempMode}`;
                 const savedCols = parseInt(storage.getItem(colsKey), 10);
                 const validOpts = colOptionsMap[tempMode] || [];
 
@@ -7254,11 +6929,7 @@ class LibraryPage extends Page {
             this.state.gridColumns = tempColumns;
 
             // Persist to local storage
-            if (isSeerr) {
-                storage.setItem('pref:seerr:viewMode', tempMode);
-                storage.setItem('pref:seerr:gridMode', tempGridMode);
-                storage.setItem(`pref:seerr:gridColumns:${tempMode}`, tempColumns);
-            } else {
+            {
                 /*
                  * ============================================================
                  * Scoped Preference Persistence
@@ -7467,65 +7138,6 @@ class LibraryPage extends Page {
     }
 
     async _handleFilter() {
-        const isSeerr = this.state.libraryId === 'seerr' || this.state.libraryInfo?.CollectionType === 'seerr';
-
-        if (isSeerr) {
-            const rawMediaType = this.params.mediaType || (this.params.seerrType === 'network' ? 'tv' : 'movie');
-            const mediaType =
-                rawMediaType === 'tv' || rawMediaType === 'series' || rawMediaType === 'tvshows' ? 'tv' : 'movie';
-            const isTv = mediaType === 'tv';
-            // Strictly show movie genres for movies, and TV genres for series
-            const genreList = isTv ? TV_GENRES_FALLBACK : MOVIE_GENRES_FALLBACK;
-            const certList = isTv ? SEERR_TV_CERTIFICATIONS : SEERR_MOVIE_CERTIFICATIONS;
-
-            const currentGenre =
-                this.state.filters.genre !== undefined
-                    ? this.state.filters.genre
-                    : this.params.genreId || this.params.genre;
-
-            // Ensure current selected genre(s) from params or state are recognized
-            if (this.state.filters.genre === undefined && currentGenre) {
-                this.state.filters.genre = currentGenre.toString();
-            }
-
-            const currentLanguage =
-                this.state.filters.language !== undefined ? this.state.filters.language : this.params.language;
-
-            if (this.state.filters.language === undefined && currentLanguage) {
-                this.state.filters.language = currentLanguage.toString();
-            }
-
-            const currentCertification =
-                this.state.filters.certification !== undefined
-                    ? this.state.filters.certification
-                    : this.params.certification;
-
-            if (this.state.filters.certification === undefined && currentCertification) {
-                this.state.filters.certification = currentCertification.toString();
-            }
-
-            const filtersData = {
-                Genres: genreList.map((g) => ({
-                    label: g.name,
-                    value: g.id.toString(),
-                    type: 'multi'
-                })),
-                Languages: SEERR_LANGUAGES.map((l) => ({
-                    label: l.name,
-                    value: l.id,
-                    type: 'multi'
-                })),
-                Certifications: certList.map((c) => ({
-                    label: c.name,
-                    value: c.id,
-                    type: 'multi'
-                }))
-            };
-
-            this._renderFilterModal(filtersData);
-            return;
-        }
-
         // 1. Fetch Dynamic Filters
         // We need ParentId and IncludeItemTypes from current params/state
         // Fix: Use libraryInfo or derive types.
@@ -7573,7 +7185,6 @@ class LibraryPage extends Page {
         this._prevFocus = focusManager.getFocused();
         this._prevSection = focusManager.getActiveSection();
 
-        const isSeerr = this.state.libraryId === 'seerr' || this.state.libraryInfo?.CollectionType === 'seerr';
         const isMusic = this.state.libraryInfo?.CollectionType === 'music';
 
         // ------------------------------------------------------------------
@@ -7614,122 +7225,90 @@ class LibraryPage extends Page {
               }))
             : [];
 
-        const languageItems = Array.isArray(data?.Languages)
-            ? data.Languages.map((l) => (typeof l === 'object' ? l : { label: l, value: l, type: 'multi' }))
-            : [];
-
-        const certificationItems = Array.isArray(data?.Certifications)
-            ? data.Certifications.map((c) => (typeof c === 'object' ? c : { label: c, value: c, type: 'multi' }))
-            : [];
-
         // Sections Definition
-        const sections = isSeerr
-            ? [
-                  {
-                      title: 'Genres',
-                      id: 'sec-genres',
-                      itemKey: 'genre', // Key in state.filters for Seerr
-                      separator: ',',
-                      items: sortByLabel(genreItems)
-                  },
-                  {
-                      title: 'OriginalLanguage',
-                      id: 'sec-languages',
-                      itemKey: 'language', // Key in state.filters for Seerr
-                      separator: '|', // Pipe-separated ISO codes for Seerr/TMDB e.g. ar|zh
-                      items: languageItems
-                  },
-                  {
-                      title: 'ContentRating',
-                      id: 'sec-certifications',
-                      itemKey: 'certification', // Key in state.filters for Seerr
-                      separator: '|', // Pipe-separated certification values e.g. NR|G|PG-13
-                      items: certificationItems
-                  }
-              ]
-            : [
-                  {
-                      title: 'Filters',
-                      id: 'sec-filters',
-                      items: [
-                          { label: 'Played', key: 'IsPlayed', type: 'boolean' },
-                          { label: 'Unplayed', key: 'IsUnplayed', type: 'boolean' },
-                          { label: 'OptionResumable', key: 'IsResumable', type: 'boolean' },
-                          { label: 'Favorites', key: 'IsFavorite', type: 'boolean' }
-                      ]
-                  },
-                  {
-                      title: 'Features',
-                      id: 'sec-features',
-                      hidden: isMusic, // Hide video features for music
-                      items: [
-                          { label: 'Subtitles', key: 'HasSubtitles', type: 'boolean' },
-                          { label: 'Trailer', key: 'HasTrailer', type: 'boolean' },
-                          { label: 'SpecialFeatures', key: 'HasSpecialFeature', type: 'boolean' },
-                          { label: 'ThemeSong', key: 'HasThemeSong', type: 'boolean' },
-                          { label: 'ThemeVideo', key: 'HasThemeVideo', type: 'boolean' }
-                      ]
-                  },
-                  {
-                      title: 'Genres',
-                      id: 'sec-genres',
-                      itemKey: 'Genres', // Key in state
-                      separator: '|', // Pipe-delimited collection required by Jellyfin backend
-                      items: sortByLabel(genreItems)
-                  },
-                  {
-                      title: 'HeaderParentalRatings',
-                      id: 'sec-ratings',
-                      itemKey: 'OfficialRatings',
-                      separator: '|', // Pipe-delimited collection required by Jellyfin backend
-                      items: (data?.OfficialRatings || []).map((r) => ({ label: r, value: r, type: 'multi' }))
-                  },
-                  {
-                      title: 'Tags',
-                      id: 'sec-tags',
-                      itemKey: 'Tags',
-                      separator: '|', // Pipe-delimited collection required by Jellyfin backend
-                      items: sortByLabel((data?.Tags || []).map((t) => ({ label: t, value: t, type: 'multi' })))
-                  },
-                  {
-                      title: 'HeaderVideoTypes',
-                      id: 'sec-videotypes',
-                      hidden: isMusic, // Hide video types for music
-                      itemKey: 'VideoTypes', // Comma list
-                      items: [
-                          { label: 'OptionBluray', value: 'Bluray', type: 'multi' },
-                          { label: 'OptionDvd', value: 'Dvd', type: 'multi' },
-                          { label: 'Option4K', key: 'Is4K', type: 'boolean' },
-                          { label: 'OptionIsHD', key: 'IsHD', type: 'boolean' },
-                          { label: 'OptionIsSD', key: 'IsSD', type: 'boolean' },
-                          { label: 'Option3D', key: 'Is3D', type: 'boolean' }
-                      ]
-                  },
-                  {
-                      title: 'AudioTracks',
-                      id: 'sec-audio-languages',
-                      hidden: isMusic, // Hide audio track filter for music
-                      itemKey: 'AudioLanguages',
-                      items: audioLanguageItems
-                  },
-                  {
-                      title: 'SubtitleTracks',
-                      id: 'sec-subtitle-languages',
-                      hidden: isMusic, // Hide subtitle track filter for music
-                      itemKey: 'SubtitleLanguages',
-                      items: subtitleLanguageItems
-                  },
-                  {
-                      title: 'HeaderYears',
-                      id: 'sec-years',
-                      itemKey: 'Years',
-                      items: (data?.Years || []).map((y) => ({
-                          label: y.toString(),
-                          value: y.toString(),
-                          type: 'multi'
-                      }))
-                  }
-              ];
+        const sections = [
+            {
+                title: 'Filters',
+                id: 'sec-filters',
+                items: [
+                    { label: 'Played', key: 'IsPlayed', type: 'boolean' },
+                    { label: 'Unplayed', key: 'IsUnplayed', type: 'boolean' },
+                    { label: 'OptionResumable', key: 'IsResumable', type: 'boolean' },
+                    { label: 'Favorites', key: 'IsFavorite', type: 'boolean' }
+                ]
+            },
+            {
+                title: 'Features',
+                id: 'sec-features',
+                hidden: isMusic, // Hide video features for music
+                items: [
+                    { label: 'Subtitles', key: 'HasSubtitles', type: 'boolean' },
+                    { label: 'Trailer', key: 'HasTrailer', type: 'boolean' },
+                    { label: 'SpecialFeatures', key: 'HasSpecialFeature', type: 'boolean' },
+                    { label: 'ThemeSong', key: 'HasThemeSong', type: 'boolean' },
+                    { label: 'ThemeVideo', key: 'HasThemeVideo', type: 'boolean' }
+                ]
+            },
+            {
+                title: 'Genres',
+                id: 'sec-genres',
+                itemKey: 'Genres', // Key in state
+                separator: '|', // Pipe-delimited collection required by Jellyfin backend
+                items: sortByLabel(genreItems)
+            },
+            {
+                title: 'HeaderParentalRatings',
+                id: 'sec-ratings',
+                itemKey: 'OfficialRatings',
+                separator: '|', // Pipe-delimited collection required by Jellyfin backend
+                items: (data?.OfficialRatings || []).map((r) => ({ label: r, value: r, type: 'multi' }))
+            },
+            {
+                title: 'Tags',
+                id: 'sec-tags',
+                itemKey: 'Tags',
+                separator: '|', // Pipe-delimited collection required by Jellyfin backend
+                items: sortByLabel((data?.Tags || []).map((t) => ({ label: t, value: t, type: 'multi' })))
+            },
+            {
+                title: 'HeaderVideoTypes',
+                id: 'sec-videotypes',
+                hidden: isMusic, // Hide video types for music
+                itemKey: 'VideoTypes', // Comma list
+                items: [
+                    { label: 'OptionBluray', value: 'Bluray', type: 'multi' },
+                    { label: 'OptionDvd', value: 'Dvd', type: 'multi' },
+                    { label: 'Option4K', key: 'Is4K', type: 'boolean' },
+                    { label: 'OptionIsHD', key: 'IsHD', type: 'boolean' },
+                    { label: 'OptionIsSD', key: 'IsSD', type: 'boolean' },
+                    { label: 'Option3D', key: 'Is3D', type: 'boolean' }
+                ]
+            },
+            {
+                title: 'AudioTracks',
+                id: 'sec-audio-languages',
+                hidden: isMusic, // Hide audio track filter for music
+                itemKey: 'AudioLanguages',
+                items: audioLanguageItems
+            },
+            {
+                title: 'SubtitleTracks',
+                id: 'sec-subtitle-languages',
+                hidden: isMusic, // Hide subtitle track filter for music
+                itemKey: 'SubtitleLanguages',
+                items: subtitleLanguageItems
+            },
+            {
+                title: 'HeaderYears',
+                id: 'sec-years',
+                itemKey: 'Years',
+                items: (data?.Years || []).map((y) => ({
+                    label: y.toString(),
+                    value: y.toString(),
+                    type: 'multi'
+                }))
+            }
+        ];
 
         // Filter out empty and hidden sections
         const validSections = sections.filter((s) => s.items.length > 0 && !s.hidden);
@@ -8105,10 +7684,6 @@ class LibraryPage extends Page {
         if (firstCat) firstCat.focus();
     }
 
-    _refreshFilterChecks(overlay) {
-        // No longer used, we re-render or handle manually
-    }
-
     _closeFilterModal() {
         const overlay = this.$('#modal-overlay');
         if (!overlay) return;
@@ -8241,8 +7816,6 @@ class LibraryPage extends Page {
         const collectionType = this.state.libraryInfo?.CollectionType;
         const viewType = this.state.viewType;
 
-        const isSeerr = collectionType === 'seerr' || this.state.libraryId === 'seerr';
-
         // Condition: only show for Movies (Items), TV Shows (Items), Episodes, music grid views, and Seerr
         const isMovieMain = collectionType === 'movies' && viewType === 'Items';
         const isTVMain = collectionType === 'tvshows' && viewType === 'Items';
@@ -8267,14 +7840,7 @@ class LibraryPage extends Page {
             (viewType === 'Items' || viewType === 'Folders');
 
         const shouldShow =
-            isSeerr ||
-            isMovieMain ||
-            isTVMain ||
-            isEpisodes ||
-            isMusicMain ||
-            isCollections ||
-            isFolderMain ||
-            isFolderLikeMain;
+            isMovieMain || isTVMain || isEpisodes || isMusicMain || isCollections || isFolderMain || isFolderLikeMain;
 
         const isSubView = this._isSubView();
         const isSubFolder = this.state.isSubFolder;
@@ -8282,10 +7848,12 @@ class LibraryPage extends Page {
         // Controls should be visible in main views, sub-views (Genre/Person), Seerr, or sub-folders
         const isControlsVisible = shouldShow || isSubView || isSubFolder;
         // Alpha Picker is hidden for Seerr
-        const isAlphaVisible = !isSeerr && (shouldShow || isSubView || isSubFolder);
+        const isAlphaVisible = (shouldShow || isSubView || isSubFolder) && !this._temFitas();
 
         const isCollectionsLike = collectionType === 'boxsets' || collectionType === 'playlists';
-        const isTabsVisible = !isSeerr && !isCollectionsLike && !isSubView;
+        const isTabsVisible = !isCollectionsLike && !isSubView;
+
+        this._montarFitas();
 
         const controls = this.$('#library-controls');
         const controlsRow = this.$('.library-controls-row');
@@ -8294,19 +7862,14 @@ class LibraryPage extends Page {
         const shuffleBtn = this.$('#btn-shuffle');
         const filterBtn = this.$('#btn-filter');
         const sortBtn = this.$('#btn-sort');
-        const isStudioOrNetwork =
-            this.params.seerrType === 'studio' ||
-            this.params.seerrType === 'network' ||
-            !!this.params.studioId ||
-            !!this.params.networkId;
 
         if (controlsRow) controlsRow.style.display = isControlsVisible ? 'flex' : 'none';
         if (controls) controls.style.display = isControlsVisible ? 'flex' : 'none';
         if (alphaPicker) alphaPicker.style.display = isAlphaVisible ? 'flex' : 'none';
         if (tabsContainer) tabsContainer.style.display = isTabsVisible ? 'flex' : 'none';
-        if (shuffleBtn) shuffleBtn.style.display = isSeerr ? 'none' : '';
-        if (filterBtn) filterBtn.style.display = isSeerr && isStudioOrNetwork ? 'none' : '';
-        if (sortBtn) sortBtn.style.display = isSeerr && isStudioOrNetwork ? 'none' : '';
+        if (shuffleBtn) shuffleBtn.style.display = '';
+        if (filterBtn) filterBtn.style.display = '';
+        if (sortBtn) sortBtn.style.display = '';
 
         // 1. Configure Tabs (if visible)
         if (tabsContainer && isTabsVisible) {

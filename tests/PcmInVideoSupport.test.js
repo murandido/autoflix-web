@@ -8,9 +8,7 @@ import vm from 'node:vm';
  * PCM Audio in Video & Transcoding Fallback Test Suite
  * ============================================================================
  * Verifies that:
- * 1. enablePcmInVideo defaults to false (disabled).
- * 2. TizenProfile conditionally includes/excludes PCM video audio codecs.
- * 3. JellyfinPlayer.isAudioTrackNativelyPlayable respects enablePcmInVideo on Tizen.
+ * PCM/WAV audio inside a video only plays natively on the Movi backend.
  * 4. autoTranscodeOnError defaults to true and is properly toggleable.
  * ============================================================================
  */
@@ -41,17 +39,6 @@ try {
 globalThis.window = globalThis;
 
 const { PlayerSettings } = await import('../src/utils/PlayerSettings.js');
-const TizenProfile = await import('../src/api/profiles/TizenProfile.js');
-
-test('PlayerSettings: enablePcmInVideo defaults to false', () => {
-    // Ensure clean state
-    storageMap.delete('enablePcmInVideo');
-    assert.strictEqual(
-        PlayerSettings.get('enablePcmInVideo'),
-        false,
-        'enablePcmInVideo must be disabled by default'
-    );
-});
 
 test('PlayerSettings: autoTranscodeOnError defaults to true', () => {
     storageMap.delete('autoTranscodeOnError');
@@ -62,47 +49,9 @@ test('PlayerSettings: autoTranscodeOnError defaults to true', () => {
     );
 });
 
-test('TizenProfile: excludes PCM codecs from video profiles when enablePcmInVideo is false', () => {
-    PlayerSettings.set('enablePcmInVideo', false);
 
-    const profile = TizenProfile.buildJellyfinProfile({ backend: 'avplay' });
 
-    // Video DirectPlay profiles
-    const videoProfiles = profile.DirectPlayProfiles.filter((p) => p.Type === 'Video');
-    assert.ok(videoProfiles.length > 0, 'Video DirectPlay profiles must be generated');
-
-    for (const p of videoProfiles) {
-        const audioCodecs = (p.AudioCodec || '').split(',');
-        assert.ok(!audioCodecs.includes('pcm'), 'Video profile must not include pcm when disabled');
-        assert.ok(!audioCodecs.includes('wav'), 'Video profile must not include wav when disabled');
-        assert.ok(!audioCodecs.includes('pcm_s16le'), 'Video profile must not include pcm_s16le when disabled');
-        assert.ok(!audioCodecs.includes('pcm_s24le'), 'Video profile must not include pcm_s24le when disabled');
-    }
-
-    // Music profiles should still allow PCM
-    const musicProfiles = profile.DirectPlayProfiles.filter((p) => p.Type === 'Audio');
-    const musicAudioCodecs = musicProfiles.flatMap((p) => (p.AudioCodec || '').split(','));
-    assert.ok(musicAudioCodecs.includes('pcm'), 'Music profiles must always retain pcm');
-    assert.ok(musicAudioCodecs.includes('wav'), 'Music profiles must always retain wav');
-});
-
-test('TizenProfile: includes PCM codecs in video profiles when enablePcmInVideo is true', () => {
-    PlayerSettings.set('enablePcmInVideo', true);
-
-    const profile = TizenProfile.buildJellyfinProfile({ backend: 'avplay' });
-
-    const videoProfiles = profile.DirectPlayProfiles.filter((p) => p.Type === 'Video');
-    assert.ok(videoProfiles.length > 0, 'Video DirectPlay profiles must be generated');
-
-    // At least one video DirectPlay profile (e.g. MKV/MP4) must now include pcm and wav
-    const allVideoAudioCodecs = videoProfiles.flatMap((p) => (p.AudioCodec || '').split(','));
-    assert.ok(allVideoAudioCodecs.includes('pcm'), 'Video profile must include pcm when enabled');
-    assert.ok(allVideoAudioCodecs.includes('wav'), 'Video profile must include wav when enabled');
-    assert.ok(allVideoAudioCodecs.includes('pcm_s16le'), 'Video profile must include pcm_s16le when enabled');
-    assert.ok(allVideoAudioCodecs.includes('pcm_s24le'), 'Video profile must include pcm_s24le when enabled');
-});
-
-test('JellyfinPlayer: isAudioTrackNativelyPlayable gates PCM in video by enablePcmInVideo', () => {
+test('JellyfinPlayer: PCM in video only plays natively on the Movi backend', () => {
     // Load StreamUtils.js in VM context to test isAudioTrackNativelyPlayable
     // (the helper lives there since the DetailsPage decoupling refactor)
     const source = readFileSync('./src/player/core/StreamUtils.js', 'utf8');
@@ -141,46 +90,9 @@ test('JellyfinPlayer: isAudioTrackNativelyPlayable gates PCM in video by enableP
         return script.runInContext(ctx);
     }
 
-    // 1. Tizen platform with enablePcmInVideo = false
-    const { isAudioTrackNativelyPlayable: tizenDisabled } = createSandbox({
-        enablePcmInVideo: false
-    }, { isTizen: true, isWebOS: false });
-
-    assert.strictEqual(
-        tizenDisabled({ Codec: 'pcm_s16le' }, { Container: 'mkv' }, 'tizen'),
-        false,
-        'PCM track in video must be rejected when enablePcmInVideo is false on Tizen'
-    );
-    assert.strictEqual(
-        tizenDisabled({ Codec: 'wav' }, { Container: 'mkv' }, 'tizen'),
-        false,
-        'WAV track in video must be rejected when enablePcmInVideo is false on Tizen'
-    );
-
-    // 2. Tizen platform with enablePcmInVideo = true
-    const { isAudioTrackNativelyPlayable: tizenEnabled } = createSandbox({
-        enablePcmInVideo: true
-    }, { isTizen: true, isWebOS: false });
-
-    assert.strictEqual(
-        tizenEnabled({ Codec: 'pcm_s16le' }, { Container: 'mkv' }, 'tizen'),
-        true,
-        'PCM track in video must be natively playable when enablePcmInVideo is true on Tizen'
-    );
-    assert.strictEqual(
-        tizenEnabled({ Codec: 'wav' }, { Container: 'mkv' }, 'tizen'),
-        true,
-        'WAV track in video must be natively playable when enablePcmInVideo is true on Tizen'
-    );
-
-    // 3. WebOS platform with enablePcmInVideo = true (must still be false on non-Tizen)
-    const { isAudioTrackNativelyPlayable: webosEnabled } = createSandbox({
-        enablePcmInVideo: true
-    }, { isTizen: false, isWebOS: true });
-
-    assert.strictEqual(
-        webosEnabled({ Codec: 'pcm_s16le' }, { Container: 'mkv' }, 'webos'),
-        false,
-        'PCM track in video must remain false on webOS even if toggle is active'
-    );
+    const { isAudioTrackNativelyPlayable } = createSandbox({}, {});
+    for (const Codec of ['pcm_s16le', 'wav']) {
+        assert.strictEqual(isAudioTrackNativelyPlayable({ Codec }, { Container: 'mkv' }, 'html5'), false, Codec);
+        assert.strictEqual(isAudioTrackNativelyPlayable({ Codec }, { Container: 'mkv' }, 'movi'), true, Codec);
+    }
 });

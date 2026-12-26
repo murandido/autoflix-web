@@ -123,17 +123,13 @@ test('SettingsPage has details-overview-max-lines-select and toggle-details-alwa
     );
 });
 
-test('Details, Person, Seerr Details, and Seerr Person pages integrate getOverviewClampClass and Detailed View helpers', () => {
+test('Details and Person pages integrate getOverviewClampClass and Detailed View helpers', () => {
     const detailsPage = readFileSync('src/pages/DetailsPage.js', 'utf8');
     const personPage = readFileSync('src/pages/PersonPage.js', 'utf8');
-    const seerrDetailsPage = readFileSync('src/pages/SeerrDetailsPage.js', 'utf8');
-    const seerrPersonPage = readFileSync('src/pages/SeerrPersonPage.js', 'utf8');
 
     for (const [name, content] of Object.entries({
         DetailsPage: detailsPage,
-        PersonPage: personPage,
-        SeerrDetailsPage: seerrDetailsPage,
-        SeerrPersonPage: seerrPersonPage
+        PersonPage: personPage
     })) {
         assert.ok(content.includes('getOverviewClampClass'), `${name} must use getOverviewClampClass`);
         assert.ok(content.includes('shouldAlwaysShowOverviewButton'), `${name} must use shouldAlwaysShowOverviewButton`);

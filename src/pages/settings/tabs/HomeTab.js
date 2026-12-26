@@ -235,23 +235,6 @@ export class HomeTab {
                 )}
                 ${this._item(i18n.t('RegenerateThumbnails') || 'Regenerate Thumbnails', i18n.t('RegenerateThumbnailsDescription') || 'Pick new random backdrops for libraries', regenBtn, 'library-thumb-regenerate-container', thumbMode === 'static')}
                 ${this._item(i18n.t('HideLibraryLabels'), i18n.t('HideLibraryLabelsDescription'), this._toggle('toggle-library-labels', storage.getItem('pref:hideLibraryLabels') === 'true'))}
-                ${this._item(i18n.t('HideLiveTvInMyMedia') || 'Hide Live TV from My Media', i18n.t('HideLiveTvInMyMediaDescription') || "Hide Live TV card from 'My Media' row.", this._toggle('toggle-hide-livetv-home', storage.getItem('pref:hideLiveTvInMyMedia') === 'true'))}
-                ${this._item(
-                    i18n.t('DefaultLiveTvTab') || 'Default Live TV Tab',
-                    i18n.t('DefaultLiveTvTabDescription') || 'Default selected tab in Live TV.',
-                    this._drop(
-                        'default-livetv-tab-select',
-                        [
-                            {
-                                value: 'suggestions',
-                                label: (i18n.t('Suggestions') || 'Suggestions') + ` (${i18n.t('Default') || 'Default'})`
-                            },
-                            { value: 'guide', label: i18n.t('Guide') || 'Guide' },
-                            { value: 'channels', label: i18n.t('Channels') || 'Channels' }
-                        ],
-                        storage.getItem('pref:defaultLiveTvTab') || 'suggestions'
-                    )
-                )}
 
                 <h3 class="setting-section-title" data-i18n="HeroCarousel" style="margin-top: 40px;">${i18n.t('HeroCarousel') || 'Hero Carousel'}</h3>
                 ${this._item(i18n.t('EnableHeroCarousel') || 'Hero Carousel', i18n.t('EnableHeroCarouselDescription') || 'Show featured carousel at the top of the home screen.', this._toggle('toggle-hero-carousel', heroEnabled))}
@@ -546,7 +529,6 @@ export class HomeTab {
             }
         });
         bindToggle('#toggle-library-labels', 'pref:hideLibraryLabels');
-        bindToggle('#toggle-hide-livetv-home', 'pref:hideLiveTvInMyMedia');
         bindToggle('#toggle-hero-carousel-text-title', 'pref:heroCarouselTextTitle');
         bindToggle('#toggle-hero-carousel-compact', 'pref:heroCarouselCompact', true);
         bindToggle('#toggle-hero-carousel-zoom', 'pref:heroCarouselZoom');

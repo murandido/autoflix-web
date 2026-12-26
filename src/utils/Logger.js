@@ -221,21 +221,6 @@ class Logger {
         }
     }
 
-    _getLevelColor(level) {
-        switch (level) {
-            case LogLevel.ERROR:
-                return 'color: #ff5555; font-weight: bold;';
-            case LogLevel.WARN:
-                return 'color: #ffaa00; font-weight: bold;';
-            case LogLevel.INFO:
-                return 'color: #55aaff; font-weight: bold;';
-            case LogLevel.DEBUG:
-                return 'color: #aa55ff;';
-            default:
-                return 'color: #888888;';
-        }
-    }
-
     setEnabled(enabled) {
         this._enabled = enabled;
         // When enabled via UI, we want to see everything including DEBUG

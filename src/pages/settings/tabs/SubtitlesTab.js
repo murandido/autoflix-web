@@ -144,7 +144,7 @@ export class SubtitlesTab {
         ];
 
         // Shared font list generator
-        const defaultFontLabel = i18n.t(platformInfo.isWebOS ? 'DefaultWebOSSans' : 'DefaultTizenSans');
+        const defaultFontLabel = i18n.t('DefaultTizenSans');
         const standardFontOptions = [
             { value: '', label: defaultFontLabel },
             { value: 'fallback-font', label: i18n.t('JellyfinFallbackFont') || 'Jellyfin Fallback Font' },

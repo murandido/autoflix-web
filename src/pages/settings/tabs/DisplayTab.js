@@ -15,9 +15,6 @@ import { storage } from '../../../utils/StorageService.js';
 import { layoutManager } from '../../../ui/LayoutManager.js';
 import { focusManager } from '../../../ui/FocusManager.js';
 import { languageManager } from '../../../utils/LanguageManager.js';
-import { platformInfo } from '../../../utils/PlatformInfo.js';
-import { androidAdapter } from '../../../android/AndroidAdapter.js';
-import { webosAdapter } from '../../../webos/WebOSAdapter.js';
 import { imageService } from '../../../utils/ImageService.js';
 import { PlayerSettings } from '../../../utils/PlayerSettings.js';
 import { getSupportedStyles } from '../../../utils/Icons.js';
@@ -140,7 +137,7 @@ export class DisplayTab {
                 ${this._item(
                     i18n.t('LabelPreferredDisplayLanguage'),
                     i18n.t('AppLanguageDescription'),
-                    this._drop('app-language-select', uiLanguages, storage.getItem('app_language') || 'en-us')
+                    this._drop('app-language-select', uiLanguages, storage.getItem('app_language') || 'pt-br')
                 )}
 
                 ${this._item(
@@ -174,17 +171,6 @@ export class DisplayTab {
                     )
                 )}
 
-                ${
-                    platformInfo.isAndroid
-                        ? this._item(
-                              i18n.t('MobileFullscreen') || 'Fullscreen Mode',
-                              i18n.t('MobileFullscreenDescription') ||
-                                  'Hide status and navigation bars on mobile devices for an edge-to-edge layout.',
-                              `<button class="toggle-switch ${androidAdapter.isMobileFullscreenEnabled() ? 'active' : ''}" id="toggle-mobile-fullscreen" tabindex="0" aria-label="${i18n.t('MobileFullscreen') || 'Fullscreen Mode'}"></button>`,
-                              { id: 'mobile-fullscreen-setting-item' }
-                          )
-                        : ''
-                }
 
                 ${this._item(
                     i18n.t('TextScale') || 'Text scale',
@@ -233,7 +219,7 @@ export class DisplayTab {
                             { value: 'poppins', label: i18n.t('ModernPoppins') },
                             {
                                 value: 'system',
-                                label: i18n.t(platformInfo.isWebOS ? 'DefaultWebOSSans' : 'DefaultTizenSans')
+                                label: i18n.t('DefaultTizenSans')
                             },
                             {
                                 value: 'fallback-font',
@@ -344,7 +330,6 @@ export class DisplayTab {
     _renderTimeAndScreensaverSections() {
         // Resolve current screensaver mode and webOS platform gate
         const ssType = storage.getItem('pref:screensaverType') || 'backdrop';
-        const isWebOS = platformInfo.isWebOS || webosAdapter.isWebOS;
 
         return `
                 <h3 class="setting-section-title" data-i18n="Time">${i18n.t('Time') || 'Time'}</h3>
@@ -358,7 +343,7 @@ export class DisplayTab {
                             { value: '24h', label: i18n.t('TimeFormat24h') || '24-hour' },
                             { value: 'none', label: i18n.t('TimeFormatNone') || 'Hidden' }
                         ],
-                        PlayerSettings.get('timeFormat') || '12h'
+                        PlayerSettings.get('timeFormat') || '24h'
                     )
                 )}
                 ${this._item(
@@ -369,7 +354,6 @@ export class DisplayTab {
                         'time-source-select',
                         [
                             { value: 'browser', label: i18n.t('TimeSourceBrowser') || 'Browser' },
-                            { value: 'os', label: i18n.t('TimeSourceOS') || 'Device OS' },
                             { value: 'server', label: i18n.t('TimeSourceServer') || 'Jellyfin Server' }
                         ],
                         PlayerSettings.get('timeSource') || 'browser'
@@ -483,7 +467,6 @@ export class DisplayTab {
                 ${this._item(i18n.t('BackdropHideText') || 'Hide title and catchphrase', i18n.t('BackdropHideTextDescription') || 'Do not show any text over the backdrop screensaver images', this._toggle('toggle-backdrop-hide-text', 'pref:backdropHideText', false), { id: 'screensaver-hide-text-item', cls: ssType !== 'backdrop' ? 'hidden' : '' })}
                 ${this._item(i18n.t('BackdropUseLogo') || 'Use Logo for Title', i18n.t('BackdropUseLogoDescription') || 'Show the title logo instead of plain text when one is available', this._toggle('toggle-backdrop-use-logo', 'pref:backdropUseLogo', true), { id: 'screensaver-use-logo-item', cls: ssType !== 'backdrop' ? 'hidden' : '' })}
                 ${this._item(i18n.t('BackdropIncludeMusic') || 'Include music library', i18n.t('BackdropIncludeMusicDescription') || 'Show backdrops from music artists in the screensaver', this._toggle('toggle-backdrop-include-music', 'pref:backdropIncludeMusic', false), { id: 'screensaver-include-music-item', cls: ssType !== 'backdrop' ? 'hidden' : '' })}
-                ${isWebOS ? this._item(i18n.t('PreventScreensaverOnPlayback') || 'Prevent screensaver during playback', i18n.t('PreventScreensaverOnPlaybackDescription') || 'Keep display awake and suppress system screensaver while video is actively playing', `<button class="toggle-switch ${storage.getItem('pref:suppressScreensaverOnPlayback') === 'true' ? 'active' : ''}" id="toggle-suppress-screensaver-playback" tabindex="0"></button>`, { id: 'screensaver-playback-suppression-item' }) : ''}
         `;
     }
 
@@ -519,36 +502,10 @@ export class DisplayTab {
             'pulsing-grid': i18n.t('LoaderStylePulsingGrid') || 'Morphing Grid'
         };
         const activeLoaderName = loaderNames[currentLoader] || 'Pulsing Dots';
-        const themeMode = layoutManager.getThemeMode();
 
         return `
                 <h3 class="setting-section-title" data-i18n="ColorTheme">${i18n.t('ColorTheme')}</h3>
-                ${this._item(
-                    i18n.t('ThemeMode') || 'Theme Mode',
-                    i18n.t('ThemeModeDescription') || 'Choose the base visual style of the application.',
-                    this._drop(
-                        'theme-mode-select',
-                        [
-                            { value: 'black', label: i18n.t('ThemeBlack') || 'Black (OLED)' },
-                            { value: 'ambient', label: i18n.t('ThemeAmbient') || 'Ambient Glow' },
-                            { value: 'ember', label: i18n.t('ThemeEmber') || 'Ember' },
-                            { value: 'sunset', label: i18n.t('ThemeSunset') || 'Sunset' },
-                            { value: 'nocturne', label: i18n.t('ThemeNocturne') || 'Nocturne' },
-                            { value: 'abyss', label: i18n.t('ThemeAbyss') || 'Abyss' },
-                            { value: 'cyberpunk', label: i18n.t('ThemeCyberpunk') || 'Cyberpunk' },
-                            { value: 'tinted', label: i18n.t('ThemeTinted') || 'Tinted' },
-                            { value: 'tinted-light', label: i18n.t('ThemeTintedLight') || 'Light Tinted' },
-                            { value: 'classic-dark', label: i18n.t('ThemeDarkClassic') || 'Dark Classic' },
-                            { value: 'frost', label: i18n.t('ThemeFrost') || 'Frost' },
-                            { value: 'paper', label: i18n.t('ThemePaper') || 'Paper' },
-                            { value: 'classic-light', label: i18n.t('ThemeLightClassic') || 'Light Classic' }
-                        ],
-                        themeMode
-                    )
-                )}
                 ${this._item(i18n.t('ThemeColor') || 'Theme Color', i18n.t('ThemeColorDescription') || 'Choose your primary accent color.', `<button class="setting-action-btn theme-color-select-btn" id="btn-theme-color-picker" tabindex="0" data-focusable="true" title="${activeColor.name}"><span class="theme-color-swatch-badge" style="background-color: ${activeColor.hex};"></span><span class="btn-label" id="theme-color-btn-label">${escapeHtml(activeColor.name)}</span></button>`)}
-                ${this._item(i18n.t('LighterBackground') || 'Lighter Background', i18n.t('LighterBackgroundDescription') || 'Swap primary with alternate background for a lighter shade.', `<button class="toggle-switch ${layoutManager.getLighterBackground() ? 'active' : ''}" id="toggle-lighter-background" tabindex="0"></button>`, { id: 'lighter-background-item', cls: !['tinted', 'tinted-light', 'classic-dark', 'classic-light'].includes(themeMode) ? 'hidden' : '' })}
-                ${this._item(i18n.t('OverrideThemeColor') || 'Override Theme Color', i18n.t('OverrideThemeColorDescription') || "Replace the theme color with this theme's unique signature color.", `<button class="toggle-switch ${layoutManager.getSignatureAccent() ? 'active' : ''}" id="toggle-signature-accent" tabindex="0"></button>`, { id: 'signature-accent-item', cls: !['ember', 'sunset', 'frost', 'paper', 'nocturne', 'abyss', 'cyberpunk'].includes(themeMode) ? 'hidden' : '' })}
                 ${this._item(i18n.t('LabelLoaderStyle') || 'Loading Indicator Style', i18n.t('LoaderStyleDescription') || 'Choose visual animation style for loading spinners and indicators.', `<button class="setting-action-btn loader-style-select-btn" id="btn-loader-style-picker" tabindex="0" data-focusable="true" title="${escapeHtml(activeLoaderName)}"><span class="btn-label" id="loader-style-btn-label">${escapeHtml(activeLoaderName)}</span></button>`)}
                 ${this._item(
                     i18n.t('ButtonStyle') || 'Button Style',
@@ -614,14 +571,7 @@ export class DisplayTab {
      * @returns {string} Serialized HTML markup for Extra and Wake-on-LAN sections
      * @private
      */
-    _renderExtraAndWolSections() {
-        // Reveal MAC input row when any Wake-on-LAN trigger option is active
-        const wolActive =
-            storage.getItem('pref:enableWolOnStartup') === 'true' ||
-            storage.getItem('pref:enableWolOnTimeout') === 'true' ||
-            storage.getItem('pref:enableWolOnServerScan') === 'true' ||
-            storage.getItem('pref:enableWolExtendedWait') === 'true';
-
+    _renderExtraSection() {
         return `
                 <h3 class="setting-section-title" data-i18n="Extra">${i18n.t('Extra')}</h3>
                 ${this._item(i18n.t('LabelPlayThemeSongs') || 'Play Theme Songs', i18n.t('PlayThemeSongsDescription') || 'Play theme songs in the background when viewing details pages.', this._toggle('toggle-play-theme-songs', 'pref:playThemeSongs', false))}
@@ -651,38 +601,7 @@ export class DisplayTab {
                     }
                 )}
 
-                <h3 class="setting-section-title" data-i18n="WakeOnLanTitle">${i18n.t('WakeOnLanTitle')}</h3>
-                ${this._item(i18n.t('WakeOnLanStartup'), i18n.t('WakeOnLanStartupDescription'), this._toggle('toggle-wol-on-startup', 'pref:enableWolOnStartup', false))}
-                ${this._item(i18n.t('WakeOnLanTimeout'), i18n.t('WakeOnLanTimeoutDescription'), this._toggle('toggle-wol-on-timeout', 'pref:enableWolOnTimeout', false))}
-                ${this._item(i18n.t('WakeOnLanServerScan'), i18n.t('WakeOnLanServerScanDescription'), this._toggle('toggle-wol-on-scan', 'pref:enableWolOnServerScan', false))}
-                ${this._item(i18n.t('WakeOnLanExtendedWait'), i18n.t('WakeOnLanExtendedWaitDescription'), this._toggle('toggle-wol-extended-wait', 'pref:enableWolExtendedWait', false))}
-
-                <div class="setting-item" id="wol-mac-container" style="display: ${wolActive ? '' : 'none'}">
-                    <div class="setting-label">
-                        <span class="setting-name" data-i18n="WolMacAddress">${i18n.t('WolMacAddress')}</span>
-                        <span class="setting-description" data-i18n="WolMacAddressDescription">${i18n.t('WolMacAddressDescription')}</span>
-                    </div>
-                    <div class="setting-control">
-                        <input id="input-wol-mac-address" type="text" class="focusable" tabindex="0" data-focusable="true" 
-                               placeholder="00:11:22:33:44:55" 
-                               value="${storage.getItem('pref:wolMacAddress') || ''}"
-                               style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; padding: 10px 14px; border-radius: 6px; font-size: 1rem; width: 250px; text-align: center;"/>
-                    </div>
-                </div>
         `;
-    }
-
-    /**
-     * Compiles all below-the-fold sections combined (Time, Screensaver, Theme, Extra, WakeOnLan).
-     * Useful when callers want the complete deferred template in one pass.
-     *
-     * @returns {string} Combined serialized HTML markup for deferred sections
-     * @private
-     */
-    _renderDeferredSections() {
-        return (
-            this._renderThemeSection() + this._renderTimeAndScreensaverSections() + this._renderExtraAndWolSections()
-        );
     }
 
     /**
@@ -707,7 +626,7 @@ export class DisplayTab {
             const chunkRenderers = [
                 () => this._renderThemeSection(),
                 () => this._renderTimeAndScreensaverSections(),
-                () => this._renderExtraAndWolSections()
+                () => this._renderExtraSection()
             ];
             let chunkIndex = 0;
 
@@ -788,16 +707,7 @@ export class DisplayTab {
                 log.info(`Display storage setting changed: ${storageKey} = ${nextVal}`);
 
                 // Synchronize dependent UI rows on WOL or theme song changes
-                if (storageKey.startsWith('pref:enableWol')) {
-                    const wolActive = ['Startup', 'Timeout', 'ServerScan', 'ExtendedWait'].some(
-                        (k) =>
-                            storage.getItem(`pref:enableWolOn${k}`) === 'true' ||
-                            storage.getItem('pref:enableWolExtendedWait') === 'true'
-                    );
-                    const macContainer = rootContainer.querySelector('#wol-mac-container');
-                    if (macContainer) macContainer.style.display = wolActive ? '' : 'none';
-                    focusManager.invalidateCache('settings-content');
-                } else if (storageKey === 'pref:playThemeSongs') {
+                if (storageKey === 'pref:playThemeSongs') {
                     const songOnce = rootContainer.querySelector('#theme-song-once-item');
                     const songVol = rootContainer.querySelector('#theme-song-volume-item');
                     if (songOnce) songOnce.style.display = nextVal ? '' : 'none';
@@ -823,16 +733,6 @@ export class DisplayTab {
         // LayoutManager theme and styling switches
         [
             [
-                '#toggle-lighter-background',
-                () => layoutManager.getLighterBackground(),
-                (v) => layoutManager.setLighterBackground(v)
-            ],
-            [
-                '#toggle-signature-accent',
-                () => layoutManager.getSignatureAccent(),
-                (v) => layoutManager.setSignatureAccent(v)
-            ],
-            [
                 '#toggle-hide-unfocused-borders',
                 () => layoutManager.getHideUnfocusedBorders(),
                 (v) => layoutManager.setHideUnfocusedBorders(v)
@@ -852,20 +752,6 @@ export class DisplayTab {
                 });
             }
         });
-    }
-
-    /**
-     * Updates visibility of lighter background option based on active theme.
-     */
-    updateLighterBackgroundVisibility() {
-        this.page?._updateLighterBackgroundVisibility?.();
-    }
-
-    /**
-     * Updates visibility of signature accent option based on active theme.
-     */
-    updateSignatureAccentVisibility() {
-        this.page?._updateSignatureAccentVisibility?.();
     }
 
     /**

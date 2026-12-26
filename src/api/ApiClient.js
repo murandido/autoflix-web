@@ -11,14 +11,10 @@
 
 import { eventBus } from '../core/EventBus.js';
 import { state } from '../core/StateManager.js';
-import { tizenAdapter } from '../tizen/TizenAdapter.js';
 import { logger } from '../utils/Logger.js';
 import { storage } from '../utils/StorageService.js';
 import { i18n } from '../utils/i18n.js';
 import { customHeaders } from '../utils/CustomHeaders.js';
-// Centralized platform info utility
-import { platformInfo } from '../utils/PlatformInfo.js';
-import { idleGate } from '../utils/IdleGate.js';
 
 const log = logger.create('ApiClient');
 
@@ -35,15 +31,6 @@ export class ServerUnreachableError extends Error {
 
 // API request timeout (ms)
 const REQUEST_TIMEOUT = 30000; // Increased from 10s to 30s for weaker hardware (Tizen/WebOS)
-
-// Early slow-start WOL probe thresholds (ms)
-// When WOL-on-timeout is enabled, we keep the 30s budget for genuinely slow
-// queries on weak TV hardware, but probe /System/Info/Public after 3s so a
-// sleeping server is detected and woken in ~5s instead of waiting 30-60s.
-const WOL_EARLY_PROBE_DELAY_MS = 3000;
-const WOL_EARLY_PROBE_TIMEOUT_MS = 2000;
-const WOL_SPECULATIVE_IDLE_MS = 60000;
-const WOL_SPECULATIVE_COOLDOWN_MS = 15000;
 
 // Plugin Id of the Litefin server companion plugin (fixed in its Plugin.cs, without dashes)
 const LITEFIN_COMPANION_PLUGIN_ID = 'f5c68360ca474648b47c3da5f112aa8f';
@@ -269,8 +256,8 @@ export class ApiClient {
 
         // Device identification - NO SPACES in any of these values
         this._deviceId = null;
-        this._deviceName = 'Litefin'; // Default, will be updated by AuthManager.init()
-        this._clientName = 'Litefin';
+        this._deviceName = 'Autoflix'; // Default, will be updated by AuthManager.init()
+        this._clientName = 'Autoflix Web';
         this._clientVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0';
 
         // Track retries to prevent infinite loops on 401
@@ -293,19 +280,6 @@ export class ApiClient {
         // Prevents burst duplicate network requests during boot and navigation
         this._userViewsPromise = null;
         this._reportCapabilitiesPromise = null;
-
-        // Shared in-flight Wake-on-LAN timeout recovery promise so concurrent
-        // failing requests coalesce onto one magic packet + probe loop instead
-        // of aborting each other's WOL dispatch or racing api:offline.
-        this._wolRecoveryPromise = null;
-
-        // Timestamp of the last confirmed server response (used to detect idle
-        // gaps where the server may have entered sleep while the app stayed open).
-        this._lastSuccessfulResponseAt = 0;
-
-        // Timestamp of the last speculative Wake-on-LAN packet dispatch to
-        // prevent burst requests or rapid resume events from spamming UDP packets.
-        this._lastSpeculativeWolAt = 0;
     }
 
     // ========================================================================
@@ -455,7 +429,6 @@ export class ApiClient {
         // Wipe page caches — stale data bound to the previous auth session
         state.clearByPrefix('details:');
         state.clearByPrefix('home:');
-        state.clearByPrefix('discover:');
 
         log.info('Authentication cleared');
     }
@@ -611,7 +584,7 @@ export class ApiClient {
                     });
                 }
 
-                if (storage.getItem('pref:showMediaSourceCounts') !== 'false') {
+                if (storage.getItem('pref:showMediaSourceCounts') === 'true') {
                     if (!fieldsList.includes('MediaSourceCount')) {
                         fieldsList.push('MediaSourceCount');
                     }
@@ -734,18 +707,7 @@ export class ApiClient {
 
         log.debug(`${method} ${endpoint}`);
 
-        const wolTimeoutEnabled = storage.getItem('pref:enableWolOnTimeout') === 'true';
-        const wolMac = storage.getItem('pref:wolMacAddress');
-        let wolEarlyAborted = false;
-
         try {
-            // If the app has been idle long enough for the server to sleep, fire
-            // a speculative WOL packet in parallel with this request so wake-up
-            // begins immediately instead of waiting for a timeout.
-            if (wolTimeoutEnabled && wolMac && !options._isWolTimeoutRetry && !options.keepalive) {
-                this.maybeSendSpeculativeWol('idle-request');
-            }
-
             // Create abort controller for timeout
             // Support per-request timeout override via options.timeout
             // Note: keepalive requests must not attach an AbortSignal in older
@@ -753,54 +715,8 @@ export class ApiClient {
             const timeout = options.timeout || (options.keepalive ? 0 : REQUEST_TIMEOUT);
             const controller = new AbortController();
             let timeoutId = null;
-            let wolEarlyProbeTimer = null;
-            let requestSettled = false;
             if (timeout) {
                 fetchOptions.signal = controller.signal;
-            }
-
-            // =================================================================
-            // EARLY SLOW-START WOL PROBE
-            // =================================================================
-            // Keep the 30s timeout for genuinely slow queries on weak TV hardware,
-            // but if WOL-on-timeout is enabled and no response arrives within 3s,
-            // run a fast 2s /System/Info/Public health check. If the server is
-            // awake, let the request keep its full 30s budget; if it is asleep,
-            // abort immediately so WOL recovery starts in ~5s instead of 30-60s.
-            // =================================================================
-            if (
-                wolTimeoutEnabled &&
-                wolMac &&
-                timeout > WOL_EARLY_PROBE_DELAY_MS + WOL_EARLY_PROBE_TIMEOUT_MS &&
-                !options._isWolTimeoutRetry &&
-                !options.keepalive
-            ) {
-                wolEarlyProbeTimer = setTimeout(async () => {
-                    if (requestSettled) return;
-
-                    // If another concurrent request already started WOL recovery,
-                    // abort immediately to coalesce onto that recovery promise.
-                    if (this._wolRecoveryPromise) {
-                        wolEarlyAborted = true;
-                        try {
-                            controller.abort();
-                        } catch (_) {}
-                        return;
-                    }
-
-                    const isOnline = await this._probeServerOnline(WOL_EARLY_PROBE_TIMEOUT_MS);
-                    if (requestSettled) return;
-
-                    if (!isOnline) {
-                        log.info(
-                            `Early WOL probe failed for ${method} ${endpoint} — aborting stalled request to wake server`
-                        );
-                        wolEarlyAborted = true;
-                        try {
-                            controller.abort();
-                        } catch (_) {}
-                    }
-                }, WOL_EARLY_PROBE_DELAY_MS);
             }
 
             log.debug(`Fetching ${url} (timeout: ${timeout || 'none'}ms)...`);
@@ -852,11 +768,6 @@ export class ApiClient {
                     response = await executeXhrRequest(url, fetchOptions, timeout, controller);
                 }
             } finally {
-                requestSettled = true;
-                if (wolEarlyProbeTimer) {
-                    clearTimeout(wolEarlyProbeTimer);
-                    wolEarlyProbeTimer = null;
-                }
                 if (timeoutId) {
                     clearTimeout(timeoutId);
                     timeoutId = null;
@@ -865,7 +776,6 @@ export class ApiClient {
 
             // Handle 304 Not Modified — return cached response body
             if (response.status === 304 && etagEntry) {
-                this._lastSuccessfulResponseAt = Date.now();
                 log.debug(`304 ${endpoint} — returning cached response`);
                 return etagEntry.body;
             }
@@ -885,9 +795,6 @@ export class ApiClient {
                 const error = await this._handleError(response, endpoint, options);
                 throw error;
             }
-
-            // Server responded with a 2xx status — record activity timestamp
-            this._lastSuccessfulResponseAt = Date.now();
 
             // Handle 204 No Content (common for session reporting endpoints)
             if (response.status === 204) {
@@ -941,15 +848,6 @@ export class ApiClient {
                 }
             }
 
-            // Immediately abort any background Wake-on-LAN retry loop when
-            // health checks or user profile requests confirm the server is awake
-            if (
-                _activeWolAbortController &&
-                (endpoint.includes('/System/Info/Public') || endpoint.includes('/Users/'))
-            ) {
-                cancelWakeOnLan();
-            }
-
             return body;
         } catch (error) {
             // Handle Network Errors (DNS, Connection Refused, Offline) or Timeout
@@ -963,27 +861,10 @@ export class ApiClient {
             // after long video playback or router conntrack idle timeouts), perform a
             // single immediate retry on a fresh connection. Aborting the previous request
             // closed the dead socket, allowing the retry to succeed instantly.
-            //
-            // Guard: If an early WOL probe already confirmed the server is asleep, skip
-            // the fresh-connection retry and go straight to WOL recovery. Likewise,
-            // when WOL-on-timeout is enabled, verify the server is reachable before
-            // spending another full timeout cycle on a blind GET retry.
             // =========================================================================
-            if (
-                (isTimeout || isNetworkError) &&
-                !isRetry &&
-                method === 'GET' &&
-                !options._isWolTimeoutRetry &&
-                !wolEarlyAborted
-            ) {
-                let shouldRetryStaleSocket = true;
-                if (wolTimeoutEnabled && wolMac) {
-                    shouldRetryStaleSocket = await this._probeServerOnline(WOL_EARLY_PROBE_TIMEOUT_MS);
-                }
-                if (shouldRetryStaleSocket) {
-                    log.info(`GET ${endpoint} timed out or stalled on socket; retrying on fresh connection...`);
-                    return this.request(endpoint, options, true);
-                }
+            if ((isTimeout || isNetworkError) && !isRetry && method === 'GET') {
+                log.info(`GET ${endpoint} timed out or stalled on socket; retrying on fresh connection...`);
+                return this.request(endpoint, options, true);
             }
 
             if (isTimeout || isNetworkError) {
@@ -1000,30 +881,6 @@ export class ApiClient {
                 }
 
                 log.error(`${msg}:`, error.message);
-
-                // =============================================================
-                // WAKE-ON-LAN ON REQUEST TIMEOUT / UNREACHABLE RETRY
-                // =============================================================
-                // If the user has enabled Wake-on-LAN on timeout and provided
-                // a valid MAC address, broadcast a magic packet (coalesced
-                // across concurrent requests) and retry once the server wakes.
-                // =============================================================
-                if (wolTimeoutEnabled && wolMac && !options._isWolTimeoutRetry) {
-                    log.info(
-                        `Request failed/timed out. Wake-on-LAN on timeout active. Broadcasting packet to ${wolMac}...`
-                    );
-
-                    try {
-                        const serverRecovered = await this._recoverServerViaWol(wolMac);
-                        if (serverRecovered) {
-                            log.info('Server responded to status probe! Re-executing failed API request...');
-                            // Re-run original request with _isWolTimeoutRetry flag set to prevent recursion loops
-                            return await this.request(endpoint, { ...options, _isWolTimeoutRetry: true }, isRetry);
-                        }
-                    } catch (wolCycleErr) {
-                        log.warn('Error during WOL timeout recovery cycle:', wolCycleErr);
-                    }
-                }
 
                 const extraHint =
                     isNetworkError && hasProxyHeaders
@@ -1049,151 +906,6 @@ export class ApiClient {
             }
             throw error;
         }
-    }
-
-    /**
-     * Probe /System/Info/Public with a bounded timeout to check if the server
-     * has finished waking up. Avoids bare fetch() hanging for OS TCP timeouts
-     * when packets to a sleeping host are silently dropped.
-     *
-     * @param {number} [timeoutMs=3000] - Maximum time to wait for a probe response
-     * @returns {Promise<boolean>} True if the server responded with HTTP 2xx
-     * @private
-     */
-    async _probeServerOnline(timeoutMs = 3000) {
-        const testUrl = `${this._serverUrl}/System/Info/Public`;
-        const probeHeaders = { Accept: 'application/json' };
-        const controller = new AbortController();
-        let timeoutId = null;
-
-        try {
-            let testRes;
-            if (HAS_NATIVE_FETCH_ABORT) {
-                // Race native fetch against an explicit abort timer
-                const timeoutPromise = new Promise((_, reject) => {
-                    timeoutId = setTimeout(() => {
-                        try {
-                            controller.abort();
-                        } catch (_) {}
-                        const err = new Error(`Probe timed out after ${timeoutMs}ms`);
-                        err.name = 'AbortError';
-                        reject(err);
-                    }, timeoutMs);
-                });
-                testRes = await Promise.race([
-                    fetch(testUrl, {
-                        method: 'GET',
-                        headers: probeHeaders,
-                        signal: controller.signal
-                    }),
-                    timeoutPromise
-                ]);
-            } else {
-                // Legacy TV runtimes without AbortSignal support use XHR for socket-level abort
-                testRes = await executeXhrRequest(
-                    testUrl,
-                    { method: 'GET', headers: probeHeaders },
-                    timeoutMs,
-                    controller
-                );
-            }
-            const isOnline = Boolean(testRes && testRes.ok);
-            if (isOnline) {
-                this._lastSuccessfulResponseAt = Date.now();
-            }
-            return isOnline;
-        } catch (_) {
-            return false;
-        } finally {
-            if (timeoutId) {
-                clearTimeout(timeoutId);
-                timeoutId = null;
-            }
-        }
-    }
-
-    /**
-     * Dispatch a non-blocking speculative Wake-on-LAN magic packet when the app
-     * has been idle or backgrounded long enough that the server may have gone
-     * to sleep. A UDP magic packet is harmless if the server is already awake,
-     * and eliminates the timeout wait on the next user interaction.
-     *
-     * @param {string} [reason='idle'] - Diagnostic label for logging
-     */
-    maybeSendSpeculativeWol(reason = 'idle') {
-        // Only fire when WOL-on-timeout is configured with a target MAC and server URL
-        if (!this._serverUrl || this._wolRecoveryPromise) {
-            return;
-        }
-        const wolTimeoutEnabled = storage.getItem('pref:enableWolOnTimeout') === 'true';
-        const wolMac = storage.getItem('pref:wolMacAddress');
-        if (!wolTimeoutEnabled || !wolMac) {
-            return;
-        }
-
-        const now = Date.now();
-        // Enforce a cooldown so burst requests on navigation/resume only send one packet
-        if (now - this._lastSpeculativeWolAt < WOL_SPECULATIVE_COOLDOWN_MS) {
-            return;
-        }
-
-        // Skip if we heard back from the server recently — it is almost certainly awake
-        if (this._lastSuccessfulResponseAt && now - this._lastSuccessfulResponseAt < WOL_SPECULATIVE_IDLE_MS) {
-            return;
-        }
-
-        this._lastSpeculativeWolAt = now;
-        log.info(`Dispatching speculative WOL (${reason}) to ${wolMac}...`);
-        sendWakeOnLan(wolMac, { urgent: true }).catch((wolErr) =>
-            log.warn(`Speculative WOL (${reason}) failed:`, wolErr)
-        );
-    }
-
-    /**
-     * Coalesce Wake-on-LAN recovery across concurrent failing requests.
-     * Ensures only one urgent magic packet and status-polling loop runs at a
-     * time so sibling requests do not abort each other's WOL dispatch.
-     *
-     * @param {string} wolMac - Target server MAC address
-     * @returns {Promise<boolean>} True if the server came back online
-     * @private
-     */
-    async _recoverServerViaWol(wolMac) {
-        if (this._wolRecoveryPromise) {
-            return this._wolRecoveryPromise;
-        }
-
-        this._wolRecoveryPromise = (async () => {
-            try {
-                // Mark urgent so companion services (e.g. Tizen ytresolver) launch immediately
-                sendWakeOnLan(wolMac, { urgent: true }).catch((wolErr) =>
-                    log.warn('Failed to send WOL packet on timeout:', wolErr)
-                );
-
-                // Probe server status every 3s (up to 25 attempts / ~90s if Extended Wait is active)
-                const extendedWait = storage.getItem('pref:enableWolExtendedWait') === 'true';
-                const maxAttempts = extendedWait ? 25 : 5;
-                const retryDelayMs = 3000;
-
-                for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-                    log.info(`Probing server status post-WOL (attempt ${attempt}/${maxAttempts})...`);
-                    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
-
-                    const isOnline = await this._probeServerOnline(3000);
-                    if (isOnline) {
-                        return true;
-                    }
-
-                    log.debug(`Server status probe ${attempt}/${maxAttempts} failed — server still booting...`);
-                }
-
-                return false;
-            } finally {
-                this._wolRecoveryPromise = null;
-            }
-        })();
-
-        return this._wolRecoveryPromise;
     }
 
     /**
@@ -1544,12 +1256,18 @@ export class ApiClient {
         }
 
         // Dispatch GET request and store promise
-        this._userViewsPromise = this.get(`/Users/${this._userId}/Views`).finally(() => {
-            // Keep active for 2.5 seconds so rapid concurrent mounting components share payload
-            setTimeout(() => {
-                this._userViewsPromise = null;
-            }, 2500);
-        });
+        this._userViewsPromise = this.get(`/Users/${this._userId}/Views`)
+            .then((res) => {
+                // TV ao vivo não existe nesta versão: a biblioteca dela não abriria nada
+                if (Array.isArray(res?.Items)) res.Items = res.Items.filter((v) => true);
+                return res;
+            })
+            .finally(() => {
+                // Keep active for 2.5 seconds so rapid concurrent mounting components share payload
+                setTimeout(() => {
+                    this._userViewsPromise = null;
+                }, 2500);
+            });
 
         return this._userViewsPromise;
     }
@@ -2904,81 +2622,8 @@ export class ApiClient {
     }
 
     // ========================================================================
-    // Live TV Endpoints
+    // Live Streams
     // ========================================================================
-
-    async getLiveTvChannels(params = {}) {
-        const defaults = {
-            UserId: this._userId,
-            EnableUserData: true,
-            Fields: 'CanSelfRecord',
-            EnableTotalRecordCount: false
-        };
-        return this.get('/LiveTv/Channels', { ...defaults, ...params });
-    }
-
-    async getLiveTvPrograms(params = {}) {
-        const defaults = {
-            UserId: this._userId,
-            EnableUserData: true,
-            Fields: 'CanSelfRecord',
-            EnableTotalRecordCount: false
-        };
-        return this.get('/LiveTv/Programs', { ...defaults, ...params });
-    }
-
-    async getLiveTvRecommendedPrograms(params = {}) {
-        const defaults = {
-            UserId: this._userId,
-            IsAiring: true,
-            EnableUserData: true,
-            Fields: 'CanSelfRecord',
-            EnableTotalRecordCount: false,
-            Limit: 24
-        };
-        return this.get('/LiveTv/Programs/Recommended', { ...defaults, ...params });
-    }
-
-    async getLiveTvRecordings(params = {}) {
-        const defaults = {
-            UserId: this._userId,
-            Fields: 'CanSelfRecord,Status',
-            EnableTotalRecordCount: false
-        };
-        return this.get('/LiveTv/Recordings', { ...defaults, ...params });
-    }
-
-    async getLiveTvRecording(recordingId) {
-        return this.get(`/LiveTv/Recordings/${recordingId}`, { UserId: this._userId });
-    }
-
-    async getNewTimerDefaults(params = {}) {
-        return this.get('/LiveTv/Timers/Defaults', params);
-    }
-
-    async createTimer(timer) {
-        return this.post('/LiveTv/Timers', timer);
-    }
-
-    async cancelTimer(timerId) {
-        return this.delete(`/LiveTv/Timers/${timerId}`);
-    }
-
-    async getSeriesTimers(params = {}) {
-        return this.get('/LiveTv/SeriesTimers', params);
-    }
-
-    async getSeriesTimer(timerId) {
-        return this.get(`/LiveTv/SeriesTimers/${timerId}`);
-    }
-
-    async createSeriesTimer(timer) {
-        return this.post('/LiveTv/SeriesTimers', timer);
-    }
-
-    async cancelSeriesTimer(timerId) {
-        return this.delete(`/LiveTv/SeriesTimers/${timerId}`);
-    }
 
     /**
      * Open a live stream for a channel.
@@ -3811,574 +3456,17 @@ export function testServer(address, timeout = 1000, parentSignal = null, headers
     });
 }
 
-// -----------------------------------------------------------------------------
-// Tauri v2 Native Discovery & IPC Runtime Utilities
-// -----------------------------------------------------------------------------
-
-/**
- * Checks whether the current runtime environment is a Tauri application shell.
- * Delegates to centralized platformInfo single source of truth.
- *
- * @returns {boolean} True if running under Tauri runtime.
- */
-function _isTauriRuntime() {
-    return platformInfo.isTauri;
-}
-
-/**
- * Dispatches an IPC command across the Tauri bridge to the native Rust backend.
- * Compatible with Tauri v2 internal bridge and core API wrappers.
- *
- * @param {string} command - Registered Tauri command name.
- * @param {Object} [args={}] - Command parameters passed to Rust.
- * @returns {Promise<any>} Response from the Rust command handler.
- */
-async function _invokeTauriCommand(command, args = {}) {
-    // Primary Tauri v2 internal IPC bridge
-    if (typeof window !== 'undefined' && window.__TAURI_INTERNALS__?.invoke) {
-        return window.__TAURI_INTERNALS__.invoke(command, args);
-    }
-    // Secondary fallback to core namespace if available
-    if (typeof window !== 'undefined' && window.__TAURI__?.core?.invoke) {
-        return window.__TAURI__.core.invoke(command, args);
-    }
-    throw new Error('Tauri IPC runtime bridge unavailable');
-}
-
 let activeDiscoveryController = null;
 
 /**
  * Cancel any active discovery process across all platform backends.
  */
 export function cancelDiscovery() {
-    // Signal cancellation to native Rust discovery worker if running on Tauri
-    if (_isTauriRuntime()) {
-        _invokeTauriCommand('cancel_server_discovery').catch(() => {});
-    }
-
     if (activeDiscoveryController) {
         log.info('Cancelling discovery scan...');
         activeDiscoveryController.abort();
         activeDiscoveryController = null;
     }
-}
-
-/**
- * Attempt Jellyfin server discovery via Tauri native UDP broadcast.
- *
- * Dispatches UDP probe packets on port 7359 directly from native Rust standard
- * library sockets, bypassing browser webview network isolation entirely.
- *
- * @param {Function|null} onServerFound  Callback invoked immediately each time
- *                                        a server response packet is parsed.
- * @returns {Promise<Array|null>}  Found servers list, or null if Tauri IPC
- *                                  could not be contacted (fall through to HTTP scan).
- */
-async function _discoverViaTauriService(onServerFound, targetHints = []) {
-    if (!_isTauriRuntime()) {
-        return null;
-    }
-
-    log.info('Tauri fast path: Initiating native UDP server autodiscovery...');
-
-    const foundServers = [];
-    let serverEventListener = null;
-
-    // Attach real-time DOM listener for microsecond-latency server notification
-    if (typeof onServerFound === 'function') {
-        serverEventListener = (event) => {
-            const srv = event.detail;
-            if (srv && srv.address) {
-                const serverInfo = {
-                    address: srv.address,
-                    name: srv.name || srv.address,
-                    id: srv.id
-                };
-
-                // Deduplicate before firing onServerFound callback
-                const alreadyRecorded = foundServers.some(
-                    (s) => s.id === serverInfo.id || s.address === serverInfo.address
-                );
-
-                if (!alreadyRecorded) {
-                    log.info(`Tauri native UDP: discovered "${serverInfo.name}" at ${serverInfo.address}`);
-                    foundServers.push(serverInfo);
-                    onServerFound(serverInfo);
-                }
-            }
-        };
-
-        window.addEventListener('litefin:server-found', serverEventListener);
-    }
-
-    try {
-        // Dispatch Rust command with a 2500ms discovery window and any explicit hints
-        const results = await _invokeTauriCommand('discover_servers', {
-            timeoutMs: 2500,
-            targetHints: Array.isArray(targetHints) ? targetHints : []
-        });
-
-        if (Array.isArray(results)) {
-            for (const srv of results) {
-                const serverInfo = {
-                    address: srv.address,
-                    name: srv.name || srv.address,
-                    id: srv.id
-                };
-
-                const alreadyRecorded = foundServers.some(
-                    (s) => s.id === serverInfo.id || s.address === serverInfo.address
-                );
-
-                if (!alreadyRecorded) {
-                    foundServers.push(serverInfo);
-                    if (onServerFound) {
-                        onServerFound(serverInfo);
-                    }
-                }
-            }
-        }
-
-        return foundServers;
-    } catch (err) {
-        log.warn('Tauri native UDP discovery failed:', err);
-        return null;
-    } finally {
-        if (serverEventListener) {
-            window.removeEventListener('litefin:server-found', serverEventListener);
-        }
-    }
-}
-
-/**
- * Attempt Jellyfin server discovery via the WebOS Luna background service.
- *
- * The service performs a native UDP broadcast on port 7359 and pushes
- * discovered servers to us in real time via a Luna subscription.
- *
- * @param {Function|null} onServerFound  Called immediately each time a server
- *                                        is discovered (same API as discoverServers).
- * @returns {Promise<Array|null>}  Resolves with an array of found servers if
- *                                  the Luna service is reachable (may be empty),
- *                                  or null if the service could not be contacted
- *                                  (caller should fall back to HTTP scan).
- */
-/**
- * Attempt Jellyfin server discovery via the Tizen background service HTTP endpoint.
- *
- * The Tizen service doesn't have a push bus like WebOS Luna, so instead we
- * expose a simple GET /discover endpoint on the local HTTP proxy.  The service
- * creates a one-shot UDP socket, broadcasts the autodiscovery probe, waits 3
- * seconds for responses, then returns the found servers as JSON.
- *
- * This avoids the ~10 second HTTP subnet scan for users who have the background
- * service enabled.
- *
- * @param {Function|null} onServerFound  Called immediately for each discovered server.
- * @returns {Promise<Array|null>}  Array of found servers, or null if the service
- *                                  is unreachable (fall through to HTTP scan).
- */
-async function _discoverViaTizenService(onServerFound) {
-    return new Promise(function (resolve) {
-        let settled = false;
-        const foundServers = [];
-        let es = null;
-
-        // Fallback timeout in case the service hangs or never boots
-        const timeout = setTimeout(function () {
-            if (settled) return;
-            settled = true;
-            if (es) es.close();
-            log.warn('Tizen /discover: request timed out — falling back to HTTP scan');
-            resolve(foundServers.length > 0 ? foundServers : null);
-        }, 4200);
-
-        function connect() {
-            if (settled) return;
-
-            /*
-             * Tizen /discover endpoint returns a text/event-stream (SSE).
-             * This allows servers to be pushed to the UI instantly.
-             */
-            es = new EventSource('http://localhost:8123/discover');
-
-            es.onmessage = function (event) {
-                try {
-                    const srv = JSON.parse(event.data);
-                    const serverInfo = {
-                        address: srv.Address,
-                        name: srv.Name,
-                        id: srv.Id
-                    };
-                    log.info('Tizen /discover: found "' + srv.Name + '" at ' + srv.Address);
-                    foundServers.push(serverInfo);
-                    if (onServerFound) onServerFound(serverInfo);
-                } catch (err) {
-                    log.warn('Tizen /discover: parse error ' + err.message);
-                }
-            };
-
-            es.onerror = function () {
-                if (settled) return;
-                es.close(); // Prevent slow native auto-reconnect
-
-                if (foundServers.length > 0) {
-                    // Stream successfully completed its 3-second cycle
-                    settled = true;
-                    clearTimeout(timeout);
-                    log.info('Tizen /discover: stream complete — ' + foundServers.length + ' server(s) found');
-                    resolve(foundServers);
-                } else {
-                    // Connection refused — service is likely still booting.
-                    // Retry rapidly until the 4.2s global timeout hits.
-                    setTimeout(connect, 200);
-                }
-            };
-        }
-
-        connect();
-    });
-}
-
-async function _discoverViaLunaService(onServerFound) {
-    return new Promise((resolve) => {
-        const foundServers = [];
-        let settled = false;
-
-        /*
-         * Two-phase timeout strategy:
-         *
-         * Phase 1 — SERVICE_ALIVE_TIMEOUT_MS (1 second)
-         *   If onSuccess hasn't fired at all within 1s, the background service
-         *   is not running (emulator, service not installed, etc.).
-         *   Resolve null immediately → HTTP scan fallback kicks in within ~1s.
-         *   On real hardware the service responds in <100ms, so 1s is generous.
-         *
-         * Phase 2 — DISCOVERY_WINDOW_MS (3 seconds)
-         *   Once onSuccess fires (service confirmed alive), start a 3s window
-         *   to collect UDP server responses before resolving with the results.
-         */
-        const SERVICE_ALIVE_TIMEOUT_MS = 1000;
-        const DISCOVERY_WINDOW_MS = 3000;
-
-        // Phase 1: fast-fail if the service never responds
-        const serviceAliveTimeout = setTimeout(() => {
-            if (!settled) {
-                log.warn('Luna service timed out — no response received');
-                settled = true;
-                resolve(null);
-            }
-        }, SERVICE_ALIVE_TIMEOUT_MS);
-
-        let request;
-        try {
-            request = window.webOS.service.request('luna://org.litefin.app.service', {
-                method: 'discover',
-                parameters: { subscribe: true },
-
-                onSuccess(response) {
-                    if (settled) return;
-
-                    // First success response = service is alive; cancel the phase-1 timer
-                    // and start the 3s collection window to gather UDP server responses.
-                    if (!settled && foundServers.length === 0) {
-                        clearTimeout(serviceAliveTimeout);
-                        setTimeout(() => {
-                            if (!settled) {
-                                settled = true;
-                                try {
-                                    request && request.cancel();
-                                } catch (_) {}
-                                resolve(foundServers);
-                            }
-                        }, DISCOVERY_WINDOW_MS);
-                    }
-
-                    // Parse servers from the response map ({ [serverId]: serverInfo })
-                    if (response && response.results) {
-                        Object.values(response.results).forEach((srv) => {
-                            if (!foundServers.find((s) => s.id === srv.Id)) {
-                                const serverInfo = {
-                                    address: srv.Address,
-                                    name: srv.Name,
-                                    id: srv.Id
-                                };
-                                log.info(`Luna: discovered "${srv.Name}" at ${srv.Address}`);
-                                foundServers.push(serverInfo);
-                                if (onServerFound) onServerFound(serverInfo);
-                            }
-                        });
-                    }
-                },
-
-                onFailure(err) {
-                    if (settled) return;
-                    settled = true;
-                    clearTimeout(serviceAliveTimeout);
-                    log.warn(`Luna service request failed: ${err.errorText || JSON.stringify(err)}`);
-                    // null signals "service unavailable, try HTTP scan"
-                    resolve(null);
-                }
-            });
-        } catch (err) {
-            // webOS.service.request itself threw — service API not available
-            log.warn(`Luna service API not available: ${err}`);
-            clearTimeout(serviceAliveTimeout);
-            resolve(null);
-        }
-    });
-}
-
-/**
- * ============================================================================
- * Wake-on-LAN Controller & Dispatch
- * ============================================================================
- */
-
-/**
- * Active AbortController governing in-flight Wake-on-LAN companion service requests.
- * Allows instant cancellation of the 6-attempt retry loop as soon as the Jellyfin
- * server responds successfully to any request.
- * @type {AbortController|null}
- */
-let _activeWolAbortController = null;
-
-/**
- * Immediately cancels any in-flight Wake-on-LAN requests and background HTTP proxy retries.
- * Called automatically when server health checks (/System/Info/Public) or user authentication
- * calls succeed, preventing redundant localhost:8123 network attempts.
- */
-export function cancelWakeOnLan() {
-    if (_activeWolAbortController) {
-        log.info('Server confirmed awake — cancelling pending Wake-on-LAN retry loop');
-        _activeWolAbortController.abort();
-        _activeWolAbortController = null;
-    }
-}
-
-/**
- * Send Wake-on-LAN Magic Packet via background service
- * ============================================================================
- * Initiates a request to the local Node.js companion service to broadcast
- * a Wake-on-LAN magic packet targeting the specified server MAC address.
- * Pre-launches the Tizen background service if required to ensure the HTTP
- * proxy is active.
- * ============================================================================
- * @param {string} macAddress - Target server MAC address (e.g., '00:11:22:33:44:55')
- * @param {Object} [options={}] - Execution options
- * @param {boolean} [options.urgent=false] - When true (e.g. server probe failed/timed out),
- *                                           pre-launches companion service immediately.
- * @returns {Promise<boolean>} True if the magic packet was successfully dispatched
- */
-export async function sendWakeOnLan(macAddress, options = {}) {
-    if (!macAddress) {
-        log.warn('Wake-on-LAN requested, but no MAC address was provided');
-        return false;
-    }
-
-    // Determine whether this WOL dispatch is actively required due to a failed probe
-    const isUrgent = options.urgent === true || options._isWolTimeoutRetry === true;
-
-    // Reset or instantiate active AbortController for this WOL lifecycle
-    if (_activeWolAbortController) {
-        _activeWolAbortController.abort();
-    }
-    _activeWolAbortController = new AbortController();
-    const abortSignal = _activeWolAbortController.signal;
-
-    log.info(`Initiating Wake-on-LAN command for MAC: ${macAddress} (urgent: ${isUrgent})`);
-
-    // 1. Tauri platform: native Rust UDP Magic Packet broadcast
-    if (_isTauriRuntime()) {
-        log.info('Platform Tauri: Dispatching native UDP WOL magic packet via Rust IPC');
-        try {
-            const ok = await _invokeTauriCommand('send_wake_on_lan', { macAddress });
-            if (ok) {
-                log.info('Tauri native WOL broadcast sent successfully');
-                return true;
-            }
-        } catch (tauriWolErr) {
-            log.warn('Tauri native WOL broadcast failed:', tauriWolErr);
-        }
-    }
-
-    // 2. WebOS implementation: dispatch Luna request to the background service
-    // Must strictly verify webOS platform identity and PalmServiceBridge presence
-    if (
-        platformInfo.isWebOS &&
-        typeof window.PalmServiceBridge !== 'undefined' &&
-        typeof window.webOS !== 'undefined' &&
-        window.webOS.service
-    ) {
-        log.info('Platform WebOS: Dispatching WOL request to Luna service org.litefin.app.service');
-
-        const sendLunaRequest = () =>
-            new Promise((resolve) => {
-                try {
-                    window.webOS.service.request('luna://org.litefin.app.service', {
-                        method: 'wol',
-                        parameters: { mac: macAddress },
-                        onSuccess(response) {
-                            log.info('Luna WOL request succeeded:', response);
-                            resolve({ success: true, response });
-                        },
-                        onFailure(err) {
-                            log.warn('Luna WOL request failed:', err);
-                            resolve({ success: false, err });
-                        }
-                    });
-                } catch (e) {
-                    log.error('Exception during Luna WOL request dispatch:', e);
-                    resolve({ success: false, err: e });
-                }
-            });
-
-        // First attempt to invoke Luna method
-        let res = await sendLunaRequest();
-
-        // If service is cold-booting, WebOS returns "org.litefin.app.service is not running" while starting it.
-        // Wait 600ms for the OS to initialize the Node.js background process and retry.
-        if (!res.success && res.err) {
-            const errStr = typeof res.err === 'string' ? res.err : res.err.errorText || JSON.stringify(res.err);
-            if (errStr.includes('not running')) {
-                log.info('Luna service process is cold-booting — waiting 600ms for startup retry...');
-                await new Promise((resolve) => setTimeout(resolve, 600));
-                res = await sendLunaRequest();
-            }
-        }
-
-        if (res.success) {
-            return true;
-        }
-    }
-
-    // 2. Tizen/HTTP Proxy implementation: fetch localhost:8123/wol
-    // We dynamically import PlayerSettings to prevent circular dependency cycles.
-    const { PlayerSettings } = await import('../utils/PlayerSettings.js');
-    const bgEnabled = PlayerSettings.get('enableBackgroundService') !== false;
-
-    if (bgEnabled) {
-        // Abort early if the server was already detected online
-        if (abortSignal.aborted) {
-            log.info('Wake-on-LAN cancelled prior to Tizen companion service dispatch');
-            return false;
-        }
-
-        // Helper function to launch the ytresolver companion service
-        const launchYtResolver = () => {
-            if (!platformInfo.isTizen || typeof tizen === 'undefined') return;
-            try {
-                const appId = tizen.application.getCurrentApplication().appInfo.id;
-                const pkgId = appId.split('.')[0];
-                log.info(`Platform Tizen: Pre-launching ytresolver background service: ${pkgId}.ytresolver`);
-                tizen.application.launch(pkgId + '.ytresolver');
-            } catch (preLaunchErr) {
-                log.warn('Failed to pre-launch Tizen background service for WOL:', preLaunchErr);
-            }
-        };
-
-        // Gate ytresolver companion service launch:
-        // When WOL is actively needed (probe failed/timed out), launch immediately.
-        // For general background pre-launches, defer behind idleGate so it does not
-        // contend with boot rendering or user navigation.
-        if (isUrgent) {
-            launchYtResolver();
-            // Allow a brief 500ms delay for the service to bind port and start listening
-            await new Promise((resolve) => setTimeout(resolve, 500));
-        } else {
-            idleGate.runWhenIdle(launchYtResolver, 5000, 0);
-        }
-
-        // Abort early if cancellation arrived during the startup delay
-        if (abortSignal.aborted) {
-            log.info('Wake-on-LAN cancelled prior to HTTP proxy request dispatch');
-            return false;
-        }
-
-        log.info('Dispatching WOL request to local HTTP proxy on port 8123');
-        const url = `http://localhost:8123/wol?mac=${encodeURIComponent(macAddress)}`;
-        const maxHttpRetries = 6;
-        const httpRetryDelayMs = 600;
-
-        for (let attempt = 1; attempt <= maxHttpRetries; attempt++) {
-            // Check abort signal before starting each attempt
-            if (abortSignal.aborted) {
-                log.info(`WOL HTTP retry loop aborted at attempt ${attempt}/${maxHttpRetries} (server already awake)`);
-                return false;
-            }
-
-            try {
-                const res = await fetch(url, {
-                    method: 'POST',
-                    timeout: 3000,
-                    signal: abortSignal
-                });
-                const data = await res.json();
-                log.info(`Local HTTP WOL response received (attempt ${attempt}/${maxHttpRetries}):`, data);
-                if (data && data.success) {
-                    return true;
-                }
-            } catch (fetchErr) {
-                if (abortSignal.aborted) {
-                    log.info(`WOL HTTP retry loop aborted during attempt ${attempt}/${maxHttpRetries}`);
-                    return false;
-                }
-                log.warn(
-                    `WOL request to local HTTP proxy attempt ${attempt}/${maxHttpRetries} failed (service cold-booting):`,
-                    fetchErr.message || fetchErr
-                );
-                if (attempt < maxHttpRetries) {
-                    await new Promise((resolve) => setTimeout(resolve, httpRetryDelayMs));
-                }
-            }
-        }
-        if (!abortSignal.aborted) {
-            log.error('All WOL request attempts to local HTTP proxy failed.');
-        }
-        return false;
-    }
-
-    log.warn('WOL command skipped: background service is disabled or platform is unsupported');
-    return false;
-}
-
-/**
- * Check if the current device/platform has a background UDP discovery service.
- * - WebOS: true if Luna service is available (window.webOS.service)
- * - Tizen: true if running on Tizen and background service is enabled
- * - Others: false
- *
- * @returns {boolean} True if background UDP discovery service is present
- */
-export function hasBackgroundDiscoveryService() {
-    // 1. Tauri native discovery support (Desktop & Android TV)
-    if (_isTauriRuntime()) {
-        return true;
-    }
-
-    // 2. WebOS Luna Service check
-    // Validate that the app is actually running on webOS and has native service bridge access
-    if (
-        platformInfo.isWebOS &&
-        typeof window.PalmServiceBridge !== 'undefined' &&
-        typeof window.webOS !== 'undefined' &&
-        window.webOS.service
-    ) {
-        return true;
-    }
-
-    // 3. Tizen HTTP Proxy / Discovery Service check
-    if (platformInfo.isTizen && typeof tizen !== 'undefined') {
-        try {
-            const bgEnabled = storage.getItem('player:enableBackgroundService') !== 'false';
-            return bgEnabled;
-        } catch (_) {
-            return true;
-        }
-    }
-
-    // 4. Platforms without background UDP discovery service
-    return false;
 }
 
 /**
@@ -4403,145 +3491,6 @@ export async function discoverServers(onProgress = null, onServerFound = null, o
 
     log.info(`Starting server discovery (isManual=${isManual}, allowHttpFallback=${allowHttpFallback})...`);
 
-    // =========================================================================
-    // WAKE-ON-LAN ON SERVER SCAN
-    // =========================================================================
-    // If enabled in settings, broadcast a Wake-on-LAN magic packet to wake
-    // sleeping servers on the local subnet while performing discovery.
-    // =========================================================================
-    const wolOnScanEnabled = storage.getItem('pref:enableWolOnServerScan') === 'true';
-    const wolMac = storage.getItem('pref:wolMacAddress');
-
-    if (wolOnScanEnabled && wolMac) {
-        log.info(`Server discovery initiated. Sending Wake-on-LAN packet to ${wolMac}...`);
-        sendWakeOnLan(wolMac).catch((e) => log.warn('Failed to send WOL on server discovery scan:', e));
-    }
-
-    /*
-     * =========================================================================
-     * Tauri Fast Path: Native UDP Discovery via Rust Standard Sockets
-     * =========================================================================
-     * Tauri builds (Desktop and Android TV) run native Rust code with full
-     * raw UDP socket capabilities. We broadcast the autodiscovery probe on
-     * UDP port 7359 and receive server responses within ~50ms without any
-     * Node.js dependency or slow HTTP subnet scanning.
-     * =========================================================================
-     */
-    if (_isTauriRuntime()) {
-        log.info('Tauri detected — trying native UDP discovery first...');
-
-        // Collect saved server addresses to pass as direct hints to Rust
-        let hints = [];
-        try {
-            const rawSaved = storage.getItem('jellyfin_saved_servers');
-            if (rawSaved) {
-                const parsed = JSON.parse(rawSaved);
-                if (Array.isArray(parsed)) {
-                    hints = parsed.map((s) => s.address || s.serverUrl).filter(Boolean);
-                }
-            }
-        } catch (_) {}
-
-        const tauriServers = await _discoverViaTauriService(onServerFound, hints);
-
-        if (tauriServers !== null) {
-            log.info(`Tauri discovery complete: ${tauriServers.length} server(s) found`);
-            return tauriServers;
-        }
-
-        log.warn('Tauri native discovery unavailable');
-        if (!allowHttpFallback) {
-            log.info('HTTP fallback disabled for automatic discovery — skipping HTTP subnet scan');
-            return [];
-        }
-    }
-
-    /*
-     * =========================================================================
-     * WebOS Fast Path: Native UDP Discovery via Luna Service
-     * =========================================================================
-     * WebOS background services run in Node.js and have access to raw UDP
-     * sockets. Our `org.litefin.app.service/discover` service broadcasts the
-     * Jellyfin autodiscovery probe on UDP port 7359 and pushes results
-     * instantly via the Luna bus.
-     *
-     * This yields results in <1 second vs the ~10s HTTP subnet scan on WebOS.
-     * If the service isn't available (emulators, older WebOS) we fall through
-     * to the standard HTTP scan below.
-     * =========================================================================
-     */
-    // Check for webOS platform identity and PalmServiceBridge before dispatching Luna discovery
-    if (
-        platformInfo.isWebOS &&
-        typeof window.PalmServiceBridge !== 'undefined' &&
-        typeof window.webOS !== 'undefined' &&
-        window.webOS.service
-    ) {
-        log.info('WebOS detected — trying Luna discovery service first...');
-
-        const lunaServers = await _discoverViaLunaService(onServerFound);
-
-        if (lunaServers !== null) {
-            // Luna service responded — skip the HTTP scan entirely
-            log.info(`Luna discovery complete: ${lunaServers.length} server(s) found`);
-            return lunaServers;
-        }
-
-        log.warn('Luna service unavailable');
-        if (!allowHttpFallback) {
-            log.info('HTTP fallback disabled for automatic discovery — skipping HTTP subnet scan');
-            return [];
-        }
-    }
-
-    /*
-     * =========================================================================
-     * Tizen Fast Path: Native UDP Discovery via HTTP Proxy Service
-     * =========================================================================
-     * The Tizen background service (service.js) exposes a GET /discover
-     * endpoint on localhost:8123.  It fires the same UDP broadcast as the
-     * WebOS service and returns discovered servers as JSON after a 3-second
-     * collection window.
-     *
-     * Only attempt this when:
-     *   a) Running on Tizen (the `tizen` global is defined), AND
-     *   b) The background service is enabled in PlayerSettings
-     *      (it is on by default — checking the setting avoids a hanging
-     *       XHR in the off chance the user has disabled it in settings).
-     *
-     * If the endpoint does not respond within its timeout (service not running,
-     * WGT not repackaged yet, etc.) we fall through to the HTTP scan below so
-     * the user still gets discovery — just slower.
-     * =========================================================================
-     */
-    if (platformInfo.isTizen && typeof tizen !== 'undefined') {
-        const { PlayerSettings } = await import('../utils/PlayerSettings.js');
-        const bgEnabled = PlayerSettings.get('enableBackgroundService') !== false;
-
-        if (bgEnabled) {
-            log.info('Tizen detected — trying /discover service endpoint...');
-
-            const tizenServers = await _discoverViaTizenService(onServerFound);
-
-            if (tizenServers !== null) {
-                log.info(`Tizen /discover complete: ${tizenServers.length} server(s) found`);
-                return tizenServers;
-            }
-
-            log.warn('Tizen /discover unavailable');
-            if (!allowHttpFallback) {
-                log.info('HTTP fallback disabled for automatic discovery — skipping HTTP subnet scan');
-                return [];
-            }
-        } else {
-            log.info('Background service disabled — skipping Tizen /discover');
-            if (!allowHttpFallback) {
-                log.info('HTTP fallback disabled for automatic discovery — skipping HTTP subnet scan');
-                return [];
-            }
-        }
-    }
-
     // Check if HTTP fallback scan is permitted
     if (!allowHttpFallback) {
         log.info('No background discovery service available and HTTP fallback disabled — skipping HTTP subnet scan');
@@ -4559,15 +3508,6 @@ export async function discoverServers(onProgress = null, onServerFound = null, o
 
     // 1. Identify unique subnets to scan
     const subnets = new Set();
-
-    // Local subnet
-    const localIP = await tizenAdapter.getIPAddress();
-    if (localIP) {
-        const parts = localIP.split('.');
-        if (parts.length === 4) {
-            subnets.add(`${parts[0]}.${parts[1]}.${parts[2]}.`);
-        }
-    }
 
     // Common subnets
     ['192.168.1.', '192.168.0.', '10.0.0.'].forEach((s) => subnets.add(s));

@@ -10,30 +10,11 @@
  * ============================================================================
  */
 
-import { platformInfo } from '../utils/PlatformInfo.js';
 import { BaseProfile } from './profiles/BaseProfile.js';
-import * as TizenProfile from './profiles/TizenProfile.js';
-import * as WebOSProfile from './profiles/WebOSProfile.js';
-import * as AndroidProfile from './profiles/AndroidProfile.js';
 import * as WebProfile from './profiles/WebProfile.js';
 
 export function getActiveProfileModule() {
-    if (platformInfo.isAndroid) return AndroidProfile;
-    if (platformInfo.isWebOS) return WebOSProfile;
-    if (platformInfo.isTizen) return TizenProfile;
     return WebProfile; // Default for normal web browsers
-}
-
-/**
- * Detect the Tizen platform version from tizen.systeminfo.
- * Kept for backwards compatibility for explicit callers.
- * @returns {number} Tizen version
- */
-export function detectTizenVersion() {
-    if (platformInfo.isTizen) {
-        return platformInfo.tizenVersion || 4;
-    }
-    return 99; // Legacy fallback for non-Tizen
 }
 
 /**
@@ -119,7 +100,6 @@ export function getDeviceProfile(options = {}) {
 }
 
 export default {
-    detectTizenVersion,
     getDeviceCapabilities,
     getPreferredMediaSource,
     clearCapabilitiesCache,

@@ -13,7 +13,6 @@
 
 import { storage } from '../../utils/StorageService.js';
 import { router } from '../../core/Router.js';
-import { platformInfo } from '../../utils/PlatformInfo.js';
 import { escapeHtml } from '../../utils/Utils.js';
 
 /**
@@ -560,23 +559,6 @@ export class PerformanceDiagnosticOverlay {
 
         // Attach overlay element directly to document body root
         document.body.appendChild(this._container);
-    }
-
-    /**
-     * Synchronizes DOM attributes with the active display mode.
-     * With dual persistent DOM templates, this eliminates innerHTML destruction.
-     * @private
-     */
-    _renderContent() {
-        if (!this._container) return;
-
-        // Synchronize mode attribute with current state
-        this._container.setAttribute('data-mode', this._mode);
-
-        // Re-bind canvas reference when in full mode
-        if (this._mode === 'full') {
-            this._bindCanvas();
-        }
     }
 
     /**
@@ -1655,17 +1637,7 @@ export class PerformanceDiagnosticOverlay {
         // Platform target identifier
         const valPlatform = this._container.querySelector('#perf-val-platform');
         if (valPlatform) {
-            const plat = platformInfo.isTizen
-                ? 'Samsung Tizen TV'
-                : platformInfo.isWebOS
-                  ? 'LG webOS TV'
-                  : platformInfo.isAndroid
-                    ? platformInfo.isAndroidTv
-                        ? 'Android TV'
-                        : 'Android Mobile'
-                    : platformInfo.isDesktop
-                      ? 'Tauri Desktop'
-                      : 'Web Browser';
+            const plat = 'Web Browser';
             valPlatform.textContent = plat;
         }
     }

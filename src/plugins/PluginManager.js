@@ -92,15 +92,6 @@ const BUNDLED_PLUGINS = [
     },
 
     // -------------------------------------------------------------------------
-    // JellyfinHelper Discovery — personalized Seerr & Trakt recommendations
-    // Server dependency: jellyfin-helper
-    // -------------------------------------------------------------------------
-    {
-        id: 'jellyfin-helper',
-        load: () => import('./installed/jellyfin-helper/index.js')
-    },
-
-    // -------------------------------------------------------------------------
     // X-Ray — who is in the current scene
     // Server dependency: xray
     // -------------------------------------------------------------------------

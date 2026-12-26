@@ -329,7 +329,7 @@ class I18nManager {
         const minutesStr = minutes < 10 ? '0' + minutes : minutes;
 
         // Check user preference (default to 12h)
-        const format = PlayerSettings.get('timeFormat') || '12h';
+        const format = PlayerSettings.get('timeFormat') || '24h';
 
         if (format === '24h') {
             const hoursStr = hours < 10 ? '0' + hours : hours;

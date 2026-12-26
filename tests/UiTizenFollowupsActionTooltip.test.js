@@ -29,8 +29,7 @@ function extractMethod(source, signature) {
 
 const PAGES = [
     { file: '../src/pages/DetailsPage.js', actionsId: '#actions' },
-    { file: '../src/pages/PersonPage.js', actionsId: '#person-fav-actions' },
-    { file: '../src/pages/SeerrDetailsPage.js', actionsId: '#actions' }
+    { file: '../src/pages/PersonPage.js', actionsId: '#person-fav-actions' }
 ];
 
 function createPage({ file, actionsId }, tooltipPref) {
@@ -74,6 +73,7 @@ function actionButton(row, label) {
         offsetHeight: 72,
         getAttribute: (name) => (name === 'data-tooltip' ? label : null),
         querySelector: () => null,
+        classList: { contains: (c) => c === 'btn-icon' },
         matches: () => true
     };
 }

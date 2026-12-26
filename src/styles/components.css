@@ -75,50 +75,6 @@
     background: #ff5252;
 }
 
-.nav-btn {
-    background: var(--jf-button-bg, rgba(255, 255, 255, 0.12));
-    border: 3px solid transparent;
-    background-clip: padding-box;
-    color: var(--jf-text-primary, #ffffff);
-    display: flex;
-    align-items: center;
-    padding: 10px 20px;
-    border-radius: var(--jf-border-radius);
-    cursor: pointer;
-}
-
-.nav-btn > *:not(:last-child) {
-    margin-right: 8px;
-}
-
-.nav-btn:focus,
-.nav-btn.focused {
-    background: var(--jf-accent);
-    color: var(--jf-primary-btn-color);
-    outline: none;
-    border-color: var(--jf-button-border-focus);
-}
-
-.nav-btn.icon-only {
-    background: transparent;
-    padding: 8px;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--jf-text-primary);
-}
-
-.nav-btn.icon-only:focus,
-.nav-btn.icon-only.focused {
-    background: var(--jf-button-hover);
-    color: var(--jf-accent);
-    outline: none;
-    box-shadow: none;
-}
-
 .back-btn {
     background: transparent;
     border: 3px solid transparent;
@@ -209,7 +165,7 @@
     height: 32px;
     border-radius: 50%;
     background: var(--jf-accent);
-    color: white;
+    color: var(--jf-accent-content-color, #111111);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -668,7 +624,7 @@ progress.card-progress::-moz-progress-bar {
     min-width: 54px; /* Ensure 0% and 100% have similar weight */
     border: 1px solid rgba(255, 255, 255, 0.2);
     background: rgba(255, 255, 255, 0.12);
-    border-radius: 6px;
+    border-radius: 4px;
     font-size: 0.85rem; /* Slightly smaller for the wider pill look */
     font-weight: 700;
     white-space: nowrap;
@@ -851,7 +807,7 @@ progress.card-progress::-moz-progress-bar {
 .filter-category-btn.focused,
 .filter-category-btn:focus {
     background: var(--jf-accent);
-    color: white;
+    color: var(--jf-accent-content-color, #111111);
     outline: none;
 }
 
@@ -930,14 +886,6 @@ progress.card-progress::-moz-progress-bar {
 
 .modal-field-group {
     padding: 4px 4px 16px;
-}
-
-.modal-field-label {
-    display: block;
-    color: var(--jf-text-secondary, #b0b0b0);
-    font-size: 1.1rem;
-    font-weight: 400;
-    margin-bottom: 8px;
 }
 
 .playlist-name-input {
@@ -1096,8 +1044,7 @@ progress.card-progress::-moz-progress-bar {
     border-color: rgba(235, 87, 87, 0.4);
 }
 
-.track-badge.badge-ai,
-.track-badge.badge-mt {
+.track-badge.badge-ai {
     background: rgba(168, 85, 247, 0.18);
     color: #c084fc;
     border-color: rgba(168, 85, 247, 0.4);
@@ -1121,7 +1068,6 @@ progress.card-progress::-moz-progress-bar {
 .modal-option-btn.focused .track-badge.badge-sdh,
 .modal-option-btn.focused .track-badge.badge-forced,
 .modal-option-btn.focused .track-badge.badge-ai,
-.modal-option-btn.focused .track-badge.badge-mt,
 .modal-option-btn.focused .track-badge.provider-badge,
 .modal-option-btn.focused .track-badge.uploader-badge,
 .modal-option-btn.focused .track-badge.match-badge {
@@ -1366,17 +1312,14 @@ progress.card-progress::-moz-progress-bar {
     color: white;
 }
 
-#btn-subtitle-search,
-#player-sub-search-btn {
+#btn-subtitle-search {
     margin: 0;
     height: auto;
     border-radius: var(--jf-border-radius);
 }
 
 #btn-subtitle-search:focus,
-#btn-subtitle-search.focused,
-#player-sub-search-btn:focus,
-#player-sub-search-btn.focused {
+#btn-subtitle-search.focused {
     background: var(--jf-accent) !important;
     /* High contrast text color calculated by ThemeUtils */
     color: var(--jf-primary-btn-color) !important;
@@ -1599,7 +1542,7 @@ html[data-litefin-touch] .fav-languages-modal {
     min-width: 0 !important;
     max-height: 90vh !important;
     max-height: calc(100% - 32px) !important;
-    border-radius: 24px !important;
+    border-radius: 4px !important;
     box-sizing: border-box !important;
 }
 
@@ -1636,7 +1579,7 @@ html[data-litefin-touch] .settings-modal .modal-option-btn {
     padding: 14px 20px !important;
     margin-bottom: 8px !important;
     font-size: 1.25rem !important;
-    border-radius: 14px !important;
+    border-radius: 4px !important;
 }
 
 .player-media-info-modal .media-info-scrollable:focus {
@@ -1864,66 +1807,6 @@ html[data-litefin-touch] .settings-modal .modal-option-btn {
 /* Make sure the custom OSD overlays the iframe correctly */
 .trailer-osd {
     z-index: 10;
-}
-
-/* ============================================================================
-   Ultra-Legacy Overrides (Chrome <47 / Tizen 2.x / WebOS 1.x)
-   ============================================================================
-   Chrome 32 has deeply broken flexbox support for many alignment scenarios,
-   and does not support display: flex with align-items on fixed-height elements.
-   These rules override the modern flex defaults above with the ghost-centering
-   technique (font-size:0 + ::before ghost + inline-block children) and the
-   float-based column layout for the filter/sort modals.
-   ============================================================================ */
-
-/* Nav Button: restore block + ghost centering */
-html[data-layout-tier="ultra-legacy"] .nav-btn {
-    display: inline-block;
-    vertical-align: middle;
-    height: 48px;
-    padding: 0 20px;
-    line-height: normal;
-    font-size: 0; /* Collapse whitespace between icon and text */
-    white-space: nowrap;
-}
-
-html[data-layout-tier="ultra-legacy"] .nav-btn::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .nav-btn > * {
-    display: inline-block;
-    vertical-align: middle;
-    font-size: 1rem; /* Restore font size for children */
-    margin-right: 8px;
-}
-
-html[data-layout-tier="ultra-legacy"] .nav-btn > *:last-child {
-    margin-right: 0;
-}
-
-/* Nav Icon-Only: center SVG via ghost */
-html[data-layout-tier="ultra-legacy"] .nav-btn.icon-only {
-    display: inline-block;
-    vertical-align: middle;
-    text-align: center;
-    padding: 0;
-    font-size: 0;
-}
-
-html[data-layout-tier="ultra-legacy"] .nav-btn.icon-only::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .nav-btn.icon-only svg {
-    display: inline-block;
-    vertical-align: middle;
 }
 
 /* Small Icon Button: center SVG via ghost */
@@ -2240,7 +2123,7 @@ html[data-layout-quirks="c26"] .media-fallback {
     color: var(--jf-text-secondary, #aaa);
     background: #242424;
     border: 2px solid rgba(255, 255, 255, 0.15);
-    border-radius: 6px;
+    border-radius: 4px;
     cursor: pointer;
     text-align: center;
     outline: none;
@@ -2354,7 +2237,7 @@ html[data-layout-quirks="c26"] .media-fallback {
     color: #ffffff;
     background: #222222;
     border: 2px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
+    border-radius: 4px;
     outline: none;
     box-sizing: border-box;
     transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -2484,7 +2367,7 @@ html[data-layout-quirks="c26"] .media-fallback {
     padding: 8px 14px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 6px;
+    border-radius: 4px;
     color: #e4e4e7;
     font-size: 0.95rem;
     font-weight: 500;
@@ -2509,7 +2392,7 @@ html[data-layout-quirks="c26"] .media-fallback {
     padding: 8px 16px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid var(--jf-accent, #00a4dc);
-    border-radius: 6px;
+    border-radius: 4px;
     color: var(--jf-accent, #00a4dc);
     font-size: 0.95rem;
     font-weight: 600;
@@ -2587,7 +2470,7 @@ html[data-layout-quirks="c26"] .media-fallback {
     box-sizing: border-box;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 6px;
+    border-radius: 4px;
     color: #ffffff;
     padding: 0 14px;
     font-size: 0.95rem;
@@ -2671,7 +2554,7 @@ html[data-layout-quirks="c26"] .media-fallback {
     background: rgba(239, 68, 68, 0.1) !important;
     color: #f87171 !important;
     border: 1px solid rgba(239, 68, 68, 0.28) !important;
-    border-radius: 6px;
+    border-radius: 4px;
     font-size: 1.1rem;
     cursor: pointer;
     box-shadow: none !important;

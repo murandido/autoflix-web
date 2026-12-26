@@ -12,7 +12,6 @@
 // ============================================================================
 
 import { storage } from '../../utils/StorageService.js';
-import { platformInfo } from '../../utils/PlatformInfo.js';
 import { state } from '../../core/StateManager.js';
 import { customHeaders } from '../../utils/CustomHeaders.js';
 import { logger } from '../../utils/Logger.js';
@@ -105,18 +104,10 @@ export const MediaHelper = {
             if (needsLiveProxy) {
 
 
-                // Tizen AVPlay has severe limitations with HLS: it cannot decode MPEG-2 video
-                // or interlaced H.264 when wrapped in an .m3u8 payload. However, AVPlay's native
-                // MPEG-TS demuxer perfectly handles raw progressive HTTP TS streams.
-                // HDHomeRun broadcasts ATSC 1.0 in MPEG-2. Thus, we bypass the HLS proxy for them.
-                const videoStream = mediaSource.MediaStreams?.find(s => s.Type === 'Video');
-                const isMpeg2 = videoStream && videoStream.Codec && videoStream.Codec.toLowerCase().includes('mpeg2');
-                const isInterlaced = videoStream && videoStream.IsInterlaced;
-
                 // Check global variable platformInfo if it's imported (we must import it!)
                 // MoviPlayer's FFmpeg-WASM demuxer reads raw MPEG-TS natively, so Live TV
                 // always bypasses the HLS proxy there regardless of codec.
-                const useProgressiveTs = backendType === 'movi' || (platformInfo.isTizen && (isMpeg2 || isInterlaced));
+                const useProgressiveTs = backendType === 'movi';
 
                 if (useProgressiveTs) {
                     const ext = mediaSource.Container ? `.${mediaSource.Container}` : '.ts';

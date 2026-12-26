@@ -16,7 +16,6 @@ import { state } from '../core/StateManager.js';
 import { storage } from '../utils/StorageService.js';
 import { logger } from '../utils/Logger.js';
 import { platformInfo } from '../utils/PlatformInfo.js';
-import { cssVarsPolyfill } from '../utils/CssVarsPolyfill.js';
 import { themeUtils } from '../utils/ThemeUtils.js';
 import { getFallbackFontFamily, isFallbackFont } from '../utils/FallbackFonts.js';
 
@@ -31,74 +30,8 @@ const LAYOUT = {
     MODERN: 'modern'
 };
 
-// Theme Mode constants
-const THEME_MODES = {
-    CLASSIC_DARK: 'classic-dark',
-    CLASSIC_LIGHT: 'classic-light',
-    BLACK: 'black',
-    TINTED: 'tinted',
-    TINTED_LIGHT: 'tinted-light',
-    AMBIENT: 'ambient',
-    EMBER: 'ember',
-    SUNSET: 'sunset',
-    FROST: 'frost',
-    PAPER: 'paper',
-    NOCTURNE: 'nocturne',
-    ABYSS: 'abyss',
-    CYBERPUNK: 'cyberpunk'
-};
-
 // Default Theme Color (Litefin Purple Blue)
-const DEFAULT_THEME_COLOR = '#6b6ede';
-
-/*
- * Unique default accent color per artistic theme mode.
- * Applied automatically when the user selects the mode, unless they have
- * manually customized the theme color themselves.
- */
-const DEFAULT_MODE_COLORS = {
-    [THEME_MODES.EMBER]: '#e8853c', // burnt amber — candlelit flame
-    [THEME_MODES.SUNSET]: '#ff7a54', // sunset coral — low sun bloom
-    [THEME_MODES.FROST]: '#3d9be9', // glacial blue — icy daylight
-    [THEME_MODES.PAPER]: '#8a5a33', // sepia ink — old print
-    [THEME_MODES.NOCTURNE]: '#d8b25c', // projector tungsten — booth keylight
-    [THEME_MODES.ABYSS]: '#35d0cc', // bioluminescent teal — deep-sea lure
-    [THEME_MODES.CYBERPUNK]: '#ff2d78' // neon hot magenta — night-city sign
-};
-
-// ============================================================================
-// LAZY THEME STYLESHEETS
-// ============================================================================
-// The 12 static theme palettes no longer ride the boot bundle (~125KB of CSS
-// for a palette the user will never select). Only the active mode's palette
-// is fetched as an async CSS chunk the first time its mode is applied (boot
-// init or a settings switch); already-fetched palettes stay resident and the
-// CssVarsPolyfill re-resolves them on later switches via its per-tag
-// template cache.
-//
-// On legacy engines (Chromium 38-47) this is visually lossless: the full
-// derived --jf-* palette is generated per mode into
-// #litefin-dynamic-theme-vars by _applyDynamicTheme(), and the polyfill
-// resolves the newly injected theme tag against it via
-// ensureStylesResolved(). 'tinted-light' shares tinted.css - its light
-// surface deltas are generated dynamically, and unused dark.css (the only
-// theme file with :root rules) is not part of this map.
-const THEME_STYLE_IMPORTS = {
-    [THEME_MODES.CLASSIC_DARK]: () => import(/* webpackChunkName: "theme-classic-dark" */ '../themes/classic-dark.css'),
-    [THEME_MODES.CLASSIC_LIGHT]: () =>
-        import(/* webpackChunkName: "theme-classic-light" */ '../themes/classic-light.css'),
-    [THEME_MODES.BLACK]: () => import(/* webpackChunkName: "theme-black" */ '../themes/black.css'),
-    [THEME_MODES.TINTED]: () => import(/* webpackChunkName: "theme-tinted" */ '../themes/tinted.css'),
-    [THEME_MODES.TINTED_LIGHT]: () => import(/* webpackChunkName: "theme-tinted" */ '../themes/tinted.css'),
-    [THEME_MODES.AMBIENT]: () => import(/* webpackChunkName: "theme-ambient" */ '../themes/ambient.css'),
-    [THEME_MODES.EMBER]: () => import(/* webpackChunkName: "theme-ember" */ '../themes/ember.css'),
-    [THEME_MODES.SUNSET]: () => import(/* webpackChunkName: "theme-sunset" */ '../themes/sunset.css'),
-    [THEME_MODES.FROST]: () => import(/* webpackChunkName: "theme-frost" */ '../themes/frost.css'),
-    [THEME_MODES.PAPER]: () => import(/* webpackChunkName: "theme-paper" */ '../themes/paper.css'),
-    [THEME_MODES.NOCTURNE]: () => import(/* webpackChunkName: "theme-nocturne" */ '../themes/nocturne.css'),
-    [THEME_MODES.ABYSS]: () => import(/* webpackChunkName: "theme-abyss" */ '../themes/abyss.css'),
-    [THEME_MODES.CYBERPUNK]: () => import(/* webpackChunkName: "theme-cyberpunk" */ '../themes/cyberpunk.css')
-};
+const DEFAULT_THEME_COLOR = '#ffb000';
 
 class LayoutManager {
     constructor() {
@@ -134,36 +67,12 @@ class LayoutManager {
          */
         this._alphaPickerPosition = 'top';
 
-        // Current theme mode
-        // Black (OLED) is the default — zero compositing, pure black pixels, maximum performance.
-        this._themeMode = THEME_MODES.BLACK;
-
-        // In-flight/resolved palette chunk imports, keyed by theme mode.
-        // Guarantees a single fetch per palette across repeated setThemeMode
-        // calls (boot init always runs one; settings switches run more).
-        this._themeStylePromises = {};
-
         // In-flight/resolved modern interface layer chunk (modern/bundle.css).
         // Single fetch across the three layout setters that may require it.
         this._modernStylesPromise = null;
 
         // Current theme color (HEX)
         this._themeColor = DEFAULT_THEME_COLOR;
-
-        /*
-         * Lighter background mode for Tinted and Classic themes.
-         * When enabled, swaps the primary canvas background with the alternate
-         * background shade for an elevated, higher-contrast luminous aesthetic.
-         */
-        this._lighterBackground = false;
-
-        /*
-         * Signature Accent override for the artistic theme modes.
-         * When enabled on a supported mode (ember, sunset, frost, paper),
-         * the active accent is replaced with that mode's unique signature color.
-         * Defaults to false (off).
-         */
-        this._signatureAccent = false;
 
         // Current font
         this._uiFont = 'default';
@@ -249,7 +158,6 @@ class LayoutManager {
         // OSD Custom Button & Focus Border styles (overrides global)
         this._osdButtonStyle = 'follow-global';
         this._osdFocusBorderStyle = 'follow-global';
-        this._osdButtonShape = 'circle';
         this._osdUnfocusedButtonStyle = 'icon-only';
 
         /*
@@ -299,24 +207,15 @@ class LayoutManager {
         let savedMediaRowsLayout = storage.getItem('pref:mediaRowsLayout');
         if (!savedMediaRowsLayout) {
             const legacy = storage.getItem('pref:modernMediaRows') || storage.getItem('litefin:layout');
-            if (platformInfo.isAncientChrome) {
-                // On c26 / ancient Chrome, default to classic unless explicitly overridden to modern
-                savedMediaRowsLayout = legacy === 'true' || legacy === 'modern' ? 'modern' : 'classic';
-            } else {
-                // Preserve explicit classic preference if legacy flag was false or classic; otherwise modern
-                savedMediaRowsLayout = legacy === 'false' || legacy === 'classic' ? 'classic' : 'modern';
-            }
+            // Preserve explicit classic preference if legacy flag was false or classic; otherwise modern
+            savedMediaRowsLayout = legacy === 'false' || legacy === 'classic' ? 'classic' : 'modern';
         }
 
         let savedLoginPageLayout = storage.getItem('pref:loginPageLayout');
         if (!savedLoginPageLayout) {
             const legacy = storage.getItem('pref:modernLoginPage') || storage.getItem('litefin:layout');
             // Hardware with c26 quirks (Chrome <32 / Tizen 2.4 ancient WebKit) defaults to classic login layout.
-            if (platformInfo.isAncientChrome) {
-                savedLoginPageLayout = 'classic';
-            } else {
-                savedLoginPageLayout = legacy === 'false' ? 'classic' : 'modern';
-            }
+            savedLoginPageLayout = legacy === 'false' ? 'classic' : 'modern';
         }
 
         /*
@@ -335,28 +234,11 @@ class LayoutManager {
         const defaultSidebarLayout = 'modern-collapsed';
         const savedSidebarLayout = storage.getItem('pref:sidebarLayoutMode') || defaultSidebarLayout;
 
-        // Load saved theme mode
-        const savedThemeMode = storage.getItem('litefin:themeMode');
-        // Hardware with c26 quirks (Chrome <32 / ancient WebKit) defaults to Classic Dark
-        // to avoid compositing/gradient quirks; all other targets default to Black (OLED).
-        let initialMode = platformInfo.isAncientChrome ? THEME_MODES.CLASSIC_DARK : THEME_MODES.BLACK;
-
-        if (savedThemeMode && Object.values(THEME_MODES).includes(savedThemeMode)) {
-            initialMode = savedThemeMode;
-        }
-
-        log.info(`Loading theme: savedMode="${savedThemeMode}" -> initialMode="${initialMode}"`);
-
         /*
          * Fallback chain for the saved theme color: user-picked color, then
          * the global default.
          */
         const savedThemeColor = storage.getItem('litefin:themeColor') || this._themeColor;
-        /*
-         * Load saved lighter background preference (only applies to tinted and classic modes).
-         * Defaults to false (standard deep canvas background).
-         */
-        const savedLighterBackground = storage.getItem('litefin:lighterBackground') === 'true';
         const savedUiFont = storage.getItem('litefin:uiFont') || 'default';
         const savedRoundedCorners = storage.getItem('litefin:roundedCorners') !== 'false';
         const savedTextScale = parseFloat(storage.getItem('litefin:textScale') || '1.0');
@@ -364,7 +246,7 @@ class LayoutManager {
         // Low VRAM mode defaults to enabled on c26 / ancient Chrome to avoid heavy GPU animations;
         // otherwise defaults to false unless explicitly enabled in storage.
         const savedLowVramPref = storage.getItem('litefin:lowVramMode');
-        const savedLowVram = savedLowVramPref !== null ? savedLowVramPref === 'true' : platformInfo.isAncientChrome;
+        const savedLowVram = savedLowVramPref === 'true';
         const savedDisableScaling = storage.getItem('litefin:disableCardScaling') === 'true';
         /*
          * Retrieve user preference for loading indicator animation aesthetic.
@@ -374,8 +256,7 @@ class LayoutManager {
         // Global BlurHash defaults to disabled on c26 / ancient Chrome to save CPU/canvas overhead;
         // otherwise defaults to enabled (disableBlurhash = false) unless explicitly turned off.
         const savedDisableBlurhashPref = storage.getItem('litefin:disableBlurhash');
-        const savedDisableBlurhash =
-            savedDisableBlurhashPref !== null ? savedDisableBlurhashPref === 'true' : platformInfo.isAncientChrome;
+        const savedDisableBlurhash = savedDisableBlurhashPref === 'true';
         /*
          * Disable BlurHash in Library preference.
          * Default is true (enabled toggle = disabled blurhash in library grids)
@@ -408,7 +289,6 @@ class LayoutManager {
             storage.getItem('pref:sidebarIconShadows') === 'shadow';
         const savedOsdButtonStyle = storage.getItem('litefin:osdButtonStyle') || 'follow-global';
         const savedOsdFocusBorderStyle = storage.getItem('litefin:osdFocusBorderStyle') || 'follow-global';
-        const savedOsdButtonShape = storage.getItem('litefin:osdButtonShape') || 'circle';
         const savedOsdUnfocusedButtonStyle = storage.getItem('litefin:osdUnfocusedButtonStyle') || 'icon-only';
         const savedOsdSeekBarThumbColor = storage.getItem('litefin:osdSeekBarThumbColor') || 'white';
         const savedOsdSeekBarProgressColor = storage.getItem('litefin:osdSeekBarProgressColor') || 'theme-accent';
@@ -423,14 +303,8 @@ class LayoutManager {
         this.setSidebarLayout(savedSidebarLayout, false);
         // Initialize alphabet selector position without re-persisting
         this.setAlphaPickerPosition(savedAlphaPickerPosition, false);
-        this.setThemeMode(initialMode, false);
+        document.documentElement.setAttribute('data-theme-mode', 'black');
         this.setThemeColor(savedThemeColor, false);
-        // Apply lighter background configuration without extra persistence cycle
-        this.setLighterBackground(savedLighterBackground, false);
-
-        // Load saved signature accent override preference
-        const savedSignatureAccent = storage.getItem('litefin:signatureAccent') === 'true';
-        this.setSignatureAccent(savedSignatureAccent, false);
         this.setUiFont(savedUiFont, false);
         this.setRoundedCorners(savedRoundedCorners, false);
         this.setTextScale(savedTextScale, false);
@@ -461,7 +335,6 @@ class LayoutManager {
         this.setSidebarIconShadows(savedSidebarIconShadows, false);
         this.setOsdButtonStyle(savedOsdButtonStyle, false);
         this.setOsdFocusBorderStyle(savedOsdFocusBorderStyle, false);
-        this.setOsdButtonShape(savedOsdButtonShape, false);
         this.setOsdUnfocusedButtonStyle(savedOsdUnfocusedButtonStyle, false);
         this.setOsdSeekBarThumbColor(savedOsdSeekBarThumbColor, false);
         this.setOsdSeekBarProgressColor(savedOsdSeekBarProgressColor, false);
@@ -475,25 +348,6 @@ class LayoutManager {
         // Alignment defaults to 'start' now for cleaner card typography alignment.
         const savedCardLabelAlign = storage.getItem('pref:cardLabelAlign') || 'start';
         this.setCardLabelAlign(savedCardLabelAlign, false);
-
-        // Stamp the tier and platform for CSS targeting
-        document.documentElement.setAttribute('data-layout-tier', platformInfo.layoutTier);
-        document.documentElement.setAttribute('data-platform', platformInfo.platformString);
-
-        // Dedicated television identification for styling and layout separation.
-        // Stamping data-device-type allows CSS rules to definitively distinguish
-        // 1080p television panels from mobile/tablet touch canvases.
-        if (platformInfo.isTv) {
-            document.documentElement.setAttribute('data-device-type', 'tv');
-        }
-
-        // Apply dedicated rendering quirk class/attribute for devices on ancient layout engines
-        // (Chrome < 32) such as early LG WebOS 1.x and ancient Samsung Tizen 2.x firmware.
-        // This isolates structural layout workarounds (e.g. table-layout / floats / ancient display-box)
-        // from the standard ultra-legacy styling layers.
-        if (platformInfo.isAncientChrome) {
-            document.documentElement.setAttribute('data-layout-quirks', 'c26');
-        }
 
         /*
          * Setup dynamic resize & orientation change observers for display scaling.
@@ -528,9 +382,7 @@ class LayoutManager {
             }
         }
 
-        log.info(
-            `Initialized: layout="${this._layout}", mode="${this._themeMode}", color="${this._themeColor}", font="${this._uiFont}", tier="${platformInfo.layoutTier}", platform="${platformInfo.platformString}", quirks="${platformInfo.isAncientChrome ? 'c26' : 'none'}"`
-        );
+        log.info(`Initialized: layout="${this._layout}", color="${this._themeColor}", font="${this._uiFont}"`);
     }
 
     /**
@@ -575,7 +427,7 @@ class LayoutManager {
     isHeroCarouselEnabled() {
         const saved = storage.getItem('pref:heroCarousel');
         // Honor explicit user choice when present; otherwise disable on c26 hardware
-        return saved !== null ? saved !== 'false' : !platformInfo.isAncientChrome;
+        return saved !== null ? saved !== 'false' : true;
     }
 
     setMediaRowsLayout(layout, save = true) {
@@ -893,78 +745,6 @@ class LayoutManager {
     }
 
     /**
-     * Set the Theme Mode
-     * @param {string} mode Theme mode constant
-     * @param {boolean} [save=true]
-     */
-    setThemeMode(mode, save = true) {
-        if (!Object.values(THEME_MODES).includes(mode)) {
-            log.warn(`Invalid theme mode "${mode}"`);
-            return;
-        }
-
-        const oldMode = this._themeMode;
-        this._themeMode = mode;
-
-        document.documentElement.setAttribute('data-theme-mode', mode);
-
-        // Fetch the static palette for this mode (async chunk; no-op when
-        // already fetched). The dynamic derived variables below apply
-        // immediately regardless - the palette chunk only adds the mode's
-        // static --jf-* declarations and selector-specific styling.
-        this.loadThemeStyles(mode);
-
-        // Apply dynamic styles
-        this._applyDynamicTheme();
-
-        state.set('app:themeMode', mode, true);
-
-        if (save) {
-            storage.setItem('litefin:themeMode', mode);
-            // Legacy theme key update for compatibility where needed
-            storage.setItem('litefin:theme', mode);
-        }
-
-        if (oldMode !== mode) {
-            log.info(`Theme mode changed to "${mode}"`);
-            eventBus.emit('themeMode:changed', { mode, previousMode: oldMode });
-        }
-    }
-
-    /**
-     * Ensure the static palette stylesheet for a theme mode is loaded.
-     *
-     * Kicks the async CSS chunk import for the mode's theme file exactly once
-     * (repeated calls return the same promise). When the chunk resolves, the
-     * newly injected <style> tag is adopted by the CssVarsPolyfill so its
-     * var() references resolve on legacy engines before the next repaint.
-     * No-op for modes without a palette file.
-     * @param {string} mode Theme mode constant
-     * @returns {Promise<void>|undefined}
-     */
-    loadThemeStyles(mode) {
-        const importer = THEME_STYLE_IMPORTS[mode];
-        if (!importer) return undefined;
-
-        if (!this._themeStylePromises[mode]) {
-            this._themeStylePromises[mode] = importer()
-                .then(() => {
-                    // Adopt the freshly injected palette tag (legacy engines
-                    // only; no-op when native CSS custom properties exist).
-                    cssVarsPolyfill.ensureStylesResolved();
-                    log.debug(`Theme palette loaded: "${mode}"`);
-                })
-                .catch((err) => {
-                    // Allow retry on a later setThemeMode call
-                    this._themeStylePromises[mode] = null;
-                    log.warn(`Theme palette chunk failed for "${mode}":`, err);
-                });
-        }
-
-        return this._themeStylePromises[mode];
-    }
-
-    /**
      * Ensure the modern interface layer stylesheet is loaded.
      *
      * The six modern/*.css layers (~204KB source) are attribute-gated by three
@@ -986,9 +766,6 @@ class LayoutManager {
         if (!this._modernStylesPromise) {
             this._modernStylesPromise = import(/* webpackChunkName: "modern-css" */ '../styles/modern/bundle.css')
                 .then(() => {
-                    // Adopt the freshly injected layer tags (legacy engines
-                    // only; no-op when native CSS custom properties exist).
-                    cssVarsPolyfill.ensureStylesResolved();
                     log.debug('Modern interface styles loaded');
                 })
                 .catch((err) => {
@@ -1031,16 +808,7 @@ class LayoutManager {
     }
 
     _applyDynamicTheme() {
-        /*
-         * Resolve the effective accent color.
-         * When the Signature Accent override is enabled and the active theme
-         * mode has a dedicated signature color, it replaces the user theme
-         * color for all dynamically derived accent variables.
-         */
-        let effectiveColor = this._themeColor;
-        if (this._signatureAccent && DEFAULT_MODE_COLORS[this._themeMode]) {
-            effectiveColor = DEFAULT_MODE_COLORS[this._themeMode];
-        }
+        const effectiveColor = this._themeColor;
 
         const accents = themeUtils.getAccentVariants(effectiveColor);
         const contrastColor = themeUtils.getContrastColor(effectiveColor);
@@ -1066,7 +834,7 @@ class LayoutManager {
         // 1. Build style rules for native and polyfill consumption
         // Use html[data-theme-mode="..."] to ensure 0,1,1 specificity, which beats
         // lazily loaded :root chunks and regular [data-theme-mode] (0,1,0) rules.
-        let dynamicCss = `html[data-theme-mode="${this._themeMode}"] {
+        let dynamicCss = `html[data-theme-mode="black"] {
             --jf-accent: ${accents.accent};
             --jf-accent-rgb: ${accents.accentRgb};
             --jf-accent-dark-rgb: ${accents.accentDarkRgb};
@@ -1082,460 +850,32 @@ class LayoutManager {
             --jf-button-border-focus: ${focusBorderColor};
             --jf-focus-border-color: ${accents.accent};`;
 
-        // 1.25. Set Semantic Button & Control Defaults per Theme Mode
-        // Ensures that CssVarsPolyfill captures the active mode's exact button and control styling.
-        const isLightMode =
-            this._themeMode === THEME_MODES.CLASSIC_LIGHT ||
-            this._themeMode === THEME_MODES.FROST ||
-            this._themeMode === THEME_MODES.PAPER ||
-            this._themeMode === THEME_MODES.TINTED_LIGHT;
-        const buttonBg = isLightMode
-            ? this._themeMode === THEME_MODES.FROST
-                ? 'rgba(27, 44, 56, 0.09)'
-                : this._themeMode === THEME_MODES.PAPER
-                  ? 'rgba(51, 42, 31, 0.07)'
-                  : '#eeeeee'
-            : this._themeMode === THEME_MODES.BLACK
-              ? '#222222'
-              : 'rgba(255, 255, 255, 0.10)';
-        const buttonHover = isLightMode
-            ? this._themeMode === THEME_MODES.FROST
-                ? 'rgba(27, 44, 56, 0.16)'
-                : this._themeMode === THEME_MODES.PAPER
-                  ? 'rgba(51, 42, 31, 0.14)'
-                  : '#e0e0e0'
-            : this._themeMode === THEME_MODES.BLACK
-              ? '#2a2a2a'
-              : 'rgba(255, 255, 255, 0.20)';
-        const inputBg = isLightMode
-            ? this._themeMode === THEME_MODES.FROST
-                ? 'rgba(27, 44, 56, 0.06)'
-                : this._themeMode === THEME_MODES.PAPER
-                  ? 'rgba(51, 42, 31, 0.05)'
-                  : '#f0f0f0'
-            : this._themeMode === THEME_MODES.BLACK
-              ? '#181818'
-              : 'rgba(255, 255, 255, 0.08)';
-        const inputBorder = isLightMode
-            ? this._themeMode === THEME_MODES.FROST
-                ? 'rgba(27, 44, 56, 0.16)'
-                : this._themeMode === THEME_MODES.PAPER
-                  ? 'rgba(51, 42, 31, 0.16)'
-                  : '#dddddd'
-            : this._themeMode === THEME_MODES.BLACK
-              ? '#222222'
-              : 'rgba(255, 255, 255, 0.15)';
-        const errorColor = isLightMode
-            ? this._themeMode === THEME_MODES.FROST
-                ? '#e25746'
-                : this._themeMode === THEME_MODES.PAPER
-                  ? '#bf5040'
-                  : '#d32f2f'
-            : '#f44336';
-
+        // Botões, campos, textos e fundos do visual único (preto)
         dynamicCss += `
-            --jf-button-bg: ${buttonBg};
-            --jf-button-hover: ${buttonHover};
-            --jf-input-bg: ${inputBg};
-            --jf-input-border: ${inputBorder};
-            --jf-error: ${errorColor};`;
+            --jf-button-bg: #222222;
+            --jf-button-hover: #2a2a2a;
+            --jf-input-bg: #181818;
+            --jf-input-border: #222222;
+            --jf-error: #f44336;
 
-        // 1.5. Set Text Colors (Ensures ultra-legacy build always has stable text vars)
-        if (this._themeMode === THEME_MODES.TINTED_LIGHT) {
-            /*
-             * Light Tinted mode applies warm cream / champagne typography tailored
-             * to harmonize with the elevated tinted background shade.
-             */
-            const tints = themeUtils.getTintedLightColors(effectiveColor);
-            dynamicCss += `
-            --jf-text-primary: ${tints.textPrimary};
-            --jf-text-secondary: ${tints.textSecondary};
-            --jf-text-tertiary: ${tints.textTertiary};
-            
+            --jf-text-primary: #f4f4f2;
+            --jf-text-secondary: #c2c2bf;
+            --jf-text-tertiary: #92928f;
             --text-primary: var(--jf-text-primary);
             --text-secondary: var(--jf-text-secondary);
-            --text-muted: var(--jf-text-secondary);`;
-        } else if (this._themeMode !== THEME_MODES.TINTED) {
-            const isLight = this._themeMode === THEME_MODES.CLASSIC_LIGHT;
-            // Per-mode text palettes; defaults cover neutral dark canvas modes.
-            let textPrimary = '#ffffff';
-            let textSecondary = 'rgba(255, 255, 255, 0.8)';
-            let textTertiary = '#666666';
+            --text-muted: var(--jf-text-secondary);
 
-            if (isLight) {
-                textPrimary = '#101010';
-                textSecondary = '#666666';
-                textTertiary = '#888888';
-            } else if (this._themeMode === THEME_MODES.EMBER) {
-                // Warm firelight-white typography for the candlelit canvas.
-                textPrimary = '#fff4ea';
-                textSecondary = 'rgba(255, 235, 214, 0.78)';
-                textTertiary = 'rgba(255, 220, 190, 0.55)';
-            } else if (this._themeMode === THEME_MODES.SUNSET) {
-                // Rosy dusk-white typography for the sunset gradient canvas.
-                textPrimary = '#ffffff';
-                textSecondary = 'rgba(255, 228, 220, 0.8)';
-                textTertiary = 'rgba(255, 228, 220, 0.55)';
-            } else if (this._themeMode === THEME_MODES.FROST) {
-                // Dark slate typography on the glacier light canvas.
-                textPrimary = '#1b2c38';
-                textSecondary = '#466171';
-                textTertiary = '#7d96a6';
-            } else if (this._themeMode === THEME_MODES.PAPER) {
-                // Warm ink typography on the parchment canvas.
-                textPrimary = '#332a1f';
-                textSecondary = '#5d5245';
-                textTertiary = '#8a7d6a';
-            } else if (this._themeMode === THEME_MODES.NOCTURNE) {
-                // Celluloid white typography, warm silver secondaries.
-                textPrimary = '#f6f2ea';
-                textSecondary = 'rgba(230, 224, 210, 0.76)';
-                textTertiary = 'rgba(214, 210, 196, 0.54)';
-            } else if (this._themeMode === THEME_MODES.ABYSS) {
-                // Brine-white typography with cold-sea secondaries.
-                textPrimary = '#eff7f6';
-                textSecondary = 'rgba(218, 240, 238, 0.74)';
-                textTertiary = 'rgba(196, 224, 224, 0.52)';
-            } else if (this._themeMode === THEME_MODES.CYBERPUNK) {
-                // Neon-lit white typography, violet-cool secondaries.
-                textPrimary = '#f2f4ff';
-                textSecondary = 'rgba(228, 222, 245, 0.76)';
-                textTertiary = 'rgba(206, 202, 228, 0.52)';
-            }
-
-            dynamicCss += `
-            --jf-text-primary: ${textPrimary};
-            --jf-text-secondary: ${textSecondary};
-            --jf-text-tertiary: ${textTertiary};
-            
-            --text-primary: var(--jf-text-primary);
-            --text-secondary: var(--jf-text-secondary);
-            --text-muted: var(--jf-text-secondary);`;
-        } else {
-            // For dark tinted mode, just pass through the custom aliases
-            dynamicCss += `
-            --text-primary: var(--jf-text-primary);
-            --text-secondary: var(--jf-text-secondary);
-            --text-muted: var(--jf-text-secondary);`;
-        }
-
-        // 2. Apply background variables based on theme mode
-        if (this._themeMode === THEME_MODES.TINTED_LIGHT) {
-            const tints = themeUtils.getTintedLightColors(effectiveColor);
-            /*
-             * Light Tinted theme provides an elevated, luminous background (~26% lightness)
-             * with crisp card elevation and rich tint characteristics (e.g., mocha/brown).
-             */
-            const bg = this._lighterBackground ? tints.backgroundAlt : tints.background;
-            const bgAlt = this._lighterBackground ? tints.background : tints.backgroundAlt;
-            const bgRgb = themeUtils.hexToRgb(bg);
-            const bgRgbStr = bgRgb ? `${bgRgb.r}, ${bgRgb.g}, ${bgRgb.b}` : '245, 245, 245';
-
-            /*
-             * Assign dedicated background tokens and explicitly bind --sidebar-bg
-             * so navigation and settings-sidebar surfaces cleanly reflect tinted tones.
-             */
-            dynamicCss += `
-            --jf-background: ${bg};
-            --jf-background-rgb: ${bgRgbStr};
-            --jf-background-alt: ${bgAlt};
-            --sidebar-bg: ${bgAlt};
-            --jf-surface: ${tints.surface};
-            --jf-card-bg: ${tints.cardBg};
-            --jf-card-bg-hover: ${tints.cardBgHover};
-            --jf-divider: ${tints.divider};
-            --jf-navbar-bg: ${bg};`;
-        } else if (this._themeMode === THEME_MODES.TINTED) {
-            const tints = themeUtils.getTintedColors(effectiveColor);
-            /*
-             * In Tinted mode, swapping background and background-alt provides
-             * a noticeably lighter canvas while keeping the deeper tint on complementary bars.
-             */
-            const bg = this._lighterBackground ? tints.backgroundAlt : tints.background;
-            const bgAlt = this._lighterBackground ? tints.background : tints.backgroundAlt;
-            const bgRgb = themeUtils.hexToRgb(bg);
-            const bgRgbStr = bgRgb ? `${bgRgb.r}, ${bgRgb.g}, ${bgRgb.b}` : '16, 16, 16';
-
-            /*
-             * Bind --sidebar-bg directly to ${bgAlt} to guarantee that settings split-view
-             * and settings-mode navigation rails take on the calculated chromatic shade.
-             */
-            dynamicCss += `
-            --jf-background: ${bg};
-            --jf-background-rgb: ${bgRgbStr};
-            --jf-background-alt: ${bgAlt};
-            --sidebar-bg: ${bgAlt};
-            --jf-surface: ${tints.surface};
-            --jf-card-bg: ${tints.cardBg};
-            --jf-card-bg-hover: ${tints.cardBgHover};
-            --jf-divider: ${tints.divider};
-            --jf-navbar-bg: ${bg};`;
-        } else if (this._themeMode === THEME_MODES.AMBIENT) {
-            // Elegant, matte ultra-dark background.
-            // A deeply saturated charcoal canvas serves as the foundation.
-            // Translucent material cards absorb the dynamically-cast ambient gradients.
-            // Set sidebar background to transparent to ensure ambient glow bleeds through cleanly.
-            dynamicCss += `
-            --jf-background: #0a0b0c;
-            --jf-background-rgb: 10, 11, 12;
-            --jf-background-alt: #070809;
-            --sidebar-bg: transparent;
-            --jf-surface: rgba(255, 255, 255, 0.035);
-            --jf-card-bg: rgba(255, 255, 255, 0.045);
-            --jf-card-bg-hover: rgba(255, 255, 255, 0.1);
-            --jf-divider: rgba(255, 255, 255, 0.06);
-            --jf-navbar-bg: rgba(7, 8, 9, 0.85);`;
-        } else if (this._themeMode === THEME_MODES.EMBER) {
-            // Candlelit warm night: roasted brown-black canvas with
-            // firelight-tinted glass surfaces that let the ember glow bleed.
-            dynamicCss += `
-            --jf-background: #0d0906;
-            --jf-background-rgb: 13, 9, 6;
-            --jf-background-alt: #150d07;
-            --sidebar-bg: transparent;
-            --jf-surface: rgba(255, 158, 84, 0.05);
-            --jf-card-bg: rgba(255, 158, 84, 0.08);
-            --jf-card-bg-hover: rgba(255, 158, 84, 0.17);
-            --jf-divider: rgba(255, 158, 84, 0.13);
-            --jf-navbar-bg: rgba(10, 7, 5, 0.85);`;
-        } else if (this._themeMode === THEME_MODES.SUNSET) {
-            // Gradient dusk: twilight plum canvas with rose-tinted glass
-            // surfaces layered over the sunset sweep.
-            dynamicCss += `
-            --jf-background: #1c142e;
-            --jf-background-rgb: 28, 20, 46;
-            --jf-background-alt: #241938;
-            --sidebar-bg: transparent;
-            --jf-surface: rgba(255, 148, 108, 0.06);
-            --jf-card-bg: rgba(255, 148, 108, 0.09);
-            --jf-card-bg-hover: rgba(255, 148, 108, 0.18);
-            --jf-divider: rgba(255, 148, 108, 0.14);
-            --jf-navbar-bg: rgba(18, 12, 34, 0.78);`;
-        } else if (this._themeMode === THEME_MODES.FROST) {
-            // Icy light mode: glacier white-to-pale-ice gradient canvas
-            // with cool translucent frost surfaces.
-            dynamicCss += `
-            --jf-background: #e8f1f6;
-            --jf-background-rgb: 232, 241, 246;
-            --jf-background-alt: #dde9f1;
-            --sidebar-bg: transparent;
-            --jf-surface: rgba(255, 255, 255, 0.72);
-            --jf-card-bg: #ffffff;
-            --jf-card-bg-hover: #f0f7fb;
-            --jf-divider: rgba(100, 140, 165, 0.18);
-            --jf-navbar-bg: rgba(248, 252, 254, 0.82);`;
-        } else if (this._themeMode === THEME_MODES.PAPER) {
-            // Warm sepia reading mode: parchment canvas with soft paper tones.
-            dynamicCss += `
-            --jf-background: #f2ead9;
-            --jf-background-rgb: 242, 234, 217;
-            --jf-background-alt: #e9dfca;
-            --sidebar-bg: transparent;
-            --jf-surface: #faf5ea;
-            --jf-card-bg: #f9f3e6;
-            --jf-card-bg-hover: #fdf9f0;
-            --jf-divider: rgba(122, 100, 70, 0.2);
-            --jf-navbar-bg: rgba(246, 240, 228, 0.88);`;
-        } else if (this._themeMode === THEME_MODES.NOCTURNE) {
-            // Projection booth: steel-to-ink canvas with silver-film glass
-            // surfaces and splice hairlines so the beam light bleeds.
-            dynamicCss += `
-            --jf-background: #0c0e13;
-            --jf-background-rgb: 12, 14, 19;
-            --jf-background-alt: #12151d;
-            --sidebar-bg: transparent;
-            --jf-surface: rgba(214, 224, 240, 0.045);
-            --jf-card-bg: rgba(214, 224, 240, 0.07);
-            --jf-card-bg-hover: rgba(214, 224, 240, 0.16);
-            --jf-divider: rgba(214, 224, 240, 0.14);
-            --jf-navbar-bg: rgba(9, 11, 16, 0.85);`;
-        } else if (this._themeMode === THEME_MODES.ABYSS) {
-            // Deep sea: pressure canvas with current-blur glass surfaces
-            // layered over the lure glow.
-            dynamicCss += `
-            --jf-background: #06111c;
-            --jf-background-rgb: 6, 17, 28;
-            --jf-background-alt: #03101a;
-            --sidebar-bg: transparent;
-            --jf-surface: rgba(140, 220, 215, 0.04);
-            --jf-card-bg: rgba(140, 220, 215, 0.07);
-            --jf-card-bg-hover: rgba(140, 220, 215, 0.15);
-            --jf-divider: rgba(140, 220, 215, 0.13);
-            --jf-navbar-bg: rgba(4, 10, 16, 0.82);`;
-        } else if (this._themeMode === THEME_MODES.CYBERPUNK) {
-            // Night city: violet-ink canvas with neon-tinted glass surfaces
-            // layered under the sign blooms and scanline raster.
-            dynamicCss += `
-            --jf-background: #0a0713;
-            --jf-background-rgb: 10, 7, 19;
-            --jf-background-alt: #100b1e;
-            --sidebar-bg: transparent;
-            --jf-surface: rgba(150, 120, 255, 0.045);
-            --jf-card-bg: rgba(150, 120, 255, 0.07);
-            --jf-card-bg-hover: rgba(150, 120, 255, 0.16);
-            --jf-divider: rgba(150, 120, 255, 0.13);
-            --jf-navbar-bg: rgba(7, 5, 14, 0.86);`;
-        } else if (this._themeMode === THEME_MODES.BLACK) {
-            /*
-             * True Pitch Black canvas for OLED displays.
-             * Eliminates backlighting bleed while setting sidebar-bg to pure black.
-             */
-            dynamicCss += `
-            --jf-background: #000000;
-            --jf-background-rgb: 0, 0, 0;
-            --jf-background-alt: #000000;
-            --sidebar-bg: #000000;
-            --jf-surface: #0a0a0a;
-            --jf-card-bg: #080808;
-            --jf-card-bg-hover: #121212;
-            --jf-divider: rgba(255, 255, 255, 0.05);
-            --jf-navbar-bg: #000000;`;
-        } else if (this._themeMode === THEME_MODES.CLASSIC_DARK) {
-            /*
-             * In Classic Dark mode, swaps #101010 and #151515 for a lighter charcoal base.
-             */
-            const bg = this._lighterBackground ? '#151515' : '#101010';
-            const bgAlt = this._lighterBackground ? '#101010' : '#151515';
-            const bgRgb = themeUtils.hexToRgb(bg);
-            const bgRgbStr = bgRgb ? `${bgRgb.r}, ${bgRgb.g}, ${bgRgb.b}` : '16, 16, 16';
-
-            /*
-             * Expose --sidebar-bg mapped to the secondary charcoal surface shade.
-             */
-            dynamicCss += `
-            --jf-background: ${bg};
-            --jf-background-rgb: ${bgRgbStr};
-            --jf-background-alt: ${bgAlt};
-            --sidebar-bg: ${bgAlt};
-            --jf-surface: #1a1a1a;
-            --jf-card-bg: #151515;
-            --jf-card-bg-hover: #252525;
-            --jf-divider: rgba(255, 255, 255, 0.08);
-            --jf-navbar-bg: ${this._lighterBackground ? '#101010' : '#151515'};`;
-        } else if (this._themeMode === THEME_MODES.CLASSIC_LIGHT) {
-            /*
-             * In Classic Light mode, swaps #fdfdfd and #f5f5f5 for softer contrast balance.
-             */
-            const bg = this._lighterBackground ? '#f5f5f5' : '#fdfdfd';
-            const bgAlt = this._lighterBackground ? '#fdfdfd' : '#f5f5f5';
-            const bgRgb = themeUtils.hexToRgb(bg);
-            const bgRgbStr = bgRgb ? `${bgRgb.r}, ${bgRgb.g}, ${bgRgb.b}` : '253, 253, 253';
-
-            /*
-             * Expose --sidebar-bg mapped to the softer light neutral background tone.
-             */
-            dynamicCss += `
-            --jf-background: ${bg};
-            --jf-background-rgb: ${bgRgbStr};
-            --jf-background-alt: ${bgAlt};
-            --sidebar-bg: ${bgAlt};
-            --jf-surface: #ffffff;
-            --jf-card-bg: #ffffff;
-            --jf-card-bg-hover: #fcfcfc;
-            --jf-divider: #eeeeee;
-            --jf-navbar-bg: ${this._lighterBackground ? '#fdfdfd' : 'rgba(255, 255, 255, 0.95)'};`;
-        }
+            --jf-background: #0f0f10;
+            --jf-background-rgb: 15, 15, 16;
+            --jf-background-alt: #0f0f10;
+            --sidebar-bg: #0f0f10;
+            --jf-surface: #161618;
+            --jf-card-bg: #1a1a1c;
+            --jf-card-bg-hover: #232326;
+            --jf-divider: rgba(255, 255, 255, 0.17);
+            --jf-navbar-bg: #0f0f10;`;
 
         dynamicCss += `\n        }`;
-
-        // ====================================================================
-        // ANCIENT WEBVIEW GRADIENT & COLOR OVERRIDES (CHROME < 32 / TIZEN 2.x)
-        // ====================================================================
-        // css-vars-ponyfill has severe performance and parsing limitations
-        // on ancient WebKit/Chromium engines when dealing with nested values,
-        // complex radial-gradients, and background-image assignments.
-        // We write static values and prefixed gradients directly to bypass it.
-        // ====================================================================
-        if (platformInfo.isAncientChrome) {
-            // Resolve the exact background color for the current theme mode
-            let resolvedBg = '#101010';
-            if (this._themeMode === THEME_MODES.TINTED_LIGHT) {
-                const tints = themeUtils.getTintedLightColors(effectiveColor);
-                resolvedBg = this._lighterBackground ? tints.backgroundAlt : tints.background;
-            } else if (this._themeMode === THEME_MODES.TINTED) {
-                const tints = themeUtils.getTintedColors(effectiveColor);
-                resolvedBg = this._lighterBackground ? tints.backgroundAlt : tints.background;
-            } else if (this._themeMode === THEME_MODES.AMBIENT) {
-                resolvedBg = '#0a0b0c';
-            } else if (this._themeMode === THEME_MODES.EMBER) {
-                resolvedBg = '#0d0906';
-            } else if (this._themeMode === THEME_MODES.SUNSET) {
-                resolvedBg = '#1c142e';
-            } else if (this._themeMode === THEME_MODES.FROST) {
-                resolvedBg = '#e8f1f6';
-            } else if (this._themeMode === THEME_MODES.PAPER) {
-                resolvedBg = '#f2ead9';
-            } else if (this._themeMode === THEME_MODES.NOCTURNE) {
-                resolvedBg = '#0c0e13';
-            } else if (this._themeMode === THEME_MODES.ABYSS) {
-                resolvedBg = '#06111c';
-            } else if (this._themeMode === THEME_MODES.CYBERPUNK) {
-                resolvedBg = '#0a0713';
-            } else if (this._themeMode === THEME_MODES.BLACK) {
-                resolvedBg = '#000000';
-            } else if (this._themeMode === THEME_MODES.CLASSIC_LIGHT) {
-                resolvedBg = this._lighterBackground ? '#f5f5f5' : '#fdfdfd';
-            } else if (this._themeMode === THEME_MODES.CLASSIC_DARK) {
-                resolvedBg = this._lighterBackground ? '#151515' : '#101010';
-            }
-
-            // Write static background-color rule directly to body, preserving player transparency
-            dynamicCss += `\n/* Direct theme overrides for Chrome < 32 */\n`;
-            dynamicCss += `html[data-layout-quirks="c26"] body:not(.player-active) {
-                background-color: ${resolvedBg} !important;
-            }\n`;
-
-            // Ensure focused setting item row background updates cleanly with active accent on ancient engines
-            dynamicCss += `html[data-layout-quirks="c26"] .setting-item.focused-row {
-                background-color: rgba(${accents.accentRgb}, 0.15) !important;
-            }\n`;
-
-            if (this._themeMode === THEME_MODES.AMBIENT) {
-                // Apply vendor-prefixed -webkit-radial-gradient using calculated accent RGB values.
-                // Map coordinates directly to match modern CSS radial-gradient positions.
-                // Hardware optimization: isolate on a fixed body::before layer with transform: translateZ(0)
-                // to eliminate full-screen rasterization overhead during scrolling on older TV chipsets.
-                dynamicCss += `html[data-layout-quirks="c26"][data-theme-mode="ambient"] body::before {
-                    content: '' !important;
-                    position: fixed !important;
-                    top: 0 !important;
-                    left: 0 !important;
-                    right: 0 !important;
-                    bottom: 0 !important;
-                    width: 100% !important;
-                    height: 100% !important;
-                    z-index: -1 !important;
-                    pointer-events: none !important;
-                    background-color: ${resolvedBg} !important;
-                    background-image: 
-                        -webkit-radial-gradient(85% 15%, circle, rgba(${accents.accentRgb}, 0.30) 0%, rgba(${accents.accentRgb}, 0.10) 35%, transparent 70%),
-                        -webkit-radial-gradient(15% 85%, circle, rgba(${accents.accentRgb}, 0.30) 0%, rgba(${accents.accentRgb}, 0.10) 35%, transparent 70%) !important;
-                    background-size: cover !important;
-                    background-repeat: no-repeat !important;
-                    -webkit-transform: translateZ(0) !important;
-                    transform: translateZ(0) !important;
-                }
-                html[data-layout-quirks="c26"][data-theme-mode="ambient"] body {
-                    background-color: transparent !important;
-                    background-image: none !important;
-                }
-                html[data-layout-quirks="c26"][data-theme-mode="ambient"] body.player-active::before,
-                html[data-layout-quirks="c26"].player-active[data-theme-mode="ambient"] body::before {
-                    display: none !important;
-                }
-                html[data-layout-quirks="c26"][data-theme-mode="ambient"] .page {
-                    background: transparent !important;
-                }\n`;
-            } else {
-                // Ensure dynamic gradients and pseudo-elements from other sessions are cleared
-                dynamicCss += `html[data-layout-quirks="c26"] body {
-                    background-image: none !important;
-                }
-                html[data-layout-quirks="c26"] body::before {
-                    display: none !important;
-                }\n`;
-            }
-        }
 
         // Create or update the dynamic style element
         if (!this._dynamicStyleEl) {
@@ -1545,9 +885,6 @@ class LayoutManager {
         }
         this._dynamicStyleEl.textContent = dynamicCss;
 
-        // Polyfill update for legacy Tizen
-        cssVarsPolyfill.update();
-
         // Sync Debug Overlay colors
         if (debugOverlay) {
             debugOverlay.refreshTheme();
@@ -1555,102 +892,10 @@ class LayoutManager {
     }
 
     /**
-     * Get current theme mode (for UI display etc)
-     */
-    getThemeMode() {
-        return this._themeMode;
-    }
-
-    /**
      * Get current theme color
      */
     getThemeColor() {
         return this._themeColor;
-    }
-
-    /**
-     * Returns whether the lighter background mode is active.
-     * @returns {boolean} True if lighter background swap is enabled.
-     */
-    getLighterBackground() {
-        return this._lighterBackground;
-    }
-
-    /**
-     * Sets and activates the lighter background mode across supported themes.
-     * Swaps the primary background with the alternate background and re-applies CSS vars.
-     *
-     * @param {boolean} enabled - Whether lighter background mode is active
-     * @param {boolean} [save=true] - Whether to persist this preference in storage
-     */
-    setLighterBackground(enabled, save = true) {
-        // Update in-memory state
-        this._lighterBackground = !!enabled;
-
-        // Stamp data attribute for optional CSS scoping
-        document.documentElement.setAttribute('data-lighter-background', this._lighterBackground ? 'true' : 'false');
-
-        // Persist preference to storage if requested
-        if (save) {
-            storage.setItem('litefin:lighterBackground', this._lighterBackground ? 'true' : 'false');
-        }
-
-        // Re-calculate and inject active theme stylesheet variables
-        this._applyDynamicTheme();
-
-        log.info(`Lighter background preference updated: ${this._lighterBackground}`);
-
-        // Notify UI listeners of state alteration
-        eventBus.emit('lighterBackground:changed', { enabled: this._lighterBackground });
-    }
-
-    /**
-     * Returns whether the signature accent override is active.
-     * @returns {boolean} True when the active mode's signature color replaces the user theme color.
-     */
-    getSignatureAccent() {
-        return this._signatureAccent;
-    }
-
-    /**
-     * Returns the unique signature color of a theme mode or null.
-     *
-     * @param {string} [mode] - Theme mode to inspect (defaults to the active mode)
-     * @returns {string|null} Signature hex color, or null when the mode has none
-     * @public
-     */
-    getSignatureColor(mode) {
-        const targetMode = mode || this._themeMode;
-        return DEFAULT_MODE_COLORS[targetMode] || null;
-    }
-
-    /**
-     * Sets and activates the signature accent override for the artistic theme modes.
-     * When enabled on a supported mode, the active accent color is replaced with
-     * that mode's unique signature color while rendering.
-     *
-     * @param {boolean} enabled - Whether the signature accent override is active
-     * @param {boolean} [save=true] - Whether to persist this preference in storage
-     */
-    setSignatureAccent(enabled, save = true) {
-        // Update in-memory state
-        this._signatureAccent = !!enabled;
-
-        // Stamp data attribute for optional CSS scoping
-        document.documentElement.setAttribute('data-signature-accent', this._signatureAccent ? 'true' : 'false');
-
-        // Persist preference to storage if requested
-        if (save) {
-            storage.setItem('litefin:signatureAccent', this._signatureAccent ? 'true' : 'false');
-        }
-
-        // Re-calculate and inject active theme stylesheet variables
-        this._applyDynamicTheme();
-
-        log.info(`Signature accent override updated: ${this._signatureAccent}`);
-
-        // Notify UI listeners of state alteration
-        eventBus.emit('signatureAccent:changed', { enabled: this._signatureAccent });
     }
 
     // Font and Rounded Corners helpers (Existing logic maintained)
@@ -1686,10 +931,6 @@ class LayoutManager {
         document.documentElement.setAttribute('data-rounded-corners', enabled ? 'true' : 'false');
         if (save) storage.setItem('litefin:roundedCorners', enabled ? 'true' : 'false');
         eventBus.emit('roundedCorners:changed', { enabled });
-        // Re-apply ponyfill so Chromium 47 legacy engines pick up updated border-radius variables
-        if (cssVarsPolyfill && typeof cssVarsPolyfill.update === 'function') {
-            cssVarsPolyfill.update();
-        }
     }
 
     getBadgeStyle() {
@@ -1901,42 +1142,12 @@ class LayoutManager {
         const appEl = document.getElementById('app');
         if (!root) return;
 
-        // Dedicated television environments run at fixed 1080p framebuffer.
-        // platformInfo.isTv comprehensively evaluates Samsung Tizen, LG webOS,
-        // and Android TV / Google TV runtimes (native bridge isTv calls and UA tokens).
-        const isNativeTv = platformInfo.isTv;
-
         // Resolve user display scale multiplier from settings ('auto' => 1.0, '0.8' => 0.8, etc.)
         const userMultiplier = this._displayScale === 'auto' ? 1.0 : parseFloat(this._displayScale) || 1.0;
 
-        if (isNativeTv) {
-            // Television panels run natively at 1:1 scale unless user sets manual factor
-            const tvScale = userMultiplier;
-            if (Math.abs(tvScale - 1.0) < 0.02) {
-                // Return to natural unzoomed 1:1 pixel grid
-                root.style.removeProperty('zoom');
-                root.removeAttribute('data-display-scale');
-            } else {
-                // Apply user-selected television display zoom factor
-                root.style.setProperty('zoom', String(tvScale));
-                root.setAttribute('data-display-scale', '1');
-            }
-            // Strip mobile-specific responsive attributes on television hardware
-            root.removeAttribute('data-litefin-portrait');
-            root.removeAttribute('data-litefin-scaled');
-            root.removeAttribute('data-litefin-touch');
-            root.style.removeProperty('--litefin-app-w');
-            root.style.removeProperty('--litefin-app-h');
-            if (appEl) {
-                appEl.style.removeProperty('width');
-                appEl.style.removeProperty('height');
-            }
-            return;
-        }
-
         // Detect touch capability to stamp touch indicators across platforms
         const hasTouch =
-            platformInfo.isAndroid ||
+            platformInfo.isMobile ||
             'ontouchstart' in window ||
             (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
         if (hasTouch) {
@@ -1946,9 +1157,8 @@ class LayoutManager {
         const winW = window.innerWidth || 1920;
         const winH = window.innerHeight || 1080;
         const isPortrait = winH > winW;
-        const isAndroidMobile = platformInfo.isAndroid && !platformInfo.isAndroidTv;
         const isNarrowViewport = winW <= 1000;
-        const isMobileMode = isAndroidMobile || isPortrait || isNarrowViewport;
+        const isMobileMode = platformInfo.isMobile || isPortrait || isNarrowViewport;
 
         const MIN_SCALE = 0.15;
         const MAX_SCALE = 2.0;
@@ -2013,7 +1223,7 @@ class LayoutManager {
                 Math.max(MIN_SCALE, Math.round(baseScale * userMultiplier * 1000) / 1000)
             );
 
-            if (finalScale >= 1.0 && this._displayScale === 'auto' && !isAndroidMobile) {
+            if (finalScale >= 1.0 && this._displayScale === 'auto' && !platformInfo.isMobile) {
                 // Wide landscape screen at 100% scale
                 root.style.removeProperty('zoom');
                 root.removeAttribute('data-litefin-scaled');
@@ -2323,26 +1533,6 @@ class LayoutManager {
         }
         log.info(`OSD focus border style updated: ${style}`);
         eventBus.emit('osdFocusBorderStyle:changed', { style });
-    }
-
-    getOsdButtonShape() {
-        return this._osdButtonShape;
-    }
-
-    setOsdButtonShape(shape, save = true) {
-        if (
-            !['circle', 'rounded-square', 'squircle', 'organic-leaf', 'hexagon', 'outline', 'icon-only'].includes(shape)
-        ) {
-            log.warn(`Invalid OSD button shape specified: "${shape}"`);
-            return;
-        }
-        this._osdButtonShape = shape;
-        document.documentElement.setAttribute('data-osd-button-shape', shape);
-        if (save) {
-            storage.setItem('litefin:osdButtonShape', shape);
-        }
-        log.info(`OSD button shape updated: ${shape}`);
-        eventBus.emit('osdButtonShape:changed', { shape });
     }
 
     getOsdUnfocusedButtonStyle() {
@@ -2823,11 +2013,6 @@ class LayoutManager {
         document.documentElement.style.setProperty('--hero-vignette-start', startRgba);
         document.documentElement.style.setProperty('--hero-vignette-mid', midRgba);
         document.documentElement.style.setProperty('--hero-vignette-end', endRgba);
-
-        // Notify polyfill for ultra-legacy webviews
-        if (cssVarsPolyfill && typeof cssVarsPolyfill.update === 'function') {
-            cssVarsPolyfill.update();
-        }
     }
 
     // Component registration (Existing logic maintained)
@@ -2856,5 +2041,5 @@ class LayoutManager {
 }
 
 export const layoutManager = new LayoutManager();
-export { LAYOUT, THEME_MODES };
+export { LAYOUT };
 export default LayoutManager;

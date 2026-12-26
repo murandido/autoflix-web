@@ -31,7 +31,6 @@
 
 import { logger } from './Logger.js';
 import { customHeaders } from './CustomHeaders.js';
-import { platformInfo } from './PlatformInfo.js';
 
 const log = logger.create('ImageCache');
 
@@ -40,39 +39,17 @@ const log = logger.create('ImageCache');
 // ============================================================================
 
 /**
- * Legacy browser engine detection.
- * Older engines (such as Tizen 2.x / webOS 1–2 / ancient rendering engines) need
- * a far gentler pre-warm cadence: a single connection at a time plus a longer
- * cooldown lets the single-core CPU + compositor keep painting scroll frames.
- *
- * Modern Chromium browsers include the legacy engine token in their User-Agent
- * string (e.g. AppleWebKit/537.36). A naive pattern matching against versions 530-538
- * causes modern platforms (like Tizen 9.0 running Chromium 120) to be falsely
- * classified as legacy, unnecessarily retaining image DOM nodes in memory.
- *
- * We verify that Chromium versions 50+ are never classified as legacy, while
- * preserving legacy classifications for true older engines and early Chromium (< 50).
- */
-/**
- * Legacy browser engine detection.
- * Evaluates whether the active runtime requires conservative image concurrency
- * (majorVersion < 50 or older engines without modern chromeMatch tokens).
- * Delegates to centralized platformInfo.isLegacyEngine single source of truth.
- */
-const isLegacyWebKit = platformInfo.isLegacyEngine;
-
-/**
  * Maximum number of parallel image pre-load requests at any given time.
  * Kept extremely low on legacy TVs to protect the HTTP connection pool and
  * the single main thread from being starved during scrolling.
  */
-const MAX_CONCURRENT = isLegacyWebKit ? 1 : 2;
+const MAX_CONCURRENT = 2;
 
 /**
  * Cooldown (ms) after each completed load before the next one starts. Gives
  * the main thread and GPU compositor a frame to breathe between decodes.
  */
-const INTER_LOAD_DELAY_MS = isLegacyWebKit ? 50 : 20;
+const INTER_LOAD_DELAY_MS = 20;
 
 /**
  * Scroll-settle delay (ms) before pre-warming resumes after a scroll finishes.
@@ -90,13 +67,6 @@ const DEFAULT_RESUME_DELAY_MS = 1200;
  * registry can never grow without limit on a long-lived TV session.
  */
 const MAX_WARMED = 150;
-
-/**
- * Number of Image instances retained on legacy WebKit. Without a live JS
- * reference, AppleWebKit/538.1 may evict decoded preloaded resources as soon
- * as garbage collection runs, defeating the pre-warm entirely.
- */
-const MAX_RETAINED_IMAGES = 20;
 
 /**
  * Number of Image instances kept for preload(urls, { keep: true }) on modern engines.
@@ -185,7 +155,7 @@ class ImageCache {
      */
     async init() {
         log.info(
-            `ImageCache ready (native HTTP cache mode, ${isLegacyWebKit ? 'legacy' : 'modern'} profile: ` +
+            `ImageCache ready (native HTTP cache mode, ${'modern'} profile: ` +
                 `concurrency=${MAX_CONCURRENT}, cooldown=${INTER_LOAD_DELAY_MS}ms).`
         );
     }
@@ -494,7 +464,7 @@ class ImageCache {
                     // Keep a live reference on legacy WebKit so GC cannot
                     // evict freshly decoded preloaded resources, and for
                     // preload(..., { keep: true }) (memory cache hits).
-                    if (loaded && (isLegacyWebKit || this._keepMap[url])) this._retainImage(img);
+                    if (loaded && this._keepMap[url]) this._retainImage(img);
 
                     this._processQueue();
                 }, INTER_LOAD_DELAY_MS);
@@ -578,7 +548,7 @@ class ImageCache {
     _retainImage(img) {
         this._retainedImages.push(img);
 
-        const max = isLegacyWebKit ? MAX_RETAINED_IMAGES : MAX_KEPT_IMAGES;
+        const max = MAX_KEPT_IMAGES;
         while (this._retainedImages.length > max) {
             this._retainedImages.shift();
         }

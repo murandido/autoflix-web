@@ -23,7 +23,6 @@
 
 import { storage } from '../utils/StorageService.js';
 import { eventBus } from '../core/EventBus.js';
-import { platformInfo } from '../utils/PlatformInfo.js';
 import { imageCache } from '../utils/ImageCache.js';
 import { markPerfOperation } from '../utils/PerfMarker.js';
 import { cameraAnimator, CameraChannel, isCameraSupported } from './CameraAnimator.js';
@@ -67,15 +66,11 @@ import {
  */
 function getBaseVerticalDuration() {
     // Defaults to 'instant' on c26 / ancient Chrome and 'smooth' elsewhere
-    const pref = resolveScrollSmoothingDuration(
-        storage.getItem('pref:scrollSmoothingDuration'),
-        platformInfo.isAncientChrome
-    );
+    const pref = resolveScrollSmoothingDuration(storage.getItem('pref:scrollSmoothingDuration'), false);
     if (pref === 'instant') return 0;
-    const isDesktop = platformInfo.isDesktop || platformInfo.isWeb;
-    if (pref === 'slower') return isDesktop ? 280 : 340;
-    if (pref === 'smooth') return isDesktop ? 200 : 240;
-    return isDesktop ? 130 : 180;
+    if (pref === 'slower') return 280;
+    if (pref === 'smooth') return 200;
+    return 130;
 }
 
 // Minimum pixel difference to consider "not at target" (avoids sub-pixel jitter)
@@ -167,14 +162,6 @@ const LARGE_SCROLL_SNAP_FRACTION = 0.45;
 // scrolled to". 700px keeps every row-type hop at the configured budget while
 // still slowing true hero/multi-row leaps.
 const LARGE_JUMP_THRESHOLD_PX = 700;
-
-// A fresh scroll (on either axis) starts this many frames after the call. The
-// focus change that triggers it (style, layout, layer work and the raster of the
-// card's focus scale) lands in the same 1-3 frames; starting the motion right
-// away made its first frames miss vsync, which reads as a hitch at the start of
-// every move. Delaying the start moves that work in front of the motion
-// (~50 ms of latency instead).
-const SCROLL_START_DELAY_FRAMES = 3;
 
 // ============================================================================
 // ADAPTIVE PHYSICS SAMPLING (webOS 3 / low-tier hardware)
@@ -349,8 +336,7 @@ class ScrollController {
      * @private
      */
     _defaultScrollMode() {
-        const modern = !platformInfo.isLegacyEngine && platformInfo.layoutTier === 'modern';
-        return platformInfo.isTv && modern && isCameraSupported() ? 'camera' : 'native';
+        return 'native';
     }
 
     /**
@@ -483,10 +469,7 @@ class ScrollController {
      */
     getScrollPhysics() {
         // Default to 'easing' (classic) on c26 / ancient Chrome, 'spring' elsewhere
-        return normalizeScrollPhysics(
-            storage.getItem('pref:scrollPhysics'),
-            platformInfo.isAncientChrome ? 'easing' : 'spring'
-        );
+        return normalizeScrollPhysics(storage.getItem('pref:scrollPhysics'), 'spring');
     }
 
     /**
@@ -866,12 +849,8 @@ class ScrollController {
      * @returns {number}
      */
     getHorizontalScrollDuration() {
-        const pref = resolveScrollSmoothingDuration(
-            storage.getItem('pref:scrollSmoothingDuration'),
-            platformInfo.isAncientChrome
-        );
-        const isDesktop = platformInfo.isDesktop || platformInfo.isWeb;
-        return getHorizontalDurationMs(pref, isDesktop);
+        const pref = resolveScrollSmoothingDuration(storage.getItem('pref:scrollSmoothingDuration'), false);
+        return getHorizontalDurationMs(pref, true);
     }
 
     /**
@@ -904,31 +883,7 @@ class ScrollController {
         this._cancelPendingScroll(direction);
 
         const isVertical = direction === 'vertical';
-        const isRunning = isVertical
-            ? this._verticalScrollAnimationId !== null || this._nativeScrollActive
-            : this._horizontalScrollAnimationId !== null;
         const mode = isVertical ? this.getVerticalScrollMode() : this.getHorizontalScrollMode();
-        const isInstant =
-            duration === 0 || mode === 'instant' || storage.getItem('pref:scrollSmoothingDuration') === 'instant';
-        if (platformInfo.isTv && !isRunning && !isInstant && typeof requestAnimationFrame === 'function') {
-            const start = {
-                args: [container, targetScroll, duration],
-                id: null,
-                framesLeft: SCROLL_START_DELAY_FRAMES
-            };
-            const tick = () => {
-                if (this._pendingStart[direction] !== start) return;
-                if (--start.framesLeft > 0) {
-                    start.id = requestAnimationFrame(tick);
-                    return;
-                }
-                this._pendingStart[direction] = null;
-                this._smoothScrollToNow(start.args[0], start.args[1], start.args[2], direction);
-            };
-            start.id = requestAnimationFrame(tick);
-            this._pendingStart[direction] = start;
-            return;
-        }
         this._smoothScrollToNow(container, targetScroll, duration, direction);
     }
 
@@ -1302,10 +1257,7 @@ class ScrollController {
 
         // Resolve active scroll mode and duration preference from stored user preferences.
         const scrollMode = isVertical ? this.getVerticalScrollMode() : this.getHorizontalScrollMode();
-        const durationPref = resolveScrollSmoothingDuration(
-            storage.getItem('pref:scrollSmoothingDuration'),
-            platformInfo.isAncientChrome
-        );
+        const durationPref = resolveScrollSmoothingDuration(storage.getItem('pref:scrollSmoothingDuration'), false);
 
         /* ====================================================================
          * 🚀 INSTANT SCROLL NAVIGATION OVERRIDE
@@ -2898,7 +2850,7 @@ class ScrollController {
                         const horizontalMode = this.getHorizontalScrollMode();
                         const durationPref = resolveScrollSmoothingDuration(
                             storage.getItem('pref:scrollSmoothingDuration'),
-                            platformInfo.isAncientChrome
+                            false
                         );
                         const isInstant =
                             options.instantScroll || horizontalMode === 'instant' || durationPref === 'instant';
@@ -3021,7 +2973,7 @@ class ScrollController {
                     const horizontalMode = this.getHorizontalScrollMode();
                     const durationPref = resolveScrollSmoothingDuration(
                         storage.getItem('pref:scrollSmoothingDuration'),
-                        platformInfo.isAncientChrome
+                        false
                     );
                     const isInstant =
                         options.instantScroll || horizontalMode === 'instant' || durationPref === 'instant';

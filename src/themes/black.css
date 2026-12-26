@@ -1,20 +1,20 @@
 /**
  * ============================================================================
- * Litefin Tizen - Black Mode
+ * Autoflix: visual único (ver ../desktop/DESIGN.md)
  * ============================================================================
  */
 
 [data-theme-mode="black"] {
-    --jf-background: #000000;
-    --jf-background-rgb: 0, 0, 0;
-    --jf-background-alt: #080808;
-    --jf-card-bg: #101010;
-    --jf-card-bg-hover: #151515;
+    --jf-background: #0f0f10;
+    --jf-background-rgb: 15, 15, 16;
+    --jf-background-alt: #0f0f10;
+    --jf-card-bg: #1a1a1c;
+    --jf-card-bg-hover: #232326;
     --jf-overlay-bg: rgba(0, 0, 0, 0.95);
 
-    --jf-text-primary: #ffffff;
-    --jf-text-secondary: rgba(255, 255, 255, 0.8);
-    --jf-text-tertiary: #666666;
+    --jf-text-primary: #f4f4f2;
+    --jf-text-secondary: #c2c2bf;
+    --jf-text-tertiary: #92928f;
     --jf-text-disabled: #444444;
 
     --jf-success: #4caf50;

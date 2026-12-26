@@ -15,45 +15,37 @@
 import { storage } from './StorageService.js';
 import { logger } from './Logger.js';
 import { layoutManager } from '../ui/LayoutManager.js';
-import { platformInfo } from './PlatformInfo.js';
-import { hasIntegratedStarfish } from '../webos/StarfishAvailability.js';
 
 const log = logger.create('SidebarLayoutManager');
 
 /**
  * The canonical ordered list of static sidebar items for Classic layout.
- * Order: user, home, discover, favorites, search, random, syncplay, livetv, settings, librariesContainer
+ * Order: user, home, favorites, search, random, syncplay, settings, librariesContainer
  */
 const CLASSIC_STATIC_ITEMS = [
     /* User Profile */
     { id: 'user', label: 'User Profile' },
     /* Core navigation items */
     { id: 'home', label: 'Home' },
-    { id: 'discover', label: 'SeerrDiscover' },
-    { id: 'jellyfin-helper', label: 'JellyfinHelperDiscoveryTitle' },
     { id: 'favorites', label: 'Favorites' },
     { id: 'search', label: 'Search' },
     { id: 'random', label: 'Random' },
     { id: 'syncplay', label: 'SyncPlay' },
-    { id: 'livetv', label: 'Live TV', hidden: true },
     { id: 'settings', label: 'Settings' },
     { id: 'librariesContainer', label: 'Libraries' }
 ];
 
 /**
  * The canonical ordered list of static sidebar items for Modern layout.
- * Order: home, discover, favorites, search, random, syncplay, livetv, librariesContainer, settings
+ * Order: home, favorites, search, random, syncplay, librariesContainer, settings
  * Note: 'user' is pinned in the bottom footer and excluded from the re-orderable list.
  */
 const MODERN_STATIC_ITEMS = [
     { id: 'home', label: 'Home' },
-    { id: 'discover', label: 'SeerrDiscover' },
-    { id: 'jellyfin-helper', label: 'JellyfinHelperDiscoveryTitle' },
     { id: 'favorites', label: 'Favorites' },
     { id: 'search', label: 'Search' },
     { id: 'random', label: 'Random' },
     { id: 'syncplay', label: 'SyncPlay' },
-    { id: 'livetv', label: 'Live TV', hidden: true },
     { id: 'librariesContainer', label: 'Libraries' },
     { id: 'settings', label: 'Settings' }
 ];
@@ -338,10 +330,7 @@ class SidebarLayoutManager {
     getStaticItems() {
         const isModern = !layoutManager.isClassicSidebarLayout();
         const items = isModern ? MODERN_STATIC_ITEMS : CLASSIC_STATIC_ITEMS;
-        if (!platformInfo.isWebOS || !hasIntegratedStarfish()) return items;
-        const result = [...items];
-        result.splice(result.findIndex(item => item.id === 'settings'), 0, { id: 'usb', label: 'USB' });
-        return result;
+        return items;
     }
 }
 

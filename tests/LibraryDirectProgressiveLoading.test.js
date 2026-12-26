@@ -18,9 +18,8 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 
 test('LibraryPage & SettingsPage: Page size limit defaults to 50 items', () => {
-    const settingsSource = readFileSync(new URL('../src/pages/settings/SettingsPage.js', import.meta.url), 'utf8');
+    const settingsSource = readFileSync(new URL('../src/pages/settings/tabs/PerformanceTab.js', import.meta.url), 'utf8');
     const librarySource = readFileSync(new URL('../src/pages/LibraryPage.js', import.meta.url), 'utf8');
-    const liveTvSource = readFileSync(new URL('../src/pages/LiveTvPage.js', import.meta.url), 'utf8');
 
     // 1. SettingsPage dropdown default fallback
     assert.strictEqual(
@@ -57,12 +56,6 @@ test('LibraryPage & SettingsPage: Page size limit defaults to 50 items', () => {
         'LibraryPage _loadItems must default to 50 when limit is not set'
     );
 
-    // 6. LiveTvPage pagination limit default
-    assert.strictEqual(
-        liveTvSource.includes("Number(storage.getItem('pref:libraryPageSize')) || 50"),
-        true,
-        'LiveTvPage must default pagination limit to 50'
-    );
 });
 
 test('LibraryPage: Skip lazy loading and row recycling for grids with limit < 60', () => {

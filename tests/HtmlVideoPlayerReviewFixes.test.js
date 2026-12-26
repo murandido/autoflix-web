@@ -65,6 +65,8 @@ globalThis.document = createEventTarget({
     createElement: (tag) => (tag === 'video' ? createVideo() : { style: {}, canPlayType: () => '', appendChild() {} })
 });
 globalThis.fetch = async () => ({ ok: true, text: async () => '#EXTM3U\n' });
+// stop() waits one paint frame; its setTimeout fallback never fires under mocked timers
+globalThis.requestAnimationFrame = (fn) => setImmediate(fn);
 
 const { HtmlVideoPlayer } = await import('../src/player/core/HtmlVideoPlayer.js');
 

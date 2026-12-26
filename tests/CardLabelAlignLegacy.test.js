@@ -190,9 +190,8 @@ test('Media Card Progress Bar: Legacy & Ultra-Legacy CSS backward compatibility'
     // 2. Read base.css to verify legacy & ultra-legacy tier overrides
     const baseCss = readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8');
     assert.ok(
-        baseCss.includes('html[data-layout-tier="legacy"] .card-progress-container') &&
-        baseCss.includes('html[data-layout-tier="ultra-legacy"] .card-progress-container'),
-        'base.css must define tier-level overrides ensuring opacity: 1 on Legacy and Ultra-Legacy tiers'
+        baseCss.includes('html[data-layout-tier="legacy"] .card-progress-container'),
+        'base.css must define tier-level overrides ensuring opacity: 1 on the Legacy tier'
     );
 });
 

@@ -3,12 +3,11 @@
  * Litefin Tizen - Plugins Tab Controller
  * ============================================================================
  * Manages plugin discovery, enabled status toggles, server dependency
- * validations, Seerr integration status, and server dashboard shortcuts.
+ * validations and server dashboard shortcuts.
  * ============================================================================
  */
 
 import { api } from '../../../api/index.js';
-import { seerr } from '../../../api/seerrClient.js';
 import { pluginManager } from '../../../plugins/PluginManager.js';
 import { focusManager } from '../../../ui/FocusManager.js';
 import { i18n } from '../../../utils/i18n.js';
@@ -90,19 +89,6 @@ export class PluginsTab {
                         ${EXTERNAL_LINK_SVG}
                         <span class="btn-label" data-i18n="OpenJellyfinDashboard">${i18n.t('OpenJellyfinDashboard') || 'Open Jellyfin Dashboard'}</span>
                     </button>
-                </div>
-
-                <div class="setting-item" id="seerr-status-card">
-                    <div class="setting-label">
-                        <span class="setting-name">
-                            ${i18n.t('LitefinAndSeerrStatusLabel', ['Litefin Plugin & Seerr State'])}
-                            <span id="litefin-plugin-status-badge" class="plugin-status plugin-status--pending">Probing...</span>
-                            <span id="seerr-status-badge" class="plugin-status plugin-status--pending" style="display: none;">Probing...</span>
-                        </span>
-                        <span class="setting-description" id="seerr-status-description">
-                            Probing server companion plugin and Seerr status...
-                        </span>
-                    </div>
                 </div>
 
                 <h3 class="setting-section-title">${i18n.t('InstalledPlugins', ['Installed Plugins'])}</h3>
@@ -209,98 +195,6 @@ export class PluginsTab {
                 }
                 await pluginManager.setPluginEnabled(pluginId, true);
             });
-        }
-
-        // Trigger companion plugin & Seerr status probe
-        this.refreshSeerrStatus(container);
-    }
-
-    /**
-     * Queries server companion plugin and updates Seerr status cards.
-     * @param {HTMLElement} [container]
-     */
-    async refreshSeerrStatus(container) {
-        const find = (selector) => {
-            return (container && container.querySelector(selector)) || document.querySelector(selector);
-        };
-
-        const litefinBadgeEl = find('#litefin-plugin-status-badge');
-        const seerrBadgeEl = find('#seerr-status-badge');
-        const descEl = find('#seerr-status-description');
-        if (!descEl) return;
-
-        try {
-            const isLitefinAvailable = await api.isLitefinPluginAvailable(true);
-
-            if (!isLitefinAvailable) {
-                if (litefinBadgeEl) {
-                    litefinBadgeEl.className = 'plugin-status plugin-status--disabled';
-                    litefinBadgeEl.textContent = i18n.t('LitefinPluginMissing', ['Litefin Plugin: Missing']);
-                }
-                if (seerrBadgeEl) {
-                    seerrBadgeEl.style.display = 'none';
-                }
-                descEl.textContent = i18n.t('LitefinPluginMissingDesc', [
-                    'Litefin companion plugin is not installed on the Jellyfin server. Seerr integration, batch queries, and server backups are disabled.'
-                ]);
-                return;
-            }
-
-            if (litefinBadgeEl) {
-                litefinBadgeEl.className = 'plugin-status plugin-status--active';
-                litefinBadgeEl.textContent = i18n.t('LitefinPluginActive', ['Litefin Plugin: Active']);
-            }
-
-            const status = await seerr.status(true);
-            if (seerrBadgeEl) {
-                seerrBadgeEl.style.display = '';
-            }
-
-            if (status.configured && status.available) {
-                if (seerrBadgeEl) {
-                    seerrBadgeEl.className = 'plugin-status plugin-status--active';
-                    seerrBadgeEl.textContent = i18n.t('SeerrStatusConnected', ['Seerr: Connected']);
-                }
-                descEl.textContent = i18n.t('SeerrStatusConnectedDesc', [
-                    'Litefin companion plugin is active and successfully connected to Seerr.'
-                ]);
-            } else if (status.configured && !status.available) {
-                if (seerrBadgeEl) {
-                    seerrBadgeEl.className = 'plugin-status plugin-status--disabled';
-                    seerrBadgeEl.textContent = i18n.t('SeerrStatusUnreachable', ['Seerr: Unreachable']);
-                }
-                descEl.textContent = i18n.t('SeerrStatusUnreachableDesc', [
-                    'Litefin plugin is installed, but the Jellyfin server cannot reach the configured Seerr instance.'
-                ]);
-            } else if (!status.configured && status.available) {
-                if (seerrBadgeEl) {
-                    seerrBadgeEl.className = 'plugin-status plugin-status--pending';
-                    seerrBadgeEl.textContent = i18n.t('SeerrStatusNotConfigured', ['Seerr: Not Configured']);
-                }
-                descEl.textContent = i18n.t('SeerrStatusNotConfiguredDesc', [
-                    'Litefin companion plugin is active, but Seerr URL or API key is not configured in the plugin settings.'
-                ]);
-            } else {
-                if (seerrBadgeEl) {
-                    seerrBadgeEl.className = 'plugin-status plugin-status--disabled';
-                    seerrBadgeEl.textContent = i18n.t('SeerrStatusDisabled', ['Seerr: Disabled']);
-                }
-                descEl.textContent = i18n.t('SeerrStatusMissingDesc', [
-                    'Litefin companion plugin is active on the server, but Seerr integration is not configured.'
-                ]);
-            }
-        } catch (err) {
-            log.warn('Litefin & Seerr server integration status check failed', err);
-            if (litefinBadgeEl) {
-                litefinBadgeEl.className = 'plugin-status plugin-status--disabled';
-                litefinBadgeEl.textContent = i18n.t('PluginMissing', ['Plugin Missing / Unreachable']);
-            }
-            if (seerrBadgeEl) {
-                seerrBadgeEl.style.display = 'none';
-            }
-            descEl.textContent = i18n.t('SeerrStatusPluginMissingDesc', [
-                'Litefin companion plugin is not reachable on the Jellyfin server.'
-            ]);
         }
     }
 

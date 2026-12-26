@@ -133,18 +133,11 @@ export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendT
     const codec = track.Codec.toLowerCase();
     const caps = getDeviceCapabilities();
 
-    // -------------------------------------------------------------------------
-    // Advanced Backend (ExoPlayer & MoviPlayer) Capabilities
-    // -------------------------------------------------------------------------
-    const isExo =
-        backendType === 'exoplayer' ||
-        (!backendType && (PlayerSettings.get('playerBackend') === 'exoplayer' || (typeof platformInfo !== 'undefined' && platformInfo.isAndroid)));
-
     const isMovi =
         backendType === 'movi' ||
-        (!backendType && (PlayerSettings.get('playerBackend') === 'movi' || (typeof platformInfo !== 'undefined' && (platformInfo.isDesktop || platformInfo.isWeb) && platformInfo.hasWebCodecsSupport)));
+        (!backendType && (PlayerSettings.get('playerBackend') === 'movi' || (platformInfo.hasWebCodecsSupport)));
 
-    const isAdvancedBackend = isMovi || isExo;
+    const isAdvancedBackend = isMovi || false;
 
     // -------------------------------------------------------------------------
     // 2. Active Playback Session / Transcoding Status Inspection
@@ -201,37 +194,9 @@ export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendT
     // -------------------------------------------------------------------------
     const userAllowedChannels = PlayerSettings.get('allowedAudioChannels');
 
-    // Resolve whether the webOS player backend is currently active, checking both
-    // explicit backend parameter or runtime platform environment detection.
-    const isWebOSActive =
-        backendType === 'webos' ||
-        (!backendType && typeof platformInfo !== 'undefined' && Boolean(platformInfo.isWebOS));
-
-    // webOS with TrueHD or DTS forced on: when the user explicitly forces passthrough,
-    // the TV forwards uncompressed 7.1 bitstreams over HDMI eARC to the sound system.
-    // The default 6-channel ceiling from device capabilities must not reject 8-channel
-    // TrueHD or DTS-HD MA tracks and falsely flag them for server transcoding.
-    const isForcedTrueHdWebOS =
-        isWebOSActive &&
-        (codec === 'truehd' || codec === 'mlp') &&
-        PlayerSettings.get('enableTrueHd') === 'enable';
-
-    const isForcedDtsWebOS =
-        isWebOSActive &&
-        (codec.includes('dts') || codec === 'dca') &&
-        PlayerSettings.get('enableDts') === 'enable';
-
-    const passthroughForcedOnWebOS = isForcedTrueHdWebOS || isForcedDtsWebOS;
-
-    const isNativeWebOSEac3 =
-        isWebOSActive &&
-        (backendType === 'webos' || PlayerSettings.get('playerBackend') !== 'html5') &&
-        (codec === 'eac3' || codec === 'ec-3');
     const effectiveMaxChannels = (userAllowedChannels && userAllowedChannels > 0)
         ? userAllowedChannels
-        : isNativeWebOSEac3
-          ? undefined
-          : (isAdvancedBackend || passthroughForcedOnWebOS ? 8 : caps?.maxAudioChannels);
+        : (isAdvancedBackend ? 8 : caps?.maxAudioChannels);
 
     if (effectiveMaxChannels && typeof track.Channels === 'number' && track.Channels > effectiveMaxChannels) {
         return false;
@@ -246,8 +211,7 @@ export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendT
     // -------------------------------------------------------------------------
     const container = (mediaSource?.Container || '').toLowerCase();
 
-    const enablePcmInVideo = PlayerSettings.get('enablePcmInVideo');
-    if ((codec.startsWith('pcm') || codec === 'wav') && !isAdvancedBackend && !enablePcmInVideo) {
+    if ((codec.startsWith('pcm') || codec === 'wav') && !isAdvancedBackend) {
         return false;
     }
 
@@ -259,9 +223,7 @@ export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendT
         return false;
     }
 
-    const isTizen = typeof platformInfo !== 'undefined' && platformInfo.isTizen;
-    const isWebOS = typeof platformInfo !== 'undefined' && platformInfo.isWebOS;
-    if (backendType === 'html5' || (!isTizen && !isWebOS && !isAdvancedBackend)) {
+    if (backendType === 'html5' || (!isAdvancedBackend)) {
         const videoStream = mediaSource?.MediaStreams?.find((s) => s.Type === 'Video');
         if (videoStream?.Codec) {
             const vCodec = videoStream.Codec.toLowerCase();
@@ -309,11 +271,6 @@ export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendT
 
     // Standard backend validation (HTML5 / Tizen AVPlay / WebOS):
     if (codec === 'flac' || codec === 'alac') {
-        const isWebOSNative =
-            backendType === 'webos' || (!backendType && isWebOS && PlayerSettings.get('playerBackend') !== 'html5');
-        if (codec === 'flac' && isWebOSNative) {
-            return !(track.Channels > 2);
-        }
         // Standalone FLAC audio files (.flac music, audiobooks) always play
         // directly. enableFlacInVideo only gates FLAC tracks embedded in video
         // containers, which suffer from Tizen A/V sync drift.
@@ -324,9 +281,7 @@ export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendT
     }
 
     if (codec.startsWith('pcm') || codec === 'wav') {
-        const isTizenPlatform = typeof platformInfo !== 'undefined' && platformInfo.isTizen;
-        const isTizenActive = backendType === 'tizen' || backendType === 'avplay' || isTizenPlatform;
-        return isTizenActive && Boolean(PlayerSettings.get('enablePcmInVideo'));
+        return false;
     }
 
     if (codec.includes('dts') || codec === 'dca') {
@@ -368,21 +323,6 @@ export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendT
     }
 
     if (codec === 'opus') {
-        const isTizenPlatform = typeof platformInfo !== 'undefined' && platformInfo.isTizen;
-        if (backendType === 'tizen' || backendType === 'avplay' || isTizenPlatform) {
-            return caps?.opus !== false;
-        }
-        /*
-         * WebOSProfile advertises Opus in MP4, MKV, and WebM DirectPlayProfiles
-         * on webOS 4+ devices. Exempt webOS 4+ from the WebM/Ogg-only guard so
-         * Opus MKV/MP4 tracks do not falsely trigger a server remux upgrade.
-         */
-        const isWebOSPlatform =
-            backendType === 'webos' ||
-            (!backendType && typeof platformInfo !== 'undefined' && platformInfo.isWebOS);
-        if (isWebOSPlatform && (caps?.webosVersion ?? 4) >= 4) {
-            return caps?.opus !== false;
-        }
         if (container && container !== 'webm' && container !== 'ogg' && container !== 'opus') {
             return false;
         }
@@ -398,7 +338,7 @@ export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendT
     }
 
     if (codec === 'aac_latm') {
-        return backendType === 'tizen' || backendType === 'avplay';
+        return false;
     }
 
     if (codec === 'aac' || codec === 'mp3') {
@@ -932,7 +872,7 @@ export function doesAudioTrackRequireDirectStream(mediaSource, audioStreamIndex,
         return true;
     }
 
-    if (backendType === 'avplay' || backendType === 'tizen' || backendType === 'movi' || backendType === 'exoplayer') {
+    if (backendType === 'movi') {
         return false;
     }
 
@@ -942,18 +882,12 @@ export function doesAudioTrackRequireDirectStream(mediaSource, audioStreamIndex,
 
     const physicalDefaultStream = audioStreams.find((s) => s.IsDefault) || audioStreams[0];
 
-    // Resolve whether the webOS player backend is currently active, checking both
-    // explicit backend parameter or runtime platform environment detection.
-    const isWebOSActive =
-        backendType === 'webos' ||
-        (!backendType && typeof platformInfo !== 'undefined' && Boolean(platformInfo.isWebOS));
-
     // On non-webOS HTML5 backends without native track switching, an unplayable
     // physical default track still requires server remuxing so the browser does
     // not fail to open the default stream. On webOS, the hardware demuxer drops
     // unplayable tracks from video.audioTracks and lets native selection pick any
     // natively playable target (AC-3, E-AC-3, AAC, forced DTS, etc.) directly.
-    if (physicalDefaultStream && !isWebOSActive &&
+    if (physicalDefaultStream &&
         !isAudioTrackNativelyPlayable(physicalDefaultStream, mediaSource, backendType)) {
         return true;
     }
@@ -976,25 +910,12 @@ export function doesAudioTrackRequireDirectStream(mediaSource, audioStreamIndex,
     // formats in DirectPlay mode without server remuxing isolating the audio stream.
     const codec = (targetStream.Codec || '').toLowerCase();
 
-    // webOS with DTS or TrueHD forced on: the user has confirmed that the TV and
-    // connected external sound system support direct bitstream passthrough over eARC.
-    // In DirectPlay, native audioTracks switching selects the bitstream directly.
-    // Server-side remuxing packages audio into HLS where bitstreams become silent.
-    // On Auto or Disabled, remuxing remains required as before.
-    const isWebOSForcedPassthrough =
-        isWebOSActive && (
-            ((codec.includes('dts') || codec === 'dca') && PlayerSettings.get('enableDts') === 'enable') ||
-            ((codec === 'truehd' || codec === 'mlp') && PlayerSettings.get('enableTrueHd') === 'enable')
-        );
-
     const isPassthroughOrDropped =
-        !isWebOSForcedPassthrough && (
-            codec.includes('dts') ||
+        (codec.includes('dts') ||
             codec === 'dca' ||
             codec === 'truehd' ||
             codec === 'flac' ||
-            codec === 'alac'
-        );
+            codec === 'alac');
 
     if (isPassthroughOrDropped) {
         return true;

@@ -71,7 +71,7 @@ function withEnv({ userAgent = WEBOS_CHROME_120_UA, cssSupports = () => true }, 
             writable: true
         });
         globalThis.CSS = cssSupports ? { supports: cssSupports } : undefined;
-        platformInfo.init();
+        platformInfo.reset();
         fn();
     } finally {
         Object.defineProperty(globalThis, 'navigator', {
@@ -80,7 +80,7 @@ function withEnv({ userAgent = WEBOS_CHROME_120_UA, cssSupports = () => true }, 
             writable: true
         });
         globalThis.CSS = prevCss;
-        platformInfo.init();
+        platformInfo.reset();
     }
 }
 

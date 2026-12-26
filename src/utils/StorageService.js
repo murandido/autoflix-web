@@ -121,7 +121,6 @@ class StorageService {
             'litefin:serverNames',
             'litefin:accessToken',
             'litefin:userId',
-            'app_platform',
             'litefin:settings_per_user',
             'pref:showProfilesOnResume',
             'litefin:skip_profiles_once'

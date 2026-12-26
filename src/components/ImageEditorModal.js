@@ -78,7 +78,6 @@ export class ImageEditorModal {
             state.clearByPrefix('library:');
             state.clearByPrefix('favorites:');
             state.clearByPrefix('search:');
-            state.clearByPrefix('discover:');
             state.clearByPrefix('person:');
             CardRenderer.clearCache();
             imageCache.clear();

@@ -77,8 +77,7 @@ export default class RepeatModeMenu extends BaseMenu {
             });
         }
 
-        const local = this.player.localPlayback;
-        const currentMode = (local ? this.player.getRepeatMode() : playQueue.getRepeatMode()) || 'RepeatNone';
+        const currentMode = (playQueue.getRepeatMode()) || 'RepeatNone';
 
         // Array list describing the available repeat modes and their mapped icons.
         let modes = [
@@ -86,8 +85,6 @@ export default class RepeatModeMenu extends BaseMenu {
             { id: 'RepeatAll', label: i18n.t('RepeatAll'), key: 'RepeatAll' },
             { id: 'RepeatOne', label: i18n.t('RepeatOne'), key: 'RepeatOne' }
         ];
-
-        if (local) modes = modes.filter(mode => mode.id !== 'RepeatAll');
 
         // Locate the array index corresponding to the active repeat setting.
         let selectedIndex = modes.findIndex(m => m.id === currentMode);
@@ -177,8 +174,7 @@ export default class RepeatModeMenu extends BaseMenu {
         if (!focusedOption) return;
 
         const modeId = focusedOption.dataset.id;
-        if (this.player.localPlayback) this.player.setRepeatMode(modeId);
-        else playQueue.setRepeatMode(modeId);
+        playQueue.setRepeatMode(modeId);
 
         this.osd.closeMenu();
     }

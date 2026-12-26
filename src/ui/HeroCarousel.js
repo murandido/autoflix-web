@@ -14,7 +14,6 @@ import { i18n } from '../utils/i18n.js';
 import { logger } from '../utils/Logger.js';
 import { router } from '../core/Router.js';
 import { storage } from '../utils/StorageService.js';
-import { platformInfo } from '../utils/PlatformInfo.js';
 import { imageService } from '../utils/ImageService.js';
 import { shouldShowScore } from '../utils/visibility.js';
 import { detailsIcons } from '../utils/Icons.js';
@@ -360,12 +359,10 @@ class HeroCarousel {
         // 1820px backdrop at once, starving the main thread during page load.
         // We set background-image exclusively for the active slide (index 0).
         // Inactive slides store the URL in data-backdrop and load just-in-time.
-        // When reverse proxy headers are active, check native interception or cached Blob URL.
+        // When reverse proxy headers are active, use the cached Blob URL.
         // ---------------------------------------------------------------------
         const initialBackdrop = customHeaders?.hasCustomHeaders?.()
-            ? customHeaders.hasNativeInterception?.(backdropUrl)
-                ? backdropUrl
-                : customHeaders.getCachedBlobUrl(backdropUrl) || null
+            ? customHeaders.getCachedBlobUrl(backdropUrl) || null
             : backdropUrl;
         // Mount the backdrop <img> only on initial Slide 0; inactive slides keep
         // their backdrop off-DOM until pre-decoded and attached right before crossfade.
@@ -1472,7 +1469,7 @@ class HeroCarousel {
                 img.onerror = () => {
                     if (customHeaders?.hasCustomHeaders?.() && (effectiveUrl === url || !img.src.startsWith('blob:'))) {
                         customHeaders
-                            .resolveImageUrl(url, null, { bypassNative: true })
+                            .resolveImageUrl(url)
                             .then((blobUrl) => {
                                 if (blobUrl && blobUrl !== url) {
                                     img.src = blobUrl;
@@ -1637,7 +1634,7 @@ class HeroCarousel {
                 if (customHeaders?.hasCustomHeaders?.() && !logo.dataset.nativeFallbackTried) {
                     logo.dataset.nativeFallbackTried = 'true';
                     customHeaders
-                        .resolveImageUrl(logo.dataset.src, null, { bypassNative: true })
+                        .resolveImageUrl(logo.dataset.src)
                         .then((blobUrl) => {
                             if (blobUrl && blobUrl !== logo.dataset.src) {
                                 logo.removeAttribute('crossorigin');
@@ -2023,7 +2020,6 @@ class HeroCarousel {
     _canBake() {
         const cls = this._container && this._container.classList;
         if (!cls || !cls.contains('immersive-performance') || cls.contains('with-zoom')) return false;
-        if (platformInfo.isLegacyEngine || platformInfo.layoutTier !== 'modern') return false;
         const root = typeof document !== 'undefined' ? document.documentElement : null;
         return !(root && root.getAttribute && root.getAttribute('data-low-vram') === 'true');
     }
@@ -2243,9 +2239,7 @@ class HeroCarousel {
             const rawUrl = backdrop.dataset ? backdrop.dataset.backdrop : null;
             if (!rawUrl) return;
             const resolvedUrl = customHeaders?.hasCustomHeaders?.()
-                ? customHeaders.hasNativeInterception?.(rawUrl)
-                    ? rawUrl
-                    : customHeaders.getCachedBlobUrl(rawUrl) || null
+                ? customHeaders.getCachedBlobUrl(rawUrl) || null
                 : rawUrl;
             if (!resolvedUrl) return;
 
@@ -2564,7 +2558,7 @@ class HeroCarousel {
 
         // Check if BlurHash decoding is globally disabled in user preferences (defaults to off on c26)
         const blurhashPref = storage.getItem('litefin:disableBlurhash');
-        const isBlurHashDisabled = blurhashPref !== null ? blurhashPref === 'true' : platformInfo.isAncientChrome;
+        const isBlurHashDisabled = blurhashPref === 'true';
         if (isBlurHashDisabled) return '';
 
         // Check item backdrop blurhash

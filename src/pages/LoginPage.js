@@ -11,15 +11,7 @@
 import '../styles/login.css';
 
 import Page from './Page.js';
-import {
-    auth,
-    api,
-    discoverServers,
-    cancelDiscovery,
-    testServer,
-    ServerUnreachableError,
-    hasBackgroundDiscoveryService
-} from '../api/index.js';
+import { auth, api, discoverServers, cancelDiscovery, testServer, ServerUnreachableError } from '../api/index.js';
 import { state } from '../core/StateManager.js';
 import { router } from '../core/Router.js';
 
@@ -32,7 +24,6 @@ import { layoutManager } from '../ui/LayoutManager.js';
 import { imageService } from '../utils/ImageService.js';
 import { pinManager } from '../utils/PinManager.js';
 import { pinDialog } from '../ui/PinDialog.js';
-import { platformInfo } from '../utils/PlatformInfo.js';
 import { customHeadersDialog } from '../ui/CustomHeadersDialog.js';
 import { customHeaders } from '../utils/CustomHeaders.js';
 
@@ -118,9 +109,8 @@ class LoginPage extends Page {
                     <div class="login-header">
                         <div class="login-logo-container">
                             ${logoSvg}
-                            <h1 class="login-logo">Litefin</h1>
+                            <h1 class="login-logo">Autoflix</h1>
                         </div>
-                        <p class="login-tagline" data-i18n="LitefinTagline">${i18n.t('LitefinTagline')}</p>
                     </div>
 
                     <!-- Server URL Form -->
@@ -317,9 +307,8 @@ class LoginPage extends Page {
                     <div class="login-header">
                         <div class="login-logo-container">
                             ${logoSvg}
-                            <h1 class="login-logo">Litefin</h1>
+                            <h1 class="login-logo">Autoflix</h1>
                         </div>
-                        <p class="login-tagline" data-i18n="LitefinTagline">${i18n.t('LitefinTagline')}</p>
                     </div>
 
                     <!-- ── Right pane: interactive sections ──────────────── -->
@@ -525,10 +514,9 @@ class LoginPage extends Page {
 
     /**
      * Shared logo image markup for both login page layouts.
-     * Uses icon-130.png for the Litefin brand logo icon.
      */
     _logoSvg() {
-        return `<img src="assets/icon-130.png" class="login-logo-img" alt="Litefin Logo" />`;
+        return `<img src="assets/logo.svg" class="login-logo-img" alt="" />`;
     }
 
     onMounted() {
@@ -1504,14 +1492,6 @@ class LoginPage extends Page {
              */
             if (this._isAddUserMode) {
                 router.navigate('/profiles', { replace: true });
-            } else if (platformInfo.isAndroid) {
-                // Ask the native shell to finish the activity (Back on the
-                // server screen with nothing behind it means "leave the app").
-                // AndroidAdapter is lazily imported - Android-only module.
-                import('../android/AndroidAdapter.js')
-                    .then(({ androidAdapter }) => androidAdapter.exit())
-                    .catch(() => {});
-                return true;
             } else {
                 eventBus.emit('app:exitRequested');
             }
@@ -1613,11 +1593,9 @@ class LoginPage extends Page {
             this._hasSearchedManually = true;
         }
 
-        const hasBgService = hasBackgroundDiscoveryService();
-
         // If automatic startup discovery is requested on a device WITHOUT background UDP service,
         // skip the automatic HTTP scan to prevent TV slowdown / UI lag.
-        if (!isManual && !hasBgService) {
+        if (!isManual) {
             log.info(
                 'LoginPage: No background discovery service available — skipping auto HTTP scan to prevent TV slowdown.'
             );
@@ -1777,9 +1755,8 @@ class LoginPage extends Page {
         const btn = this.$('#refresh-discovery');
         if (!btn) return;
 
-        const hasBgService = hasBackgroundDiscoveryService();
         // If device has no background UDP service and manual search has not been run yet, show search icon
-        const showSearchIcon = !hasBgService && !this._hasSearchedManually;
+        const showSearchIcon = !this._hasSearchedManually;
 
         const searchSvg = `
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

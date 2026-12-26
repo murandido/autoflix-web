@@ -44,9 +44,6 @@ export class MobileNav extends Component {
         // Active navigation route path cache
         this._currentPath = '';
 
-        // Tracks Seerr backend integration availability
-        this._seerrAvailable = false;
-
         // Tracks active SyncPlay session state
         this._syncPlayActive = false;
 
@@ -114,9 +111,9 @@ export class MobileNav extends Component {
 
                         <div class="mobile-topbar-logo-wrap" id="mobile-topbar-logo" role="button" tabindex="0">
                             <div class="mobile-topbar-logo-icon">
-                                <img src="assets/icon-130.png" class="mobile-topbar-logo-img" alt="Litefin" />
+                                <img src="assets/logo.svg" class="mobile-topbar-logo-img" alt="" />
                             </div>
-                            <span class="mobile-topbar-brand">Litefin</span>
+                            <span class="mobile-topbar-brand">Autoflix</span>
                         </div>
                     </div>
 
@@ -159,14 +156,6 @@ export class MobileNav extends Component {
                             ${sidebarIcons.home}
                         </div>
                         <span class="mobile-nav-label" data-i18n="Home">${i18n.t('Home') || 'Home'}</span>
-                    </button>
-
-                    <!-- Discover Tab (Conditionally shown if Seerr is detected) -->
-                    <button class="mobile-nav-item" id="mobile-nav-discover" data-path="/discover" style="display: none;" tabindex="0">
-                        <div class="mobile-nav-icon">
-                            ${sidebarIcons.discover}
-                        </div>
-                        <span class="mobile-nav-label" data-i18n="SeerrDiscover">${i18n.t('SeerrDiscover') || 'Discover'}</span>
                     </button>
 
                     <!-- Libraries Quick Picker Tab -->
@@ -232,16 +221,6 @@ export class MobileNav extends Component {
                                 </div>
                             </button>
 
-                            <!-- Live TV Launcher -->
-                            <button class="mobile-sheet-item" id="mobile-more-livetv" tabindex="0">
-                                <div class="mobile-sheet-item-icon">
-                                    ${sidebarIcons.livetv}
-                                </div>
-                                <div class="mobile-sheet-item-info">
-                                    <span class="mobile-sheet-item-title" data-i18n="LiveTV">${i18n.t('LiveTV') || 'Live TV'}</span>
-                                    <span class="mobile-sheet-item-desc">Television guide and broadcast channels</span>
-                                </div>
-                            </button>
                         </div>
                         <div class="mobile-sheet-footer">
                             <button class="mobile-sheet-cancel-btn" id="mobile-more-close" tabindex="0">
@@ -292,7 +271,6 @@ export class MobileNav extends Component {
 
         // Hydrate asynchronous data
         this._loadLibraries();
-        this._probeSeerr();
         this._updateUserAvatar();
         this._startClockTimer();
         this._updateNavbarBackground();
@@ -380,14 +358,6 @@ export class MobileNav extends Component {
             });
         }
 
-        const discoverTab = this.$('#mobile-nav-discover');
-        if (discoverTab) {
-            discoverTab.addEventListener('click', (e) => {
-                e.preventDefault();
-                router.navigate('/discover');
-            });
-        }
-
         const settingsTab = this.$('#mobile-nav-settings');
         if (settingsTab) {
             settingsTab.addEventListener('click', (e) => {
@@ -430,15 +400,6 @@ export class MobileNav extends Component {
                 e.preventDefault();
                 this.toggleMoreDialog(false);
                 syncPlayGroupMenu.open();
-            });
-        }
-
-        const livetvBtn = this.$('#mobile-more-livetv');
-        if (livetvBtn) {
-            livetvBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                this.toggleMoreDialog(false);
-                router.navigate('/livetv');
             });
         }
 
@@ -513,7 +474,6 @@ export class MobileNav extends Component {
         this._boundHandlers.onAuthChange = () => {
             this._updateUserAvatar();
             this._loadLibraries();
-            this._probeSeerr();
         };
         eventBus.on('auth:login', this._boundHandlers.onAuthChange);
         eventBus.on('auth:logout', this._boundHandlers.onAuthChange);
@@ -524,13 +484,6 @@ export class MobileNav extends Component {
         this._boundHandlers.onSyncPlayDisabled = () => this._setSyncPlayActive(false);
         eventBus.on('syncplay:enabled', this._boundHandlers.onSyncPlayEnabled);
         eventBus.on('syncplay:disabled', this._boundHandlers.onSyncPlayDisabled);
-
-        // Seerr status resolution listener
-        this._boundHandlers.onSeerrResolved = (status) => {
-            const available = !!(status && status.configured && status.available);
-            this._setSeerrAvailable(available);
-        };
-        eventBus.on('seerr:statusResolved', this._boundHandlers.onSeerrResolved);
 
         // Preference change listener for clock 12h/24h time format updates
         this._boundHandlers.onTimeFormat = () => {
@@ -554,7 +507,6 @@ export class MobileNav extends Component {
         };
         eventBus.on('mobile:detail-state-change', this._boundHandlers.onDetailStateChange);
 
-        eventBus.on('themeMode:changed', this._boundHandlers.onNavColorChanged);
         eventBus.on('themeColor:changed', this._boundHandlers.onNavColorChanged);
 
         // Display scale change listener to synchronize mobile navigation visibility
@@ -583,8 +535,6 @@ export class MobileNav extends Component {
             eventBus.off('syncplay:enabled', this._boundHandlers.onSyncPlayEnabled);
         if (this._boundHandlers.onSyncPlayDisabled)
             eventBus.off('syncplay:disabled', this._boundHandlers.onSyncPlayDisabled);
-        if (this._boundHandlers.onSeerrResolved)
-            eventBus.off('seerr:statusResolved', this._boundHandlers.onSeerrResolved);
         if (this._boundHandlers.onTimeFormat) {
             eventBus.off('pref:timeFormat', this._boundHandlers.onTimeFormat);
             eventBus.off('pref:timeSource', this._boundHandlers.onTimeFormat);
@@ -594,7 +544,6 @@ export class MobileNav extends Component {
         if (this._boundHandlers.onNavColorChanged) {
             eventBus.off('pref:bottomNavBarColor', this._boundHandlers.onNavColorChanged);
             eventBus.off('pref:collapsedSidebarColor', this._boundHandlers.onNavColorChanged);
-            eventBus.off('themeMode:changed', this._boundHandlers.onNavColorChanged);
             eventBus.off('themeColor:changed', this._boundHandlers.onNavColorChanged);
         }
 
@@ -679,8 +628,7 @@ export class MobileNav extends Component {
             this._isFullScreen ||
             fullScreenRoutes.includes(path) ||
             path.startsWith('/player') ||
-            path.startsWith('/slideshow') ||
-            path.startsWith('/emulator');
+            path.startsWith('/slideshow');
 
         // Bottom navbar is visible on all portrait pages except full-screen routes
         const showNavbar = !isFullScreenRoute;
@@ -852,28 +800,9 @@ export class MobileNav extends Component {
 
         let html = '';
         this._libraries.forEach((lib) => {
-            const isLiveTv = lib.CollectionType === 'livetv';
-            const navPath = isLiveTv ? '/livetv' : `/library/${lib.Id}`;
+            const navPath = `/library/${lib.Id}`;
 
-            // Resolve proper library iconography
-            let iconCol = lib.CollectionType;
-            const libNameLower = (lib.Name || '').toLowerCase();
-            const isMediaCol =
-                lib.CollectionType === 'homevideos' ||
-                lib.CollectionType === 'photos' ||
-                lib.CollectionType === 'movies' ||
-                lib.CollectionType === 'tvshows' ||
-                lib.CollectionType === 'music' ||
-                lib.CollectionType === 'musicvideos';
-
-            if (
-                !isMediaCol &&
-                (lib.CollectionType === 'games' || /\b(games?|roms?|emulators?)\b/i.test(libNameLower))
-            ) {
-                iconCol = 'games';
-            }
-
-            const iconSvg = getLibraryIcon(iconCol);
+            const iconSvg = getLibraryIcon(lib.CollectionType);
 
             html += `
                 <button class="mobile-library-tile" data-path="${navPath}" tabindex="0">
@@ -896,38 +825,6 @@ export class MobileNav extends Component {
                 if (path) router.navigate(path);
             });
         });
-    }
-
-    /**
-     * Checks if Seerr media discovery backend is reachable and updates Discover tab.
-     * @private
-     */
-    async _probeSeerr() {
-        if (!auth.isAuthenticated()) return;
-
-        // seerrClient is dynamically imported so it (and its normalize/genre
-        // helpers) stay out of the initial main bundle on TV tiers. Only this
-        // Discover-tab probe needs it on the app shell.
-        try {
-            const { seerr } = await import('../api/seerrClient.js');
-            const available = await seerr.isAvailable();
-            this._setSeerrAvailable(available);
-        } catch (e) {
-            this._setSeerrAvailable(false);
-        }
-    }
-
-    /**
-     * Updates visibility of the Discover navigation tab.
-     * @param {boolean} available
-     * @private
-     */
-    _setSeerrAvailable(available) {
-        this._seerrAvailable = !!available;
-        const discoverBtn = this.$('#mobile-nav-discover');
-        if (discoverBtn) {
-            discoverBtn.style.display = this._seerrAvailable ? '' : 'none';
-        }
     }
 
     /**

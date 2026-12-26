@@ -42,7 +42,7 @@ function parseVersionPart(raw) {
 /**
  * Resolves the four-part version for a plugin build.
  *
- * @param {string} version - App version from config.xml, e.g. "2.10.20"
+ * @param {string} version - App version from package.json, e.g. "2.10.20"
  * @param {Object} [options]
  * @param {boolean} [options.isBeta=false] - Beta (dev) build
  * @param {string} [options.tagName] - Release tag the build is published under, e.g. "dev-b165-ae74c4a"

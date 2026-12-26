@@ -247,9 +247,9 @@ class CssPruner {
         if (!rules) return;
         // Chromium 85 crashes (STATUS_ACCESS_VIOLATION) if deleteRule() is called on
         // a stylesheet containing a @property (CSSPropertyRule) rule.
-        if (typeof CSSPropertyRule === 'function') {
+        if (typeof window.CSSPropertyRule === 'function') {
             for (let i = 0; i < rules.length; i++) {
-                if (rules[i] instanceof CSSPropertyRule) return;
+                if (rules[i] instanceof window.CSSPropertyRule) return;
             }
         }
         this._pruneList(sheet, rules, document.documentElement);

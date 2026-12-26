@@ -76,10 +76,10 @@ for (const path of ['/home', '/details/123', '/player/123']) {
 }
 
 for (const count of [0, 1]) {
-    test(`${count} saved sessions preserves normal page reload`, () => {
+    test(`${count} saved sessions keeps the page`, () => {
         const { calls, resume } = setup({ count });
         resume();
-        assert.deepEqual(calls, ['app:visible', 'open', 'reload']);
+        assert.deepEqual(calls, ['app:visible', 'open']);
     });
 }
 
@@ -89,22 +89,22 @@ test('disabled preference preserves an existing player', () => {
     assert.deepEqual(calls, ['app:visible', 'open']);
 });
 
-test('disabled preference reloads other pages', () => {
+test('disabled preference keeps other pages', () => {
     const { calls, resume } = setup({ preference: 'false' });
     resume();
-    assert.deepEqual(calls, ['app:visible', 'open', 'reload']);
+    assert.deepEqual(calls, ['app:visible', 'open']);
 });
 
 test('unauthenticated resume does not show saved profiles or reopen the socket', () => {
     const { calls, resume } = setup({ authenticated: false, path: '/login' });
     resume();
-    assert.deepEqual(calls, ['app:visible', 'reload']);
+    assert.deepEqual(calls, ['app:visible']);
 });
 
 test('already on profiles does not destroy plugins or reset navigation again', () => {
     const { calls, resume } = setup({ path: '/profiles' });
     resume();
-    assert.deepEqual(calls, ['app:visible', 'open', 'reload']);
+    assert.deepEqual(calls, ['app:visible', 'open']);
 });
 
 test('backgrounding only emits hidden and closes the socket', () => {
@@ -143,7 +143,7 @@ test('controls toggle persists and affects the next resume without restarting', 
     assert.equal(saved.get('pref:showProfilesOnResume'), 'false');
     assert.equal(active, false);
     resume();
-    assert.equal(calls.at(-1), 'reload');
+    assert.equal(calls.at(-1), 'open');
     click();
     assert.equal(saved.get('pref:showProfilesOnResume'), 'true');
     assert.equal(active, true);
@@ -153,6 +153,13 @@ test('controls toggle persists and affects the next resume without restarting', 
 
 test('resume selection is disabled when the preference has never been saved', () => {
     const { calls, resume } = setup({ preference: null });
+    resume();
+    assert.deepEqual(calls, ['app:visible', 'open']);
+});
+
+test('pref:reloadOnResume reloads the page on return', () => {
+    const { calls, saved, resume } = setup({ count: 1 });
+    saved.set('pref:reloadOnResume', 'true');
     resume();
     assert.deepEqual(calls, ['app:visible', 'open', 'reload']);
 });

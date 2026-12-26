@@ -180,7 +180,7 @@ test('ScrollController: Mathematical verification that "bottom" alignment signif
 });
 
 test('SettingsPage: includes vertical-scroll-alignment-select with bottom, middle, and top options', () => {
-    const source = readFileSync(new URL('../src/pages/settings/SettingsPage.js', import.meta.url), 'utf8');
+    const source = readFileSync(new URL('../src/pages/settings/tabs/PerformanceTab.js', import.meta.url), 'utf8');
 
     // 1. Verify that the dropdown ID exists in template
     assert.ok(
@@ -204,7 +204,9 @@ test('SettingsPage: includes vertical-scroll-alignment-select with bottom, middl
 
     // 3. Verify that the select change mapping is registered
     assert.ok(
-        source.includes("'vertical-scroll-alignment-select': { key: 'pref:verticalScrollAlignment', type: 'local', triggerEvent: true }"),
+        /'vertical-scroll-alignment-select': \{\s*key: 'pref:verticalScrollAlignment',\s*type: 'local',\s*triggerEvent: true/.test(
+            readFileSync(new URL('../src/pages/settings/controllers/SettingsDropdownConfig.js', import.meta.url), 'utf8')
+        ),
         'Select handler table must bind vertical-scroll-alignment-select to pref:verticalScrollAlignment'
     );
 });

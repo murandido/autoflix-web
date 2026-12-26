@@ -7,8 +7,6 @@ import { i18n } from '../../utils/i18n.js';
 import { api } from '../../api/index.js';
 import { osdIcons } from '../../utils/Icons.js';
 import { TrickplayManager } from './TrickplayManager.js';
-import { platformInfo } from '../../utils/PlatformInfo.js';
-import { desktopAdapter } from '../../desktop/DesktopAdapter.js';
 import { webAdapter } from '../../web/WebAdapter.js';
 import { timeManager } from '../../utils/TimeManager.js';
 import MediaHelper from '../core/MediaHelper.js';
@@ -33,6 +31,7 @@ import ConfirmExitModal from './ConfirmExitModal.js';
 import ResumeProfilesMenu from './ResumeProfilesMenu.js';
 import PlayerMediaInfoModal from './PlayerMediaInfoModal.js';
 import SubtitleDownloadModal from './SubtitleDownloadModal.js';
+import EtiquetaPausa from './EtiquetaPausa.js';
 import { customHeaders } from '../../utils/CustomHeaders.js';
 
 import '../../styles/description-modal.css';
@@ -661,7 +660,7 @@ export default class OSDController extends Component {
                             <button class="osd-btn" data-action="description" id="osdInfoBtn" tabindex="0" aria-label="Description">${osdIcons.info}</button>
                             <button class="osd-btn" id="osdFavoriteBtn" data-action="favorite" tabindex="0">${osdIcons.favorite}</button>
                             <button class="osd-btn" data-action="settings" tabindex="0">${osdIcons.settings}</button>
-                            ${(platformInfo.isDesktop || platformInfo.isWeb) ? `
+                            
                             <!-- ====================================================================
                                  Volume and Mute controls (Desktop and Web runtimes)
                                  Positioned alongside secondary actions and fullscreen toggle
@@ -677,7 +676,7 @@ export default class OSDController extends Component {
                             </div>
                             <!-- Fullscreen presentation toggle button for desktop window manager and web browsers -->
                             <button class="osd-btn" id="osdFullscreenBtn" data-action="toggleFullscreen" tabindex="0" aria-label="${i18n.t('FullScreen') || 'Full Screen'}" title="${(i18n.t('FullScreen') || 'Full Screen') + ' (F)'}">${osdIcons.fullscreen}</button>
-                            ` : ''}
+                            
                         </div>
                     </div>
 
@@ -727,6 +726,8 @@ export default class OSDController extends Component {
 
         // Cache main elements to avoid redundant querySelector calls in the update loop
         this._osdMainEl = this._osdEl.querySelector('.osd-main');
+        this._etiquetaPausa = new EtiquetaPausa();
+        this._osdMainEl.insertBefore(this._etiquetaPausa.el, this._osdMainEl.querySelector('.osd-bottom'));
         this._osdCurrentTimeEl = this._osdEl.querySelector('#osdCurrentTime');
         this._osdTotalTimeEl = this._osdEl.querySelector('#osdTotalTime');
         this._osdPositionFillEl = this._osdEl.querySelector('#osdPositionFill');
@@ -769,77 +770,75 @@ export default class OSDController extends Component {
          * ensuring the OSD button icon and tooltip always stay in sync.
          * ====================================================================
          */
-        if (platformInfo.isDesktop || platformInfo.isWeb) {
-            // Listen for global adapter broadcast events
-            this.on('window:fullscreen', (isFs) => this._updateFullscreenButton(isFs));
+        // Listen for global adapter broadcast events
+        this.on('window:fullscreen', (isFs) => this._updateFullscreenButton(isFs));
 
-            // Listen for native DOM fullscreen changes (e.g., F11 key, Esc key, browser controls)
-            if (typeof document !== 'undefined') {
-                const handleFsChange = () => this._updateFullscreenButton();
-                document.addEventListener('fullscreenchange', handleFsChange);
-                document.addEventListener('webkitfullscreenchange', handleFsChange);
+        // Listen for native DOM fullscreen changes (e.g., F11 key, Esc key, browser controls)
+        if (typeof document !== 'undefined') {
+            const handleFsChange = () => this._updateFullscreenButton();
+            document.addEventListener('fullscreenchange', handleFsChange);
+            document.addEventListener('webkitfullscreenchange', handleFsChange);
 
-                // Ensure listeners are cleaned up when the component is destroyed
-                this._subscriptions.push(() => {
-                    document.removeEventListener('fullscreenchange', handleFsChange);
-                    document.removeEventListener('webkitfullscreenchange', handleFsChange);
-                });
-            }
-
-            // Synchronize the button's initial visual presentation
-            this._updateFullscreenButton();
-
-            /*
-             * ====================================================================
-             * DESKTOP & WEB AUDIO VOLUME CONTROL INITIALIZATION
-             * ====================================================================
-             * Configures real-time volume slider scrubbing, mute toggling,
-             * player backend synchronization, and mouse wheel input handling.
-             * ====================================================================
-             */
-            // Slider drag / scrub input event
-            if (this._osdVolumeSliderEl) {
-                const handleVolInput = (e) => this._handleVolumeSliderInput(e);
-                const handleVolChange = (e) => this._handleVolumeSliderChange(e);
-                this._osdVolumeSliderEl.addEventListener('input', handleVolInput);
-                this._osdVolumeSliderEl.addEventListener('change', handleVolChange);
-
-                this._subscriptions.push(() => {
-                    this._osdVolumeSliderEl?.removeEventListener('input', handleVolInput);
-                    this._osdVolumeSliderEl?.removeEventListener('change', handleVolChange);
-                });
-            }
-
-            // Mouse wheel listener on volume group container
-            const handleVolWheel = (e) => this._handleVolumeWheel(e);
-            if (this._osdVolumeGroupEl) {
-                this._osdVolumeGroupEl.addEventListener('wheel', handleVolWheel, { passive: false });
-                this._subscriptions.push(() => {
-                    this._osdVolumeGroupEl?.removeEventListener('wheel', handleVolWheel);
-                });
-            }
-
-            // Mouse wheel listener across active player page for desktop/web viewing
-            const playerPageEl = this._playerPage?.el || (typeof document !== 'undefined' ? document.querySelector('.player-page') : null);
-            if (playerPageEl) {
-                playerPageEl.addEventListener('wheel', handleVolWheel, { passive: false });
-                this._subscriptions.push(() => {
-                    playerPageEl?.removeEventListener('wheel', handleVolWheel);
-                });
-            }
-
-            // Synchronize player backend volume events with the UI slider and icon
-            if (this._player) {
-                const onVolumeChanged = () => this._updateVolumeUI();
-                this._player.on('volumechange', onVolumeChanged);
-                this._subscriptions.push(() => {
-                    this._player?.removeListener?.('volumechange', onVolumeChanged);
-                });
-            }
-
-            // Synchronize the volume UI's initial visual presentation
-            this._updateVolumeUI();
+            // Ensure listeners are cleaned up when the component is destroyed
+            this._subscriptions.push(() => {
+                document.removeEventListener('fullscreenchange', handleFsChange);
+                document.removeEventListener('webkitfullscreenchange', handleFsChange);
+            });
         }
+
+        // Synchronize the button's initial visual presentation
+        this._updateFullscreenButton();
+
+        /*
+         * ====================================================================
+         * DESKTOP & WEB AUDIO VOLUME CONTROL INITIALIZATION
+         * ====================================================================
+         * Configures real-time volume slider scrubbing, mute toggling,
+         * player backend synchronization, and mouse wheel input handling.
+         * ====================================================================
+         */
+        // Slider drag / scrub input event
+        if (this._osdVolumeSliderEl) {
+            const handleVolInput = (e) => this._handleVolumeSliderInput(e);
+            const handleVolChange = (e) => this._handleVolumeSliderChange(e);
+            this._osdVolumeSliderEl.addEventListener('input', handleVolInput);
+            this._osdVolumeSliderEl.addEventListener('change', handleVolChange);
+
+            this._subscriptions.push(() => {
+                this._osdVolumeSliderEl?.removeEventListener('input', handleVolInput);
+                this._osdVolumeSliderEl?.removeEventListener('change', handleVolChange);
+            });
+        }
+
+        // Mouse wheel listener on volume group container
+        const handleVolWheel = (e) => this._handleVolumeWheel(e);
+        if (this._osdVolumeGroupEl) {
+            this._osdVolumeGroupEl.addEventListener('wheel', handleVolWheel, { passive: false });
+            this._subscriptions.push(() => {
+                this._osdVolumeGroupEl?.removeEventListener('wheel', handleVolWheel);
+            });
+        }
+
+        // Mouse wheel listener across active player page for desktop/web viewing
+        const playerPageEl = this._playerPage?.el || (typeof document !== 'undefined' ? document.querySelector('.player-page') : null);
+        if (playerPageEl) {
+            playerPageEl.addEventListener('wheel', handleVolWheel, { passive: false });
+            this._subscriptions.push(() => {
+                playerPageEl?.removeEventListener('wheel', handleVolWheel);
+            });
+        }
+
+        // Synchronize player backend volume events with the UI slider and icon
+        if (this._player) {
+            const onVolumeChanged = () => this._updateVolumeUI();
+            this._player.on('volumechange', onVolumeChanged);
+            this._subscriptions.push(() => {
+                this._player?.removeListener?.('volumechange', onVolumeChanged);
+            });
+        }
+
+        // Synchronize the volume UI's initial visual presentation
+        this._updateVolumeUI();
 
         // Bind slider
         this._osdPositionSliderEl.addEventListener('input', (e) => this._handlePositionSliderInput(e));
@@ -1102,47 +1101,45 @@ export default class OSDController extends Component {
          * on the first double click, disables on the second double click).
          * ====================================================================
          */
-        if (platformInfo.isDesktop || platformInfo.isWeb) {
-            this._osdEl.addEventListener('dblclick', (e) => {
-                // Cancel pending background single-click toggle immediately
-                this._clearBackgroundClickTimeout();
+        this._osdEl.addEventListener('dblclick', (e) => {
+            // Cancel pending background single-click toggle immediately
+            this._clearBackgroundClickTimeout();
 
-                let resolvedTarget = e.target;
-                if (resolvedTarget.classList && resolvedTarget.classList.contains('osd-overlays')) {
-                    const els = document.elementsFromPoint(e.clientX, e.clientY);
-                    for (const el of els) {
-                        if (el.classList && el.classList.contains('osd-overlays')) continue;
-                        if (el.closest?.('.osd-main') || el.closest?.('[data-action]')) {
-                            resolvedTarget = el;
-                            break;
-                        }
+            let resolvedTarget = e.target;
+            if (resolvedTarget.classList && resolvedTarget.classList.contains('osd-overlays')) {
+                const els = document.elementsFromPoint(e.clientX, e.clientY);
+                for (const el of els) {
+                    if (el.classList && el.classList.contains('osd-overlays')) continue;
+                    if (el.closest?.('.osd-main') || el.closest?.('[data-action]')) {
+                        resolvedTarget = el;
+                        break;
                     }
                 }
+            }
 
-                // Guard: Ignore double-clicks on buttons, inputs, sliders, volume, menus, modals
-                if (
-                    resolvedTarget.closest?.('[data-action]') ||
-                    resolvedTarget.closest?.('.osd-btn') ||
-                    resolvedTarget.closest?.('button') ||
-                    resolvedTarget.closest?.('input') ||
-                    resolvedTarget.closest?.('.osd-volume-group') ||
-                    resolvedTarget.closest?.('.osd-volume-slider-container') ||
-                    resolvedTarget.closest?.('.osd-slider-container') ||
-                    resolvedTarget.closest?.('.track-menu') ||
-                    resolvedTarget.closest?.('.settings-menu') ||
-                    resolvedTarget.closest?.('.modal') ||
-                    resolvedTarget.closest?.('.osd-menu') ||
-                    resolvedTarget.closest?.('.osd-overlays > *') ||
-                    this.isModalOpen
-                ) {
-                    return;
-                }
+            // Guard: Ignore double-clicks on buttons, inputs, sliders, volume, menus, modals
+            if (
+                resolvedTarget.closest?.('[data-action]') ||
+                resolvedTarget.closest?.('.osd-btn') ||
+                resolvedTarget.closest?.('button') ||
+                resolvedTarget.closest?.('input') ||
+                resolvedTarget.closest?.('.osd-volume-group') ||
+                resolvedTarget.closest?.('.osd-volume-slider-container') ||
+                resolvedTarget.closest?.('.osd-slider-container') ||
+                resolvedTarget.closest?.('.track-menu') ||
+                resolvedTarget.closest?.('.settings-menu') ||
+                resolvedTarget.closest?.('.modal') ||
+                resolvedTarget.closest?.('.osd-menu') ||
+                resolvedTarget.closest?.('.osd-overlays > *') ||
+                this.isModalOpen
+            ) {
+                return;
+            }
 
-                e.preventDefault();
-                e.stopPropagation();
-                this._toggleFullscreen();
-            });
-        }
+            e.preventDefault();
+            e.stopPropagation();
+            this._toggleFullscreen();
+        });
 
         /*
          * Audio mode: hide buttons that only apply to video.
@@ -1159,13 +1156,6 @@ export default class OSDController extends Component {
             lyricsBtn?.remove();
         }
 
-        if(this._config.localPlayback){
-            // Only advertise implemented local controls; no fake server actions.
-            const supported=new Set(['back','exit','togglePlay','rewind','fastForward','audio','subtitles','settings','playbackInfo']);
-            for(const btn of this._osdEl.querySelectorAll('button[data-action]')){
-                if(!supported.has(btn.dataset.action)){btn.classList.add('hidden');btn.setAttribute('tabindex','-1');}
-            }
-        }
         // Initial setup for SyncPlay button visibility
         import('../../plugins/PluginManager.js').then(({ pluginManager }) => {
             if (!pluginManager.isEnabled('syncplay')) {
@@ -1231,7 +1221,7 @@ export default class OSDController extends Component {
             }
         }
 
-        if (!this._config.localPlayback && PlayerSettings.get('osdCombineSkipButtons') === true) {
+        if (PlayerSettings.get('osdCombineSkipButtons') === true) {
             const rewindBtn = this._osdEl.querySelector('[data-action="rewind"]');
             const fastForwardBtn = this._osdEl.querySelector('[data-action="fastForward"]');
             if (rewindBtn) {
@@ -1722,9 +1712,7 @@ export default class OSDController extends Component {
         this._updateNavigationButtons();
 
         // Refresh fullscreen button icon and tooltip state
-        if (platformInfo.isDesktop || platformInfo.isWeb) {
-            this._updateFullscreenButton();
-        }
+        this._updateFullscreenButton();
     }
 
     /**
@@ -1951,8 +1939,8 @@ export default class OSDController extends Component {
         // Synchronize skip button icons with user duration preferences
         this._updateSkipButtonIcons();
 
-        const hasPrev = !this._config.localPlayback && playQueue.hasPrevious();
-        const hasNext = !this._config.localPlayback && playQueue.hasNext();
+        const hasPrev = playQueue.hasPrevious();
+        const hasNext = playQueue.hasNext();
 
         const prevBtn = this._osdEl.querySelector('[data-action="previousTrack"]');
         if (prevBtn) {
@@ -1978,7 +1966,7 @@ export default class OSDController extends Component {
 
         const queueBtn = this._osdEl.querySelector('#osdQueueBtn');
         if (queueBtn) {
-            const queueLength = !this._config.localPlayback && playQueue.getQueue ? playQueue.getQueue().length : 0;
+            const queueLength = playQueue.getQueue ? playQueue.getQueue().length : 0;
             if (queueLength <= 1) {
                 queueBtn.classList.add('hidden');
                 queueBtn.setAttribute('tabindex', '-1');
@@ -2277,7 +2265,7 @@ export default class OSDController extends Component {
     resetAutoHide() {
         if (this._autoHideTimer) clearTimeout(this._autoHideTimer);
         // Do not auto-hide if a modal menu is open
-        if (this.isModalOpen || this._seekRequiresConfirmation) return;
+        if (this.isModalOpen || this._seekRequiresConfirmation || this._pausado) return;
 
         this._autoHideTimer = setTimeout(() => this.hide(), this._config.autoHideDelay);
     }
@@ -3528,7 +3516,7 @@ export default class OSDController extends Component {
          * playback active in the windowed presentation.
          * ====================================================================
          */
-        if ((platformInfo.isDesktop || platformInfo.isWeb) && this._isFullscreen()) {
+        if (this._isFullscreen()) {
             log.info('OSDController: Overriding back navigation to exit fullscreen presentation');
             this._toggleFullscreen();
             return true;
@@ -3879,7 +3867,7 @@ export default class OSDController extends Component {
             return;
         }
 
-        if (!this._config.localPlayback && PlayerSettings.get('osdCombineSkipButtons') === true) {
+        if (PlayerSettings.get('osdCombineSkipButtons') === true) {
             if (action === 'fastForward') {
                 this._forwardClicks = (this._forwardClicks || 0) + 1;
                 if (this._forwardTimeout) clearTimeout(this._forwardTimeout);
@@ -3918,7 +3906,6 @@ export default class OSDController extends Component {
     }
 
     _executeActionDirect(action) {
-        if (this._config.localPlayback && !['back','exit','togglePlay','rewind','fastForward','audio','subtitles','settings','playbackInfo'].includes(action)) return;
 
         if (action !== 'fastForward' && action !== 'rewind') {
             log.info('Execute Action:', action);
@@ -4171,22 +4158,8 @@ export default class OSDController extends Component {
             return true;
         }
 
-        // Delegate to desktop runtime adapter when running inside Tauri/packaged shell
-        if (platformInfo.isDesktop && typeof desktopAdapter !== 'undefined') {
-            return desktopAdapter.isFullscreen();
-        }
-
         // Delegate to web runtime adapter when running in browser viewport
-        if (platformInfo.isWeb && typeof webAdapter !== 'undefined') {
-            return webAdapter.isFullscreen();
-        }
-
-        // Fall back to player instance backend query if present
-        if (this._player && typeof this._player.isFullscreen === 'function') {
-            return this._player.isFullscreen();
-        }
-
-        return false;
+        return webAdapter.isFullscreen();
     }
 
     /**
@@ -4204,24 +4177,19 @@ export default class OSDController extends Component {
      */
     _dispatchBackgroundClick(action, e) {
         // Enforce debouncing on desktop and browser runtimes
-        if (platformInfo.isDesktop || platformInfo.isWeb) {
-            // Cancel any previously scheduled single-click action
-            this._clearBackgroundClickTimeout();
+        // Cancel any previously scheduled single-click action
+        this._clearBackgroundClickTimeout();
 
-            // Discard second click in rapid succession so double click isn't overridden
-            if (e && e.detail > 1) {
-                return;
-            }
-
-            // Schedule buffered single-click action
-            this._backgroundClickTimeout = setTimeout(() => {
-                this._backgroundClickTimeout = null;
-                action();
-            }, 250);
-        } else {
-            // Instant execution on television platforms
-            action();
+        // Discard second click in rapid succession so double click isn't overridden
+        if (e && e.detail > 1) {
+            return;
         }
+
+        // Schedule buffered single-click action
+        this._backgroundClickTimeout = setTimeout(() => {
+            this._backgroundClickTimeout = null;
+            action();
+        }, 250);
     }
 
     /**
@@ -4254,25 +4222,11 @@ export default class OSDController extends Component {
         this._lastToggleFullscreenTime = now;
 
         try {
-            // Handle native desktop shell toggling via desktopAdapter
-            if (platformInfo.isDesktop && typeof desktopAdapter !== 'undefined') {
-                const newState = await desktopAdapter.toggleFullscreen();
-                this._updateFullscreenButton(newState);
-                return;
-            }
 
             // Handle browser HTML5 fullscreen toggling via webAdapter
-            if (platformInfo.isWeb && typeof webAdapter !== 'undefined') {
-                const newState = await webAdapter.toggleFullscreen();
-                this._updateFullscreenButton(newState);
-                return;
-            }
-
-            // Fallback: invoke player backend fullscreen toggle
-            if (this._player && typeof this._player.toggleFullscreen === 'function') {
-                this._player.toggleFullscreen();
-                this._updateFullscreenButton(this._isFullscreen());
-            }
+            const newState = await webAdapter.toggleFullscreen();
+            this._updateFullscreenButton(newState);
+            return;
         } catch (err) {
             log.error('Failed to toggle fullscreen mode:', err);
         }
@@ -4762,12 +4716,51 @@ export default class OSDController extends Component {
         if (!this._osdPlayPauseBtnEl || !this._player) return;
 
         const isPaused = this._player.isPaused();
+        this._sincronizarPausa(isPaused);
+        if (this._iconePausado === isPaused) return;
+        this._iconePausado = isPaused;
         // Toggle only osd-btn-paused — avoid replacing the entire className which
         // would wipe transient classes like .magic-hover and .focused on every call.
         this._osdPlayPauseBtnEl.classList.toggle('osd-btn-paused', isPaused);
 
         // Update the inner SVG icons directly from unified properties
         this._osdPlayPauseBtnEl.innerHTML = isPaused ? osdIcons.play : osdIcons.pause;
+    }
+
+    /**
+     * Mostra a etiqueta enquanto a pessoa deixou o filme pausado. As pausas curtas
+     * do próprio player (carregar, procurar uma posição) não contam.
+     * @param {boolean} pausadoAgora
+     */
+    _sincronizarPausa(pausadoAgora) {
+        if (!pausadoAgora) this._jaTocou = true;
+        const pausado = Boolean(
+            pausadoAgora &&
+                this._jaTocou &&
+                !this._isAudio &&
+                !this._isDraggingSeekbar &&
+                !this._seekResumePlayback &&
+                !this._seekPendingResume
+        );
+        if (pausado) this._atualizarEtiqueta();
+        if (pausado === Boolean(this._pausado)) return;
+        this._pausado = pausado;
+        this._osdEl?.classList.toggle('pausado', pausado);
+        // Pausado, os controles ficam na tela até a pessoa voltar a assistir ou apertar Esc
+        if (this._isOsdVisible) this.resetAutoHide();
+    }
+
+    _atualizarEtiqueta() {
+        const total = this._player.getDurationTicks?.() || 0;
+        if (!this._etiquetaPausa || !total) return;
+        const faixas = this._player.getSubtitleTracks?.();
+        const indice = this._player.getCurrentSubtitleStreamIndex?.() ?? this._currentSubtitleIndex;
+        this._etiquetaPausa.atualizar({
+            item: this._currentItem,
+            posicao: this._player.getCurrentPositionTicks?.() || 0,
+            total,
+            legenda: Array.isArray(faixas) && indice >= 0 ? faixas.find((faixa) => faixa.Index === indice) : null
+        });
     }
 
     /**
@@ -6045,6 +6038,8 @@ export default class OSDController extends Component {
     }
 
     setMetadata(item) {
+        // Outro filme: a etiqueta espera ele começar
+        if (item?.Id !== this._currentItem?.Id) this._jaTocou = false;
         this._currentItem = item;
         this._isAudio = (item?.MediaType === 'Audio' || item?.Type === 'AudioBook');
 
@@ -6148,7 +6143,7 @@ export default class OSDController extends Component {
                     if (customHeaders?.hasCustomHeaders?.() && !logoEl.dataset.nativeFallbackTried) {
                         logoEl.dataset.nativeFallbackTried = 'true';
                         customHeaders
-                            .resolveImageUrl(logoUrl, null, { bypassNative: true })
+                            .resolveImageUrl(logoUrl)
                             .then((blobUrl) => {
                                 if (blobUrl && blobUrl !== logoUrl) {
                                     logoEl.removeAttribute('crossorigin');
@@ -6225,7 +6220,7 @@ export default class OSDController extends Component {
          * We must not engage track transition lockouts for program guide updates.
          * ============================================================================
          */
-        if (item?.Type === 'Program' || (this._currentItem?.Type === 'TvChannel' && item?.ChannelId)) {
+        if (item?.Type === 'Program') {
             return;
         }
 
@@ -6301,10 +6296,10 @@ export default class OSDController extends Component {
         const hideShowName = PlayerSettings.get('osdHideShowName');
 
         // Live TV: Channel/Program handling
-        if (item.Type === 'TvChannel' || item.ChannelId) {
+        if (item.ChannelId) {
             const channelNumber = item.Number || item.ChannelNumber;
-            const channelName = item.ChannelName || (item.Type === 'TvChannel' ? item.Name : '');
-            const programName = (item.Type === 'TvChannel' || item.Name === channelName) ? '' : item.Name;
+            const channelName = item.ChannelName || ('');
+            const programName = (item.Name === channelName) ? '' : item.Name;
 
             let main = '';
             if (channelNumber) main += `${channelNumber} `;

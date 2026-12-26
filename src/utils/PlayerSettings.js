@@ -17,9 +17,7 @@ import { logger } from './Logger.js';
 import { storage } from './StorageService.js';
 import { eventBus } from '../core/EventBus.js';
 import { platformInfo } from './PlatformInfo.js';
-import { hasIntegratedStarfish } from '../webos/StarfishAvailability.js';
 import { state } from '../core/StateManager.js';
-import { normalizeStarfishMode } from '../webos/StarfishMode.js';
 
 const log = logger.create('PlayerSettings');
 
@@ -38,34 +36,8 @@ const log = logger.create('PlayerSettings');
  * @returns {'exoplayer'|'avplay'|'webos'|'movi'|'html5'}
  */
 function getRecommendedPlayerBackend() {
-    // Fall back safely if platformInfo is unavailable
-    if (typeof platformInfo === 'undefined') return 'html5';
-    // Samsung Tizen TV hardware platform
-    if (platformInfo.isTizen) return 'avplay';
-    // LG webOS TV hardware platform
-    if (platformInfo.isWebOS) return 'webos';
-    // Native Android / Google TV hardware platform (verify native bridge is present)
-    if (platformInfo.isAndroid) {
-        // Only recommend ExoPlayer if native bridge exists (e.g. not a generic mobile browser)
-        const hasNativeBridge =
-            typeof window !== 'undefined' &&
-            Boolean(
-                window.LitefinExoPlayer ||
-                window.LitefinAndroid ||
-                window.__TAURI_INTERNALS__?.invoke ||
-                window.__TAURI__?.core?.invoke
-            );
-        if (hasNativeBridge || platformInfo._platform === 'android') {
-            return 'exoplayer';
-        }
-    }
     // Modern Web browsers and Desktop shells supporting WebCodecs (excluded on TV builds)
-    if (
-        (platformInfo.isDesktop || platformInfo.isWeb) &&
-        platformInfo.hasWebCodecsSupport &&
-        !platformInfo.isTizen &&
-        !platformInfo.isWebOS
-    ) {
+    if (platformInfo.hasWebCodecsSupport) {
         return 'movi';
     }
     // Fallback standard HTML5 video player
@@ -205,7 +177,6 @@ const DEFAULTS = {
     // Disabled by default: AVPlay hardware decoders fail or mute on raw uncompressed PCM
     // inside video containers on most Samsung TVs, requiring server transcoding to AAC/AC3.
     // Enable this setting to force PCM DirectPlay on models that support it.
-    enablePcmInVideo: false,
 
     // Audio normalization mode ('Off', 'TrackGain', 'AlbumGain')
     audioNormalization: 'TrackGain',
@@ -490,38 +461,9 @@ const DEFAULTS = {
     // Enable Instant Playback (pre-fetches PlaybackInfo & item details in background)
     enablePrewarm: true,
 
-    // -------------------------------------------------------------------------
-    // PLAYER BACKEND SELECTION
-    // -------------------------------------------------------------------------
-    // Dynamically binds to the optimal native player backend for the detected platform:
-    //  - Android TV/Mobile → 'exoplayer'
-    //  - Samsung Tizen     → 'avplay'
-    //  - LG webOS          → 'webos'
-    //  - Web / Desktop     → 'movi' (WebCodecs) or 'html5' (standard browser)
-    // Evaluated via getter so platform state is queried accurately at runtime
-    // -------------------------------------------------------------------------
-    starfishLaunchMode: 'native', // Separate webOS app: native LG or integrated Starfish.
     get playerBackend() {
         return getRecommendedPlayerBackend();
     },
-
-    /*
-     * Interlaced Content Backend Fallback
-     * ------------------------------------
-     * When enabled and the active backend is AVPlay (Tizen native), the player
-     * will automatically detect interlaced video streams (e.g. 1080i DVB broadcasts)
-     * and transparently restart playback using the HTML5/Chromium backend instead.
-     *
-     * Why: Samsung's AVPlay HLS parser cannot handle interlaced H264 inside HLS TS
-     * segments (throws PLAYER_ERROR_NOT_SUPPORTED_FORMAT). The HTML5 backend
-     * (Chromium's software decoder) handles interlaced H264 natively and perfectly.
-     *
-     * Trade-off: Software decoding uses more CPU on the TV SoC vs AVPlay hardware
-     * acceleration, but for standard 1080i broadcast content this is well within range.
-     *
-     * Default: true — best experience out of the box for Live TV users.
-     */
-    interlacedBackendFallback: true,
 
     // Enable Dolby Vision pass-through (auto-detected via avinfo API)
     enableDolbyVision: 'auto',
@@ -565,9 +507,6 @@ const DEFAULTS = {
     // Default: false (DirectPlay MKV as-is, server decides the container)
     remuxMkvToMp4: false,
 
-    // Experimental, selective native webOS Dolby Vision 8.1 MKV workaround.
-    autoDolbyVisionRemux: false,
-
     // -------------------------------------------------------------------------
     // fMP4 HLS CONTAINER PREFERENCES
     // -------------------------------------------------------------------------
@@ -595,16 +534,6 @@ const DEFAULTS = {
     // BUFFER SETTINGS
     // =========================================================================
 
-    // Tizen
-    tizenInitialBuffer: 6,
-    tizenResumeBuffer: 4,
-    tizenSegmentLength: 6,
-
-    // WebOS
-    webosStallRecovery: 8000,
-    webosBufferGate: 10,
-    webosSegmentLength: 6,
-
     // HTML5
     html5MaxBufferLength: 60,
     html5MaxMaxBufferLength: 120,
@@ -627,7 +556,7 @@ const DEFAULTS = {
      * 'internal_iframe' (Legacy Iframe) on Web/Desktop browsers for maximum desktop
      * compatibility without requiring background proxy services.
      */
-    trailerPlaybackMode: platformInfo.isTizen || platformInfo.isWebOS ? 'internal_proxy' : 'internal_iframe',
+    trailerPlaybackMode: 'internal_iframe',
 
     /*
      * Await Tracks Before Playback
@@ -643,7 +572,7 @@ const DEFAULTS = {
      *
      * Default: Enabled on Tizen (platformInfo.isTizen), disabled on Web and WebOS.
      */
-    awaitTracksBeforePlayback: platformInfo.isTizen,
+    awaitTracksBeforePlayback: false,
 
     // Auto-chain mode: when both local AND remote trailers exist and this is
     // true, the TrailerDialog selection screen is skipped entirely. Instead,
@@ -651,9 +580,6 @@ const DEFAULTS = {
     // (or the user presses Next), the remote trailer player opens automatically.
     // Pressing Back at any point returns to the Details page cleanly.
     trailerAutoChain: false,
-
-    // Enable background Node.js service (for Discovery and Proxy)
-    enableBackgroundService: true,
 
     // Skip forward duration in milliseconds
     skipForwardLength: 10000,
@@ -747,7 +673,7 @@ const DEFAULTS = {
     enableCinemaMode: false,
 
     // Time format for clock and playback ('12h', '24h', 'none')
-    timeFormat: '12h',
+    timeFormat: '24h',
 
     // Time source for clock and playback timeline calculations ('browser', 'os', 'server')
     timeSource: 'browser',
@@ -968,7 +894,7 @@ const DEFAULTS = {
      * =========================================================================
      */
     // OSD back button is visible on Web and Desktop pointer interfaces, hidden on TV remotes
-    osdHideBackButton: !platformInfo.isWeb && !platformInfo.isDesktop,
+    osdHideBackButton: false,
 
     // Combine skip (seek, chapter, track) buttons into single buttons with multi-click actions
     osdCombineSkipButtons: false,
@@ -998,7 +924,6 @@ export const PlayerSettings = {
             return undefined;
         }
 
-        if (key === 'starfishLaunchMode' && (!platformInfo.isWebOS || !hasIntegratedStarfish())) return 'native';
         const stored = storage.getItem(STORAGE_PREFIX + key);
         if (stored === null) {
             // Dynamic resolution: if playerBackend has never been explicitly customized,
@@ -1016,8 +941,6 @@ export const PlayerSettings = {
 
             return DEFAULTS[key];
         }
-
-        if (key === 'starfishLaunchMode' && platformInfo.isWebOS) return normalizeStarfishMode(stored);
 
         // Parse based on default type
         const defaultValue = DEFAULTS[key];
@@ -1099,27 +1022,9 @@ export const PlayerSettings = {
                 return recommended;
             }
             // Fall back to html5 if movi is persisted but WebCodecs is unsupported or on TV builds
-            if (
-                stored === 'movi' &&
-                (!platformInfo.hasWebCodecsSupport || platformInfo.isTizen || platformInfo.isWebOS)
-            ) {
+            if (stored === 'movi' && !platformInfo.hasWebCodecsSupport) {
                 log.warn(
                     'Stored playerBackend is movi, but not supported or included in this build; falling back to html5'
-                );
-                return 'html5';
-            }
-            // Fall back to html5 if exoplayer is persisted but native Android bridge is missing
-            const hasExoBridge =
-                typeof window !== 'undefined' &&
-                Boolean(
-                    window.LitefinExoPlayer ||
-                    window.LitefinAndroid ||
-                    window.__TAURI_INTERNALS__?.invoke ||
-                    window.__TAURI__?.core?.invoke
-                );
-            if (stored === 'exoplayer' && !hasExoBridge && !platformInfo.isAndroid) {
-                log.warn(
-                    'Stored playerBackend is exoplayer, but native Android bridge is missing; falling back to html5'
                 );
                 return 'html5';
             }
@@ -1140,7 +1045,7 @@ export const PlayerSettings = {
         }
 
         // Normalize forceDirectPlay values to ensure consistent storage strings
-        let normalizedValue = key === 'starfishLaunchMode' && platformInfo.isWebOS ? normalizeStarfishMode(value) : value;
+        let normalizedValue = value;
         if (key === 'forceDirectPlay') {
             // Map legacy boolean true or explicit 'all' to canonical 'all'
             if (value === true || value === 'true' || value === 'all') {

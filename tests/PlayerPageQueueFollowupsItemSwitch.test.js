@@ -121,7 +121,6 @@ function createPage({ repeatMode = 'RepeatNone', live = false } = {}) {
             '_onEnded() {',
             'async _playNextItem() {',
             'async _playPreviousItem() {',
-            'async _switchChannel(nextChannel) {',
             'async _stopAndExit(',
             '_onPlayerRestarting() {',
             'async _reportPlaybackStart() {',
@@ -315,40 +314,7 @@ test('PlayerPage: the next item reports no progress before its start report', as
     assert.deepStrictEqual(requests, ['stop:A1', 'start:B2', 'progress:B2:pause']);
 });
 
-test('PlayerPage: a Live TV channel switch waits for the old live stream to close', async (t) => {
-    t.mock.timers.enable({ apis: ['setTimeout'] });
-    const { page, requests, started, stopA1, closeA, itemB } = createPage({ live: true });
-    stopA1.resolve(null);
 
-    const switching = page._switchChannel(itemB);
-    await flush();
-    t.mock.timers.tick(1000);
-    await flush();
-    assert.deepStrictEqual(started, [], 'the next channel opens a stream while the old one is still open');
-
-    closeA.resolve();
-    await flush();
-    t.mock.timers.tick(400); // settle delay
-    await switching;
-    assert.deepStrictEqual(started, ['B']);
-    assert.deepStrictEqual(requests, ['close:live-A', 'stop:A1']);
-});
-
-test('PlayerPage: a Live TV channel switch waits at most 2.5 s for a server that does not answer', async (t) => {
-    t.mock.timers.enable({ apis: ['setTimeout'] });
-    const { page, started, itemB } = createPage({ live: true });
-
-    const switching = page._switchChannel(itemB);
-    await flush();
-    t.mock.timers.tick(2400);
-    await flush();
-    assert.deepStrictEqual(started, []);
-    t.mock.timers.tick(100);
-    await flush();
-    t.mock.timers.tick(400); // settle delay
-    await switching;
-    assert.deepStrictEqual(started, ['B']);
-});
 
 test('PlayerPage: Back after Next also waits for the stop report of the item left by Next', async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -371,7 +337,7 @@ test('PlayerPage: Back after Next also waits for the stop report of the item lef
     // Advance mock timers past the SQLite write settle delay in _stopAndExit
     t.mock.timers.tick(200);
     await leaving;
-    assert.deepStrictEqual(navigations, ['/details/B']);
+    assert.deepStrictEqual(navigations, ['back']);
 });
 
 test('PlayerPage: Back after Next still leaves after 2.5 s when the server does not answer', async (t) => {
@@ -391,5 +357,5 @@ test('PlayerPage: Back after Next still leaves after 2.5 s when the server does 
     // Advance mock timers past the SQLite write settle delay in _stopAndExit
     t.mock.timers.tick(200);
     await leaving;
-    assert.deepStrictEqual(navigations, ['/details/B']);
+    assert.deepStrictEqual(navigations, ['back']);
 });

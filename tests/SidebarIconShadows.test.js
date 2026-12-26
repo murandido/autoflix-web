@@ -43,37 +43,6 @@ test('Sidebar CSS: back button has no shadow by default, icon shadows rule exist
     );
 });
 
-test('Theme CSS: Frost and Paper themes remove default shadow and support icon shadows', () => {
-    // Read theme stylesheets
-    const frostCss = readFileSync('./src/themes/frost.css', 'utf8');
-    const paperCss = readFileSync('./src/themes/paper.css', 'utf8');
-
-    // Verify Frost theme default resting state has box-shadow: none
-    assert.ok(
-        frostCss.includes('html[data-theme-mode="frost"] .sidebar-back-btn .back-icon svg {') &&
-        frostCss.includes('box-shadow: none;'),
-        'Frost theme must remove default box-shadow from back button'
-    );
-
-    // Verify Paper theme default resting state has box-shadow: none
-    assert.ok(
-        paperCss.includes('html[data-theme-mode="paper"] .sidebar-back-btn .back-icon svg {') &&
-        paperCss.includes('box-shadow: none;'),
-        'Paper theme must remove default box-shadow from back button'
-    );
-
-    // Verify Frost theme supports sidebar icon shadows
-    assert.ok(
-        frostCss.includes('html[data-theme-mode="frost"][data-sidebar-icon-shadows="true"]'),
-        'Frost theme must support data-sidebar-icon-shadows attribute'
-    );
-
-    // Verify Paper theme supports sidebar icon shadows
-    assert.ok(
-        paperCss.includes('html[data-theme-mode="paper"][data-sidebar-icon-shadows="true"]'),
-        'Paper theme must support data-sidebar-icon-shadows attribute'
-    );
-});
 
 test('SettingsPage: sidebar-icon-shadows-select is registered and wired in settingsMap', () => {
     // Read SettingsPage source

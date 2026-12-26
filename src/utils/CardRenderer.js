@@ -9,13 +9,11 @@
 
 import { api } from '../api/index.js';
 import { escapeHtml } from './Utils.js';
-import { seerrCardState } from '../api/seerrNormalize.js';
 import { imageService } from './ImageService.js';
 import { i18n } from './i18n.js';
 import { storage } from './StorageService.js';
 import { shouldShowScore } from './visibility.js';
-import { detailsIcons, getStaticIcon } from './Icons.js';
-import { platformInfo } from './PlatformInfo.js';
+import { detailsIcons } from './Icons.js';
 import { animeMarkerService } from './AnimeMarkerService.js';
 
 class CardRenderer {
@@ -231,7 +229,7 @@ class CardRenderer {
         const prefs = {
             libraryThumbMode: storage.getItem('pref:libraryThumbMode') || 'off',
             preferBackdrops: storage.getItem('pref:preferBackdropsOverThumbs') === 'true',
-            globalBlurHashDisabled: blurhashPref !== null ? blurhashPref === 'true' : platformInfo.isAncientChrome,
+            globalBlurHashDisabled: blurhashPref === 'true',
             libraryBlurHashDisabled: storage.getItem('pref:disableLibraryBlurhash') !== 'false',
             // Raw values: part of the HTML cache key as stored
             hideLibraryLabels: storage.getItem('pref:hideLibraryLabels'),
@@ -239,7 +237,7 @@ class CardRenderer {
             preferEpisodeImages: storage.getItem('pref:preferEpisodeImagesLocal') === 'true',
             hideProgressBar: storage.getItem('pref:hideProgressBar') === 'true',
             hideEpisodeCounts: storage.getItem('pref:hideEpisodeCounts') === 'true',
-            showMediaSourceCounts: storage.getItem('pref:showMediaSourceCounts') !== 'false',
+            showMediaSourceCounts: storage.getItem('pref:showMediaSourceCounts') === 'true',
             useEpisodeBadges: storage.getItem('pref:useEpisodeBadges') !== 'false',
             useSeasonBadges: storage.getItem('pref:useSeasonBadges') === 'true',
             swapEpisodeTitles: storage.getItem('pref:swapEpisodeTitles') === 'true',
@@ -271,123 +269,6 @@ class CardRenderer {
             if (CardRenderer._prefs === prefs) CardRenderer._prefs = null;
         });
         return prefs;
-    }
-
-    /**
-     * Determines whether the given item represents a JellyEmu game ROM.
-     * Checks Tags, Type, MediaType, and Path extension semantics.
-     *
-     * @param {Object} item
-     * @returns {boolean}
-     */
-    static isGame(item) {
-        if (!item) return false;
-
-        // 1. Tag check (primary marker set by JellyEmu)
-        if (Array.isArray(item.Tags) && item.Tags.includes('JellyEmu')) return true;
-
-        // 2. Type or MediaType check
-        if (item.Type === 'Game' || item.MediaType === 'Game') return true;
-
-        // 3. Fallback: Check if container or Path has known ROM extensions or Book type with game-like tags
-        if (item.Type === 'Book') {
-            if (
-                Array.isArray(item.Tags) &&
-                item.Tags.some((t) =>
-                    /^(NES|SNES|GBA|GBC|GB|N64|PSX|Genesis|MegaDrive|GameGear|MAME|Arcade|Atari|NeoGeo|JellyEmu)$/i.test(
-                        t
-                    )
-                )
-            ) {
-                return true;
-            }
-            if (
-                item.Path &&
-                /\.(nes|sfc|smc|gba|gbc|gb|z64|n64|v64|iso|bin|cue|chd|md|gen|gg|zip|7z)$/i.test(item.Path)
-            ) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Extracts the primary console/platform tag for a JellyEmu game.
-     *
-     * @param {Object} item
-     * @returns {string} Platform name (e.g. 'SNES', 'GBA', 'PSX')
-     */
-    static getGamePlatformTag(item) {
-        if (!item) return '';
-
-        // Known console names / abbreviations to detect
-        const knownPlatforms = [
-            'NES',
-            'SNES',
-            'GBA',
-            'GBC',
-            'GB',
-            'N64',
-            'NDS',
-            '3DS',
-            'PSX',
-            'PS1',
-            'PS2',
-            'PSP',
-            'Genesis',
-            'MegaDrive',
-            'MasterSystem',
-            'GameGear',
-            'Dreamcast',
-            'Saturn',
-            'Arcade',
-            'MAME',
-            'NeoGeo',
-            'Atari2600',
-            'Atari7800',
-            'Wonderswan'
-        ];
-
-        if (Array.isArray(item.Tags)) {
-            // First check for known platform abbreviations
-            for (const platform of knownPlatforms) {
-                const found = item.Tags.find((t) => t.toLowerCase() === platform.toLowerCase());
-                if (found) return found.toUpperCase();
-            }
-
-            // Otherwise extract any tag that isn't a generic internal tag
-            const skipTags = new Set(['JellyEmu', 'Game', 'MultiDisc', 'Unknown', 'Unsupported', 'Rom', 'Roms']);
-            const candidate = item.Tags.find((t) => !skipTags.has(t));
-            if (candidate) return candidate;
-        }
-
-        // Fallback: Check item.Path or item.Name for console markers
-        if (item.Path) {
-            for (const platform of knownPlatforms) {
-                const regex = new RegExp(`[/\\\\](Nintendo - )?${platform}[/\\\\]`, 'i');
-                if (regex.test(item.Path)) return platform.toUpperCase();
-            }
-        }
-
-        return '';
-    }
-
-    /**
-     * Generate Game Platform Badge HTML if item is a game ROM.
-     * Rendered as a frosted-glass pill badge.
-     * @param {Object} item
-     * @returns {string} HTML string
-     */
-    static getGameBadgeHtml(item) {
-        if (!CardRenderer.isGame(item)) return '';
-        const platform = CardRenderer.getGamePlatformTag(item);
-        if (!platform) return '';
-        return `
-            <div class="game-card-badge" title="${escapeHtml(platform)}">
-                <span class="game-badge-text">${escapeHtml(platform)}</span>
-            </div>
-        `;
     }
 
     /**
@@ -493,8 +374,6 @@ class CardRenderer {
      */
     static getQualityBadgeHtml(item) {
         if (!item) return '';
-        // Game ROMs do not have video resolution/HDR streams
-        if (CardRenderer.isGame(item)) return '';
         if (!CardRenderer._getPrefs().showQualityBadges) return '';
 
         let width = item.Width;
@@ -597,22 +476,12 @@ class CardRenderer {
              * On non-Tizen platforms (e.g. webOS / Web), DV is prioritized as the top tier.
              */
             let rangeLabel = '';
-            if (platformInfo.isTizen) {
-                if (isHdr10Plus) {
-                    rangeLabel = 'HDR10+';
-                } else if (isHdr) {
-                    rangeLabel = 'HDR';
-                } else if (isDovi) {
-                    rangeLabel = 'DV';
-                }
-            } else {
-                if (isDovi) {
-                    rangeLabel = 'DV';
-                } else if (isHdr10Plus) {
-                    rangeLabel = 'HDR10+';
-                } else if (isHdr) {
-                    rangeLabel = 'HDR';
-                }
+            if (isDovi) {
+                rangeLabel = 'DV';
+            } else if (isHdr10Plus) {
+                rangeLabel = 'HDR10+';
+            } else if (isHdr) {
+                rangeLabel = 'HDR';
             }
 
             if (rangeLabel) {
@@ -640,7 +509,7 @@ class CardRenderer {
     static isRatingEligible(item) {
         if (!item || !item.Id) return false;
         if (item._isGenreCard || item._isStudioCard || item._isNetworkCard || item._hideCardLabels) return false;
-        if (item.Type === 'TvChannel' || item.Type === 'Program') return false;
+        if (item.Type === 'Program') return false;
 
         const type = item.Type || (item.MediaType === 'Video' ? 'Video' : '');
         return (
@@ -832,10 +701,7 @@ class CardRenderer {
         const markerCount = seriesMarkers?.episodes ? Object.keys(seriesMarkers.episodes).length : '0';
         const isAnimeFlag = seriesMarkers ? (seriesMarkers.matched || seriesMarkers.isAnime ? '1' : '0') : '0';
         const itemCacheKey = `${itemId}:${markerCount}:${isAnimeFlag}`;
-        // A card with a running Seerr download must not be served from (or stored in)
-        // the HTML cache, otherwise the spinner would outlive the download.
-        const hasSeerrDownloads = Array.isArray(item._downloads) && item._downloads.length > 0;
-        const cached = hasSeerrDownloads ? undefined : CardRenderer._htmlCache.get(itemCacheKey);
+        const cached = CardRenderer._htmlCache.get(itemCacheKey);
         if (cached !== undefined) return cached;
 
         let imageUrl = '';
@@ -1211,16 +1077,6 @@ class CardRenderer {
                     });
                 }
             }
-        } else if (item.Type === 'TvChannel') {
-            // Live TV Channel: Primary (Logo) -> Thumb
-            const params = imageService.getParams('square', contextType); // Channels are usually square logos
-            if (item.ImageTags && item.ImageTags.Primary) {
-                imageUrl = _imgUrl(itemId, 'Primary', {
-                    maxWidth: params.maxWidth,
-                    quality: params.quality,
-                    tag: item.ImageTags.Primary
-                });
-            }
         } else if (item.Type === 'Program') {
             // Live TV Program: Primary (usually backdrop) -> Channel Primary (Logo)
             const params = isLandscape
@@ -1436,12 +1292,7 @@ class CardRenderer {
         const hasPlaybackTicks = Boolean(item?.UserData?.PlaybackPositionTicks && item?.RunTimeTicks);
         const hasPlayedPercentage = item?.UserData?.PlayedPercentage != null && item.UserData.PlayedPercentage > 0;
 
-        if (
-            !hideProgressBar &&
-            isPlayableMedia &&
-            !CardRenderer.isGame(item) &&
-            (hasPlaybackTicks || hasPlayedPercentage)
-        ) {
+        if (!hideProgressBar && isPlayableMedia && (hasPlaybackTicks || hasPlayedPercentage)) {
             // -----------------------------------------------------------------
             // Percentage Calculation & Completed State Evaluation
             // -----------------------------------------------------------------
@@ -1536,40 +1387,6 @@ class CardRenderer {
 
         // Quality Badge (Resolution/HDR)
         const qualityBadgeHtml = CardRenderer.getQualityBadgeHtml(item);
-
-        let seerrTypeBadgeHtml = '';
-        let seerrBadgeHtml = '';
-
-        const isSeerrItem =
-            !item._isGenreCard &&
-            !item._isStudioCard &&
-            !item._isNetworkCard &&
-            (item._seerrStatus !== undefined ||
-                item._mediaType !== undefined ||
-                (item.Id && String(item.Id).startsWith('tmdb-')));
-        if (isSeerrItem) {
-            const mediaType = item._mediaType || (item.Type === 'Series' ? 'tv' : 'movie');
-            if (mediaType === 'tv' || item.Type === 'Series') {
-                seerrTypeBadgeHtml = `<div class="seerr-type-badge seerr-type-badge--series">SERIES</div>`;
-            } else {
-                seerrTypeBadgeHtml = `<div class="seerr-type-badge seerr-type-badge--movie">MOVIE</div>`;
-            }
-        }
-
-        // Top-right status icon; the rules live in seerrCardState
-        const seerrState = seerrCardState(item);
-        if (seerrState) {
-            if (seerrState === 'downloading') {
-                // Mirrors Seerr's mini status badge: a spinner replaces the clock while downloading
-                seerrBadgeHtml = `<div class="seerr-card-icon seerr-card-icon--requested seerr-card-icon--downloading" title="${escapeHtml(i18n.t('SeerrStatusDownloading'))}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 8 8"></path></svg></div>`;
-            } else if (seerrState === 'requested') {
-                seerrBadgeHtml = `<div class="seerr-card-icon seerr-card-icon--requested" title="Requested"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-slot="icon"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 6a.75.75 0 0 0-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 0 0 0-1.5h-3.75V6Z" clip-rule="evenodd"></path></svg></div>`;
-            } else if (seerrState === 'partial') {
-                seerrBadgeHtml = `<div class="seerr-card-icon seerr-card-icon--partial" title="Partially Available"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-slot="icon"><path fill-rule="evenodd" d="M5.25 12a.75.75 0 0 1 .75-.75h12a.75.75 0 0 1 0 1.5H6a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd"></path></svg></div>`;
-            } else if (seerrState === 'available') {
-                seerrBadgeHtml = `<div class="seerr-card-icon seerr-card-icon--available" title="Available"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd"></path></svg></div>`;
-            }
-        }
 
         // --- 3. Text Generation ---
 
@@ -1674,9 +1491,6 @@ class CardRenderer {
                         : item.Name || (item.IndexNumber ? i18n.t('SeasonValue', [item.IndexNumber]) : '')
                 );
             }
-        } else if (item.Type === 'TvChannel') {
-            titleText = i18n.ensureBiDi(item.Number ? `${item.Number} - ${item.Name}` : item.Name);
-            subtitleText = i18n.ensureBiDi(item.CurrentProgram?.Name || '');
         } else if (item.Type === 'Program') {
             titleText = i18n.ensureBiDi(item.Name);
             subtitleText = i18n.ensureBiDi(item.ChannelName || '');
@@ -1807,16 +1621,11 @@ class CardRenderer {
             cssClass += ' has-bottom-badges';
         }
 
-        // Live TV Channel card classification
-        if (item.Type === 'TvChannel') {
-            cssClass += ' tv-channel-card';
-        }
-
         if (item._isStudioCard || item._isNetworkCard || type === 'logo') {
-            cssClass += ' seerr-logo-card';
+            cssClass += ' logo-card';
         }
         if (item._isGenreCard) {
-            cssClass += ' seerr-genre-card';
+            cssClass += ' genre-card';
         }
 
         // -------------------------------------------------------------
@@ -2037,7 +1846,6 @@ class CardRenderer {
         const showOutside = renderOutside && !isHiddenLibraryLabel && (options.showMeta || cardLabelStyle !== 'hidden');
         const expansionClass = canExpand ? ' has-expansion' : '';
 
-        const gameBadgeHtml = CardRenderer.getGameBadgeHtml(item);
         const animeBadgeHtml = CardRenderer.getAnimeBadgeHtml(item, options);
         const ratingBadgeHtml = CardRenderer.getCardRatingBadgeHtml(item, options);
 
@@ -2061,12 +1869,9 @@ class CardRenderer {
             ${episodeBadgeHtml}
             ${unplayedCountBadgeHtml}
             ${qualityBadgeHtml}
-            ${gameBadgeHtml}
             ${versionCountBadgeHtml}
             ${favoriteBadgeHtml}
             ${playedBadgeHtml}
-            ${seerrTypeBadgeHtml}
-            ${seerrBadgeHtml}
             ${animeBadgeHtml}
             ${ratingBadgeHtml}
         `;
@@ -2082,15 +1887,14 @@ class CardRenderer {
         const topLeftGroupHtml = hasTopLeftBadge
             ? `<div class="card-top-left-badges">${rankBadgeHtml}${episodeBadgeHtml}${ratingBadgeHtml}</div>`
             : ratingBadgeHtml;
-        const hasTopRightBadge = !!(unplayedCountBadgeHtml || qualityBadgeHtml || gameBadgeHtml || seerrBadgeHtml);
+        const hasTopRightBadge = !!(unplayedCountBadgeHtml || qualityBadgeHtml);
         const topRightGroupHtml = hasTopRightBadge
-            ? `<div class="card-top-right-badges">${unplayedCountBadgeHtml}${qualityBadgeHtml}${gameBadgeHtml}${seerrBadgeHtml}</div>`
+            ? `<div class="card-top-right-badges">${unplayedCountBadgeHtml}${qualityBadgeHtml}</div>`
             : '';
         const artworkBadgeContainer = `
             ${versionCountBadgeHtml}
             ${favoriteBadgeHtml}
             ${playedBadgeHtml}
-            ${seerrTypeBadgeHtml}
             ${animeBadgeHtml}
             ${topLeftGroupHtml}
             ${topRightGroupHtml}
@@ -2151,10 +1955,10 @@ class CardRenderer {
 
         // Cache the output for reuse during this render context (bounded FIFO,
         // mirroring _itemCache eviction above)
-        if (!hasSeerrDownloads && CardRenderer._htmlCache.size >= CardRenderer._MAX_HTML_CACHE_CAPACITY) {
+        if (CardRenderer._htmlCache.size >= CardRenderer._MAX_HTML_CACHE_CAPACITY) {
             CardRenderer._htmlCache.delete(CardRenderer._htmlCache.keys().next().value);
         }
-        if (!hasSeerrDownloads) CardRenderer._htmlCache.set(itemCacheKey, html);
+        CardRenderer._htmlCache.set(itemCacheKey, html);
         return html;
     }
 
@@ -2194,16 +1998,13 @@ class CardRenderer {
         const mediaLayout = document.documentElement.getAttribute('data-layout-media-rows');
         const isModernOrExpanded =
             mediaLayout === 'modern' || mediaLayout === 'expanded' || mediaLayout === 'modern-posters';
-        const isGameItem = CardRenderer.isGame(item);
-        const gameIconSvg = isGameItem ? getStaticIcon('detailsIcons', 'gamepad', 'outlined') : '';
 
         // Media library fallback thumbs must ALWAYS display their text/title inside the card
         // across all layout modes so the fallback is never rendered as an empty blank box.
         const showName = isLibrary || hideInitials || !isModernOrExpanded;
 
         return `
-            <div class="media-fallback grad-${data.gradNum} ${isGameItem ? 'game-fallback' : ''}">
-                ${isGameItem ? `<div class="media-fallback-game-icon">${gameIconSvg}</div>` : ''}
+            <div class="media-fallback grad-${data.gradNum} ">
                 ${!hideInitials ? `<div class="media-fallback-initials">${escapeHtml(data.initials)}</div>` : ''}
                 ${showName ? `<div class="media-fallback-name">${escapeHtml(data.name)}</div>` : ''}
             </div>

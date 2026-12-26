@@ -9,7 +9,6 @@
 
 import { PlayerSettings } from '../../../utils/PlayerSettings.js';
 import { platformInfo } from '../../../utils/PlatformInfo.js';
-import { hasIntegratedStarfish } from '../../../webos/StarfishAvailability.js';
 import { i18n } from '../../../utils/i18n.js';
 import { logger } from '../../../utils/Logger.js';
 import { state } from '../../../core/StateManager.js';
@@ -59,14 +58,11 @@ const CODEC_ITEMS = [
 const CLEAR_CAPS_KEYS = new Set([
     'preferDirectPlayAudio',
     'enableFlacInVideo',
-    'enablePcmInVideo',
     'enableFmp4HlsContainer',
     'forceFmp4HlsContainer',
     'forceTranscode',
     'remuxMkvToMp4',
     'autoTranscodeOnError',
-    'enableBackgroundService',
-    'interlacedBackendFallback',
     'enablePrewarm',
     'awaitTracksBeforePlayback'
 ]);
@@ -106,15 +102,9 @@ export class PlayerTab {
         const recommendedBackend =
             typeof PlayerSettings.getRecommendedBackend === 'function'
                 ? PlayerSettings.getRecommendedBackend()
-                : platformInfo.isAndroid
-                  ? 'exoplayer'
-                  : platformInfo.isTizen
-                    ? 'avplay'
-                    : platformInfo.isWebOS
-                      ? 'webos'
-                      : (platformInfo.isDesktop || platformInfo.isWeb) && platformInfo.hasWebCodecsSupport
-                        ? 'movi'
-                        : 'html5';
+                : platformInfo.hasWebCodecsSupport
+                  ? 'movi'
+                  : 'html5';
 
         const autoRec = i18n.t('AutoRecommended') || '';
         const recMatch = autoRec.match(/\((.+?)\)|（(.+?)）/);
@@ -122,30 +112,8 @@ export class PlayerTab {
         const recSuffix = ` (${recWord})`;
 
         const options = [{ value: 'auto', label: autoRec || `Auto (${recWord})` }];
-        const hasExoBridge =
-            typeof window !== 'undefined' &&
-            Boolean(
-                window.LitefinExoPlayer ||
-                window.LitefinAndroid ||
-                window.__TAURI_INTERNALS__?.invoke ||
-                window.__TAURI__?.core?.invoke
-            );
 
-        if (platformInfo.isAndroid && (hasExoBridge || platformInfo._platform === 'android')) {
-            const base = i18n.t('BackendExoPlayer') || 'Media3 ExoPlayer (Android Native)';
-            options.push({
-                value: 'exoplayer',
-                label: recommendedBackend === 'exoplayer' ? `${base}${recSuffix}` : base
-            });
-        } else if (platformInfo.isTizen) {
-            const base = i18n.t('BackendTizen') || 'Tizen Native (Avplay)';
-            options.push({ value: 'avplay', label: recommendedBackend === 'avplay' ? `${base}${recSuffix}` : base });
-        } else if (platformInfo.isWebOS) {
-            const base = i18n.t('BackendWebOS') || 'LG Native (webOS Player)';
-            options.push({ value: 'webos', label: recommendedBackend === 'webos' ? `${base}${recSuffix}` : base });
-        }
-
-        if (platformInfo.hasWebCodecsSupport && !platformInfo.isTizen && !platformInfo.isWebOS) {
+        if (platformInfo.hasWebCodecsSupport) {
             const base = i18n.t('BackendMovi') || 'Movi Player (MKV/WebCodecs)';
             options.push({ value: 'movi', label: recommendedBackend === 'movi' ? `${base}${recSuffix}` : base });
         }
@@ -157,14 +125,11 @@ export class PlayerTab {
         });
 
         const effectiveBackend =
-            currentBackend === 'movi' &&
-            (!platformInfo.hasWebCodecsSupport || platformInfo.isTizen || platformInfo.isWebOS)
+            currentBackend === 'movi' && !platformInfo.hasWebCodecsSupport
                 ? 'html5'
-                : currentBackend === 'exoplayer' && !hasExoBridge && !platformInfo.isAndroid
-                  ? 'html5'
-                  : currentBackend === 'auto' || !currentBackend || !options.some((o) => o.value === currentBackend)
-                    ? recommendedBackend
-                    : currentBackend;
+                : currentBackend === 'auto' || !currentBackend || !options.some((o) => o.value === currentBackend)
+                  ? recommendedBackend
+                  : currentBackend;
 
         if (
             currentBackend === 'auto' ||
@@ -184,32 +149,11 @@ export class PlayerTab {
      * @private
      */
     _renderBufferingSection(currentBackend) {
-        const isWebos = currentBackend === 'webos' || (currentBackend === 'auto' && platformInfo.isWebOS);
-        const isTizen = currentBackend === 'avplay' || (currentBackend === 'auto' && platformInfo.isTizen);
-        const isHtml5 =
-            currentBackend === 'html5' || (currentBackend === 'auto' && !platformInfo.isTizen && !platformInfo.isWebOS);
-        if (!isWebos && !isTizen && !isHtml5) return '';
+        const isHtml5 = currentBackend === 'html5' || currentBackend === 'auto';
+        if (!isHtml5) return '';
 
         let html = `<h3 class="setting-section-title" data-i18n="PlaybackBuffering">${i18n.t('PlaybackBuffering') || 'Playback Buffering'}</h3>`;
-        if (isWebos) {
-            html += `
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="WebosBufferGate">${i18n.t('WebosBufferGate') || 'Buffer Gate'}</span><span class="setting-description" data-i18n="WebosBufferGateDesc">${i18n.t('WebosBufferGateDesc') || 'Threshold in seconds for micro-stall recovery.'}</span></div><div class="setting-control">${this._drop(
-                    'webos-buffer-gate-select',
-                    [0.05, 0.1, 0.3, 0.5, 1.0, 2.0, 3.0, 5.0].map((v) => ({ value: v, label: `${v}s` })),
-                    PlayerSettings.get('webosBufferGate') || 0.3
-                )}</div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="WebosStallRecovery">${i18n.t('WebosStallRecovery') || 'Stall Recovery Timeout'}</span><span class="setting-description" data-i18n="WebosStallRecoveryDesc">${i18n.t('WebosStallRecoveryDesc') || 'Timeout in milliseconds before a recovery kick is applied.'}</span></div><div class="setting-control">${this._drop(
-                    'webos-stall-recovery-select',
-                    [250, 500, 1000, 2000, 3000, 5000, 8000, 10000].map((v) => ({ value: v, label: `${v}ms` })),
-                    PlayerSettings.get('webosStallRecovery') || 8000
-                )}</div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="TranscodingSegmentLength">${i18n.t('TranscodingSegmentLength') || 'Segment Length'}</span><span class="setting-description" data-i18n="TranscodingSegmentLengthDesc">${i18n.t('TranscodingSegmentLengthDesc') || 'Length of HLS segments generated by the server. Only applied when the video is transcoded.'}</span></div><div class="setting-control">${this._drop('webos-segment-length-select', SEC_OPTS([1, 2, 3, 4, 5, 6, 8, 10, 12, 15]), PlayerSettings.get('webosSegmentLength') || 3)}</div></div>`;
-        } else if (isTizen) {
-            html += `
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="TizenInitialBuffer">${i18n.t('TizenInitialBuffer') || 'Initial Buffer'}</span><span class="setting-description" data-i18n="TizenInitialBufferDesc">${i18n.t('TizenInitialBufferDesc') || 'Seconds of video to buffer before playback begins.'}</span></div><div class="setting-control">${this._drop('tizen-initial-buffer-select', SEC_OPTS([1, 2, 4, 6, 8, 10, 15, 20, 30, 60]), PlayerSettings.get('tizenInitialBuffer') || 6)}</div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="TizenResumeBuffer">${i18n.t('TizenResumeBuffer') || 'Resume Buffer'}</span><span class="setting-description" data-i18n="TizenResumeBufferDesc">${i18n.t('TizenResumeBufferDesc') || 'Seconds of video to buffer after a seek or underflow.'}</span></div><div class="setting-control">${this._drop('tizen-resume-buffer-select', SEC_OPTS([1, 2, 4, 6, 8, 10, 15, 20, 30, 60]), PlayerSettings.get('tizenResumeBuffer') || 4)}</div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="TranscodingSegmentLength">${i18n.t('TranscodingSegmentLength') || 'Segment Length'}</span><span class="setting-description" data-i18n="TranscodingSegmentLengthDesc">${i18n.t('TranscodingSegmentLengthDesc') || 'Length of HLS segments generated by the server. Only applied when the video is transcoded.'}</span></div><div class="setting-control">${this._drop('tizen-segment-length-select', SEC_OPTS([1, 2, 3, 4, 5, 6, 8, 10, 12, 15]), PlayerSettings.get('tizenSegmentLength') || 6)}</div></div>`;
-        } else if (isHtml5) {
+        if (isHtml5) {
             html += `
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="Html5MaxBufferLength">${i18n.t('Html5MaxBufferLength') || 'Max Buffer Length'}</span><span class="setting-description" data-i18n="Html5MaxBufferLengthDesc">${i18n.t('Html5MaxBufferLengthDesc') || 'Maximum length of video to keep in the forward buffer (seconds).'}</span></div><div class="setting-control">${this._drop('html5-max-buffer-select', SEC_OPTS([15, 30, 45, 60, 90, 120, 180, 300, 600, 900]), PlayerSettings.get('html5MaxBufferLength') || 60)}</div></div>
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="Html5MaxMaxBufferLength">${i18n.t('Html5MaxMaxBufferLength') || 'Max Max Buffer Length'}</span><span class="setting-description" data-i18n="Html5MaxMaxBufferLengthDesc">${i18n.t('Html5MaxMaxBufferLengthDesc') || 'Maximum length of video buffer allowed when bitrates are low.'}</span></div><div class="setting-control">${this._drop('html5-max-max-buffer-select', SEC_OPTS([30, 60, 90, 120, 180, 240, 300, 480, 600, 900, 1200]), PlayerSettings.get('html5MaxMaxBufferLength') || 120)}</div></div>
@@ -249,14 +193,6 @@ export class PlayerTab {
                     <div class="setting-control">${this._renderBackendDropdown(currentBackend)}</div>
                 </div>
 
-                ${platformInfo.isWebOS && hasIntegratedStarfish() ? `<div class="setting-item">
-                    <div class="setting-label"><span class="setting-name">${i18n.t('StarfishLaunchMode')}</span><span class="setting-description">${i18n.t('StarfishPlaybackDesc')}</span></div>
-                    <div class="setting-control">${this._drop('starfish-launch-mode-select', [
-                        {value:'native', label:i18n.t('StarfishModeNative'), description:i18n.t('StarfishModeNativeDesc')},
-                        {value:'integrated-auto', label:i18n.t('StarfishModeAuto'), description:i18n.t('StarfishModeAutoDesc')},
-                        {value:'integrated', label:i18n.t('StarfishModeAlways'), description:i18n.t('StarfishModeAlwaysDesc')}
-                    ], PlayerSettings.get('starfishLaunchMode'))}</div>
-                </div>` : ''}
 
 
                 <div class="setting-item">
@@ -274,23 +210,7 @@ export class PlayerTab {
                     <div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('preferDirectPlayAudio') ? 'active' : ''}" id="toggle-prefer-direct-play-audio" data-setting="preferDirectPlayAudio" tabindex="0"></button></div>
                 </div>
 
-                ${
-                    platformInfo.isAndroid
-                        ? `
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="EnableTunneling">${i18n.t('EnableTunneling') || 'Tunneled Video Playback'}</span><span class="setting-description" data-i18n="EnableTunnelingDescription">${i18n.t('EnableTunnelingDescription') || 'Enables hardware A/V clock tunneling in ExoPlayer for smoother 4K HDR playback and reduced CPU jitter.'}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('enableTunneling') === true ? 'active' : ''}" id="toggle-enable-tunneling" data-setting="enableTunneling" tabindex="0"></button></div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="EnableAudioOffload">${i18n.t('EnableAudioOffload') || 'Audio Offload'}</span><span class="setting-description" data-i18n="EnableAudioOffloadDescription">${i18n.t('EnableAudioOffloadDescription') || 'Directs audio decoding to the dedicated hardware DSP to reduce CPU power consumption and prevent audio stalls.'}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('enableAudioOffload') !== false ? 'active' : ''}" id="toggle-enable-audio-offload" data-setting="enableAudioOffload" tabindex="0"></button></div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="AutoRefreshRate">${i18n.t('AutoRefreshRate') || 'Match Display Refresh Rate'}</span><span class="setting-description" data-i18n="AutoRefreshRateDescription">${i18n.t('AutoRefreshRateDescription') || 'Automatically matches TV / HDMI display refresh rate to video frame rate to eliminate judder.'}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('autoRefreshRate') === true ? 'active' : ''}" id="toggle-auto-refresh-rate" data-setting="autoRefreshRate" tabindex="0"></button></div></div>
-                `
-                        : ''
-                }
 
-                ${
-                    platformInfo.isTizen
-                        ? `
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="InterlacedBackendFallback">${i18n.t('InterlacedBackendFallback') || 'Auto-Switch for Interlaced Content'}</span><span class="setting-description" data-i18n="InterlacedBackendFallbackDescription">${i18n.t('InterlacedBackendFallbackDescription') || 'Automatically use the HTML5 player for interlaced video (1080i) when AVPlay is active.'}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('interlacedBackendFallback') ? 'active' : ''}" id="toggle-interlaced-backend-fallback" data-setting="interlacedBackendFallback" tabindex="0"></button></div></div>
-                `
-                        : ''
-                }
 
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="ConfirmExitPlayer">${i18n.t('ConfirmExitPlayer') || 'Confirm before exiting player'}</span><span class="setting-description" data-i18n="ConfirmExitPlayerDescription">${i18n.t('ConfirmExitPlayerDescription') || 'Show a confirmation dialog when pressing back to prevent accidentally closing playback.'}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('confirmExitPlayer') ? 'active' : ''}" id="toggle-confirm-exit-player" data-setting="confirmExitPlayer" tabindex="0"></button></div></div>
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="ConfirmSeekWithOK">${i18n.t('ConfirmSeekWithOK')}</span><span class="setting-description" data-i18n="ConfirmSeekWithOKDescription">${i18n.t('ConfirmSeekWithOKDescription')}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('confirmSeekWithOK') ? 'active' : ''}" id="toggle-confirm-seek" data-setting="confirmSeekWithOK" tabindex="0"></button></div></div>
@@ -391,14 +311,10 @@ export class PlayerTab {
                     PlayerSettings.get('transcodeMaxAudioChannels') ?? -1
                 )}</div></div>
 
-                ${
-                    currentBackend !== 'tizen'
-                        ? `
+                
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LabelDisableVbrAudioEncoding">${i18n.t('LabelDisableVbrAudioEncoding') || 'Disable VBR audio encoding'}</span><span class="setting-description" data-i18n="DisableVbrAudioEncodingHelp">${i18n.t('DisableVbrAudioEncodingHelp') || 'Prevent the server from encoding audio with VBR for this client.'}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('disableVbrAudio') ? 'active' : ''}" id="toggle-disable-vbr-audio" data-setting="disableVbrAudio" tabindex="0"></button></div></div>
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LabelSelectAudioNormalization">${i18n.t('LabelSelectAudioNormalization') || 'Audio Normalization'}</span><span class="setting-description" data-i18n="SelectAudioNormalizationHelp">${i18n.t('SelectAudioNormalizationHelp') || 'Track gain adjusts each track to play at the same loudness. Album gain preserves the dynamic range of an album.'}</span></div><div class="setting-control"><button class="btn btn-option" id="btn-audio-normalization" tabindex="0">${currentAudioNorm === 'Off' ? i18n.t('Off') || 'Off' : currentAudioNorm === 'TrackGain' ? i18n.t('LabelTrackGain') || 'Track Gain' : i18n.t('LabelAlbumGain') || 'Album Gain'}</button></div></div>
-                `
-                        : ''
-                }
+                
 
                 <h3 class="setting-section-title" data-i18n="SegmentSkipping" style="margin-top: 40px;">${i18n.t('SegmentSkipping') || 'Segment Skipping'}</h3>
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LabelSkipSegmentSource">${i18n.t('LabelSkipSegmentSource') || 'Segment Data Source'}</span><span class="setting-description" data-i18n="SkipSegmentSourceDescription">${i18n.t('SkipSegmentSourceDescription') || 'Choose whether to use the intro-skipper server plugin, video chapter markers, or combine both.'}</span></div><div class="setting-control">${this._drop(
@@ -467,25 +383,11 @@ export class PlayerTab {
                     )
                     .join('')}
 
-                ${
-                    platformInfo.isTizen
-                        ? `
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="FLACPassthrough">${i18n.t('FLACPassthrough') || 'FLAC in Video Passthrough'}</span><span class="setting-description" data-i18n="FLACPassthroughDescription">${i18n.t('FLACPassthroughDescription') || 'Allow FLAC audio tracks in video files to play directly.'}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('enableFlacInVideo') ? 'active' : ''}" id="toggle-enable-flac-in-video" data-setting="enableFlacInVideo" tabindex="0"></button></div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="PCMPassthrough">${i18n.t('PCMPassthrough') || 'PCM in Video Passthrough'}</span><span class="setting-description" data-i18n="PCMPassthroughDescription">${i18n.t('PCMPassthroughDescription') || 'Force uncompressed PCM audio tracks in video files to play directly on Tizen AVPlay.'}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('enablePcmInVideo') ? 'active' : ''}" id="toggle-enable-pcm-in-video" data-setting="enablePcmInVideo" tabindex="0"></button></div></div>
-                `
-                        : ''
-                }
 
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="EnableFmp4HlsContainer">${i18n.t('EnableFmp4HlsContainer') || 'Prefer fMP4 HLS Container'}</span><span class="setting-description" data-i18n="EnableFmp4HlsContainerDescription">${i18n.t('EnableFmp4HlsContainerDescription')}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('enableFmp4HlsContainer') ? 'active' : ''}" id="toggle-enable-fmp4-hls" data-setting="enableFmp4HlsContainer" tabindex="0"></button></div></div>
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="ForceFmp4HlsContainer">${i18n.t('ForceFmp4HlsContainer') || 'Force fMP4 HLS Container'}</span><span class="setting-description" data-i18n="ForceFmp4HlsContainerDescription">${i18n.t('ForceFmp4HlsContainerDescription')}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('forceFmp4HlsContainer') ? 'active' : ''}" id="toggle-force-fmp4-hls" data-setting="forceFmp4HlsContainer" tabindex="0"></button></div></div>
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="ForceTranscode">${i18n.t('ForceTranscode')}</span><span class="setting-description" data-i18n="ForceTranscodeDescription">${i18n.t('ForceTranscodeDescription')}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('forceTranscode') ? 'active' : ''}" id="toggle-force-transcode" data-setting="forceTranscode" tabindex="0"></button></div></div>
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="RemuxMkvToMp4">${i18n.t('RemuxMkvToMp4') || 'Remux MKV to MP4'}</span><span class="setting-description" data-i18n="RemuxMkvToMp4Description">${i18n.t('RemuxMkvToMp4Description') || 'Always remux MKV containers to MP4. Streams are copied losslessly.'}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('remuxMkvToMp4') ? 'active' : ''}" id="toggle-remux-mkv-to-mp4" data-setting="remuxMkvToMp4" tabindex="0"></button></div></div>
-                ${platformInfo.isWebOS && platformInfo.webosVersion > 0 && platformInfo.webosVersion < 25 ? `
-                <div class="setting-item">
-                    <div class="setting-label"><span class="setting-name" data-i18n="AutoDolbyVisionRemux">${i18n.t('AutoDolbyVisionRemux')}</span><span class="setting-description" data-i18n="AutoDolbyVisionRemuxDescription">${i18n.t('AutoDolbyVisionRemuxDescription')}</span></div>
-                    <div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('autoDolbyVisionRemux') ? 'active' : ''}" id="toggle-auto-dolby-vision-remux" data-setting="autoDolbyVisionRemux" tabindex="0"></button></div>
-                </div>
-                ` : ''}
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="ForceDirectPlay">${i18n.t('ForceDirectPlay') || 'Force Direct Play'}</span><span class="setting-description" data-i18n="ForceDirectPlayDescription">${i18n.t('ForceDirectPlayDescription') || 'Forces direct play for all media formats.'}</span></div><div class="setting-control">${this._drop(
                     'force-direct-play-select',
                     [
@@ -508,7 +410,6 @@ export class PlayerTab {
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="TrailerPlayback">${i18n.t('TrailerPlayback') || 'Trailer Playback'}</span><span class="setting-description" data-i18n="TrailerPlaybackDescription">${i18n.t('TrailerPlaybackDescription') || 'Choose how remote trailers are opened'}</span></div><div class="setting-control">${this._drop(
                     'trailer-playback-select',
                     [
-                        { value: 'internal_proxy', label: i18n.t('InternalPlayerNew') || 'Internal Player (New)' },
                         {
                             value: 'internal_iframe',
                             label: i18n.t('InternalPlayerLegacy') || 'Internal Player (Legacy Iframe)'
@@ -518,7 +419,6 @@ export class PlayerTab {
                     PlayerSettings.get('trailerPlaybackMode')
                 )}</div></div>
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="TrailerAutoChain">${i18n.t('TrailerAutoChain') || 'Auto-play local, then online'}</span><span class="setting-description" data-i18n="TrailerAutoChainDescription">${i18n.t('TrailerAutoChainDescription') || 'Plays the server-side trailer first, then jumps straight to online trailer.'}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('trailerAutoChain') ? 'active' : ''}" id="toggle-trailer-auto-chain" data-setting="trailerAutoChain" tabindex="0"></button></div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="EnableBackgroundService">${i18n.t('EnableBackgroundService') || 'Enable Background Service'}</span><span class="setting-description" data-i18n="EnableBackgroundServiceDescription">${i18n.t('EnableBackgroundServiceDescription') || 'Enable background Node.js service for Discovery and Proxy playback.'}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('enableBackgroundService') ? 'active' : ''}" id="toggle-background-service" data-setting="enableBackgroundService" tabindex="0"></button></div></div>
 
                 ${this._renderBufferingSection(currentBackend)}
             </div>
@@ -534,7 +434,6 @@ export class PlayerTab {
         if (!container) return;
         this.destroy();
         const $ = (sel) => container.querySelector(sel);
-
 
         // Wire all data-setting toggle switches
         const toggles = container.querySelectorAll('.toggle-switch[data-setting]');

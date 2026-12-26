@@ -4,16 +4,7 @@
  * ============================================================================
  */
 
-export {
-    api,
-    discoverServers,
-    cancelDiscovery,
-    testServer,
-    ServerUnreachableError,
-    sendWakeOnLan,
-    cancelWakeOnLan,
-    hasBackgroundDiscoveryService
-} from './ApiClient.js';
+export { api, discoverServers, cancelDiscovery, testServer, ServerUnreachableError } from './ApiClient.js';
 export { auth } from './AuthManager.js';
 export { customHeaders, HEADER_PRESETS } from '../utils/CustomHeaders.js';
 export {
@@ -23,6 +14,5 @@ export {
     getDeviceCapabilities,
     getDeviceId,
     getDeviceName,
-    detectTizenVersion,
     clearCapabilitiesCache
 } from './DeviceProfile.js';

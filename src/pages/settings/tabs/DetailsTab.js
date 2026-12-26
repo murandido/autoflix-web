@@ -3,18 +3,16 @@
  * Litefin Tizen - Details Tab Controller
  * ============================================================================
  * Consolidates details page preferences previously split across the Layout tab:
- * 1. Movies, series, seasons, and episode layout modes
- * 2. Title styling, score visibility, and overview presentation
+ * 1. Episode layout mode
+ * 2. Score visibility and overview presentation
  * 3. Metadata density (dates, technical specs, rich metadata)
- * 4. Section visibility toggles (Next Up, Cast, Similar) and Seerr extras
+ * 4. Section visibility toggles (Next Up, Cast, Similar)
  * ============================================================================
  */
 
 import { i18n } from '../../../utils/i18n.js';
 import { storage } from '../../../utils/StorageService.js';
-import { seerr } from '../../../api/seerrClient.js';
 import { pluginManager } from '../../../plugins/PluginManager.js';
-import { watchProviderRegion, watchProviderRegionName } from '../../../utils/WatchProviders.js';
 import { logger } from '../../../utils/Logger.js';
 
 const log = logger.create('DetailsTab');
@@ -78,41 +76,10 @@ export class DetailsTab {
      * @returns {string} Serialized HTML template
      */
     render() {
-        const movieLayout = storage.getItem('pref:detailsLayout') || 'posterLeft';
-        const seasonLayout = storage.getItem('pref:seasonEpisodeDetailsLayout') || movieLayout;
-        const hideTitleStyle =
-            (movieLayout === 'backdropMinimal' || movieLayout === 'backdropLeft') &&
-            (seasonLayout === 'backdropMinimal' || seasonLayout === 'backdropLeft');
-
-        const detailsLayoutOpts = [
-            { value: 'posterLeft', label: i18n.t('OptionDetailsLayoutPosterLeft') || 'Poster Left Aligned (Default)' },
-            { value: 'posterRight', label: i18n.t('OptionDetailsLayoutPosterRight') || 'Poster Right Aligned' },
-            {
-                value: 'backdropMinimal',
-                label: i18n.t('OptionDetailsLayoutBackdropMinimal') || 'Cinematic Backdrop (Centered)'
-            },
-            {
-                value: 'backdropLeft',
-                label: i18n.t('OptionDetailsLayoutBackdropLeft') || 'Cinematic Backdrop (Left Aligned)'
-            }
-        ];
-
-        const wpRegion = watchProviderRegion(storage.getItem('pref:watchProviderRegion'));
-
         return `
             <div class="settings-tab-content">
                 <h2 class="content-title" data-i18n="DetailsPage">${i18n.t('DetailsPage') || 'Details Page'}</h2>
                 <p class="content-subtitle" data-i18n="SettingsDescDetails">${i18n.t('SettingsDescDetails') || 'Configure movie, series, and episode details page layouts and content.'}</p>
-
-                <div class="setting-item">
-                    <div class="setting-label"><span class="setting-name" data-i18n="LabelDetailsLayout">${i18n.t('LabelDetailsLayout') || 'Movies & Series Details Layout'}</span><span class="setting-description" data-i18n="MovieDetailsLayoutDescription">${i18n.t('MovieDetailsLayoutDescription') || 'Choose the layout mode for movies and series details pages.'}</span></div>
-                    <div class="setting-control">${this._drop('details-layout-select', detailsLayoutOpts, movieLayout)}</div>
-                </div>
-
-                <div class="setting-item">
-                    <div class="setting-label"><span class="setting-name" data-i18n="LabelSeasonEpisodeDetailsLayout">${i18n.t('LabelSeasonEpisodeDetailsLayout') || 'Seasons & Episodes Details Layout'}</span><span class="setting-description" data-i18n="SeasonEpisodeDetailsLayoutDescription">${i18n.t('SeasonEpisodeDetailsLayoutDescription') || 'Choose the layout mode for season and episode details pages.'}</span></div>
-                    <div class="setting-control">${this._drop('season-episode-details-layout-select', detailsLayoutOpts, storage.getItem('pref:seasonEpisodeDetailsLayout') || movieLayout)}</div>
-                </div>
 
                 <div class="setting-item">
                     <div class="setting-label"><span class="setting-name" data-i18n="EpisodeLayout">${i18n.t('EpisodeLayout') || 'Episode Layout'}</span><span class="setting-description">Choose the layout mode for TV show episodes on Season details pages.</span></div>
@@ -139,25 +106,6 @@ export class DetailsTab {
                     )}</div>
                 </div>
 
-                <div class="setting-item ${hideTitleStyle ? 'hidden' : ''}" id="details-title-style-container">
-                    <div class="setting-label"><span class="setting-name" data-i18n="LabelDetailsTitleStyle">${i18n.t('LabelDetailsTitleStyle') || 'Title and Icon Style'}</span><span class="setting-description" data-i18n="DetailsTitleStyleDescription">${i18n.t('DetailsTitleStyleDescription') || 'Choose how the title and logo/icon are displayed.'}</span></div>
-                    <div class="setting-control">${this._drop(
-                        'details-title-style-select',
-                        [
-                            { value: 'both', label: i18n.t('OptionDetailsTitleStyleBoth') || 'Text Title and Icon' },
-                            {
-                                value: 'logo-only',
-                                label: i18n.t('OptionDetailsTitleStyleLogoOnly') || 'Only Icon as Title (Large)'
-                            },
-                            {
-                                value: 'text-only',
-                                label: i18n.t('OptionDetailsTitleStyleTextOnly') || 'Only Text Title'
-                            }
-                        ],
-                        storage.getItem('pref:detailsTitleStyle') || 'both'
-                    )}</div>
-                </div>
-
                 <div class="setting-item">
                     <div class="setting-label"><span class="setting-name" data-i18n="LabelDetailsOverviewMaxLines">${i18n.t('LabelDetailsOverviewMaxLines') || 'Overview Max Lines'}</span><span class="setting-description" data-i18n="DetailsOverviewMaxLinesDescription">${i18n.t('DetailsOverviewMaxLinesDescription') || 'Configure maximum lines for overviews and biographies.'}</span></div>
                     <div class="setting-control">${this._drop(
@@ -178,7 +126,7 @@ export class DetailsTab {
                 </div>
 
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LabelDetailsAlwaysShowSeeMore">${i18n.t('LabelDetailsAlwaysShowSeeMore') || 'Always Show Detailed View Button'}</span><span class="setting-description" data-i18n="DetailsAlwaysShowSeeMoreDescription">${i18n.t('DetailsAlwaysShowSeeMoreDescription') || 'Always display Detailed View button even if description fits.'}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:detailsAlwaysShowSeeMore') === 'true' ? 'active' : ''}" id="toggle-details-always-show-see-more" data-storage="pref:detailsAlwaysShowSeeMore" tabindex="0"></button></div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LabelHideGhostMode">${i18n.t('LabelHideGhostMode') || 'Hide Ghost Mode Button'}</span><span class="setting-description" data-i18n="HideGhostModeDescription">${i18n.t('HideGhostModeDescription') || 'Hide the ghost mode button on details page.'}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:hideGhostMode') === 'true' ? 'active' : ''}" id="toggle-hide-ghost-mode" data-storage="pref:hideGhostMode" tabindex="0"></button></div></div>
+                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LabelHideGhostMode">${i18n.t('LabelHideGhostMode') || 'Hide Ghost Mode Button'}</span><span class="setting-description" data-i18n="HideGhostModeDescription">${i18n.t('HideGhostModeDescription') || 'Hide the ghost mode button on details page.'}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:hideGhostMode') !== 'false' ? 'active' : ''}" id="toggle-hide-ghost-mode" data-storage="pref:hideGhostMode" tabindex="0"></button></div></div>
                 <div class="setting-item">
                     <div class="setting-label"><span class="setting-name" data-i18n="ShowActionTooltips">${i18n.t('ShowActionTooltips') || 'Show Button Names Tooltip'}</span><span class="setting-description" data-i18n="ShowActionTooltipsDescription">${i18n.t('ShowActionTooltipsDescription') || 'Display label under focused action buttons.'}</span></div>
                     <div class="setting-control">${this._drop(
@@ -246,12 +194,7 @@ export class DetailsTab {
                 <!-- Toggle to hide the "Collections" row on movie and series details pages (off by default) -->
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LabelHideCollectionsSection">${i18n.t('LabelHideCollectionsSection') || 'Hide Collections'}</span><span class="setting-description" data-i18n="HideCollectionsSectionDescription">${i18n.t('HideCollectionsSectionDescription') || 'Do not display the collections this item belongs to on details page.'}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:hideCollectionsSection') === 'true' ? 'active' : ''}" id="toggle-hide-collections-section" data-storage="pref:hideCollectionsSection" tabindex="0"></button></div></div>
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LabelHideSimilarSection">${i18n.t('LabelHideSimilarSection') || 'Hide More Like This'}</span><span class="setting-description" data-i18n="HideSimilarSectionDescription">${i18n.t('HideSimilarSectionDescription') || 'Do not display recommendations on details page.'}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:hideSimilarSection') === 'true' ? 'active' : ''}" id="toggle-hide-similar-section" data-storage="pref:hideSimilarSection" tabindex="0"></button></div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name">${i18n.t('ShowWatchProviders')}</span><span class="setting-description">${i18n.t('ShowWatchProvidersDescription')}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:showWatchProviders') === 'true' ? 'active' : ''}" id="toggle-show-watch-providers" data-storage="pref:showWatchProviders" tabindex="0" role="switch"></button></div></div>
 
-                <h3 class="setting-section-title" data-i18n="Seerr">${i18n.t('Seerr') || 'Seerr'}</h3>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="SeerrRecommendations">${i18n.t('SeerrRecommendations') || 'Seerr Recommendations'}</span><span class="setting-description" data-i18n="SeerrRecommendationsDescription">${i18n.t('SeerrRecommendationsDescription') || 'Show recommendations from Seerr on details pages.'}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:SeerrRecommendations') !== 'false' ? 'active' : ''}" id="toggle-show-seerr-recommendations" data-storage="pref:SeerrRecommendations" data-default="true" tabindex="0" role="switch"></button></div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name">${i18n.t('WatchProvidersRegion')}</span><span class="setting-description">${i18n.t('WatchProvidersRegionDescription')}</span></div><div class="setting-control">${this._drop('watch-provider-region-select', [{ value: wpRegion, label: watchProviderRegionName(wpRegion, i18n.currentLang) }], wpRegion)}</div></div>
-                <div class="setting-item" id="seerr-language-setting"><div class="setting-label"><span class="setting-name" data-i18n="SeerrUseAppLanguage">${i18n.t('SeerrUseAppLanguage') || 'Localize Seerr with App Language'}</span><span class="setting-description" data-i18n="SeerrUseAppLanguageDescription">${i18n.t('SeerrUseAppLanguageDescription') || "Request Seerr discovery, search, and details metadata in Litefin's display language. Turn off to use your Seerr settings instead."}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:seerrUseAppLanguage') !== 'false' ? 'active' : ''}" id="toggle-seerr-use-app-language" data-storage="pref:seerrUseAppLanguage" data-default="true" tabindex="0" role="switch"></button></div></div>
             </div>
         `;
     }
@@ -278,11 +221,6 @@ export class DetailsTab {
                 storage.flush();
                 btn.classList.toggle('active', nextVal);
                 log.info(`Details storage setting changed: ${storageKey} = ${nextVal}`);
-
-                // Invalidate Seerr & Discover caches so the new language preference applies immediately
-                if (storageKey === 'pref:seerrUseAppLanguage') {
-                    seerr.clearResponseCache();
-                }
             });
         });
     }

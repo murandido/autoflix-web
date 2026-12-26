@@ -1406,29 +1406,6 @@ export class SyncPlayManager {
     // Private — Queue Update
     // ========================================================================
 
-    /**
-     * Apply an updated group queue from the server.
-     * Maps server-format PlaylistItems to the format PlayQueue expects.
-     *
-     * @private
-     * @param {object} queueData - Queue object from SyncPlayGroupUpdate
-     */
-    _applyQueueUpdate(queueData) {
-        const playlist = queueData.Playlist;
-        if (!Array.isArray(playlist) || playlist.length === 0) return;
-
-        const startIndex = queueData.StartIndex ?? 0;
-
-        log.info(`SyncPlay: applying queue update — ${playlist.length} items, startIndex=${startIndex}`);
-
-        // PlayQueue.setQueue() expects item objects with PlaylistItemId already stamped
-        playQueue.setQueue(playlist, startIndex);
-
-        // Track which playlist slot is current so commands can be matched
-        const currentItem = playQueue.getCurrentItem();
-        this._currentPlaylistItemId = currentItem?.PlaylistItemId || null;
-    }
-
     // ========================================================================
     // Private — Utility
     // ========================================================================

@@ -10,7 +10,6 @@
 
 import { storage } from '../../../utils/StorageService.js';
 import { focusManager } from '../../../ui/FocusManager.js';
-import { platformInfo } from '../../../utils/PlatformInfo.js';
 import { PlayerSettings } from '../../../utils/PlayerSettings.js';
 import { imageService } from '../../../utils/ImageService.js';
 import { api } from '../../../api/index.js';
@@ -32,9 +31,7 @@ const EXCLUDED_BACKUP_KEYS = [
     'litefin:serverNames',
     'litefin:accessToken',
     'litefin:userId',
-    'app_platform',
-    'litefin:skip_profiles_once',
-    'bl_log'
+    'litefin:skip_profiles_once'
 ];
 
 /**
@@ -46,14 +43,7 @@ const EXCLUDED_BACKUP_KEYS = [
  * makes restore skip them in legacy backups and preserves this device's own
  * secrets when restoring a backup created elsewhere.
  */
-const EXCLUDED_BACKUP_PREFIXES = [
-    'serverPlugin:available:',
-    'libThumb:',
-    'session:',
-    'seerr:session_status',
-    'pin:',
-    'litefin:customHeaders:'
-];
+const EXCLUDED_BACKUP_PREFIXES = ['serverPlugin:available:', 'libThumb:', 'session:', 'pin:', 'litefin:customHeaders:'];
 
 /**
  * Determines whether a storage key should be omitted from backup snapshots.
@@ -283,7 +273,7 @@ export class BackupTab {
             DeviceId: api.deviceId,
             DeviceName: api.deviceName || 'Web Client',
             AppVersion: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0',
-            Platform: platformInfo.platformString || 'web',
+            Platform: 'web',
             ...payload
         });
     }
@@ -515,7 +505,10 @@ export class BackupTab {
             try {
                 localCustomHeaders = collectLocalCustomHeaders();
             } catch (collectError) {
-                log.warn('Failed to collect local custom headers before restore:', collectError?.message || collectError);
+                log.warn(
+                    'Failed to collect local custom headers before restore:',
+                    collectError?.message || collectError
+                );
             }
 
             storage.clearByPrefix('litefin:user_settings_');

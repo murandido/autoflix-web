@@ -39,64 +39,13 @@ const { platformInfo } = await import('../src/utils/PlatformInfo.js');
 const { storage } = await import('../src/utils/StorageService.js');
 const { PlayerSettings } = await import('../src/utils/PlayerSettings.js');
 
-test('PlayerBackend: unconfigured preference on Tizen resolves to avplay', () => {
-    // Clear storage to emulate a clean install or unconfigured setting
-    storage.removeItem('player:playerBackend');
 
-    // Emulate Samsung Tizen hardware environment
-    globalThis.window.tizen = {};
-    platformInfo.init();
-
-    // Verify platform identification
-    assert.strictEqual(platformInfo.isTizen, true, 'platformInfo must detect Tizen environment');
-
-    // Verify dynamic recommendation resolver
-    assert.strictEqual(
-        PlayerSettings.getRecommendedBackend(),
-        'avplay',
-        'Recommended backend on Tizen must be avplay'
-    );
-
-    // Verify setting fetch with null storage returns recommended backend
-    assert.strictEqual(
-        PlayerSettings.get('playerBackend'),
-        'avplay',
-        'Unconfigured playerBackend on Tizen must resolve to avplay'
-    );
-
-    // Cleanup globals
-    delete globalThis.window.tizen;
-});
-
-test('PlayerBackend: legacy auto setting on Tizen migrates to avplay and persists', () => {
-    // Populate storage with legacy 'auto' value
-    storage.removeItem('player:playerBackend');
-    storage.setItem('player:playerBackend', 'auto');
-
-    // Emulate Samsung Tizen hardware environment
-    globalThis.window.tizen = {};
-    platformInfo.init();
-
-    // Query setting - must trigger migration
-    const resolved = PlayerSettings.get('playerBackend');
-    assert.strictEqual(resolved, 'avplay', 'Legacy auto on Tizen must resolve to avplay');
-
-    // Verify persistence to storage
-    assert.strictEqual(
-        storage.getItem('player:playerBackend'),
-        'avplay',
-        'Migrated backend preference must be persisted to storage'
-    );
-
-    // Cleanup globals
-    delete globalThis.window.tizen;
-});
 
 test('PlayerBackend: explicit user choice is preserved', () => {
     // Emulate Samsung Tizen hardware environment
     storage.removeItem('player:playerBackend');
     globalThis.window.tizen = {};
-    platformInfo.init();
+    platformInfo.reset();
 
     // User explicitly selects HTML5 backend
     PlayerSettings.set('playerBackend', 'html5');

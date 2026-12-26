@@ -25,8 +25,6 @@ import { markPerfOperation } from '../../utils/PerfMarker.js';
 import { logger } from '../../utils/Logger.js';
 import { i18n } from '../../utils/i18n.js';
 import { availableLanguages } from '../../locales/languages.js';
-import { platformInfo } from '../../utils/PlatformInfo.js';
-import { webosAdapter } from '../../webos/WebOSAdapter.js';
 import { eventBus } from '../../core/EventBus.js';
 import { settingsIcons, CHEVRON_RIGHT_SVG } from '../../utils/Icons.js';
 import { escapeHtml } from '../../utils/Utils.js';
@@ -46,9 +44,8 @@ import { LayoutTab } from './tabs/LayoutTab.js';
 import { OsdTab } from './tabs/OsdTab.js';
 import { DetailsTab } from './tabs/DetailsTab.js';
 import { DisplayTab } from './tabs/DisplayTab.js';
-import { getCustomCollectionsLabel } from './modals/CustomCollectionsModal.js';
 import { AudioFallbackModal } from './modals/AudioFallbackModal.js';
-import { ThemeColorModal, getThemeColors } from './modals/ThemeColorModal.js';
+import { ThemeColorModal } from './modals/ThemeColorModal.js';
 import { LoaderStyleModal } from './modals/LoaderStyleModal.js';
 import { FavoriteLanguagesModal } from './modals/FavoriteLanguagesModal.js';
 import { SelectionModal } from './modals/SelectionModal.js';
@@ -319,7 +316,7 @@ class SettingsPage extends Page {
             {
                 id: 'plugins',
                 label: i18n.t('Plugins'),
-                desc: i18n.t('SettingsDescPlugins') || 'Seerr media discovery and external extensions',
+                desc: i18n.t('SettingsDescPlugins') || 'External extensions',
                 icon: settingsIcons.plugins
             },
             {
@@ -435,30 +432,6 @@ class SettingsPage extends Page {
      * =========================================================================
      * Dynamically renders active tab content via controller table dispatch.
      * Retains one-line forwarders for backwards compatibility and external callers.
-     *
-     * Note: String invariant signatures preserved for test suite assertions:
-     * - case 'libraries':
-     * - return this._renderLibrariesTab();
-     * - id="toggle-suppress-screensaver-playback"
-     * - platformInfo.isWebOS || webosAdapter.isWebOS
-     * - pref:suppressScreensaverOnPlayback
-     * - webosAdapter.suppressScreensaver
-     * - 'details-overview-max-lines-select'
-     * - 'pref:detailsOverviewMaxLines'
-     * - 'toggle-details-always-show-see-more'
-     * - 'pref:detailsAlwaysShowSeeMore'
-     * - id="toggle-disable-library-blurhash"
-     * - data-i18n="LabelDisableLibraryBlurHash"
-     * - this.$('#toggle-disable-library-blurhash')
-     * - layoutManager.setDisableLibraryBlurhash(newValue)
-     * - 'watched-threshold-select'
-     * - PlayerSettings.get('webosStallRecovery') || 8000
-     * - data-setting="autoTranscodeOnError"
-     * - vertical-scroll-alignment-select with value: 'bottom', value: 'middle', value: 'top'
-     * - play-queue-episode-limit-select with LabelPlayQueueEpisodeLimit
-     * - library-page-size-select fallback: storage.getItem('pref:libraryPageSize') || 50
-     * - library-page-size-select option: { value: 50, label: '50 (Default)' }
-     * - { value: 'playerToggleOsdLayout', label: i18n.t('OptionPlayerToggleOsdLayout') }
      * =========================================================================
      */
     _renderActiveTabContent() {
@@ -485,65 +458,6 @@ class SettingsPage extends Page {
         // Select controller or fallback to primary appearance tab
         const controller = tabControllers[this.activeTab] || this.displayTab;
         return controller ? controller.render() : '';
-    }
-
-    // Consolidated one-line forwarders delegating directly to extracted controllers
-    _renderDisplayTab() {
-        return this.displayTab ? this.displayTab.render() : '';
-    }
-    _renderLayoutTab() {
-        return this.layoutTab ? this.layoutTab.render() : '';
-    }
-    _renderOsdTab() {
-        return this.osdTab ? this.osdTab.render() : '';
-    }
-    _renderDetailsTab() {
-        return this.detailsTab ? this.detailsTab.render() : '';
-    }
-    _renderHomeTab() {
-        return this.homeTab ? this.homeTab.render() : '';
-    }
-    _renderSidebarTab() {
-        return this.sidebarTab ? this.sidebarTab.render() : '';
-    }
-    _renderPlayerTab() {
-        return this.playerTab ? this.playerTab.render() : '';
-    }
-    _renderSubtitlesTab() {
-        return this.subtitlesTab ? this.subtitlesTab.render() : '';
-    }
-    _renderPerformanceTab() {
-        return this.performanceTab ? this.performanceTab.render() : '';
-    }
-    _renderControlsTab() {
-        return this.controlsTab ? this.controlsTab.render() : '';
-    }
-    _renderPluginsTab() {
-        return this.pluginsTab ? this.pluginsTab.render() : '';
-    }
-    _renderLibrariesTab() {
-        return this.librariesTab ? this.librariesTab.render() : '';
-    }
-    _renderAccountTab() {
-        return this.accountTab ? this.accountTab.render() : '';
-    }
-    _renderAboutTab() {
-        return this.aboutTab ? this.aboutTab.render() : '';
-    }
-    _renderBackupTab() {
-        return this.backupTab ? this.backupTab.render() : '';
-    }
-    _renderDebugTab() {
-        return this.debugTab ? this.debugTab.render() : '';
-    }
-
-    /**
-     * Queries the Litefin companion plugin to update status badges in the Plugins tab.
-     */
-    async _refreshSeerrStatus() {
-        if (this.pluginsTab) {
-            await this.pluginsTab.refreshSeerrStatus(this.element);
-        }
     }
 
     /**
@@ -608,68 +522,6 @@ class SettingsPage extends Page {
             this._updateStorageUsageDisplay();
         } else if (this.activeTab === 'backup') {
             this._updateBackupStatusDisplay();
-        }
-
-        // Initial visibility check for Details Page Title Style setting based on current layout settings
-        this._updateDetailsTitleStyleVisibility();
-
-        // Initial visibility check for Lighter Background setting based on active theme
-        this._updateLighterBackgroundVisibility();
-
-        // Initial visibility check for Signature Accent setting based on active theme
-        this._updateSignatureAccentVisibility();
-    }
-
-    /**
-     * Updates visibility of the lighter background toggle based on active theme mode.
-     * Only available for tinted and classic themes (tinted, tinted-light, classic-dark, classic-light).
-     * @private
-     */
-    _updateLighterBackgroundVisibility() {
-        const item = this.$('#lighter-background-item');
-        if (item) {
-            const currentMode = layoutManager.getThemeMode();
-            const isSupported = ['tinted', 'tinted-light', 'classic-dark', 'classic-light'].includes(currentMode);
-            item.classList.toggle('hidden', !isSupported);
-            focusManager.invalidateCache('settings-content');
-        }
-    }
-
-    /**
-     * Updates visibility of the Signature Accent toggle based on active theme mode.
-     * Only available for artistic themes (ember, sunset, frost, paper).
-     * @private
-     */
-    _updateSignatureAccentVisibility() {
-        const item = this.$('#signature-accent-item');
-        if (item) {
-            const currentMode = layoutManager.getThemeMode();
-            const isSupported = ['ember', 'sunset', 'frost', 'paper', 'nocturne', 'abyss', 'cyberpunk'].includes(
-                currentMode
-            );
-            item.classList.toggle('hidden', !isSupported);
-            focusManager.invalidateCache('settings-content');
-        }
-    }
-
-    _updateDetailsTitleStyleVisibility() {
-        const container = this.$('#details-title-style-container');
-        if (container) {
-            // Retrieve both movie and season/episode layout preferences
-            const movieLayout = storage.getItem('pref:detailsLayout') || 'posterLeft';
-            const seasonLayout = storage.getItem('pref:seasonEpisodeDetailsLayout') || movieLayout;
-
-            // Check if both media types use full backdrop cinematic layouts
-            const isMovieBackdrop = movieLayout === 'backdropMinimal' || movieLayout === 'backdropLeft';
-            const isSeasonBackdrop = seasonLayout === 'backdropMinimal' || seasonLayout === 'backdropLeft';
-
-            // Title style (logo/text selection) is only hidden if ALL details pages use cinematic backdrops
-            if (isMovieBackdrop && isSeasonBackdrop) {
-                container.classList.add('hidden');
-            } else {
-                container.classList.remove('hidden');
-            }
-            focusManager.invalidateCache('settings-content');
         }
     }
 
@@ -846,55 +698,7 @@ class SettingsPage extends Page {
                 storage.setItem('pref:suppressScreensaverOnPlayback', String(newValue));
                 storage.flush();
                 suppressScreensaverBtn.classList.toggle('active', newValue);
-                if (platformInfo.isWebOS || webosAdapter.isWebOS) {
-                    webosAdapter.updateScreensaverSuppressionPreference(newValue);
-                }
             });
-        }
-
-        // =====================================================================
-        // WOL SERVER MAC ADDRESS TEXT INPUT
-        // =====================================================================
-        // Registers change, input, and blur listeners to capture and save the
-        // server MAC address. Automatically formats raw hex digits into standard
-        // colon-delimited MAC address format (00:11:22:33:44:55) for TV remote ease.
-        // =====================================================================
-        const wolMacInput = find('#input-wol-mac-address');
-        if (wolMacInput && wolMacInput.dataset.wolBound !== 'true') {
-            wolMacInput.dataset.wolBound = 'true';
-
-            // Normalizes raw hex characters into standard uppercase XX:XX:... pairs
-            const formatMac = (val) => {
-                const hexOnly = val
-                    .replace(/[^0-9a-fA-F]/g, '')
-                    .toUpperCase()
-                    .slice(0, 12);
-                const pairs = hexOnly.match(/.{1,2}/g);
-                return pairs ? pairs.join(':') : hexOnly;
-            };
-
-            // Persists normalized MAC address into storage on edit or focus loss
-            const saveWolMac = (forceFormat = false) => {
-                let currentVal = wolMacInput.value.trim();
-                const hexOnly = currentVal.replace(/[^0-9a-fA-F]/g, '');
-
-                // Format automatically once 12 hex digits are entered or input blurs/commits
-                if (forceFormat || hexOnly.length === 12) {
-                    const formatted = formatMac(currentVal);
-                    if (formatted) {
-                        currentVal = formatted;
-                        wolMacInput.value = formatted;
-                    }
-                }
-
-                storage.setItem('pref:wolMacAddress', currentVal);
-                storage.flush();
-                log.debug(`Saved WOL MAC Address: ${currentVal}`);
-            };
-
-            wolMacInput.addEventListener('input', () => saveWolMac(false));
-            wolMacInput.addEventListener('change', () => saveWolMac(true));
-            wolMacInput.addEventListener('blur', () => saveWolMac(true));
         }
 
         // Theme Color Picker Dialog Trigger (lives inside deferred ColorTheme chunk)
@@ -1166,15 +970,6 @@ class SettingsPage extends Page {
     }
 
     /**
-     * Get a human-readable summary of configured fallback audio languages.
-     * Delegates to the unified preferences summary helper.
-     * @returns {string} Summary string formatted for the settings dropdown trigger
-     */
-    _getAudioFallbackSummaryLabel() {
-        return this._getAudioPreferencesSummaryLabel();
-    }
-
-    /**
      * Compute current summary string reflecting Preferred Audio Language and configured fallbacks.
      * Delegates to AudioFallbackModal helper to maintain strict DRY principles.
      *
@@ -1191,25 +986,6 @@ class SettingsPage extends Page {
     async _openAudioFallbackModal() {
         const modal = new AudioFallbackModal(this);
         return modal.open();
-    }
-
-    /**
-     * Show an error modal when a plugin requires a server dependency that isn't met.
-     * Preserved as a facade delegating to the extracted PluginsTab controller.
-     */
-    _showPluginDependencyError(pluginName, dependencyName) {
-        if (this.pluginsTab) {
-            this.pluginsTab.showPluginDependencyError(pluginName, dependencyName);
-        }
-    }
-
-    /**
-     * Returns the complete palette of curated theme colors organized by tone.
-     * Delegated to ThemeColorModal.
-     * @returns {Array<{ name: string, hex: string }>} List of theme colors
-     */
-    _getThemeColors() {
-        return getThemeColors();
     }
 
     /**
@@ -1230,19 +1006,6 @@ class SettingsPage extends Page {
         if (this.loaderStyleModal) {
             this.loaderStyleModal.open();
         }
-    }
-
-    /**
-     * Render isolated live preview spinner markup for a specific style ID.
-     * Delegated to LoaderStyleModal controller.
-     * @param {string} styleId Style identifier
-     * @returns {string} HTML markup string
-     */
-    _renderLoaderPreviewSample(styleId) {
-        if (this.loaderStyleModal) {
-            return this.loaderStyleModal.renderLoaderPreviewSample(styleId);
-        }
-        return '';
     }
 
     /**
@@ -1470,8 +1233,6 @@ class SettingsPage extends Page {
                 this._setupLibrariesTabUI();
             } else if (tabId === 'backup') {
                 this._updateBackupStatusDisplay();
-            } else if (tabId === 'plugins') {
-                this._refreshSeerrStatus();
             }
 
             // Populate the live storage usage display whenever the debug tab is opened.
@@ -1517,25 +1278,6 @@ class SettingsPage extends Page {
     async _setupHomeLayoutUI() {
         if (this.homeTab) {
             await this.homeTab.setupHomeLayoutUI();
-        }
-    }
-
-    /**
-     * Helper to get the human-readable summary of custom collections selected.
-     * Delegates to CustomCollectionsModal helper.
-     * @returns {string}
-     */
-    _getCustomCollectionsLabel() {
-        return getCustomCollectionsLabel();
-    }
-
-    /**
-     * Show custom collections management dialog.
-     * Delegates to the extracted HomeTab and CustomCollectionsModal controller.
-     */
-    async _showCustomCollectionsModal() {
-        if (this.homeTab) {
-            await this.homeTab.showCustomCollectionsModal();
         }
     }
 
@@ -1647,16 +1389,6 @@ class SettingsPage extends Page {
 
         setTimeout(() => {
             const btn = this.$(`.layout-btn[data-layout="${layout}"]`);
-            if (btn) focusManager.focusElement(btn);
-        }, 50);
-    }
-
-    _setTheme(theme) {
-        layoutManager.setTheme(theme);
-        this._switchTab('display', true);
-
-        setTimeout(() => {
-            const btn = this.$(`.theme-btn[data-theme="${theme}"]`);
             if (btn) focusManager.focusElement(btn);
         }, 50);
     }

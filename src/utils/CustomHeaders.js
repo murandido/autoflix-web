@@ -190,18 +190,7 @@ class CustomHeadersManager {
         this._cache.delete(normalized);
         this.clearBlobCache();
 
-        // Clear transient Seerr status session cache so fresh headers can immediately probe
-        if (typeof sessionStorage !== 'undefined') {
-            try {
-                sessionStorage.removeItem('seerr:session_status');
-            } catch (_) {}
-        }
-
         log.info(`Updated custom headers for ${normalized} (${sanitized.length} entries)`);
-
-        // Synchronize updated headers with native Android bridge if available
-        const headersMap = this.getNormalizedHeaders(normalized);
-        this._syncToNativeBridge(normalized, headersMap);
     }
 
     /**
@@ -349,61 +338,6 @@ class CustomHeadersManager {
      */
     setActiveServer(serverUrl) {
         this._activeServerUrl = this.normalizeServerUrl(serverUrl);
-        this.syncCurrentServer();
-    }
-
-    /**
-     * Synchronizes active server headers with the native Android bridge.
-     */
-    syncCurrentServer() {
-        if (!this._activeServerUrl) return;
-        const headers = this.getActiveHeaders();
-        this._syncToNativeBridge(this._activeServerUrl, headers);
-    }
-
-    /**
-     * Dispatches headers map to native platform bridge if available.
-     * @private
-     */
-    _syncToNativeBridge(serverUrl, headersMap) {
-        try {
-            if (typeof window !== 'undefined') {
-                if (window.androidAdapter?.syncCustomHeaders) {
-                    window.androidAdapter.syncCustomHeaders(serverUrl, headersMap);
-                } else if (typeof window.LitefinAndroid?.setCustomHeaders === 'function') {
-                    window.LitefinAndroid.setCustomHeaders(serverUrl, JSON.stringify(headersMap || {}));
-                }
-            }
-        } catch (e) {
-            log.warn('Failed syncing headers to native bridge:', e);
-        }
-    }
-
-    /**
-     * Checks if native platform request interception is active for the target URL.
-     * When active, standard <img> tags are intercepted at native OS network level,
-     * completely bypassing JavaScript fetch() and CORS OPTIONS preflights.
-     *
-     * @param {string} url - Target resource URL
-     * @param {string} [serverUrl] - Optional server URL override
-     * @returns {boolean}
-     */
-    hasNativeInterception(url, serverUrl) {
-        if (typeof window === 'undefined') return false;
-        try {
-            const hasBridge =
-                (typeof window.LitefinAndroid?.hasNativeHeaderInterception === 'function' &&
-                    Boolean(window.LitefinAndroid.hasNativeHeaderInterception())) ||
-                (typeof window.androidAdapter?.hasNativeHeaderInterception === 'function' &&
-                    Boolean(window.androidAdapter.hasNativeHeaderInterception()));
-
-            if (!hasBridge) return false;
-
-            const target = serverUrl || this._activeServerUrl;
-            return this.isUrlForServer(url, target);
-        } catch (_) {
-            return false;
-        }
     }
 
     /**
@@ -499,11 +433,9 @@ class CustomHeadersManager {
      *
      * @param {string} url - Target artwork or backdrop image URL
      * @param {string} [serverUrl] - Optional server URL override
-     * @param {Object} [options] - Resolution options
-     * @param {boolean} [options.bypassNative=false] - Force JS fetch and blob URL generation
      * @returns {Promise<string>} Blob URL or original image URL
      */
-    async resolveImageUrl(url, serverUrl, { bypassNative = false } = {}) {
+    async resolveImageUrl(url, serverUrl) {
         // Fast-path exit for invalid or empty image paths
         if (!url || typeof url !== 'string') return url;
 
@@ -514,13 +446,6 @@ class CustomHeadersManager {
 
         // Determine destination server address
         const targetServer = serverUrl || this._activeServerUrl;
-
-        // Fast-path for native Android request interception:
-        // When the native shell intercepts image requests via AuthenticatedWebViewClient,
-        // headers are attached at the OS HTTP level. Skip JS fetch and return original URL directly!
-        if (!bypassNative && this.hasNativeInterception(url, targetServer)) {
-            return url;
-        }
 
         // Verify if destination belongs to the server and requires reverse proxy headers
         const headers = this.getHeadersForUrl(url, targetServer);

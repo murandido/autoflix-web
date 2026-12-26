@@ -339,17 +339,6 @@ html[data-osd-progress-color="theme-inverted"] {
     margin: 0;
 }
 
-
-.osd-sync-icon {
-    opacity: 0.8;
-}
-
-.osd-sync-icon .osd-icon {
-    width: 33.6px;
-    /* 28px * 1.2 */
-    height: 33.6px;
-}
-
 /* ============================================================================
    BOTTOM OSD
    ============================================================================ */
@@ -661,17 +650,6 @@ html[data-layout-tier="ultra-legacy"] .osd-btn .osd-icon {
  */
 html[data-low-vram="true"] .osd-btn:focus .osd-icon,
 html[data-low-vram="true"] .osd-btn.focused .osd-icon {
-    -webkit-transform: none !important;
-    transform: none !important;
-}
-
-/*
- * The Magic Remote pointer mode disables focus transforms for the focused element
- * as well (body.webos-cursor-active in base.css). That rule matches the button, not
- * the icon, so the icon is reset here too while the pointer is active.
- */
-body.webos-cursor-active .osd-btn:focus .osd-icon,
-body.webos-cursor-active .osd-btn.focused .osd-icon {
     -webkit-transform: none !important;
     transform: none !important;
 }
@@ -1464,7 +1442,7 @@ body.webos-cursor-active .osd-btn.focused .osd-icon {
     line-height: 1.1;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    border-radius: 9999px;
+    border-radius: 4px;
     background: rgba(255, 159, 10, 0.18) !important;
     color: #ff9f0a !important;
     border: 1px solid rgba(255, 159, 10, 0.35) !important;
@@ -1550,18 +1528,6 @@ body.webos-cursor-active .osd-btn.focused .osd-icon {
     pointer-events: none;
     white-space: pre-wrap;
     word-break: break-all;
-}
-
-#debug-overlay .log-error {
-    color: #f55;
-}
-
-#debug-overlay .log-warn {
-    color: #fe0;
-}
-
-#debug-overlay .log-info {
-    color: #fff;
 }
 
 /* Internal layout for settings items within the standard .track-option */
@@ -1706,13 +1672,6 @@ html[data-platform="webos"] #osdPlaybackInfoOverlay .pi-value {
     line-height: 1.25;
     overflow-wrap: break-word;
     word-break: normal;
-}
-html[data-platform="webos"] #osdPlaybackInfoOverlay .playback-info-scroll {
-    flex: 0 0 auto;
-    margin-inline-start: auto;
-    margin-inline-end: 8px;
-    font-size: 14px;
-    opacity: .8;
 }
 html[data-platform="webos"] #osdPlaybackInfoOverlay .playback-info-content::-webkit-scrollbar {
     width: 5px;
@@ -1898,22 +1857,6 @@ html[data-platform="webos"] #osdPlaybackInfoOverlay:not(.visible) {
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.osd-badge {
-    padding: 6px 14px;
-    border-radius: 4px;
-    background: rgba(0, 0, 0, 0.4);
-    font-size: 14px;
-    font-weight: 700;
-    color: #fff;
-    margin-right: 12px;
-    display: -webkit-flex;
-    display: flex;
-    -webkit-align-items: center;
-    align-items: center;
-    -webkit-justify-content: center;
-    justify-content: center;
-}
-
 .osd-offset-close .osd-icon {
     width: 22px;
     height: 22px;
@@ -1967,7 +1910,6 @@ html[data-platform="webos"] #osdPlaybackInfoOverlay:not(.visible) {
    When lyrics are active, shrink the player components to the left to make room.
 */
 body.lyrics-active .osd-header,
-body.lyrics-active .osd-controls,
 body.lyrics-active .player-container,
 body.lyrics-active .loading-backdrop-layer {
     width: 60vw !important;
@@ -1979,7 +1921,6 @@ body.lyrics-active .subtitle-overlay {
 }
 
 .osd-header, 
-.osd-controls, 
 .player-container, 
 .loading-backdrop-layer {
     -webkit-transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1), left 0.4s cubic-bezier(0.25, 1, 0.5, 1);
@@ -1997,28 +1938,6 @@ body.lyrics-active .subtitle-overlay {
         left 0.4s cubic-bezier(0.25, 1, 0.5, 1),
         -webkit-transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
         transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.osd-modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 12px;
-    margin-bottom: 16px;
-}
-
-.osd-modal-header h2 {
-    font-size: 24px;
-    font-weight: 700;
-    margin: 0;
-    color: var(--jf-text-primary);
-}
-
-.osd-modal-close {
-    font-size: 16px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.6);
 }
 
 .lyrics-container {
@@ -2109,7 +2028,7 @@ html[data-light-music-player="true"] .lyric-line.current {
     background: rgba(30, 30, 30, 0.8);
 
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 20px;
+    border-radius: 4px;
     
     padding: 16px 32px 16px 24px;
     display: flex;
@@ -2544,21 +2463,15 @@ body.hdr-darker-white .queue-row__name,
 body.hdr-darker-white .queue-row__subtitle,
 body.hdr-darker-white .queue-row__number,
 body.hdr-darker-white .lyrics-modal h2,
-body.hdr-darker-white .lyrics-line,
-body.hdr-darker-white .description-overview,
 .player-osd.hdr-darker-white .chapter-row__name,
 .player-osd.hdr-darker-white .chapter-row__time,
 .player-osd.hdr-darker-white .queue-row__name,
 .player-osd.hdr-darker-white .queue-row__subtitle,
 .player-osd.hdr-darker-white .queue-row__number,
 .player-osd.hdr-darker-white .track-menu-title,
-.player-osd.hdr-darker-white .osd-modal-header h2,
 .player-osd.hdr-darker-white .lyrics-modal h2,
-.player-osd.hdr-darker-white .lyrics-line,
 .player-osd.hdr-darker-white .description-modal h2,
-.player-osd.hdr-darker-white .description-overview,
 .player-osd.hdr-darker-white .playback-info-title,
-.player-osd.hdr-darker-white .playback-info-value,
 .player-osd.hdr-darker-white .setting-name,
 .player-osd.hdr-darker-white .setting-description,
 .player-osd.hdr-darker-white .track-option:not(.focused):not(.selected),
@@ -2621,13 +2534,10 @@ body.hdr-darker-white .confirm-exit-modal {
 .player-osd.hdr-darker-white .pi-value,
 .player-osd.hdr-darker-white #osdOffsetOverlay,
 .player-osd.hdr-darker-white .osd-offset-close,
-.player-osd.hdr-darker-white .osd-badge,
 .player-osd.hdr-darker-white .lyric-line.current,
 .player-osd.hdr-darker-white .track-option.speed-unsupported:focus .track-label-text,
 .player-osd.hdr-darker-white .track-option.speed-unsupported.selected .track-label-text,
 body.hdr-darker-white .lock-icon-inner,
-body.hdr-darker-white .lock-title,
-body.hdr-darker-white .lock-subtitle,
 body.hdr-darker-white .reconnect-title,
 body.hdr-darker-white .reconnect-status,
 body.hdr-darker-white .upnext-dialog,
@@ -2744,7 +2654,7 @@ body.resume-profile-selection-active .jellyfin-video-player {
     padding: 20px 32px;
     min-width: 96px;
     min-height: 96px;
-    border-radius: 48px;
+    border-radius: 4px;
     background: rgba(22, 22, 26, 0.78);
     -webkit-backdrop-filter: blur(28px) saturate(190%);
     backdrop-filter: blur(28px) saturate(190%);
@@ -2797,7 +2707,7 @@ body.resume-profile-selection-active .jellyfin-video-player {
     align-items: center;
     gap: 14px;
     padding: 12px 22px;
-    border-radius: 32px;
+    border-radius: 4px;
     background: rgba(20, 20, 24, 0.82);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     backdrop-filter: blur(24px) saturate(180%);
@@ -2859,7 +2769,7 @@ body.resume-profile-selection-active .jellyfin-video-player {
         padding: 14px 22px;
         min-width: 76px;
         min-height: 76px;
-        border-radius: 38px;
+        border-radius: 4px;
         gap: 10px;
     }
 
@@ -3021,7 +2931,7 @@ html[data-litefin-touch] .lyrics-modal {
     width: 88vw !important;
     max-width: 440px !important;
     padding: 18px !important;
-    border-radius: 20px 0 0 20px !important;
+    border-radius: 4px 0 0 4px !important;
 }
 
 /* Resume Profiles Overlay on Mobile */
@@ -3036,7 +2946,3 @@ html[data-litefin-touch] .resume-profiles-panel h1 {
     font-size: 1.8rem !important;
     margin-bottom: 24px !important;
 }
-
-
-/* Local USB: keep all supported original OSD controls visible. */
-.phase4-usb-player .osd-btn:not([data-action="exit"]):not([data-action="togglePlay"]):not([data-action="rewind"]):not([data-action="fastForward"]):not([data-action="audio"]):not([data-action="subtitles"]):not([data-action="settings"]) { display:none!important; }

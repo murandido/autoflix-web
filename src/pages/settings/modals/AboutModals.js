@@ -308,7 +308,7 @@ export class AboutModals {
         this._displayModal({
             titleSvg: ABOUT_ICONS.plugins,
             title: 'Server Companion Plugins',
-            subtitle: 'Install companion plugins on your media server for Seerr integration and cloud settings backup.',
+            subtitle: 'Install companion plugins on your media server for cloud settings backup.',
             contentHtml: `<div class="about-qr-grid">${card1}${card2}</div>`,
             defaultFocus: '#btn-plugin-jellyfin-open',
             actionBindings: [

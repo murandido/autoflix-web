@@ -15,19 +15,11 @@ import { api } from '../api/ApiClient.js';
 import { fireHomeRowPrefetch } from '../utils/HomeRowPrefetch.js';
 import { auth } from '../api/index.js';
 import { webSocketHandler } from '../api/WebSocketHandler.js';
-import { tizenAdapter } from '../tizen/TizenAdapter.js';
-import { webosAdapter } from '../webos/WebOSAdapter.js';
-// NOTE: AndroidAdapter is NOT statically imported in the boot graph - it is
-// Android-only code (Media3 bridge, back-button key handling, MediaSession),
-// so it is loaded on demand inside the platform dispatch below. TV tiers
-// never pay its parse cost.
-import { desktopAdapter } from '../desktop/DesktopAdapter.js';
 import { webAdapter } from '../web/WebAdapter.js';
 import { platformInfo } from '../utils/PlatformInfo.js';
 import { webCodecsProbe } from '../utils/WebCodecsProbe.js';
 import { layoutManager } from '../ui/LayoutManager.js';
 import { cssPruner } from '../utils/CssPruner.js';
-import { compositorKeepAwake } from '../ui/CompositorKeepAwake.js';
 import { isFallbackFont } from '../utils/FallbackFonts.js';
 import { i18n } from '../utils/i18n.js';
 import { syncPlayGroupMenu } from './syncplay/SyncPlayGroupMenu.js';
@@ -90,10 +82,6 @@ function loadDetailsPageModule() {
         detailsPrewarmPromise = import(/* webpackChunkName: "details" */ '../pages/DetailsPage.js')
             .then((module) => {
                 CachedDetailsClass = module.default;
-                // Chunks carry their own <style> tags (style-loader tiers);
-                // on legacy engines the CSS-var polyfill must adopt any
-                // freshly injected stylesheet synchronously before the page renders.
-                cssVarsPolyfill.ensureStylesResolved(true);
                 return CachedDetailsClass;
             })
             .catch((err) => {
@@ -122,10 +110,6 @@ function loadLibraryPageModule() {
         libraryPrewarmPromise = import(/* webpackChunkName: "library" */ '../pages/LibraryPage.js')
             .then((module) => {
                 CachedLibraryClass = module.default;
-                // Chunks carry their own <style> tags (style-loader tiers);
-                // on legacy engines the CSS-var polyfill must adopt any
-                // freshly injected stylesheet synchronously before the page renders.
-                cssVarsPolyfill.ensureStylesResolved(true);
                 return CachedLibraryClass;
             })
             .catch((err) => {
@@ -154,10 +138,6 @@ function loadPlayerModule() {
         playerPrewarmPromise = import(/* webpackChunkName: "player" */ '../pages/PlayerPage.js')
             .then((module) => {
                 CachedPlayerClass = module.default;
-                // Chunks carry their own <style> tags (style-loader tiers);
-                // on legacy engines the CSS-var polyfill must adopt any
-                // freshly injected stylesheet synchronously before the player renders.
-                cssVarsPolyfill.ensureStylesResolved(true);
                 return CachedPlayerClass;
             })
             .catch((err) => {
@@ -394,7 +374,7 @@ class DetailsPage extends Page {
 
         if (this._realInstance.title) {
             this.title = this._realInstance.title;
-            document.title = `${this.title} - Litefin`;
+            document.title = `${this.title} - Autoflix`;
         }
         return res;
     }
@@ -517,7 +497,7 @@ class LibraryPage extends Page {
 
         if (this._realInstance.title) {
             this.title = this._realInstance.title;
-            document.title = `${this.title} - Litefin`;
+            document.title = `${this.title} - Autoflix`;
         }
         return res;
     }
@@ -694,10 +674,6 @@ function createPageChunkLoader(importer) {
             chunk.promise = importer()
                 .then((module) => {
                     chunk.cached = module.default;
-                    // Chunks carry their own <style> tags (style-loader tiers);
-                    // on legacy engines the CSS-var polyfill must adopt any
-                    // freshly injected stylesheet synchronously before the page renders.
-                    cssVarsPolyfill.ensureStylesResolved(true);
                     return chunk.cached;
                 })
                 .catch((err) => {
@@ -722,18 +698,6 @@ const settingsChunk = createPageChunkLoader(
     () => import(/* webpackChunkName: "settings" */ '../pages/settings/SettingsPage.js')
 );
 const personChunk = createPageChunkLoader(() => import(/* webpackChunkName: "person" */ '../pages/PersonPage.js'));
-const seerrDetailsChunk = createPageChunkLoader(
-    () => import(/* webpackChunkName: "seerr" */ '../pages/SeerrDetailsPage.js')
-);
-const seerrPersonChunk = createPageChunkLoader(
-    () => import(/* webpackChunkName: "seerr" */ '../pages/SeerrPersonPage.js')
-);
-const discoverChunk = createPageChunkLoader(
-    () => import(/* webpackChunkName: "discover" */ '../pages/DiscoverPage.js')
-);
-const jellyfinHelperDiscoveryChunk = createPageChunkLoader(
-    () => import(/* webpackChunkName: "jellyfin-helper-discovery" */ '../pages/JellyfinHelperDiscoveryPage.js')
-);
 const favoritesChunk = createPageChunkLoader(
     () => import(/* webpackChunkName: "favorites" */ '../pages/FavoritesPage.js')
 );
@@ -743,11 +707,7 @@ const profilesChunk = createPageChunkLoader(
 const slideshowChunk = createPageChunkLoader(
     () => import(/* webpackChunkName: "slideshow" */ '../pages/SlideshowPage.js')
 );
-const emulatorChunk = createPageChunkLoader(
-    () => import(/* webpackChunkName: "emulator" */ '../pages/EmulatorPage.js')
-);
 const searchChunk = createPageChunkLoader(() => import(/* webpackChunkName: "search" */ '../pages/SearchPage.js'));
-const liveTvChunk = createPageChunkLoader(() => import(/* webpackChunkName: "livetv" */ '../pages/LiveTvPage.js'));
 const homeChunk = createPageChunkLoader(() => import(/* webpackChunkName: "home" */ '../pages/HomePage.js'));
 const loginChunk = createPageChunkLoader(() => import(/* webpackChunkName: "login" */ '../pages/LoginPage.js'));
 
@@ -838,7 +798,7 @@ class AsyncPageProxy extends Page {
 
         if (this._realInstance && this._realInstance.title) {
             this.title = this._realInstance.title;
-            document.title = `${this.title} - Litefin`;
+            document.title = `${this.title} - Autoflix`;
         }
         return res;
     }
@@ -944,42 +904,6 @@ class PersonPage extends AsyncPageProxy {
 }
 
 /**
- * Route proxy for JellySeerr item detail view (request/search results).
- */
-class SeerrDetailsPage extends AsyncPageProxy {
-    constructor(options) {
-        super(options, seerrDetailsChunk);
-    }
-}
-
-/**
- * Route proxy for JellySeerr person cast credits (shares the seerr chunk).
- */
-class SeerrPersonPage extends AsyncPageProxy {
-    constructor(options) {
-        super(options, seerrPersonChunk);
-    }
-}
-
-/**
- * Route proxy for the discover / curated collections view.
- */
-class DiscoverPage extends AsyncPageProxy {
-    constructor(options) {
-        super(options, discoverChunk);
-    }
-}
-
-/**
- * Route proxy for JellyfinHelper's personalized Seerr & Trakt Discovery view.
- */
-class JellyfinHelperDiscoveryPage extends AsyncPageProxy {
-    constructor(options) {
-        super(options, jellyfinHelperDiscoveryChunk);
-    }
-}
-
-/**
  * Route proxy for the user favorites view.
  */
 class FavoritesPage extends AsyncPageProxy {
@@ -1007,15 +931,6 @@ class SlideshowPage extends AsyncPageProxy {
 }
 
 /**
- * Route proxy for the JellyEmu game player view.
- */
-class EmulatorPage extends AsyncPageProxy {
-    constructor(options) {
-        super(options, emulatorChunk);
-    }
-}
-
-/**
  * Route proxy for the global search view. Formerly part of the synchronous
  * boot path; search is only reachable after login once content browsing
  * works, so the chunk fetch costs nothing at cold boot.
@@ -1026,16 +941,6 @@ class SearchPage extends AsyncPageProxy {
     }
 }
 
-/**
- * Route proxy for the Live TV guide / EPG timetable view. Loaded strictly on
- * demand - previously stage-1 prewarmed, it is the rarest navigation target
- * among primary views on non-broadcast setups.
- */
-class LiveTvPage extends AsyncPageProxy {
-    constructor(options) {
-        super(options, liveTvChunk);
-    }
-}
 import Sidebar from '../components/Sidebar.js';
 import MobileNav from '../components/MobileNav.js';
 
@@ -1051,13 +956,8 @@ import {
 import { pluginManager } from '../plugins/PluginManager.js';
 import { focusManager } from '../ui/FocusManager.js';
 import { imageCache } from '../utils/ImageCache.js';
-import { cssVarsPolyfill } from '../utils/CssVarsPolyfill.js';
-import { versionChecker } from '../utils/VersionChecker.js';
 import { timeManager } from '../utils/TimeManager.js';
 import { globalClock } from '../ui/GlobalClock.js';
-import { smartHubManager } from '../tizen/SmartHubManager.js';
-import { launchTargetManager } from '../webos/LaunchTargetManager.js';
-import { androidLauncherManager } from '../android/AndroidLauncherManager.js';
 import { remoteButtonManager } from './RemoteButtonManager.js';
 import { screensaverManager } from './ScreensaverManager.js';
 
@@ -1109,34 +1009,11 @@ class App {
         storage.removeItem('session:lastSubtitleLang');
         storage.removeItem('session:lastSubtitleTitle');
 
-        // 1.5. Initialize Platform Detection — saves OS type (Web, Tizen, WebOS)
-        platformInfo.init();
-
         // 1.6. Initialize platform adapters (hardware/keys/lifecycle)
-        // Dispatches to the strictly targeted adapter based on runtime environment:
-        // - Samsung Tizen Smart TVs -> TizenAdapter
-        // - LG WebOS Smart TVs -> WebOSAdapter
-        // - Android TV / Google TV / Android -> AndroidAdapter
-        // - Packaged Desktop App Shells (Tauri) -> DesktopAdapter
-        // - Standard Web Browsers -> WebAdapter
-        if (platformInfo.isTizen) {
-            tizenAdapter.init();
-        } else if (platformInfo.isWebOS) {
-            webosAdapter.init();
-        } else if (platformInfo.isAndroid) {
-            // Android adapter is loaded on demand here - see the module note
-            // at the top of this file.
-            import('../android/AndroidAdapter.js')
-                .then(({ androidAdapter }) => androidAdapter.init())
-                .catch((err) => log.warn('AndroidAdapter init failed:', err));
-        } else if (platformInfo.isDesktop) {
-            desktopAdapter.init();
-        } else {
-            webAdapter.init();
-        }
+        webAdapter.init();
 
         // 1.6.1. Probe WebCodecs AV1 decoding in the background (Movi backend on desktop and web)
-        if ((platformInfo.isDesktop || platformInfo.isWeb) && platformInfo.hasWebCodecsSupport) {
+        if (platformInfo.hasWebCodecsSupport) {
             webCodecsProbe.probeAV1();
         }
 
@@ -1187,23 +1064,8 @@ class App {
         const osdGradientOpacity = PlayerSettings.get('osdGradientOpacity');
         document.documentElement.style.setProperty('--osd-gradient-opacity', (osdGradientOpacity / 100).toFixed(2));
 
-        // 3.1. Initialize CSS vars polyfill (no-op on Chrome 49+, active on Tizen 3.0 / Chrome 47).
-        //      Must run AFTER layoutManager.init() so the data-theme attribute and theme
-        //      CSS variables are already present on <html> when the polyfill scans the DOM.
-        cssVarsPolyfill.init();
-
-        // 3.1.5. Parallel lazy-style prewarm.
-        // layoutManager.init() already kicked the modern interface layer and
-        // the active theme palette chunk imports (the layout setters call
-        // ensureModernStyles()/loadThemeStyles()). Re-invoking here is a
-        // cheap no-op when so, but guarantees both lazy CSS chunks are in
-        // flight from the earliest moment of App.init, fully overlapping the
-        // i18n / auth awaits and the home chunk prewarm instead of
-        // resolving one-after-another mid-boot and spending their CssVarsPolyfill
-        // adoption passes (coalesced via ensureStylesResolved) inside the
-        // /home navigation window.
+        // 3.1.5. Adianta o CSS da interface moderna, que chega em paralelo com i18n e auth
         layoutManager.ensureModernStyles();
-        layoutManager.loadThemeStyles(layoutManager.getThemeMode());
 
         // 3.4. Register global offline and network reachability listeners early
         // so that connection drops during boot, optimistic restore, or active navigation
@@ -1212,7 +1074,7 @@ class App {
 
         // 3.5. Initialize translations + auth session in parallel
         // i18n and auth are completely independent — overlapping them saves a round-trip
-        const appLanguage = storage.getItem('app_language') || 'en-us';
+        const appLanguage = storage.getItem('app_language') || 'pt-br';
         const i18nPromise = i18n.init(appLanguage);
         const authPromise = auth.init();
 
@@ -1232,19 +1094,8 @@ class App {
 
         // 3.6.1. Keep inactive look variants (other layouts, themes, tiers, RTL) out
         // of the style engine; they come back the moment an <html> attribute changes.
-        if (
-            !platformInfo.isLegacyEngine &&
-            platformInfo.layoutTier === 'modern' &&
-            storage.getItem('pref:cssPruning') !== 'false'
-        ) {
+        if (storage.getItem('pref:cssPruning') !== 'false') {
             cssPruner.start();
-        }
-
-        // 3.6.2. Keep the compositor awake while the user navigates: a glide that
-        // starts from an idle compositor misses 2-3 display refreshes on Tizen 9.
-        // Modern-tier TVs only until it is measured on older engines.
-        if (!platformInfo.isLegacyEngine && platformInfo.layoutTier === 'modern' && platformInfo.isTv) {
-            compositorKeepAwake.start();
         }
 
         // RTL mirror rules are needed only when the resolved direction is rtl.
@@ -1254,9 +1105,9 @@ class App {
         // are polyfill-safe: a tag injected before cssVarsPolyfill.init() is
         // caught by its all-tags boot scan; after init, by the hook below.
         if (isRtl) {
-            import(/* webpackChunkName: "rtl" */ '../styles/rtl.css')
-                .then(() => cssVarsPolyfill.ensureStylesResolved())
-                .catch((err) => log.warn('RTL stylesheet chunk failed:', err));
+            import(/* webpackChunkName: "rtl" */ '../styles/rtl.css').catch((err) =>
+                log.warn('RTL stylesheet chunk failed:', err)
+            );
         }
 
         // Wait for both to complete - they've been running in parallel
@@ -1291,21 +1142,6 @@ class App {
             });
         }
 
-        // 4.5. Initialize Smart Hub Preview (Tizen 4+ only) and Android Launcher Integration
-        //      (Android TV Play Next / Channels & Mobile Launcher Shortcuts).
-        //      Must run after auth.init() so the managers can read the restored auth
-        //      state and start their refresh cycles immediately.
-        //      A Smart Hub tile launch is resolved before the router starts (max 3 s),
-        //      so the default route can open the tile's page instead of /home.
-        //      On webOS, a launch with { tmdbId, mediaType } params is resolved the same way.
-        if (platformInfo.isTizen) {
-            await smartHubManager.init();
-        } else if (platformInfo.isWebOS) {
-            await launchTargetManager.init();
-        } else if (platformInfo.isAndroid) {
-            androidLauncherManager.init();
-        }
-
         // ====================================================================
         // 4.6. Plugin Manager Initialization
         // ====================================================================
@@ -1328,15 +1164,6 @@ class App {
             // Verify if the active user profile has a local PIN lock enabled
             const activeHasPin = activeUserId ? pinManager.hasPin(activeUserId) : false;
 
-            // Check if "Remember Last Active User" preference is enabled
-            const rememberLastUser = storage.getItem('pref:rememberLastActiveUser') === 'true';
-
-            // Check if a one-time profile skip is armed (e.g., after user switch reload)
-            const skipProfilesOnce = storage.getItem('litefin:skip_profiles_once') === 'true';
-
-            // Check if running on standard web browser or desktop app vs smart TV environment
-            const isWeb = platformInfo.isWeb || platformInfo.isDesktop;
-
             // Inspect the initial hash route to determine target page
             const initialPath = window.location.hash.slice(1) || '/';
             const isProfilesRoute = initialPath === '/profiles';
@@ -1344,9 +1171,7 @@ class App {
             // Defer plugin initialization on TVs if we are routing to the profiles screen or PIN gate.
             // On Web browsers, re-initialize immediately on refresh/boot (unless explicitly on the /profiles screen
             // with multiple users or PIN) so plugins remain active across web page reloads.
-            const shouldDefer = isWeb
-                ? isProfilesRoute && (sessionCount > 1 || activeHasPin)
-                : ((sessionCount > 1 && !rememberLastUser) || activeHasPin) && !skipProfilesOnce;
+            const shouldDefer = isProfilesRoute && (sessionCount > 1 || activeHasPin);
 
             if (shouldDefer) {
                 log.info('Deferring plugin manager initialization: profiles screen or PIN gate is active');
@@ -1440,12 +1265,8 @@ class App {
          * Only initialized for mobile/tablet/desktop web contexts — suppressed on TVs
          * (LG webOS, Samsung Tizen, Android TV) to prevent redundant DOM overhead and network calls.
          */
-        if (!platformInfo.isTv) {
-            this.mobileNav = new MobileNav();
-            this.mobileNav.mount(this.container);
-        } else {
-            this.mobileNav = null;
-        }
+        this.mobileNav = new MobileNav();
+        this.mobileNav.mount(this.container);
 
         // Append trigger AFTER sidebar so we can use sibling selectors in CSS
         document
@@ -1526,9 +1347,6 @@ class App {
                 splash.classList.add('fade-out');
                 fallbackTimerId = setTimeout(cleanupSplash, 420); // Safety bound beyond 400ms opacity transition
             }
-
-            // Trigger auto-update check (respects user settings inside)
-            versionChecker.checkAtStartup();
 
             // ====================================================================
             // DEFERRED BOOT SERVICES
@@ -1651,8 +1469,7 @@ class App {
             fullScreenRoutes.includes(path) ||
             path.startsWith('/offline') ||
             path.startsWith('/player') ||
-            path.startsWith('/slideshow') ||
-            path.startsWith('/emulator');
+            path.startsWith('/slideshow');
 
         if (isFullScreen) {
             document.body.classList.add('no-sidebar');
@@ -1838,13 +1655,11 @@ class App {
         // Listen for OSD track menu bg opacity changes
         eventBus.on('pref:osdTrackMenuBgOpacity', (value) => {
             document.documentElement.style.setProperty('--osd-track-menu-bg-opacity', (value / 100).toFixed(2));
-            cssVarsPolyfill.update();
         });
 
         // Listen for OSD background gradient opacity changes
         eventBus.on('pref:osdGradientOpacity', (value) => {
             document.documentElement.style.setProperty('--osd-gradient-opacity', (value / 100).toFixed(2));
-            cssVarsPolyfill.update();
         });
 
         // Handle back button / return key
@@ -1920,8 +1735,6 @@ class App {
                 // Reopen WebSocket when app becomes visible again
                 // This makes user appear online again without re-login
                 if (state.get('user:authenticated')) {
-                    // Proactively wake a sleeping server on foreground resume
-                    api.maybeSendSpeculativeWol?.('app-resume');
                     api.openWebSocket();
                 }
 
@@ -1946,23 +1759,11 @@ class App {
                         router.reset('/profiles');
                     }
                 } else {
-                    /* =========================================================================
-                     * Optional Route Reload on Resume (Performance Preference)
-                     * =========================================================================
-                     * Enabled by default on TV platforms (Tizen and webOS) where backgrounding
-                     * or screen suspend can desynchronize WebSocket connections and stale DOM
-                     * data, but disabled by default on web/desktop to preserve in-memory
-                     * DOM elements, lazy-loaded datasets, and scroll positions without resets.
-                     * If the user manually toggles the setting, their stored preference is respected.
-                     * Media playback views (/player) are always spared to avoid interruptions.
-                     * ========================================================================= */
-                    const isTv =
-                        typeof platformInfo !== 'undefined' ? platformInfo.isTizen || platformInfo.isWebOS : true;
                     const savedReload = storage.getItem('pref:reloadOnResume');
-                    const reloadOnResume = savedReload !== null ? savedReload === 'true' : isTv;
+                    const reloadOnResume = savedReload === 'true';
 
                     if (reloadOnResume && !currentPath.startsWith('/player')) {
-                        log.info(`Reloading active route on resume per performance preference (platform TV: ${isTv})`);
+                        log.info(`Reloading active route on resume per performance preference (platform TV: ${false})`);
                         router.reload();
                     }
                 }
@@ -2047,19 +1848,7 @@ class App {
                 // We DO NOT end the session on the server here.
                 // Calling /Sessions/Logout actively revokes the authentication token.
                 // The dashboard Offline status is handled automatically by the WebSocket dropping.
-                if (platformInfo.isTizen) {
-                    tizenAdapter.exit();
-                } else if (platformInfo.isWebOS) {
-                    webosAdapter.exit();
-                } else if (platformInfo.isAndroid) {
-                    import('../android/AndroidAdapter.js')
-                        .then(({ androidAdapter }) => androidAdapter.exit())
-                        .catch((err) => log.warn('AndroidAdapter exit failed:', err));
-                } else if (platformInfo.isDesktop) {
-                    desktopAdapter.exit();
-                } else {
-                    webAdapter.exit();
-                }
+                webAdapter.exit();
             }
         });
 
@@ -2306,13 +2095,11 @@ class App {
                 if (ghostMode) queryParts.push('ghostMode=true');
 
                 // Determine referrer context to handle exit routing cleanly.
-                // If we are playing from a details screen or the Live TV guide,
+                // If we are playing from a details screen,
                 // we want to ensure we navigate back to the correct view on exit.
                 const currentPath = router.getCurrentPath?.() || '';
                 if (currentPath.startsWith('/details/')) {
                     queryParts.push('fromDetails=true');
-                } else if (currentPath.startsWith('/livetv')) {
-                    queryParts.push('fromGuide=true');
                 }
 
                 const queryParam = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
@@ -2344,28 +2131,8 @@ class App {
                     return;
                 }
 
-                // If we came from a slideshow, a browse-page Play key, or the Live TV guide,
-                // we PUSH the player so we can go BACK to the originating page exactly where
-                // we left off. The Live TV case is critical: replacing /livetv in history
-                // destroys the saved tab, EPG scroll position, and focused program, so
-                // pressing Back from the player lands the user on a blank suggestions tab
-                // with no focus (stuck). Pushing the player keeps /livetv alive in history.
-                //
-                // For DetailsPage launches we still REPLACE to prevent history bloat.
-                //
-                // Web and Android Mobile exception:
-                // On standard web browsers and Android mobile devices, we do NOT replace
-                // the Details page so that the system / browser back stack remains intact.
-                //
-                // Desktop and TV platforms (Tizen, webOS, Android TV):
-                // We REPLACE the Details page when entering the player to prevent
-                // navigation history stack bloat and avoid redundant detail page instances.
-                const isWebOrMobile = platformInfo.isWeb || (platformInfo.isAndroid && !platformInfo.isAndroidTv);
-                const isFromLiveTv = currentPath.startsWith('/livetv');
-                const shouldReplace = !fromSlideshow && !fromBrowse && !isFromLiveTv && !isWebOrMobile;
-
                 router.navigate(`/player/${itemToPlay.Id}/${resumeParam}${queryParam}`, {
-                    replace: shouldReplace
+                    replace: false
                 });
             }
         );
@@ -2454,16 +2221,6 @@ class App {
     }
 
     /**
-     * Obsolete: Do not call this method.
-     * Ending the session via /Sessions/Logout permanently revokes the user's access token,
-     * which causes a 401 Unauthorized error on the next launch.
-     * @private
-     */
-    _endSessionOnServer() {
-        // Obsolete - intentionally empty
-    }
-
-    /**
      * Register application routes
      * @private
      */
@@ -2482,19 +2239,14 @@ class App {
         router.register('/library/:id/person/:personId', LibraryPage); // Filtered by Person
         router.register('/library/:id/tag/:tagName', LibraryPage); // Filtered by Tag
         router.register('/details/:id', DetailsPage);
-        router.register('/seerr/person/:id', SeerrPersonPage);
-        router.register('/seerr/:mediaType/:tmdbId', SeerrDetailsPage);
         router.register('/person/:id', PersonPage);
         router.register('/search', SearchPage);
-        router.register('/discover', DiscoverPage);
-        router.register('/jellyfin-helper/discovery', JellyfinHelperDiscoveryPage);
         router.register('/favorites', FavoritesPage);
         router.register('/settings', SettingsPage);
-        router.register('/livetv', LiveTvPage);
         router.register('/offline', OfflinePage);
         router.register('/slideshow/:photoId', SlideshowPage);
         router.register('/player/:id/:resume', PlayerPage); // Video player page (async chunk)
-        router.register('/emulator/:id', EmulatorPage); // JellyEmu game player page
+        // JellyEmu game player page
 
         // Season redirect (for backward compatibility or deep links)
         router.register('/series/:id/season/:seasonId', {
@@ -2551,10 +2303,6 @@ class App {
                     );
                     router.navigate('/profiles', { replace: true });
                 } else if (isAuthenticated) {
-                    // Launched from a Smart Hub tile or with webOS launch params: open its page
-                    // instead (Back leads to /home)
-                    if (smartHubManager.openStartupTarget() || launchTargetManager.openStartupTarget()) return;
-
                     // Single user, no PIN, rememberLastUser active, or skipped once — skip the profiles screen and go straight home
                     log.info('Initial route: Authenticated, navigating to HomePage');
                     router.navigate('/home', { replace: true });

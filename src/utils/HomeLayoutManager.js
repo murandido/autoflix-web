@@ -61,7 +61,7 @@ class HomeLayoutManager {
         // but perhaps filtered by global legacy settings (like pref:hideMyMedia).
         if (!savedLayout || savedLayout.length === 0) {
             // Respect legacy hide setting if no layout config exists
-            if (storage.getItem('pref:hideMyMedia') === 'true') {
+            if (storage.getItem('pref:hideMyMedia') !== 'false') {
                 return descriptors.filter((d) => d.id !== 'my-media');
             }
             return descriptors;
@@ -225,7 +225,7 @@ class HomeLayoutManager {
         descriptors.forEach((desc) => {
             if (!savedMap.has(desc.id)) {
                 // Handle legacy transition for 'My Media'
-                const isHidden = desc.id === 'my-media' && storage.getItem('pref:hideMyMedia') === 'true';
+                const isHidden = desc.id === 'my-media' && storage.getItem('pref:hideMyMedia') !== 'false';
 
                 settingsList.push({
                     id: desc.id,

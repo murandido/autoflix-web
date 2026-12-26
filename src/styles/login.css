@@ -27,7 +27,6 @@
     margin-bottom: 8px;
 }
 
-.login-logo-svg,
 .login-logo-img {
     width: 80px;
     height: 80px;
@@ -35,16 +34,13 @@
     object-fit: contain;
 }
 
-.login-logo-svg path {
-    fill: var(--jf-accent);
-}
-
 .login-logo {
     font-size: 5rem;
-    font-weight: 300;
-    color: #e0e0e0;
+    font-weight: 800;
+    font-stretch: 112%;
+    color: var(--jf-text-primary);
     margin: 0;
-    letter-spacing: -2px;
+    letter-spacing: -0.025em;
 }
 
 .login-tagline {
@@ -68,11 +64,6 @@ html[data-layout-tier="ultra-legacy"] .login-logo-container::before {
     content: '';
     display: inline-block;
     height: 100%;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .login-logo-svg {
-    display: inline-block;
     vertical-align: middle;
 }
 
@@ -479,7 +470,7 @@ body.app-splash-active .loading-section .loading-spinner {
     color: var(--jf-text-primary);
     background: rgba(255, 255, 255, 0.08);
     padding: 4px 12px;
-    border-radius: 50px;
+    border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.15);
     margin-left: 12px;
     text-transform: uppercase;
@@ -871,23 +862,6 @@ html[data-layout-tier="ultra-legacy"] .server-input-container {
     -webkit-box-orient: horizontal;
     -webkit-box-align: center;
     width: 100%;
-}
-
-html[data-layout-tier="ultra-legacy"] .server-fields-group {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal;
-    -webkit-box-align: center;
-    -webkit-box-flex: 1;
-    margin-right: 12px;
-}
-
-html[data-layout-tier="ultra-legacy"] .server-fields-group > * {
-    display: block;
-}
-
-html[data-layout-tier="ultra-legacy"] .server-host-input {
-    -webkit-box-flex: 1;
-    width: 0; /* Essential for webkit-box-flex to calculate distributing space */
 }
 
 html[data-layout-tier="ultra-legacy"] .connect-btn {

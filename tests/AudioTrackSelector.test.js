@@ -301,44 +301,7 @@ test('doesAudioTrackRequireDirectStream: Multi-audio AC3 tracks do NOT require r
     assert.strictEqual(requiresRemux, false, 'Standard AC3 tracks switch natively via HTML5 audioTracks without remuxing');
 });
 
-test('webOS MKV can negotiate Direct Play for selected E-AC-3 5.1 with an E-AC-3 7.1 default', () => {
-    const { doesAudioTrackRequireDirectStream } = setup({ allowedAudioChannels: 6 }, { maxAudioChannels: 6 });
-    const mediaSource = {
-        Container: 'mkv',
-        DefaultAudioStreamIndex: 2,
-        MediaStreams: [
-            { Index: 1, Type: 'Audio', Codec: 'eac3', Channels: 8, IsDefault: true },
-            { Index: 2, Type: 'Audio', Codec: 'eac3', Channels: 6 }
-        ]
-    };
 
-    assert.equal(doesAudioTrackRequireDirectStream(mediaSource, 2, 'webos'), false);
-    assert.equal(doesAudioTrackRequireDirectStream(mediaSource, 1, 'webos'), true);
-    assert.equal(doesAudioTrackRequireDirectStream(mediaSource, 2, 'html5'), true);
-    for (const Codec of ['dts', 'truehd']) {
-        mediaSource.MediaStreams[0].Codec = Codec;
-        assert.equal(doesAudioTrackRequireDirectStream(mediaSource, 2, 'webos'), false);
-        assert.equal(doesAudioTrackRequireDirectStream(mediaSource, 2, 'html5'), true);
-    }
-});
-
-test('doesAudioTrackRequireDirectStream: Tizen AVPlay does NOT require remux (hardware demuxing)', () => {
-    const { doesAudioTrackRequireDirectStream } = setup({
-        enableDts: 'enable'
-    });
-
-    const mediaSource = {
-        Id: 'tizen-source',
-        MediaStreams: [
-            { Index: 2, Type: 'Audio', Codec: 'truehd', Channels: 8, Language: 'eng', IsDefault: false },
-            { Index: 3, Type: 'Audio', Codec: 'ac3', Channels: 6, Language: 'eng', IsDefault: false },
-            { Index: 5, Type: 'Audio', Codec: 'dts', Channels: 8, Language: 'eng', IsDefault: false }
-        ]
-    };
-
-    const requiresRemux = doesAudioTrackRequireDirectStream(mediaSource, 5, 'avplay');
-    assert.strictEqual(requiresRemux, false, 'Tizen AVPlay uses native hardware demuxing and does not need remuxing');
-});
 
 test('doesAudioTrackRequireDirectStream: Movi backend does NOT require remux (WASM demuxing)', () => {
     const { doesAudioTrackRequireDirectStream } = setup({
@@ -375,22 +338,6 @@ test('isAudioTrackNativelyPlayable respects allowedAudioChannels setting', () =>
     assert.strictEqual(isAudioTrackNativelyPlayable({ Codec: 'aac', Channels: 2 }), true);
 });
 
-test('webOS Auto allows E-AC-3 7.1 and native selection of an alternate 5.1 track', () => {
-    const webOS = { isWebOS: true };
-    const caps = { maxAudioChannels: 6 };
-    const auto = setup({ allowedAudioChannels: -1 }, caps, {}, webOS);
-    const limited = setup({ allowedAudioChannels: 6 }, caps, {}, webOS);
-    const defaultTrack = { Index: 1, Type: 'Audio', Codec: 'eac3', Channels: 8, IsDefault: true };
-    const selectedTrack = { Index: 2, Type: 'Audio', Codec: 'eac3', Channels: 6 };
-    const source = { Container: 'mkv', MediaStreams: [defaultTrack, selectedTrack] };
-
-    assert.equal(auto.isAudioTrackNativelyPlayable(defaultTrack, source, 'webos'), true);
-    assert.equal(auto.isAudioTrackNativelyPlayable(defaultTrack, source), true);
-    assert.equal(auto.isAudioTrackNativelyPlayable(defaultTrack, source, 'html5'), false);
-    assert.equal(auto.isAudioTrackNativelyPlayable({ Codec: 'aac', Channels: 8 }, source, 'webos'), false);
-    assert.equal(auto.doesAudioTrackRequireDirectStream(source, 2, 'webos'), false);
-    assert.equal(limited.isAudioTrackNativelyPlayable(defaultTrack, source, 'webos'), false);
-});
 
 test('resolveBestAudioStream selects 5.1 track when default track is 7.1 and max channels is 5.1', () => {
     // -------------------------------------------------------------------------
@@ -420,65 +367,7 @@ test('resolveBestAudioStream selects 5.1 track when default track is 7.1 and max
 // ExoPlayer Multi-Audio & DirectPlay Track Tests
 // ============================================================================
 
-test('doesAudioTrackRequireDirectStream returns false for exoplayer backend across all codecs', () => {
-    // -------------------------------------------------------------------------
-    // ExoPlayer runs natively via Android Media3 and demuxes multi-channel /
-    // multi-track MKV/MP4 containers in hardware. It never requires server remuxing
-    // to toggle audio tracks.
-    // -------------------------------------------------------------------------
-    const { doesAudioTrackRequireDirectStream } = setup();
 
-    const mediaSource = {
-        Id: 'mkv-multi-audio',
-        MediaStreams: [
-            { Index: 0, Type: 'Video', Codec: 'h264' },
-            { Index: 1, Type: 'Audio', Codec: 'dts', Language: 'eng', IsDefault: true },
-            { Index: 2, Type: 'Audio', Codec: 'truehd', Language: 'jpn', IsDefault: false },
-            { Index: 3, Type: 'Audio', Codec: 'flac', Language: 'fra', IsDefault: false }
-        ]
-    };
-
-    // All tracks should return false (no server direct-stream remux required)
-    assert.strictEqual(
-        doesAudioTrackRequireDirectStream(mediaSource, 1, 'exoplayer'),
-        false,
-        'ExoPlayer backend must not require direct stream for default DTS track'
-    );
-    assert.strictEqual(
-        doesAudioTrackRequireDirectStream(mediaSource, 2, 'exoplayer'),
-        false,
-        'ExoPlayer backend must not require direct stream for secondary TrueHD track'
-    );
-    assert.strictEqual(
-        doesAudioTrackRequireDirectStream(mediaSource, 3, 'exoplayer'),
-        false,
-        'ExoPlayer backend must not require direct stream for FLAC track'
-    );
-});
-
-test('isAudioTrackNativelyPlayable treats advanced audio tracks as playable on exoplayer', () => {
-    // -------------------------------------------------------------------------
-    // Advanced backends like ExoPlayer have full hardware and software decoding
-    // for rich codecs without browser-level Chromium audio pipeline constraints.
-    // -------------------------------------------------------------------------
-    const { isAudioTrackNativelyPlayable } = setup();
-
-    assert.strictEqual(
-        isAudioTrackNativelyPlayable({ Codec: 'truehd' }, null, 'exoplayer'),
-        true,
-        'ExoPlayer backend should treat TrueHD as playable'
-    );
-    assert.strictEqual(
-        isAudioTrackNativelyPlayable({ Codec: 'dts' }, null, 'exoplayer'),
-        true,
-        'ExoPlayer backend should treat DTS as playable'
-    );
-    assert.strictEqual(
-        isAudioTrackNativelyPlayable({ Codec: 'flac' }, null, 'exoplayer'),
-        true,
-        'ExoPlayer backend should treat FLAC as playable'
-    );
-});
 
 // ============================================================================
 // Fallback Audio Language Tests (ordered priority chain: primary -> fallback 1..3)
@@ -634,103 +523,10 @@ test('C5: unconfigured fallback slots (none or Default) are cleanly bypassed in 
 // TrueHD Remux & DirectStream Tests
 // ============================================================================
 
-test('doesAudioTrackRequireDirectStream: webOS with DTS and TrueHD forced on plays a non-default track directly', () => {
-    const { doesAudioTrackRequireDirectStream } = setup({
-        enableDts: 'enable',
-        enableTrueHd: 'enable'
-    }, {
-        dts: true,
-        truehd: true,
-        webosVersion: 4
-    });
 
-    const mediaSource = {
-        Id: 'forced-dts-truehd-source',
-        Container: 'mkv',
-        MediaStreams: [
-            { Index: 1, Type: 'Audio', Codec: 'truehd', Channels: 8, Language: 'eng', IsDefault: true },
-            { Index: 2, Type: 'Audio', Codec: 'dts', Channels: 6, Language: 'eng', IsDefault: false },
-            { Index: 3, Type: 'Audio', Codec: 'ac3', Channels: 6, Language: 'eng', IsDefault: false }
-        ]
-    };
 
-    assert.strictEqual(doesAudioTrackRequireDirectStream(mediaSource, 2, 'webos'), false, 'forced DTS track');
-    assert.strictEqual(doesAudioTrackRequireDirectStream(mediaSource, 3, 'webos'), false, 'AC3 track');
-});
 
-test('doesAudioTrackRequireDirectStream: webOS with forced DTS stays DirectPlay when the default TrueHD stream is unplayable', () => {
-    const { doesAudioTrackRequireDirectStream } = setup({
-        enableDts: 'enable',
-        enableTrueHd: 'disable'
-    }, {
-        dts: true,
-        truehd: false,
-        webosVersion: 24
-    });
 
-    const mediaSource = {
-        Id: 'unplayable-default-source',
-        Container: 'mkv',
-        MediaStreams: [
-            // Default track is unplayable TrueHD while TrueHD is disabled
-            { Index: 1, Type: 'Audio', Codec: 'truehd', Channels: 8, Language: 'eng', IsDefault: true },
-            { Index: 2, Type: 'Audio', Codec: 'dts', Channels: 6, Language: 'eng', IsDefault: false }
-        ]
-    };
-
-    // Changed from the maintainer's remux expectation: Force DTS alone must work with a TrueHD default.
-    // The DTS track is selected natively, so no remux is needed.
-    assert.strictEqual(doesAudioTrackRequireDirectStream(mediaSource, 2, 'webos'), false, 'forced DTS: DirectPlay despite unplayable default');
-});
-
-test('doesAudioTrackRequireDirectStream: webOS on Auto keeps the remux for a non-default DTS or TrueHD track', () => {
-    const { doesAudioTrackRequireDirectStream } = setup({
-        enableDts: 'auto',
-        enableTrueHd: 'auto'
-    }, {
-        dts: false,
-        truehd: false,
-        webosVersion: 24
-    });
-
-    const mediaSource = {
-        Id: 'auto-dts-truehd-source',
-        Container: 'mkv',
-        MediaStreams: [
-            { Index: 1, Type: 'Audio', Codec: 'ac3', Channels: 6, Language: 'eng', IsDefault: true },
-            { Index: 2, Type: 'Audio', Codec: 'dts', Channels: 6, Language: 'eng', IsDefault: false },
-            { Index: 3, Type: 'Audio', Codec: 'truehd', Channels: 8, Language: 'eng', IsDefault: false }
-        ]
-    };
-
-    assert.strictEqual(doesAudioTrackRequireDirectStream(mediaSource, 2, 'webos'), true, 'DTS track');
-    assert.strictEqual(doesAudioTrackRequireDirectStream(mediaSource, 3, 'webos'), true, 'TrueHD track');
-});
-
-test('isAudioTrackNativelyPlayable: webOS 7.1 TrueHD is playable only when TrueHD is forced on', () => {
-    const webOS = { isTizen: false, isWebOS: true };
-    const caps = { truehd: false, maxAudioChannels: 6, webosVersion: 24 };
-    const track = { Index: 1, Type: 'Audio', Codec: 'truehd', Channels: 8, Language: 'eng', IsDefault: true };
-    const mediaSource = { Container: 'mkv', MediaStreams: [track] };
-
-    const forced = setup({ enableTrueHd: 'enable' }, caps, {}, webOS);
-    assert.strictEqual(forced.isAudioTrackNativelyPlayable(track, mediaSource, 'webos'), true, 'forced TrueHD, 7.1');
-
-    const auto = setup({ enableTrueHd: 'auto' }, caps, {}, webOS);
-    assert.strictEqual(auto.isAudioTrackNativelyPlayable(track, mediaSource, 'webos'), false, 'auto TrueHD stays off');
-});
-
-test('isAudioTrackNativelyPlayable: webOS 7.1 DTS-HD MA is playable only when DTS is forced on', () => {
-    const caps = { dts: true, maxAudioChannels: 6, webosVersion: 24 };
-    const track = { Index: 1, Type: 'Audio', Codec: 'dts', Channels: 8, Language: 'eng', IsDefault: true };
-    const mediaSource = { Container: 'mkv', MediaStreams: [track] };
-
-    const forced = setup({ enableDts: 'enable', enableTrueHd: 'auto' }, caps);
-    assert.strictEqual(forced.isAudioTrackNativelyPlayable(track, mediaSource, 'webos'), true, 'forced DTS, 7.1');
-
-    const auto = setup({ enableDts: 'auto', enableTrueHd: 'auto' }, caps);
-    assert.strictEqual(auto.isAudioTrackNativelyPlayable(track, mediaSource, 'webos'), false, 'auto DTS stays capped at 6 channels');
-});
 
 test('doesAudioTrackRequireDirectStream: Single TrueHD track requires DirectStream remux on WebOS', () => {
     // WebOS devices do not decode TrueHD in internal web apps.
@@ -753,38 +549,6 @@ test('doesAudioTrackRequireDirectStream: Single TrueHD track requires DirectStre
     assert.strictEqual(requiresRemux, true, 'Single TrueHD track must require DirectStream remux on WebOS');
 });
 
-test('doesAudioTrackRequireDirectStream: AC3 track DirectPlays on webOS even when container default is unplayable TrueHD', () => {
-    // On webOS, the hardware demuxer drops unplayable TrueHD tracks from video.audioTracks
-    // and allows native selection of a compatible AC3 track without forcing a remux.
-    // Non-webOS HTML5 backends still require DirectStream when the default is unplayable.
-    const { doesAudioTrackRequireDirectStream } = setup({
-        enableTrueHd: 'disable'
-    }, {
-        truehd: false
-    });
-
-    const mediaSource = {
-        Id: 'truehd-default-with-ac3-source',
-        Container: 'mkv',
-        DefaultAudioStreamIndex: 2,
-        MediaStreams: [
-            { Index: 1, Type: 'Audio', Codec: 'truehd', Channels: 8, Language: 'eng', IsDefault: true },
-            { Index: 2, Type: 'Audio', Codec: 'ac3', Channels: 6, Language: 'eng', IsDefault: false }
-        ]
-    };
-
-    // Selecting TrueHD track (Index 1) requires remux because TrueHD cannot be decoded natively
-    const requiresRemuxForTrueHd = doesAudioTrackRequireDirectStream(mediaSource, 1, 'webos');
-    assert.strictEqual(requiresRemuxForTrueHd, true, 'TrueHD track must require DirectStream remux');
-
-    // Selecting AC3 track (Index 2) on webOS DirectPlays cleanly despite unplayable TrueHD default
-    const requiresRemuxForAc3WebOS = doesAudioTrackRequireDirectStream(mediaSource, 2, 'webos');
-    assert.strictEqual(requiresRemuxForAc3WebOS, false, 'AC3 track must DirectPlay on webOS when container default is unplayable TrueHD');
-
-    // Non-webOS HTML5 still remuxes past an unplayable container default
-    const requiresRemuxForAc3Html5 = doesAudioTrackRequireDirectStream(mediaSource, 2, 'html5');
-    assert.strictEqual(requiresRemuxForAc3Html5, true, 'AC3 track must still remux on non-webOS html5 when container default is unplayable TrueHD');
-});
 
 test('doesAudioTrackRequireDirectStream: TrueHD track requires DirectStream on Tizen when TrueHD is unsupported', () => {
     // On Tizen AVPlay, if TrueHD is not supported by the TV, playing TrueHD via DirectPlay fails.

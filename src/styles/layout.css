@@ -129,13 +129,6 @@ html[data-display-scale] .hero-carousel-container.immersive-performance.compact 
     flex-direction: column;
 }
 
-.library-actions-row {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 30px 60px 0 60px;
-}
-
 .header-left {
     display: flex;
     align-items: center;

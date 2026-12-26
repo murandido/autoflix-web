@@ -47,7 +47,7 @@ function createPlayer(backendType) {
     return { player, calls };
 }
 
-for (const backendType of ['webos', 'html5']) {
+for (const backendType of ['html5']) {
     test(`JellyfinPlayer: unpause() during a seek goes straight to the ${backendType} backend`, () => {
         const { player, calls } = createPlayer(backendType);
         player.unpause();
@@ -57,8 +57,8 @@ for (const backendType of ['webos', 'html5']) {
     });
 }
 
-test('JellyfinPlayer: unpause() during a seek is still queued for AVPlay (guard)', () => {
-    const { player, calls } = createPlayer('tizen');
+test('JellyfinPlayer: unpause() during a seek is still queued for the Movi backend (guard)', () => {
+    const { player, calls } = createPlayer('movi');
     player.unpause();
     assert.deepStrictEqual(calls, []);
     assert.strictEqual(player._pendingPlayAfterSeek, true);

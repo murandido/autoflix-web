@@ -36,7 +36,7 @@ html[data-layout-login="modern"] .server-url-input.text-input.tv-input {
     background: var(--jf-surface, #0f0f0f);
     border: 4px solid transparent;
     padding: 21px 24px !important;
-    border-radius: 14px;
+    border-radius: 4px;
     font-size: 1.6rem;
     width: 100%;
     box-sizing: border-box;
@@ -63,13 +63,13 @@ html[data-layout-login="modern"] .modern-server-buttons-row .connect-btn {
     height: 68px;
     background: var(--jf-accent, #7c4dff);
     border: 4px solid transparent;
-    border-radius: 14px;
+    border-radius: 4px;
     font-size: 1.6rem;
     font-weight: 600;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--jf-text-primary);
+    color: var(--jf-accent-content-color, #111111);
     cursor: pointer;
     box-shadow: none !important;
     transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
@@ -103,7 +103,7 @@ html[data-layout-login="modern"] .modern-server-buttons-row .server-proxy-header
     height: 68px;
     background: var(--jf-surface, #0f0f0f);
     border: 4px solid transparent;
-    border-radius: 14px;
+    border-radius: 4px;
     font-size: 1.45rem;
     font-weight: 600;
     display: flex;
@@ -137,12 +137,6 @@ html[data-layout-login="modern"] .discovered-servers {
     padding-top: 40px;
     position: relative;
     text-align: left;
-}
-
-/* Stacking consecutive sections gracefully if both exist simultaneously */
-html[data-layout-login="modern"] .saved-servers-section + #discovered-servers {
-    margin-top: 48px; /* Slightly tighter spacing for a more coherent block structure */
-    border-top: 1px solid rgba(255, 255, 255, 0.05); /* Sleek high-end accent divider */
 }
 
 html[data-layout-login="modern"] .discovered-header {
@@ -182,7 +176,7 @@ html[data-layout-login="modern"] .discovery-status {
     width: fit-content;
     background: var(--jf-surface, rgba(255, 255, 255, 0.08));
     padding: 10px 20px;
-    border-radius: 30px;
+    border-radius: 4px;
     margin: 32px auto 24px auto;
     border: 1px solid var(--jf-divider, rgba(255, 255, 255, 0.05));
 }
@@ -241,7 +235,7 @@ html[data-layout-login="modern"] .server-item {
     background: var(--jf-card-bg, #0d0d0d);
     border: 4px solid transparent;
     padding: 21px;
-    border-radius: 16px;
+    border-radius: 4px;
     position: relative;
     display: flex;
     align-items: center;
@@ -257,7 +251,7 @@ html[data-layout-login="modern"] .server-icon-box {
     width: 56px;
     height: 56px;
     background: var(--jf-surface, #151515);
-    border-radius: 14px;
+    border-radius: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -314,7 +308,7 @@ html[data-layout-login="modern"] .server-version {
     font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 8px;
-    border-radius: 6px;
+    border-radius: 4px;
     border: 1px solid var(--jf-accent-20, rgba(124, 77, 255, 0.2));
     margin-left: 4px;
 }

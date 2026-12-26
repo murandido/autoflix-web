@@ -3,16 +3,13 @@
  * Litefin Tizen - Settings Dropdown Async Options Resolver
  * ============================================================================
  * Handles asynchronous population of dynamic options for specialized dropdowns
- * such as Watch Provider country regions, boxset collections for trending rows,
+ * such as boxset collections for trending rows
  * and server-hosted fallback fonts.
  * ============================================================================
  */
 
 import { api } from '../../../api/index.js';
-import { toast } from '../../../ui/Toast.js';
 import { i18n } from '../../../utils/i18n.js';
-import { compareText } from '../../../utils/TextCollation.js';
-import { watchProviderRegionName } from '../../../utils/WatchProviders.js';
 import { logger } from '../../../utils/Logger.js';
 
 const log = logger.create('SettingsDropdownAsyncOptions');
@@ -35,36 +32,7 @@ export const SERVER_FONT_SELECTS = [
  * @returns {Promise<Array<Object>>} Resolved array of option objects
  */
 export async function resolveAsyncDropdownOptions(page, id, btn, options, currentValue) {
-    // 1. Streaming Availability / Watch Provider Localization Countries
-    if (id === 'watch-provider-region-select') {
-        btn.classList.add('disabled');
-        try {
-            // Query server for supported ISO country codes
-            const countries = await api.get('/Localization/Countries');
-            const loaded = countries
-                .filter((c) => c && /^[A-Z]{2}$/.test(c.TwoLetterISORegionName))
-                .map((c) => ({
-                    value: c.TwoLetterISORegionName,
-                    label: watchProviderRegionName(c.TwoLetterISORegionName, i18n.currentLang)
-                }))
-                .sort((a, b) => compareText(a.label, b.label));
-
-            // Guard against empty server responses
-            if (!loaded.length) throw new Error('No countries returned');
-
-            // Cache serialized options on button dataset
-            btn.dataset.options = JSON.stringify(loaded);
-            return loaded;
-        } catch (err) {
-            log.warn('Unable to load streaming availability countries', err);
-            toast.error(i18n.t('WatchProvidersCountriesError'));
-            return options;
-        } finally {
-            btn.classList.remove('disabled');
-        }
-    }
-
-    // 2. Trending Movies / Series Custom BoxSet & Playlist Collections
+    // 1. Trending Movies / Series Custom BoxSet & Playlist Collections
     if (id === 'trending-movies-collection-select' || id === 'trending-series-collection-select') {
         btn.classList.add('disabled');
         try {
@@ -94,7 +62,7 @@ export async function resolveAsyncDropdownOptions(page, id, btn, options, curren
         }
     }
 
-    // 3. Server Fallback & Custom Typography Fonts
+    // 2. Server Fallback & Custom Typography Fonts
     if (SERVER_FONT_SELECTS.includes(id)) {
         btn.classList.add('disabled');
         try {

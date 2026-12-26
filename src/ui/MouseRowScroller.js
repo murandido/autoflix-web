@@ -22,12 +22,11 @@
  * ============================================================================
  */
 
-import { platformInfo } from '../utils/PlatformInfo.js';
 import { eventBus } from '../core/EventBus.js';
 import { storage } from '../utils/StorageService.js';
 import { logger } from '../utils/Logger.js';
 import { getHorizontalDurationMs, resolveScrollSmoothingDuration } from './SpringPhysics.js';
-import { touchHorizontalScroller } from '../android/TouchHorizontalScroller.js';
+import { touchHorizontalScroller } from './TouchHorizontalScroller.js';
 
 const log = logger.create('MouseRowScroller');
 
@@ -126,7 +125,7 @@ export class MouseRowScroller {
      * duplicate init and unsupported platforms.
      */
     init() {
-        if (this._initialized || !(platformInfo.isWeb || platformInfo.isDesktop)) {
+        if (this._initialized) {
             return;
         }
         this._initialized = true;
@@ -203,11 +202,8 @@ export class MouseRowScroller {
         const from = isRtl ? -raw : raw;
 
         // Instant preference ('scrollSmoothingDuration: instant') snaps directly
-        const pref = resolveScrollSmoothingDuration(
-            storage.getItem('pref:scrollSmoothingDuration'),
-            platformInfo.isAncientChrome
-        );
-        const base = getHorizontalDurationMs(pref, platformInfo.isDesktop || platformInfo.isWeb);
+        const pref = resolveScrollSmoothingDuration(storage.getItem('pref:scrollSmoothingDuration'), false);
+        const base = getHorizontalDurationMs(pref, true);
         const distance = Math.abs(to - from);
 
         if (distance < 1 || base <= 0) {

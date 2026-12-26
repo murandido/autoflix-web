@@ -13,7 +13,6 @@
  */
 
 import { storage } from '../../utils/StorageService.js';
-import { platformInfo } from '../../utils/PlatformInfo.js';
 import { eventBus } from '../../core/EventBus.js';
 import { router } from '../../core/Router.js';
 import { setPerfOperationHandler } from '../../utils/PerfMarker.js';
@@ -1084,17 +1083,7 @@ export class PerformanceReportCollector {
         const { slowApis, slowImages } = this._collectResourceTimings();
 
         // Target platform string
-        const platformStr = platformInfo.isTizen
-            ? 'Samsung Tizen TV'
-            : platformInfo.isWebOS
-              ? 'LG webOS TV'
-              : platformInfo.isAndroid
-                ? platformInfo.isAndroidTv
-                    ? 'Android TV'
-                    : 'Android Mobile'
-                : platformInfo.isDesktop
-                  ? 'Tauri Desktop'
-                  : 'Web Browser';
+        const platformStr = 'Web Browser';
 
         // Memory calculations
         const bytesToMb = (bytes) => (bytes ? (bytes / (1024 * 1024)).toFixed(1) : 'N/A');

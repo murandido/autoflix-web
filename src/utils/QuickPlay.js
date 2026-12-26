@@ -76,10 +76,6 @@ export async function quickPlayItem(itemOrId) {
             if (!resolved) return false;
             itemToPlay = resolved;
             resume = hasResumePosition(resolved);
-        } else if (item.Type === 'Program' && item.ChannelId) {
-            // Live TV Program → play the parent Channel (mirrors DetailsPage._play).
-            itemToPlay = { Id: item.ChannelId, Type: 'TvChannel', Name: item.ChannelName || item.Name };
-            resume = false;
         }
         // Direct-playable video/audio types fall through unchanged. Audio
         // containers (MusicAlbum, …) also fall through — the global

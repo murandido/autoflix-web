@@ -123,10 +123,10 @@ html[data-layout-login="modern"] .quick-connect-btn {
     height: 72px;
     background: var(--jf-accent, #7c4dff);
     border: 4px solid transparent;
-    border-radius: 14px;
+    border-radius: 4px;
     font-size: 1.6rem;
     font-weight: 600;
-    color: var(--jf-text-primary);
+    color: var(--jf-accent-content-color, #111111);
 }
 
 html[data-layout-login="modern"] .quick-connect-btn:focus,

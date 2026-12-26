@@ -20,11 +20,6 @@ import { storage } from '../utils/StorageService.js';
 import { sidebarLayoutManager } from '../utils/SidebarLayoutManager.js';
 import { sidebarIcons, getLibraryIcon } from '../utils/Icons.js';
 import { layoutManager } from '../ui/LayoutManager.js';
-import { platformInfo } from '../utils/PlatformInfo.js';
-import { hasIntegratedStarfish } from '../webos/StarfishAvailability.js';
-import { openUsbPlayback } from '../webos/UsbPlayback.js';
-import { PlayerSettings } from '../utils/PlayerSettings.js';
-import { isStarfishEnabled } from '../webos/StarfishMode.js';
 
 const log = logger.create('Sidebar');
 
@@ -47,22 +42,6 @@ class Sidebar extends Component {
          * @type {boolean}
          */
         this._expandedByMouse = false;
-
-        /**
-         * Cached result of the last resolved Seerr availability check.
-         * Starts as false (hidden) and is updated reactively once the probe
-         * completes. _applySidebarLayout() reads this to decide whether to
-         * show the Discover sidebar button, so it survives any layout rebuild.
-         * @type {boolean}
-         */
-        this._seerrAvailable = false;
-
-        /**
-         * Cached result of the last resolved JellyfinHelper Discovery availability check.
-         * Starts as false (hidden) and updates reactively once the probe resolves.
-         * @type {boolean}
-         */
-        this._jellyfinHelperAvailable = false;
     }
 
     render() {
@@ -72,10 +51,10 @@ class Sidebar extends Component {
                 <!-- Kept as the first flex child so the brand logo always stays anchored to the top. -->
                 <div class="sidebar-header" id="sidebar-logo-header">
                     <div class="logo-icon">
-                        <img src="assets/icon-130.png" class="sidebar-logo-img" alt="Litefin Logo" />
+                        <img src="assets/logo.svg" class="sidebar-logo-img" alt="" />
                         ${sidebarIcons.logo}
                     </div>
-                    <span class="logo-text">Litefin</span>
+                    <span class="logo-text">Autoflix</span>
                 </div>
 
                 <!-- Native Back Navigation Control (Web & Desktop) -->
@@ -98,20 +77,6 @@ class Sidebar extends Component {
                             ${sidebarIcons.home}
                         </div>
                         <span class="item-text" data-i18n="Home">Home</span>
-                    </button>
-
-                    <button class="sidebar-item" id="sidebar-discover" tabindex="0" data-path="/discover" style="display: none;">
-                        <div class="item-icon">
-                            ${sidebarIcons.discover}
-                        </div>
-                        <span class="item-text" data-i18n="SeerrDiscover">Discover</span>
-                    </button>
-
-                    <button class="sidebar-item" id="sidebar-jellyfin-helper" tabindex="0" data-path="/jellyfin-helper/discovery" style="display: none;">
-                        <div class="item-icon">
-                            ${sidebarIcons.discover2}
-                        </div>
-                        <span class="item-text" data-i18n="JellyfinHelperDiscoveryTitle">Helper Discovery</span>
                     </button>
 
                     <button class="sidebar-item" id="sidebar-favorites" tabindex="0" data-path="/favorites">
@@ -146,13 +111,6 @@ class Sidebar extends Component {
                         <span class="item-text sidebar-syncplay-label" id="sidebar-syncplay-label">SyncPlay</span>
                     </button>
                     
-                    <button class="sidebar-item" id="sidebar-livetv" tabindex="0" data-path="/livetv" style="display: none;">
-                        <div class="item-icon">
-                            ${sidebarIcons.livetv}
-                        </div>
-                        <span class="item-text" data-i18n="LiveTV">Live TV</span>
-                    </button>
-
                     <!-- Modern Libraries Accordion Toggle (Collections / Books Icon) -->
                     <button class="sidebar-item" id="sidebar-libraries" tabindex="0">
                         <div class="item-icon">
@@ -165,10 +123,6 @@ class Sidebar extends Component {
                     <!-- Modern Sub-Libraries Container (Hidden by default) -->
                     <div class="sidebar-sub-libraries hidden" id="sidebar-sub-libraries" style="display: none;" hidden></div>
 
-                    ${platformInfo.isWebOS && hasIntegratedStarfish() ? `<button class="sidebar-item" id="sidebar-usb" tabindex="0" ${isStarfishEnabled(PlayerSettings.get('starfishLaunchMode')) ? '' : 'style="display:none"'}>
-                        <div class="item-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V3m-3 3 3-3 3 3M12 14l-5-5V7m5 10 5-5v-2"/><circle cx="12" cy="20" r="2"/><circle cx="7" cy="6" r="1.5"/><path d="M15.5 7h3v3h-3z"/></svg></div>
-                        <span class="item-text">USB</span>
-                    </button>` : ''}
                     <button class="sidebar-item" id="sidebar-settings" tabindex="0" data-path="/settings">
                         <div class="item-icon">
                             ${sidebarIcons.settings}
@@ -196,14 +150,7 @@ class Sidebar extends Component {
 
     onMounted() {
         this._bindEvents();
-        if (platformInfo.isWebOS && hasIntegratedStarfish()) {
-            this._onStarfishModeChanged = () => this._applySidebarLayout();
-            eventBus.on('pref:starfishLaunchMode', this._onStarfishModeChanged);
-        }
-        this._loadLibraries().then(() => {
-            this._updateSeerrVisibility();
-            this._updateJellyfinHelperVisibility();
-        });
+        this._loadLibraries().then(() => {});
         this._updateActiveState();
 
         // Hydrate DOM with translations
@@ -334,40 +281,6 @@ class Sidebar extends Component {
         };
         eventBus.on('sidebarLayout:changed', this._onSidebarLayoutModeChanged);
 
-        // React to seerr status being resolved (after auth is set up and server responds).
-        // This fires from SeerrClient after a successful status probe, allowing us to
-        // update the Discover button without a separate network call.
-        this._onSeerrStatusResolved = (status) => {
-            const available = !!(status && status.configured && status.available);
-            if (this._seerrAvailable !== available) {
-                this._seerrAvailable = available;
-                this._applySidebarLayout();
-            }
-        };
-        eventBus.on('seerr:statusResolved', this._onSeerrStatusResolved);
-
-        // React to JellyfinHelper Discovery status being resolved after auth
-        this._onJellyfinHelperStatusResolved = (status) => {
-            const available = !!(status && status.available && status.userAccessEnabled);
-            if (this._jellyfinHelperAvailable !== available) {
-                this._jellyfinHelperAvailable = available;
-                this._applySidebarLayout();
-            }
-        };
-        eventBus.on('jellyfinHelper:statusResolved', this._onJellyfinHelperStatusResolved);
-
-        // React immediately when the user toggles JellyfinHelper in Settings -> Plugins
-        this._onJellyfinHelperPluginToggled = () => {
-            this._applySidebarLayout();
-            focusManager.invalidateCache('sidebar');
-            this._updateFloatingIslandGeometry();
-            if (pluginManager.isEnabled('jellyfin-helper')) {
-                this._updateJellyfinHelperVisibility();
-            }
-        };
-        eventBus.on('jellyfin-helper:enabled', this._onJellyfinHelperPluginToggled);
-        eventBus.on('jellyfin-helper:disabled', this._onJellyfinHelperPluginToggled);
-
         // ---------------------------------------------------------------------
         // FLOATING ISLAND GEOMETRY RESIZE LISTENER
         // ---------------------------------------------------------------------
@@ -482,59 +395,7 @@ class Sidebar extends Component {
         this._updateBackButtonState();
     }
 
-    async _updateSeerrVisibility() {
-        const button = this.$('#sidebar-discover');
-        if (!button) return;
-
-        // Don't probe while unauthenticated — the API call will fail and may
-        // cause other pages to read a stale 'false' result from the in-memory cache.
-        // The auth:restored → _onAuthChange path ensures we re-run once ready.
-        if (!auth.isAuthenticated()) return;
-
-        // seerrClient is dynamically imported so it (and its normalize/genre
-        // helpers) stay out of the initial main bundle on TV tiers. Only the
-        // Discover-visibility probe needs it on the app shell.
-        let isAvailable = false;
-        try {
-            const { seerr } = await import('../api/seerrClient.js');
-            isAvailable = await seerr.isAvailable();
-        } catch (err) {
-            log.warn('Seerr availability probe failed', err);
-        }
-
-        // Cache locally so _applySidebarLayout() can preserve this state
-        // across any layout rebuild without an additional network call
-        this._seerrAvailable = isAvailable;
-        button.style.display = isAvailable ? '' : 'none';
-        focusManager.invalidateCache('sidebar');
-        this._updateFloatingIslandGeometry();
-    }
-
-    async _updateJellyfinHelperVisibility() {
-        const button = this.$('#sidebar-jellyfin-helper');
-        if (!button) return;
-
-        if (!auth.isAuthenticated()) return;
-
-        let isAvailable = false;
-        try {
-            const { jellyfinHelper } = await import('../api/jellyfinHelperClient.js');
-            isAvailable = await jellyfinHelper.isAvailable();
-        } catch (err) {
-            log.warn('JellyfinHelper availability probe failed', err);
-        }
-
-        this._jellyfinHelperAvailable = isAvailable;
-        const shouldShow = isAvailable && pluginManager.isEnabled('jellyfin-helper');
-        button.style.display = shouldShow ? '' : 'none';
-        focusManager.invalidateCache('sidebar');
-        this._updateFloatingIslandGeometry();
-    }
-
     onDestroyed() {
-        if (this._onStarfishModeChanged) {
-            eventBus.off('pref:starfishLaunchMode', this._onStarfishModeChanged);
-        }
         if (this._focusObserver) {
             this._focusObserver.disconnect();
             this._focusObserver = null;
@@ -558,19 +419,6 @@ class Sidebar extends Component {
 
         if (this._onSidebarLayoutModeChanged) {
             eventBus.off('sidebarLayout:changed', this._onSidebarLayoutModeChanged);
-        }
-
-        if (this._onSeerrStatusResolved) {
-            eventBus.off('seerr:statusResolved', this._onSeerrStatusResolved);
-        }
-
-        if (this._onJellyfinHelperStatusResolved) {
-            eventBus.off('jellyfinHelper:statusResolved', this._onJellyfinHelperStatusResolved);
-        }
-
-        if (this._onJellyfinHelperPluginToggled) {
-            eventBus.off('jellyfin-helper:enabled', this._onJellyfinHelperPluginToggled);
-            eventBus.off('jellyfin-helper:disabled', this._onJellyfinHelperPluginToggled);
         }
 
         if (this._onLogoSettingsChanged) {
@@ -652,10 +500,7 @@ class Sidebar extends Component {
         if (auth.isAuthenticated()) {
             // Re-check seerr availability after auth change so the discover button
             // and any other seerr UI reflects the current session state correctly
-            this._loadLibraries().then(() => {
-                this._updateSeerrVisibility();
-                this._updateJellyfinHelperVisibility();
-            });
+            this._loadLibraries().then(() => {});
         } else {
             // Clear loaded library items from the sub-libraries container on logout.
             // NOTE: Do NOT clear #sidebar-libraries (the toggle button itself) — that would wipe its
@@ -943,10 +788,6 @@ class Sidebar extends Component {
                     } else {
                         router.navigate(path);
                     }
-                } else if (item.id === 'sidebar-usb') {
-                    if (isStarfishEnabled(PlayerSettings.get('starfishLaunchMode'))) {
-                        openUsbPlayback().catch(err => log.error('USB browser failed',err));
-                    }
                 } else if (item.id === 'sidebar-user') {
                     // Clicking the user profile tile opens the "Who's Watching" profiles screen.
                     // From there the user can switch profiles, add a user, or switch servers.
@@ -1226,9 +1067,7 @@ class Sidebar extends Component {
                     btn.style.display = 'none';
                 }
 
-                // Route livetv to the unified Live TV page
-                const isLiveTv = lib.CollectionType === 'livetv';
-                const buttonPath = isLiveTv ? '/livetv' : `/library/${lib.Id}`;
+                const buttonPath = `/library/${lib.Id}`;
 
                 // Attach both the path (for nav) AND a layout-id so _applySidebarLayout
                 // can match this button against the saved config (id: 'lib-{Id}')
@@ -1238,28 +1077,10 @@ class Sidebar extends Component {
                 // Detect if this library represents gaming / JellyEmu ROMs
                 // Jellyfin imports JellyEmu games under 'games', or generic collections
                 // with keywords like "Game", "ROM", "Emulator", or "JellyEmu" in the name.
-                let iconCollectionType = lib.CollectionType;
-                const libNameLower = (lib.Name || '').toLowerCase();
-                const isMediaCol =
-                    lib.CollectionType === 'homevideos' ||
-                    lib.CollectionType === 'photos' ||
-                    lib.CollectionType === 'movies' ||
-                    lib.CollectionType === 'tvshows' ||
-                    lib.CollectionType === 'music' ||
-                    lib.CollectionType === 'musicvideos';
-
-                const isGameLibrary =
-                    !isMediaCol &&
-                    (lib.CollectionType === 'games' ||
-                        /\b(games?|roms?|emulators?|emulation|jellyemu|retroarch|retrogames?)\b/i.test(libNameLower));
-
-                if (isGameLibrary) {
-                    iconCollectionType = 'games';
-                }
 
                 btn.innerHTML = `
                     <div class="item-icon">
-                        ${getLibraryIcon(iconCollectionType)}
+                        ${getLibraryIcon(lib.CollectionType)}
                     </div>
                     <span class="item-text">${lib.Name}</span>
                 `;
@@ -1986,17 +1807,7 @@ class Sidebar extends Component {
 
                 const isSyncPlay = id === 'syncplay';
                 const pluginHidden = isSyncPlay && !pluginManager.isEnabled('syncplay');
-                // Discover requires Seerr to be available — hide it if the probe hasn't
-                // confirmed availability yet, regardless of the saved layout preference
-                const isDiscover = id === 'discover';
-                const seerrHidden = isDiscover && !this._seerrAvailable;
-                // Helper Discovery requires both plugin enabled and server user-access availability
-                const isJellyfinHelper = id === 'jellyfin-helper';
-                const jellyfinHelperHidden =
-                    isJellyfinHelper &&
-                    (!this._jellyfinHelperAvailable || !pluginManager.isEnabled('jellyfin-helper'));
-                const shouldHide = hidden || pluginHidden || seerrHidden || jellyfinHelperHidden ||
-                    (id === 'usb' && !isStarfishEnabled(PlayerSettings.get('starfishLaunchMode')));
+                const shouldHide = hidden || pluginHidden;
 
                 el.style.display = shouldHide ? 'none' : '';
                 sidebarContent.appendChild(el);
@@ -2044,11 +1855,7 @@ class Sidebar extends Component {
 
                 const isSyncPlay = id === 'syncplay';
                 const pluginHidden = isSyncPlay && !pluginManager.isEnabled('syncplay');
-                // Same seerr-awareness as Modern mode — discover stays hidden until probed
-                const isDiscover = id === 'discover';
-                const seerrHidden = isDiscover && !this._seerrAvailable;
-                const shouldHide = hidden || pluginHidden || seerrHidden ||
-                    (id === 'usb' && !isStarfishEnabled(PlayerSettings.get('starfishLaunchMode')));
+                const shouldHide = hidden || pluginHidden;
 
                 el.style.display = shouldHide ? 'none' : '';
                 sidebarContent.appendChild(el);
@@ -2059,7 +1866,7 @@ class Sidebar extends Component {
         const defaultFocusId = sidebarLayoutManager.getDefaultFocus();
         const sectionConfig = focusManager.getSectionConfig('sidebar');
         if (sectionConfig) {
-            sectionConfig.defaultFocusSelector = `#sidebar-${defaultFocusId === 'usb' && !isStarfishEnabled(PlayerSettings.get('starfishLaunchMode')) ? 'home' : defaultFocusId}`;
+            sectionConfig.defaultFocusSelector = `#sidebar-${defaultFocusId === 'usb' ? 'home' : defaultFocusId}`;
         }
 
         // Invalidate the focus cache so the updated DOM structure is re-scanned
@@ -2106,7 +1913,7 @@ class Sidebar extends Component {
             isPlatformAllowed = false;
         } else {
             // Default auto mode: pointer-driven Desktop and Web environments
-            isPlatformAllowed = platformInfo.isWeb || platformInfo.isDesktop;
+            isPlatformAllowed = true;
         }
 
         // Determine if back navigation is valid for the current route stack

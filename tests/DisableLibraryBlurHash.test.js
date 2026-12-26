@@ -217,7 +217,7 @@ test('Disable Library BlurHash: CardRenderer behavior under different preference
 
 test('Disable Library BlurHash: SettingsPage markup contains toggle in performance section', () => {
     // Read SettingsPage source code
-    const settingsSource = readFileSync(new URL('../src/pages/settings/SettingsPage.js', import.meta.url), 'utf8');
+    const settingsSource = readFileSync(new URL('../src/pages/settings/tabs/PerformanceTab.js', import.meta.url), 'utf8');
 
     // Verify toggle button ID is declared in HTML template
     assert.strictEqual(
@@ -234,15 +234,16 @@ test('Disable Library BlurHash: SettingsPage markup contains toggle in performan
     );
 
     // Verify event listener is wired up
+    const pageSource = readFileSync(new URL('../src/pages/settings/SettingsPage.js', import.meta.url), 'utf8');
     assert.strictEqual(
-        settingsSource.includes("this.$('#toggle-disable-library-blurhash')"),
+        pageSource.includes("this.$('#toggle-disable-library-blurhash')"),
         true,
         'SettingsPage must attach event listener to #toggle-disable-library-blurhash'
     );
 
     // Verify layoutManager setter is invoked in event listener
     assert.strictEqual(
-        settingsSource.includes('layoutManager.setDisableLibraryBlurhash(newValue)'),
+        pageSource.includes('layoutManager.setDisableLibraryBlurhash(newValue)'),
         true,
         'SettingsPage listener must call layoutManager.setDisableLibraryBlurhash'
     );

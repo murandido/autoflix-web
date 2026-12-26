@@ -1,0 +1,206 @@
+/* Player: limpo tocando; pausado, a etiqueta colada na tela (../desktop/DESIGN.md) */
+
+.etiqueta-pausa {
+    position: absolute;
+    left: 80px;
+    bottom: 236px;
+    width: 900px;
+    max-width: calc(100% - 160px);
+    padding: 28px 40px 14px;
+    border-radius: 3px;
+    background: #ffb000;
+    color: #111;
+    pointer-events: none !important;
+    z-index: 2;
+    transform: rotate(-1.1deg);
+    opacity: 0;
+    visibility: hidden;
+}
+
+.player-osd.pausado .etiqueta-pausa {
+    opacity: 1;
+    visibility: inherit;
+    animation: etiqueta-cola 0.34s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes etiqueta-cola {
+    from {
+        opacity: 0;
+        transform: rotate(-5deg) scale(1.4);
+    }
+}
+
+.etiqueta-pausa h1 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin: 0;
+    font-size: 66px;
+    font-weight: 800;
+    font-stretch: 112%;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    color: #111;
+    overflow-wrap: anywhere;
+}
+
+.etiqueta-pausa p {
+    margin: 8px 0 0;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #111;
+}
+
+.etiqueta-pausa p:empty {
+    display: none;
+}
+
+.etiqueta-pausa dl {
+    display: flex;
+    gap: 24px;
+    margin: 18px 0 0;
+    padding: 12px 0 14px;
+    border-top: 4px solid #111;
+}
+
+.etiqueta-pausa dl div {
+    flex: 1;
+    min-width: 0;
+}
+
+.etiqueta-pausa dt {
+    font-size: 22px;
+    font-weight: 500;
+}
+
+.etiqueta-pausa dd {
+    margin: 0;
+    font: 400 36px/1.15 'Permanent Marker', cursive;
+    overflow-wrap: anywhere;
+}
+
+/* Botão sem uso neste filme (faixa anterior, capítulos) não ocupa lugar */
+.player-osd .osd-btn-disabled {
+    display: none;
+}
+
+/* O título e a hora do fim já estão na etiqueta */
+.player-osd.pausado .osd-title-wrap,
+.player-osd.pausado .osd-ends-at {
+    visibility: hidden;
+}
+
+/* Controles: retos, sem anel; o foco é o botão preenchido */
+.player-osd .osd-btn,
+.player-osd .osd-btn-play,
+.player-osd .osd-back-btn {
+    width: 72px;
+    height: 72px;
+    margin: 0;
+    border: 0 !important;
+    border-radius: 3px;
+    transition:
+        background-color 0.14s,
+        color 0.14s;
+}
+
+.player-osd .osd-btn .osd-icon {
+    width: 38px;
+    height: 38px;
+    transform: none !important;
+}
+
+.player-osd .osd-btn:focus,
+.player-osd .osd-btn.focused {
+    transform: none;
+}
+
+.player-osd .osd-btn:hover:not(.focused):not(:focus) {
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #fff !important;
+}
+
+.player-osd .osd-controls-left > * + *,
+.player-osd .osd-controls-right > * + * {
+    margin-left: 8px !important;
+}
+
+.player-osd .osd-title,
+.player-osd .osd-title-secondary,
+.player-osd .osd-clock {
+    text-shadow: none;
+}
+
+.player-osd .osd-slider-track,
+.player-osd .osd-slider-track .osd-slider-fill {
+    border-radius: 0;
+}
+
+.player-osd .osd-seek-tooltip {
+    border: 0 !important;
+    border-radius: 3px;
+    background: #f4f4f2;
+    color: #111;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .player-osd.pausado .etiqueta-pausa {
+        animation: none;
+    }
+}
+
+/* Celular: a tela é desenhada com o dobro do tamanho */
+@media (max-width: 760px) {
+    .etiqueta-pausa {
+        left: 28px;
+        bottom: 330px;
+        width: auto;
+        max-width: none;
+        right: 28px;
+        padding: 26px 32px 12px;
+    }
+
+    .etiqueta-pausa h1 {
+        font-size: 56px;
+    }
+
+    .etiqueta-pausa p,
+    .etiqueta-pausa dt {
+        font-size: 28px;
+    }
+
+    .etiqueta-pausa dd {
+        font-size: 38px;
+    }
+
+    .player-osd .osd-controls-row {
+        flex-wrap: wrap;
+        gap: 12px 0;
+    }
+
+    .player-osd .osd-btn,
+    .player-osd .osd-btn-play {
+        width: 84px;
+        height: 84px;
+    }
+
+    .player-osd .osd-volume-group {
+        display: none;
+    }
+}
+
+/* Celular deitado: pouca altura */
+@media (max-height: 480px) and (min-width: 761px) {
+    .etiqueta-pausa {
+        width: 760px;
+        bottom: 220px;
+        padding-top: 20px;
+    }
+
+    .etiqueta-pausa h1 {
+        font-size: 48px;
+        -webkit-line-clamp: 1;
+    }
+}

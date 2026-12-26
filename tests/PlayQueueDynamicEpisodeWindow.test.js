@@ -225,7 +225,7 @@ test('PlayQueue: dynamic background expansion appends subsequent episodes when n
 
 test('SettingsPage: includes play-queue-episode-limit-select in Performance tab, settingsMap, and intKeys', async () => {
     const { readFileSync } = await import('node:fs');
-    const settingsSource = readFileSync(new URL('../src/pages/settings/SettingsPage.js', import.meta.url), 'utf8');
+    const settingsSource = readFileSync(new URL('../src/pages/settings/tabs/PerformanceTab.js', import.meta.url), 'utf8');
 
     // Verify UI dropdown rendered in Performance tab
     assert.ok(
@@ -239,13 +239,13 @@ test('SettingsPage: includes play-queue-episode-limit-select in Performance tab,
 
     // Verify settingsMap entry
     assert.ok(
-        settingsSource.includes("'play-queue-episode-limit-select': { type: 'player', key: 'playQueueEpisodeLimit' }"),
+        readFileSync(new URL('../src/pages/settings/controllers/SettingsDropdownConfig.js', import.meta.url), 'utf8').includes("'play-queue-episode-limit-select': { type: 'player', key: 'playQueueEpisodeLimit' }"),
         'SettingsPage must map play-queue-episode-limit-select to PlayerSettings playQueueEpisodeLimit'
     );
 
     // Verify integer parsing configuration
     assert.ok(
-        settingsSource.includes("'playQueueEpisodeLimit'"),
+        readFileSync(new URL('../src/pages/settings/controllers/SettingsDropdownDispatcher.js', import.meta.url), 'utf8').includes("'playQueueEpisodeLimit'"),
         'SettingsPage intKeys must include playQueueEpisodeLimit'
     );
 });

@@ -8,14 +8,9 @@
  * ============================================================================
  */
 
-import { storage } from '../../../utils/StorageService.js';
-import { versionChecker } from '../../../utils/VersionChecker.js';
 import { i18n } from '../../../utils/i18n.js';
-import { logger } from '../../../utils/Logger.js';
 import { ABOUT_ICONS, CHEVRON_RIGHT_SVG } from '../../../utils/Icons.js';
 import { AboutModals, openExternalUrl, getDeviceSpecsData } from '../modals/AboutModals.js';
-
-const log = logger.create('AboutTab');
 
 /**
  * Controller for the Settings About tab view.
@@ -198,33 +193,6 @@ export class AboutTab {
                     </button>
                 </div>
 
-                <!-- Updates Section -->
-                <h3 class="setting-section-title" data-i18n="Updates">${i18n.t('Updates')}</h3>
-                <div class="setting-item">
-                    <div class="setting-label">
-                        <span class="setting-name" data-i18n="AutoUpdateCheck">${i18n.t('AutoUpdateCheck')}</span>
-                        <span class="setting-description" data-i18n="AutoUpdateCheckDesc">${i18n.t('AutoUpdateCheckDesc')}</span>
-                    </div>
-                    <div class="setting-control">
-                        <button class="toggle-switch focusable ${storage.getItem('pref:checkForUpdates') !== 'false' ? 'active' : ''}" 
-                                id="toggle-check-updates" 
-                                tabindex="0"
-                                data-focusable="true">
-                        </button>
-                    </div>
-                </div>
-                
-                <div class="setting-item">
-                    <div class="setting-label">
-                        <span class="setting-name" data-i18n="CheckForUpdates">${i18n.t('CheckForUpdates')}</span>
-                        <span class="setting-description" data-i18n="CheckForUpdatesDesc">${i18n.t('CheckForUpdatesDesc') || 'Trigger a manual check for new releases on GitHub.'}</span>
-                    </div>
-                    <div class="setting-control">
-                        <button class="btn btn-secondary btn-small focusable" id="btn-check-updates" tabindex="0" data-focusable="true" style="width: auto; min-width: 120px;">
-                            ${i18n.t('CheckForUpdatesNow')}
-                        </button>
-                    </div>
-                </div>
             </div>
         `;
     }
@@ -271,22 +239,6 @@ export class AboutTab {
             this.modals.showSupportDialog();
         });
 
-        // Toggle Switch for Auto Update Check
-        const autoUpdateToggle = find('#toggle-check-updates');
-        addManagedListener(autoUpdateToggle, 'click', () => {
-            const currentValue = storage.getItem('pref:checkForUpdates') !== 'false';
-            const newValue = !currentValue;
-            storage.setItem('pref:checkForUpdates', newValue.toString());
-            if (autoUpdateToggle) {
-                autoUpdateToggle.classList.toggle('active', newValue);
-            }
-            log.info(`Auto Update Check set to: ${newValue}`);
-        });
-
-        // Manual Check for Updates Button
-        addManagedListener(find('#btn-check-updates'), 'click', () => {
-            versionChecker.checkUpdate(true);
-        });
     }
 
     /**

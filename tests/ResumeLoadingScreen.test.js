@@ -48,7 +48,7 @@ const METHODS = [
 
 const RESUME_S = 1311.476;
 
-function createPlayer({ backendType = 'webos', autoPlay } = {}) {
+function createPlayer({ backendType = 'html5', autoPlay } = {}) {
     const context = vm.createContext({
         setTimeout,
         clearTimeout,
