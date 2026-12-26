@@ -1,0 +1,8 @@
+node_modules
+dist
+.git
+.github
+documentations
+server-plugin
+tests
+.env*

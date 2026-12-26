@@ -1,0 +1,15 @@
+# Só entrega arquivos. TLS e as rotas para a API e o Jellyfin ficam no Caddy da frente.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+	# Os nomes nem sempre mudam entre versões: o navegador guarda, mas confere antes de usar.
+	header Cache-Control no-cache
+	header X-Content-Type-Options nosniff
+	file_server
+}

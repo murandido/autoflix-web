@@ -1,6 +1,6 @@
 # Publicação
 
-`npm run build` gera `dist/web`: arquivos estáticos, com caminhos relativos. Há dois jeitos de publicar.
+`npm run build` gera `dist/web`: arquivos estáticos, com caminhos relativos. Escolha um dos jeitos abaixo.
 
 ## Na raiz do domínio, junto do Jellyfin
 
@@ -29,6 +29,10 @@ filmes.exemplo.com {
 Os aplicativos do Jellyfin continuam funcionando nesse endereço, e a interface original continua em `/web/`.
 
 Os nomes dos arquivos em `js/` nem sempre mudam entre versões. Se usar outro servidor web, não os marque como imutáveis.
+
+## Em contêiner
+
+Cada envio para a `main` testa e publica `ghcr.io/murandido/autoflix-web:build-N-xxxxxxx`, para ARM. A imagem só entrega os arquivos, na porta 8080, e roda sem privilégios e com o disco só para leitura. No Caddy da frente, troque o conteúdo do `handle @app` por `reverse_proxy autoflix-web:8080`.
 
 ## Como plugin do Jellyfin
 

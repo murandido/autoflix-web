@@ -1,0 +1,46 @@
+name: Imagem
+
+# Testa e publica a imagem da VPS, que é ARM. A versão segue o formato que o Projerchestral
+# sabe ordenar.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "documentations/**", "server-plugin/**", ".github/ISSUE_TEMPLATE/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: imagem-${{ github.ref }}
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Testes e lint
+        run: docker run --rm -v "$PWD:/fonte:ro" node:22-slim sh -c 'cp -r /fonte /app && cd /app && npm ci && npm run lint && npm test'
+      - name: Versão
+        run: echo "TAG=build-$GITHUB_RUN_NUMBER-${GITHUB_SHA:0:7}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          provenance: false
+          tags: ghcr.io/${{ github.repository_owner }}/autoflix-web:${{ env.TAG }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - run: echo "Publicada a versão \`$TAG\`" >> "$GITHUB_STEP_SUMMARY"
