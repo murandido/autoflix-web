@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-    - name: 📖 Documentation
-      url: https://github.com/murandido/autoflix-web/tree/development/documentations
-      about: Read the project documentation before opening an issue.
+    - name: Documentação
+      url: https://github.com/murandido/autoflix-web/tree/autoflix/documentations
+      about: Como o projeto funciona e como publicar.

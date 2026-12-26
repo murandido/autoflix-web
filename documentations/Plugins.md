@@ -1,175 +1,59 @@
-# Plugin System
+# Plugins
 
-Autoflix features a modular plugin system that allows extending the application's functionality without modifying the core codebase. Plugins can inject UI elements, listen to playback events, and communicate with Jellyfin server plugins.
+Um plugin acrescenta algo ao app sem mexer no resto: um botão no player, uma fileira no início, notas nos cartões. Todos vão dentro do pacote; não há instalação pela tela.
 
-## Architecture
+| Plugin | O que faz |
+|---|---|
+| `skip-intro` | Botão para pular abertura e créditos |
+| `syncplay` | Assistir junto com outras pessoas |
+| `local-intros` | Toca um vídeo seu antes do filme |
+| `mdblist-ratings` | Notas de IMDb, Rotten Tomatoes e outros |
+| `home-screen-sections` | Fileiras do plugin Home Screen Sections |
+| `xray` | Quem está em cena, com o plugin X-Ray |
 
-The plugin system is built around three main components:
+## Criar um
 
-1.  **PluginManager** (`src/plugins/PluginManager.js`): The central hub that loads bundled plugins, manages their lifecycle (init/enable/disable/destroy), and broadcasts app events.
-2.  **PluginAPI** (`src/plugins/PluginAPI.js`): A sandboxed interface provided to each plugin. Plugins should only interact with Autoflix through this API to ensure stability and compatibility.
-3.  **ServerPluginClient** (`src/plugins/ServerPluginClient.js`): A specialized client that detects and communicates with server-side Jellyfin plugins (like Intro Skipper) via hybrid detection strategy (admin `/Plugins` query + endpoint probing for non-admin users).
-
-## Bundled Plugins
-
-Autoflix ships with these bundled plugins, registered in `PluginManager.js`:
-
-| Plugin ID         | Description                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| `skip-intro`      | Skip buttons for TV show intros and recaps via server-side Intro Skipper                          |
-| `syncplay`        | Real-time synchronized group playback via WebSockets                                              |
-| `local-intros`    | Play custom local video files before media content                                                |
-| `mdblist-ratings` | Fetch and display IMDb, Rotten Tomatoes, Metacritic, Trakt, TMDB, and Letterboxd ratings on cards |
-| `home-screen-sections` | Add the rows configured in the Home Screen Sections server plugin to the Home screen |
-| `xray`            | Show who is in the current scene, using the X-Ray server plugin                                   |
-
-## Creating a Plugin
-
-### 1. Directory Structure
-
-Create a new directory for your plugin in `src/plugins/installed/`:
-
-```
-src/plugins/installed/my-plugin/
-├── index.js      (Main entry point)
-└── styles.css    (Optional styling)
-```
-
-### 2. Plugin Implementation
-
-Your `index.js` must export a default object that implements the plugin interface:
+Em `src/plugins/installed/meu-plugin/index.js`:
 
 ```javascript
 export default {
-    id: 'my-plugin',
-    name: 'My Awesome Plugin',
+    id: 'meu-plugin',
+    name: 'Meu plugin',
     version: '1.0.0',
-    description: 'Adds a custom button to the OSD.',
-
-    // Optional: Declare a dependency on a server-side plugin
-    serverDependency: 'intro-skipper',
+    description: 'Um botão a mais no player.',
 
     async init(api) {
-        api.log.info('Plugin initialized!');
-
-        // Listen to playback events
-        api.on('player:timeupdate', (data) => {
-            // handle update
-        });
-
-        // Add a widget to the Player OSD
-        api.addOSDWidget({
-            id: 'my-widget',
-            render: () => {
-                const btn = document.createElement('div');
-                btn.className = 'osd-button';
-                btn.innerText = 'Click Me';
-                return btn;
-            },
-            onSelect: () => {
-                api.showToast('Button clicked!');
-            }
-        });
+        api.on('player:timeupdate', (dados) => {});
     },
 
     onPlayerStart(item, api) {
-        api.log.info('Playback started:', item.Name);
-
-        // Add a button to the player controls, next to the subtitles button. It is gone after this title.
+        // Vale só para este título
         api.addOSDButton({
-            id: 'my-button',
-            label: 'My Button',
+            id: 'meu-botao',
+            label: 'Meu botão',
             icon: '<svg class="osd-icon" viewBox="0 0 24 24">...</svg>',
-            onSelect: () => api.showToast('Button clicked!')
+            onSelect: () => api.showToast('Oi!')
         });
     },
 
-    destroy(api) {
-        api.log.info('Plugin shutting down');
-    }
+    destroy(api) {}
 };
 ```
 
-### 3. Lifecycle Hooks
+Depois, registre em `BUNDLED_PLUGINS`, no `src/plugins/PluginManager.js`, seguindo os que já estão lá.
 
-- `init(api)`: Called when the plugin is loaded and enabled.
-- `prepareItemPlayback(item, playbackContext, api)`: Called before playback starts, allowing the plugin to modify the playback context or item.
-- `onPlayerStart(item, player, osd, api)`: Triggered when a new media item starts playing.
-- `onTimeUpdate(pos, dur, api)`: High-frequency update during playback (via `notifyTimeUpdate`).
-- `onPlayerStop(api)`: Cleanup when playback ends.
-- `onPageLoad(pageId, pageEl, api)`: Triggered when a non-player page (e.g., 'home', 'details') is loaded.
-- `onPageUnload(pageId, api)`: Triggered when a page is closed.
-- `destroy(api)`: Final cleanup (automatic subscriptions are cleaned up by the API).
+## O que o app chama
 
-Additional PluginManager methods: `getPlugin(pluginId)`, `isEnabled(pluginId)`, `getPluginIds()`, `getPluginList()`, `setPluginEnabled(pluginId, enabled)`, `checkServerDependency(pluginId)`, `handleWidgetKey(key, focusedEl)`.
+| Função | Quando |
+|---|---|
+| `init(api)` | Ao ligar o plugin |
+| `prepareItemPlayback` | Antes de tocar; pode mudar o que vai tocar |
+| `onPlayerStart`, `onTimeUpdate`, `onPlayerStop` | Durante a reprodução |
+| `onPageLoad`, `onPageUnload` | Ao abrir e fechar uma tela |
+| `destroy(api)` | Ao desligar |
 
-### 4. Registration
+Use só o que o `api` oferece, sem importar módulos internos: ele desfaz sozinho ouvintes e botões. As funções estão comentadas em `src/plugins/PluginAPI.js`.
 
-Register your plugin in `src/plugins/PluginManager.js` by adding it to the `BUNDLED_PLUGINS` array:
+## Quando depende de um plugin do servidor
 
-```javascript
-const BUNDLED_PLUGINS = [
-    // ... existing plugins
-    {
-        id: 'my-plugin',
-        load: () => import('./installed/my-plugin/index.js')
-    }
-];
-```
-
-## Integrating with Server Plugins
-
-Autoflix uses a **Hybrid Detection Strategy** to find server-side plugins:
-
-1.  **Admin Users**: Autoflix queries `/Plugins` to get a list of all installed server plugins.
-2.  **Non-Admin Users**: Since regular users cannot view the plugin list, Autoflix performs **Endpoint Probing**. It attempts to call a characteristic endpoint of the server plugin. A successful response confirms the plugin is present.
-
-### Adding a Server Probe
-
-If your Litefin plugin depends on a new server plugin, register a probe in `src/plugins/ServerPluginClient.js`:
-
-```javascript
-const KNOWN_PROBES = {
-    'my-server-plugin': {
-        probeEndpoint: (itemId) => `/Items/${itemId}/MyPluginData`
-    }
-};
-```
-
-### Using Server Data in a Plugin
-
-Once a `serverDependency` is declared, your plugin's `init()` will only be called if the server plugin is detected. You can then use the `api.serverPlugins` client:
-
-```javascript
-async onPlayerStart(item, api) {
-    const data = await api.serverPlugins.call(`/Episode/${item.Id}/MyData`);
-    // ...
-}
-```
-
-## Server-Side Plugins
-
-Autoflix pairs with dedicated server-side plugins to unlock advanced capabilities:
-
-### 1. Autoflix Server Plugin ([Jellyfin](https://github.com/MoazSalem/litefin-plugin) / [Emby](https://github.com/MoazSalem/litefin-plugin-emby))
-Extends your server with features that require elevated or backend network access:
-- **Seerr Discovery & Requests**: Proxies Jellyseerr / Overseerr requests without exposing API keys to client devices.
-- **Seerr Images**: Serves Seerr's cached TMDB artwork (posters, backdrops, logos) so clients without internet access still show images. Older plugins that don't offer it fall back to loading images from TMDB.
-- **Where to Watch (Streaming Availability)**: Queries TMDB streaming provider catalogs (Netflix, Prime, Disney+, etc.) grouped by subscription and rental.
-- **MDBList Ratings Aggregation**: Enriches media items with multi-source ratings (Rotten Tomatoes, IMDb, Metacritic, Trakt, Letterboxd).
-
-### 2. Autoflix Client Plugin (`Autoflix.Client.Plugin`)
-Embeds Autoflix directly inside your Jellyfin server web interface:
-- **Repository Manifest**: `https://github.com/MoazSalem/litefin/releases/latest/download/litefin-plugin-manifest.json`
-- **Manual Sideloading**: Drop `Autoflix.Client.Plugin.dll` and `manifest.json` into `/plugins/Autoflix_Client/`.
-- Accessible at `http://<server-ip>:<port>/autoflix-web`.
-
-## Security & Sandbox
-
-Plugins are **sandboxed** via the `PluginAPI`.
-
-- **DO NOT** import internal Autoflix modules directly (e.g., `src/core/Router.js`).
-- **DO** use `api.on()` (auto-unsubscribed), `api.showToast()`, `api.getStorage()`, `api.addOSDWidget()`, and `api.serverPlugins` for all operations.
-- This ensures your plugin doesn't break if Autoflix's internal directory structure changes.
-- For a list to browse with the D-pad, pass `list: true` to `api.addOSDWidget()` and show or hide it with `api.setOSDWidgetVisible()`. Up from the controls enters it at the bottom.
-
+Declare `serverDependency` com o nome dele, e o `init()` só roda se ele existir. Administradores consultam a lista de plugins do Jellyfin; para os demais, o app testa um endereço conhecido, registrado em `KNOWN_PROBES`, no `src/plugins/ServerPluginClient.js`. Os dados são lidos com `api.serverPlugins`.
