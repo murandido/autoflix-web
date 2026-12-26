@@ -181,6 +181,8 @@ class AuthManager {
         // One-time migration: lift flat sessions array → per-server keyed map
         this._migrateServerSessions();
 
+        await this._detectarServidorDaPagina();
+
         // Restore the last active session from the per-server sessions map
         const restored = await this._restoreSession();
 
@@ -190,6 +192,27 @@ class AuthManager {
         }
 
         return restored;
+    }
+
+    /**
+     * O app publicado no mesmo endereço do Jellyfin já sabe a que servidor se ligar. Só
+     * pergunta na primeira visita, enquanto não há um servidor salvo.
+     * @private
+     */
+    async _detectarServidorDaPagina() {
+        const origem = typeof window !== 'undefined' && window.location?.origin;
+        if (!origem || !origem.startsWith('http') || this.getSavedServerUrl()) return;
+        const corte = new AbortController();
+        const relogio = setTimeout(() => corte.abort(), 3000);
+        try {
+            const resposta = await fetch(`${origem}/System/Info/Public`, { signal: corte.signal });
+            const info = resposta.ok ? await resposta.json() : null;
+            if (info?.Id && info.Version) this._servidorDaPagina = origem;
+        } catch {
+            // Aqui não há um Jellyfin: a tela de entrada pergunta o endereço
+        } finally {
+            clearTimeout(relogio);
+        }
     }
 
     /**
@@ -654,15 +677,16 @@ class AuthManager {
             return saved;
         }
 
+        // O Jellyfin responde neste mesmo endereço (ver _detectarServidorDaPagina)
+        if (this._servidorDaPagina) return this._servidorDaPagina;
+
         // ====================================================================
         // 2. Embedded Jellyfin Server Plugin Auto-Detection
         // ====================================================================
         // In browser environments, infer the parent Jellyfin server origin
         // ONLY when running embedded inside the Jellyfin Server Plugin.
         // The server plugin strictly routes Autoflix web assets under /autoflix-web.
-        // Standalone web builds and local dev servers (e.g., webpack serve
-        // at localhost:8080/ or localhost:8081/) are not Jellyfin instances
-        // and must fall through to show the server connection prompt.
+        // Elsewhere the address is asked for, unless Jellyfin answers on it.
         if (
             typeof window !== 'undefined' &&
             window.location &&

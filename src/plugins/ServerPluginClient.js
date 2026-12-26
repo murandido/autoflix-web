@@ -96,7 +96,7 @@ const KNOWN_PROBES = {
     },
 
     // Litefin Companion Server Plugin
-    autoflix: {
+    litefin: {
         probeEndpoint: () => `/Litefin/Hero?limit=1`,
         dataEndpoint: () => `/Litefin/Hero`
     },
@@ -351,7 +351,7 @@ class ServerPluginClient {
             'mdblist-ratings': ['mdblist', 'mdb list', 'mdblist ratings'],
             'home-screen-sections': ['home screen sections', 'homescreensections'],
             xray: ['x-ray'],
-            autoflix: ['autoflix']
+            litefin: ['litefin']
         };
 
         const namesToCheck = NAME_MAP[pluginId] || [pluginId.toLowerCase()];

@@ -1536,7 +1536,7 @@ export class ApiClient {
                         const adminList = await serverPluginClient.getInstalledPlugins();
                         if (Array.isArray(adminList)) {
                             const match = adminList.some((p) => {
-                                // Match by GUID: the "Autoflix Client" web plugin also has "autoflix" in its name
+                                // Match by GUID: the name alone could match another plugin
                                 const id = (p.Id || p.id || '').replace(/-/g, '').toLowerCase();
                                 const matchesId = id === LITEFIN_COMPANION_PLUGIN_ID;
                                 const status = (p.Status || p.status || '').toString().toLowerCase();

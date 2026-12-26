@@ -507,7 +507,6 @@ export default class ImportarPage extends Page {
             const jobs = await importacoes.listar();
             // Uma resposta atrasada não passa por cima de outra mais nova
             if (this._fim || vez !== this._vez) return;
-            this._anunciarProntos(jobs);
             this._jobs = jobs;
         } catch (e) {
             if (this._fim || vez !== this._vez) return;
@@ -517,16 +516,6 @@ export default class ImportarPage extends Page {
         el.textContent = aviso;
         el.hidden = !aviso;
         this._mostrarFila(aviso);
-    }
-
-    _anunciarProntos(jobs) {
-        if (!this._jobs) return;
-        const antes = new Map(this._jobs.map((j) => [j.id, j.status]));
-        for (const job of jobs) {
-            if (job.status === 'done' && antes.has(job.id) && antes.get(job.id) !== 'done') {
-                toast.show(`${rotulo(job.media)} já está na biblioteca`);
-            }
-        }
     }
 
     _parado(job) {
