@@ -199,7 +199,7 @@ const meta = {
     name: pluginName,
     overview: currentConfig.overview,
     owner: 'murandido',
-    imageUrl: 'https://raw.githubusercontent.com/murandido/autoflix-web/development/assets/icon.png',
+    imageUrl: 'https://raw.githubusercontent.com/murandido/autoflix-web/autoflix/assets/icon.png',
     targetAbi: '10.10.0.0',
     timestamp: timestamp,
     version: pluginVersion,
@@ -269,7 +269,7 @@ if (!pluginEntry) {
         overview: currentConfig.overview,
         owner: 'murandido',
         category: 'General',
-        imageUrl: 'https://raw.githubusercontent.com/murandido/autoflix-web/development/assets/icon.png',
+        imageUrl: 'https://raw.githubusercontent.com/murandido/autoflix-web/autoflix/assets/icon.png',
         versions: []
     };
     manifest.push(pluginEntry);
@@ -280,7 +280,7 @@ if (!pluginEntry) {
     pluginEntry.name = pluginName;
     pluginEntry.description = currentConfig.description;
     pluginEntry.overview = currentConfig.overview;
-    pluginEntry.imageUrl = 'https://raw.githubusercontent.com/murandido/autoflix-web/development/assets/icon.png';
+    pluginEntry.imageUrl = 'https://raw.githubusercontent.com/murandido/autoflix-web/autoflix/assets/icon.png';
 }
 
 // Remove any existing version entry for this exact version to ensure idempotence
