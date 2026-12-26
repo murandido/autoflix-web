@@ -1,0 +1,68 @@
+/* Barra lateral: fina parada, abre com os nomes no mouse ou no teclado (../desktop/DESIGN.md).
+   A barra do Litefin tem 350px e fica 250px para fora da tela; os nomes começam em 346px. */
+
+@media (min-width: 761px) {
+    html[data-layout-sidebar="modern-collapsed"] #main-sidebar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 250px;
+        width: 100px;
+        background: #0f0f10;
+        opacity: 0;
+        pointer-events: none;
+        transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.12s;
+    }
+
+    html[data-layout-sidebar="modern-collapsed"] #main-sidebar:is(:hover, .has-focus)::before {
+        width: 380px;
+        opacity: 1;
+        pointer-events: auto;
+        border-right: 2px solid #2c2c2f;
+    }
+
+    html[data-layout-sidebar="modern-collapsed"] #main-sidebar:is(:hover, .has-focus) .sidebar-content {
+        width: 960px !important;
+    }
+
+    html[data-layout-sidebar="modern-collapsed"] #main-sidebar:is(:hover, .has-focus) .sidebar-item:not(#sidebar-back-btn):not(.library-item) {
+        width: 616px !important;
+    }
+
+    html[data-layout-sidebar="modern-collapsed"] #main-sidebar .sidebar-item:not(#_):not(.library-item) :is(.item-text, .sidebar-user-name, .sidebar-syncplay-label) {
+        left: 346px !important;
+        max-width: 262px !important;
+        padding: 8px 14px !important;
+        border: 0 !important;
+        border-radius: 3px !important;
+        font-size: 24px !important;
+        font-weight: 600 !important;
+        letter-spacing: 0 !important;
+        transition: none !important;
+    }
+
+    html[data-layout-sidebar="modern-collapsed"] #main-sidebar:is(:hover, .has-focus) .sidebar-item:not(#_):not(.library-item):not(#sidebar-back-btn) :is(.item-text, .sidebar-user-name, .sidebar-syncplay-label) {
+        display: inline-block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: translate3d(0, -50%, 0) !important;
+    }
+
+    html[data-layout-sidebar="modern-collapsed"] #main-sidebar .sidebar-item:not(#_):not(.library-item):not(:focus):not(.focused) :is(.item-text, .sidebar-user-name, .sidebar-syncplay-label) {
+        background: none !important;
+        color: #c2c2bf !important;
+    }
+
+    html[data-layout-sidebar="modern-collapsed"] #main-sidebar .sidebar-item:not(#_):not(.library-item):not(:focus):not(.focused):is(:hover, .active) :is(.item-text, .sidebar-user-name, .sidebar-syncplay-label) {
+        color: #f4f4f2 !important;
+    }
+
+    html[data-layout-sidebar="modern-collapsed"] #main-sidebar:is(:hover, .has-focus) #sidebar-sub-libraries {
+        left: 640px !important;
+    }
+}
+
+html[data-layout-sidebar="modern-collapsed"] #main-sidebar #sidebar-sub-libraries .library-item:is(:focus, .focused, :hover) .item-text {
+    color: #111 !important;
+}

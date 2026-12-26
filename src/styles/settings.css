@@ -155,30 +155,6 @@
 /*
  * ── Ultra-Legacy Overrides: Settings menu-btn (Chrome <47 / Tizen 2.x) ──────
  */
-html[data-layout-tier="ultra-legacy"] .settings-menu-btn {
-    display: block;
-    line-height: normal;
-    padding: 0 24px;
-    height: 60px;
-}
-
-html[data-layout-tier="ultra-legacy"] .settings-menu-btn::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .settings-menu-btn > * {
-    display: inline-block;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .settings-menu-btn .menu-icon {
-    display: inline-block;
-    vertical-align: middle;
-    text-align: center;
-}
 
 
 .settings-menu-btn.active {
@@ -248,8 +224,6 @@ html[data-layout-tier="ultra-legacy"] .settings-menu-btn .menu-icon {
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--jf-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
     margin-top: 20px;
     margin-bottom: 20px;
     padding-bottom: 10px;
@@ -385,8 +359,6 @@ html[data-layout-tier="ultra-legacy"] .settings-menu-btn .menu-icon {
 /* Select Inputs */
 /* Select Buttons (Modal Triggers) */
 .select-btn,
-.theme-color-select-btn,
-.loader-style-select-btn,
 .audio-fallback-select-btn {
     padding: 12px 24px;
     font-size: 1.1rem;
@@ -414,10 +386,6 @@ html[data-layout-tier="ultra-legacy"] .settings-menu-btn .menu-icon {
  */
 .select-btn:focus,
 .select-btn.focused,
-.theme-color-select-btn:focus,
-.theme-color-select-btn.focused,
-.loader-style-select-btn:focus,
-.loader-style-select-btn.focused,
 .audio-fallback-select-btn:focus,
 .audio-fallback-select-btn.focused {
     background: var(--jf-btn-primary-focus-bg) !important;
@@ -428,8 +396,6 @@ html[data-layout-tier="ultra-legacy"] .settings-menu-btn .menu-icon {
 }
 
 .select-btn:hover,
-.theme-color-select-btn:hover,
-.loader-style-select-btn:hover,
 .audio-fallback-select-btn:hover {
     border: 2px solid var(--jf-btn-primary-hover-border)!important;
     transform: scale(1.02);
@@ -470,7 +436,7 @@ html[data-layout-tier="ultra-legacy"] .settings-menu-btn .menu-icon {
 .user-avatar-wrapper {
     width: 150px;
     height: 150px;
-    border-radius: 50%;
+    border-radius: 4px;
     margin-bottom: 20px;
     background: var(--jf-accent-light);
     position: relative;
@@ -588,8 +554,6 @@ html[data-layout-tier="ultra-legacy"] .settings-menu-btn .menu-icon {
 .about-credits {
     font-size: 0.9rem;
     color: var(--jf-text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 2px;
 }
 
 /* ==========================================================================
@@ -612,44 +576,6 @@ html[data-layout-tier="ultra-legacy"] .settings-menu-btn .menu-icon {
     -webkit-box-sizing: border-box;
 }
 
-/* Fallback for legacy Tizen / webOS browsers where CSS Grid is unsupported */
-html[data-layout-tier="legacy"] .about-actions-grid,
-html[data-layout-tier="ultra-legacy"] .about-actions-grid {
-    /* Legacy flex container setup with prefix support */
-    display: flex !important;
-    display: -webkit-flex !important;
-    flex-direction: row !important;
-    -webkit-flex-direction: row !important;
-    flex-wrap: wrap !important;
-    -webkit-flex-wrap: wrap !important;
-    /* Reset gap to avoid compounding spacing in engines supporting flex gap */
-    gap: 0 !important;
-    /* Distribute two items across row edges */
-    justify-content: space-between !important;
-    -webkit-justify-content: space-between !important;
-    box-sizing: border-box !important;
-    -webkit-box-sizing: border-box !important;
-}
-
-/* Precise 50% split minus half-gutter to guarantee side-by-side display without wrapping */
-html[data-layout-tier="legacy"] .about-actions-grid .about-action-card,
-html[data-layout-tier="ultra-legacy"] .about-actions-grid .about-action-card {
-    /* Explicit width calculation accounting for 18px gap (9px each) */
-    width: calc(50% - 9px) !important;
-    max-width: calc(50% - 9px) !important;
-    flex: 0 0 calc(50% - 9px) !important;
-    -webkit-flex: 0 0 calc(50% - 9px) !important;
-    margin-right: 0 !important;
-    margin-bottom: 18px !important;
-    box-sizing: border-box !important;
-    -webkit-box-sizing: border-box !important;
-}
-
-html[data-layout-tier="legacy"] .about-actions-grid .about-action-card:nth-child(even),
-html[data-layout-tier="ultra-legacy"] .about-actions-grid .about-action-card:nth-child(even) {
-    margin-right: 0 !important;
-}
-
 /* Individual interactive resource action card */
 .about-action-card {
     /* Horizontal item arrangement */
@@ -669,8 +595,8 @@ html[data-layout-tier="ultra-legacy"] .about-actions-grid .about-action-card:nth
     /* Translucent frosted container */
     background: rgba(255, 255, 255, 0.04);
     border: 1.5px solid rgba(255, 255, 255, 0.08);
-    border-radius: var(--jf-border-radius-lg, 16px);
-    -webkit-border-radius: var(--jf-border-radius-lg, 16px);
+    border-radius: var(--jf-border-radius-lg);
+    -webkit-border-radius: var(--jf-border-radius-lg);
     cursor: pointer;
     text-align: left;
     position: relative;
@@ -834,9 +760,7 @@ html[data-layout-tier="ultra-legacy"] .about-actions-grid .about-action-card:nth
     border-radius: 4px;
     -webkit-border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(22, 22, 26, 0.96);
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
+    background: #18181a;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
     display: flex;
     flex-direction: column;
@@ -988,7 +912,7 @@ html[data-layout-tier="ultra-legacy"] .about-actions-grid .about-action-card:nth
     border-color: #ffffff !important;
     transform: scale(1.03) !important;
     -webkit-transform: scale(1.03) !important;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25), 0 0 16px var(--jf-accent, #00a4dc) !important;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25) !important;
     outline: none !important;
 }
 
@@ -997,25 +921,6 @@ html[data-layout-tier="ultra-legacy"] .about-actions-grid .about-action-card:nth
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
-}
-
-/* Legacy fallback for device specs grid */
-html[data-layout-tier="legacy"] .about-device-specs-grid,
-html[data-layout-tier="ultra-legacy"] .about-device-specs-grid {
-    display: flex;
-    flex-wrap: wrap;
-}
-
-html[data-layout-tier="legacy"] .about-device-specs-grid .about-device-tile,
-html[data-layout-tier="ultra-legacy"] .about-device-specs-grid .about-device-tile {
-    width: calc(50% - 10px);
-    margin-right: 20px;
-    margin-bottom: 16px;
-}
-
-html[data-layout-tier="legacy"] .about-device-specs-grid .about-device-tile:nth-child(even),
-html[data-layout-tier="ultra-legacy"] .about-device-specs-grid .about-device-tile:nth-child(even) {
-    margin-right: 0;
 }
 
 /* Individual spec tile */
@@ -1037,8 +942,6 @@ html[data-layout-tier="ultra-legacy"] .about-device-specs-grid .about-device-til
 .about-device-label {
     font-size: 0.8rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
     color: var(--jf-text-tertiary, rgba(255, 255, 255, 0.45));
     margin-bottom: 6px;
 }
@@ -1132,7 +1035,7 @@ html[data-layout-tier="ultra-legacy"] .about-device-specs-grid .about-device-til
     transform: scale(1.05) !important;
     -webkit-transform: scale(1.05) !important;
     /* Double-ring glow halo for distant viewing */
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28), 0 0 18px var(--jf-accent, #00a4dc), 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28), 0 4px 14px rgba(0, 0, 0, 0.5) !important;
     outline: none !important;
     z-index: 5 !important;
 }
@@ -1145,52 +1048,14 @@ html[data-layout-tier="ultra-legacy"] .about-device-specs-grid .about-device-til
    ========================================================================== */
 
 /* Single-column grid collapse strictly for portrait mobile environments */
-html[data-litefin-portrait] .about-actions-grid,
-@media (max-width: 768px) and (orientation: portrait) {
-    .about-actions-grid {
-        /* Collapse to single vertical stack on narrow portrait phone screens */
-        grid-template-columns: 1fr !important;
-    }
-    
-    /* Dialog QR codes stack vertically on portrait phone screens */
-    .about-qr-grid {
-        flex-direction: column !important;
-        align-items: center !important;
-    }
-    
-    /* Full-width QR card on portrait phone screens */
-    .about-qr-card {
-        width: 100% !important;
-        max-width: 100% !important;
-    }
-    
-    /* Hardware specifications grid single-column collapse */
-    .about-device-specs-grid {
-        grid-template-columns: 1fr !important;
-    }
-    
-    .about-device-tile.span-2 {
-        grid-column: span 1 !important;
-    }
-}
-
-/* Legacy engine single-column fallback strictly in portrait mode */
-html[data-litefin-portrait][data-layout-tier="legacy"] .about-actions-grid .about-action-card,
-html[data-litefin-portrait][data-layout-tier="ultra-legacy"] .about-actions-grid .about-action-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: 0 0 100% !important;
-    -webkit-flex: 0 0 100% !important;
-    margin-right: 0 !important;
-}
 
 /* Toggle Switch */
 .toggle-switch {
     width: 60px;
     height: 34px;
     background-color: var(--jf-switch-bg);
-    border-radius: 34px;
-    -webkit-border-radius: 34px;
+    border-radius: 4px;
+    -webkit-border-radius: 4px;
     overflow: hidden;
     background-clip: padding-box;
     position: relative;
@@ -1211,7 +1076,7 @@ html[data-litefin-portrait][data-layout-tier="ultra-legacy"] .about-actions-grid
     width: 24px;
     height: 24px;
     background-color: #ffffff; /* Always light when OFF for visibility in dark themes */
-    border-radius: 50%;
+    border-radius: 2px;
 }
 
 /*
@@ -1248,17 +1113,6 @@ html[data-litefin-portrait][data-layout-tier="ultra-legacy"] .about-actions-grid
     border-color: var(--jf-btn-primary-hover-border) !important;
     transform: scale(1.05);
     will-change: transform;
-}
-
-/* ==========================================================================
-   Ultra-Legacy Toggle Fixed Handling
-   ========================================================================== */
-
-html[data-layout-tier="ultra-legacy"] .toggle-switch.active::after {
-    /* Bug: 'transform: translateX' is often ignored or buggy on ancient engines */
-    left: 29px; 
-    transform: none;
-    -webkit-transform: none;
 }
 
 
@@ -1356,7 +1210,6 @@ html[data-layout-tier="ultra-legacy"] .toggle-switch.active::after {
     border-radius: var(--jf-border-radius) !important;
     margin-top: -9px !important; /* (6 - 24) / 2 */
     background: var(--jf-accent-content-color, #fff) !important;
-    box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
 }
 
 .setting-slider:focus + .slider-fill,
@@ -1530,8 +1383,6 @@ html[data-litefin-portrait] .plugins-tab-header {
     display: inline-block;
     font-size: 0.7em;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
     padding: 3px 10px;
     border-radius: var(--jf-border-radius-lg);
     margin-left: 0.6em;
@@ -1649,7 +1500,7 @@ html[data-litefin-portrait] .plugins-tab-header {
 .layout-row .btn-icon {
     width: 44px;
     height: 44px;
-    border-radius: 50%;
+    border-radius: 4px;
     background: rgba(255, 255, 255, 0.08);
     border: 2px solid transparent !important;
     color: var(--jf-text-primary);
@@ -1701,943 +1552,6 @@ html[data-litefin-portrait] .plugins-tab-header {
     background: var(--jf-accent);
 }
 
-/* ==========================================================================
-/* ==========================================================================
-   Theme Color Selection & Modal Picker
-   ========================================================================== */
-
-/* Main Settings Page Trigger Button */
-.theme-color-select-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.theme-color-swatch-badge {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.4);
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
-    flex-shrink: 0;
-    /* Physical margin provides bulletproof spacing across both modern and legacy/ultra-legacy tiers */
-    margin-right: 12px;
-    -webkit-transition: -webkit-transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.theme-color-select-btn:focus .theme-color-swatch-badge,
-.theme-color-select-btn.focused .theme-color-swatch-badge {
-    transform: scale(1.15);
-    border-color: #ffffff;
-}
-
-/* Theme Color Dialog Modal */
-.settings-modal.theme-color-modal {
-    width: 800px;
-    max-width: 92%;
-}
-
-.theme-color-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 18px 30px;
-}
-
-.theme-color-modal-header-preview {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 16px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 4px;
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--jf-text-primary, #ffffff);
-    margin-right: 10px;
-}
-
-.theme-color-modal-header-preview .preview-dot {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
-    display: inline-block;
-    flex-shrink: 0;
-    /* Explicit margin ensures reliable spacing on engines lacking flexbox gap support */
-    margin-right: 10px;
-}
-
-.theme-color-modal-grid-container {
-    padding: 10px 20px 20px 20px;
-}
-
-.theme-color-modal-grid {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    gap: 16px;
-    justify-items: center;
-    align-items: center;
-    padding: 10px 0;
-}
-
-.color-option {
-    display: block;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    border-radius: 50%;
-    border-width: 3px;
-    border-style: solid;
-    border-color: rgba(255, 255, 255, 0.2); 
-    background-color: transparent;
-    cursor: pointer;
-    -webkit-transition: -webkit-transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-
-    padding: 2px;
-    position: relative;
-    outline: none;
-    box-sizing: border-box;
-    line-height: 0;
-}
-
-.color-option-fill {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    box-sizing: border-box;
-    pointer-events: none;
-}
-
-.color-option:focus,
-.color-option.focused {
-    transform: scale(1.22);
-    border-color: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 0 16px rgba(255, 255, 255, 0.4);
-    z-index: 10;
-}
-
-.color-option.active {
-    border-color: rgba(255, 255, 255, 1);
-}
-
-.color-option:hover,
-.color-option.hovered {
-    border-color: rgba(255, 255, 255, 0.7);
-}
-
-.color-option.active::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 12px;
-    height: 12px;
-    background-color: #ffffff;
-    border-radius: 50%;
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
-    z-index: 2;
-    pointer-events: none;
-}
-
-/* 
- * ============================================================================
- * Legacy & Ultra-Legacy Layout Tier: Theme Color Selection Grid Engine
- * ============================================================================
- * Targets Tizen 3.0 / 4.0 (legacy: Chrome 47-56) and Tizen 2.x (ultra-legacy: Chrome <47).
- * When CSS Grid (display: grid) is unavailable or disabled, this fallback relies
- * on centered inline-block geometry with strict dimensional bounding.
- *
- * Mathematical Geometry Alignment:
- * The palette contains 50 colors organized into 5 tonal categories of 10 items each.
- * FocusManager registers 'modal-color-grid' with { orientation: 'grid', columns: 10 }.
- * To prevent directional desynchronization, the visual rendering must produce
- * exactly 10 columns per line:
- *
- * - Each circular swatch (.color-option) has a fixed footprint of 44px (border-box).
- * - Margin is set to 8px on all sides (16px spacing between buttons and between rows,
- *   matching the modern gap: 16px specification).
- * - Total per-item horizontal space: 44px + (8px * 2) = 60px.
- * - 10 items on a row require: 10 * 60px = 600px.
- * - An 11th item requires: 11 * 60px = 660px.
- * - By clamping container width to 616px:
- *     1. 10 items fit comfortably with 16px buffer to absorb subpixel jitter/rounding.
- *     2. An 11th item can never fit (660px > 616px), strictly forcing a line break.
- *     3. font-size: 0 eliminates inter-element whitespace gaps between button tags.
- *     4. text-align: center aligns the row symmetrically with 8px residual margin.
- *     5. margin: 0 auto centers the entire 10-column block within the modal.
- * ============================================================================
- */
-html[data-layout-tier="legacy"] .theme-color-modal-grid,
-html[data-layout-tier="ultra-legacy"] .theme-color-modal-grid {
-    display: block;
-    /* Strict dimensional width bounding to enforce 10-column wrapping */
-    width: 616px;
-    max-width: 100%;
-    text-align: center;
-    /* Collapse whitespace gaps between inline-block child elements */
-    font-size: 0;
-    margin: 0 auto;
-    padding: 10px 0;
-    box-sizing: border-box;
-}
-
-/* Centering indicator tick / dot for active color option in ultra-legacy */
-html[data-layout-tier="ultra-legacy"] .color-option.active::after {
-    top: 50%;
-    left: 50%;
-    margin-top: -6px;
-    margin-left: -6px;
-    transform: none;
-    -webkit-transform: none;
-}
-
-/* Swatch buttons formatted as inline-blocks with 16px effective spacing */
-html[data-layout-tier="legacy"] .color-option,
-html[data-layout-tier="ultra-legacy"] .color-option {
-    display: inline-block;
-    vertical-align: top;
-    /* 8px margin produces 16px horizontal and vertical inter-item clearance */
-    margin: 8px;
-    /* Restore standard text scaling context within individual buttons */
-    font-size: 1rem;
-}
-
-
-
-/*
- * ── Chrome 26 Quirks Overrides: Settings Split View & Sidebar ────────────────
- * Forces the settings split-view sidebar and content panels to layout horizontally 
- * using the 2009 webkit-box model. Also fixes menu button alignment and spacing.
- */
-html[data-layout-quirks="c26"] .settings-page {
-    display: -webkit-box !important;
-    -webkit-box-orient: vertical !important;
-    width: 100% !important;
-    height: 100vh !important;
-}
-
-html[data-layout-quirks="c26"] .settings-split-view {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal !important;
-    width: 100% !important;
-    height: 100vh !important;
-}
-
-html[data-layout-quirks="c26"] .settings-sidebar {
-    display: block !important;
-    width: 350px !important;
-    height: 100vh !important;
-    overflow-y: auto !important;
-}
-
-html[data-layout-quirks="c26"] .settings-content-panel.page-content {
-    display: block !important;
-    -webkit-box-flex: 1 !important;
-    width: 0 !important;
-    height: 100vh !important; /* Forces 100vh constraint to allow overflow-y scrolling */
-    overflow-y: auto !important;
-}
-
-html[data-layout-quirks="c26"] .settings-menu-btn {
-    display: block !important;
-    text-align: left !important;
-    width: 310px !important; /* Forces full width of the sidebar (350px minus 40px margin) */
-    height: 60px !important;
-    padding: 16px 24px !important; /* Center content vertically (60px - 32px padding = 28px content height) */
-    margin: 4px 20px !important;
-    box-sizing: border-box !important;
-    -webkit-box-sizing: border-box !important;
-    overflow: hidden !important; /* Contain floated children */
-}
-
-html[data-layout-quirks="c26"] .settings-menu-btn .menu-icon svg {
-    width: auto;
-}
-
-html[data-layout-quirks="c26"] .settings-menu-btn .menu-icon {
-    display: block !important;
-    float: left !important;
-    width: 28px !important;
-    height: 28px !important;
-    margin-right: 16px !important;
-    margin-left: 0 !important;
-}
-
-html[data-layout-quirks="c26"] .settings-menu-btn .menu-label {
-    display: block !important;
-    float: left !important;
-    height: 28px !important;
-    line-height: 28px !important;
-}
-
-/* Align setting label and controls on opposite sides using horizontal box model */
-html[data-layout-quirks="c26"] .setting-item {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal !important;
-    -webkit-box-align: center !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-}
-
-html[data-layout-quirks="c26"] .setting-label {
-    -webkit-box-flex: 1 !important;
-}
-
-html[data-layout-quirks="c26"] .setting-control {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal !important;
-    -webkit-box-align: center !important;
-    -webkit-box-pack: end !important;
-    margin-left: 20px !important;
-}
-
-html[data-layout-quirks="c26"] .setting-control > * {
-    display: inline-block !important;
-    vertical-align: middle !important;
-}
-
-/* ============================================================================
- * LOADING INDICATOR STYLE MODAL & INTERACTIVE PREVIEW STAGE
- * ============================================================================
-
-/* Dialog Container — Lightweight High-Performance Window (No blur/shadow overhead) */
-.settings-modal.loader-style-modal {
-    width: 840px;
-    max-width: 92%;
-    max-height: 85vh;
-    border-radius: 24px;
-    background: #16181e;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-
-/* Header with Title and Current Mode Indicator */
-.loader-style-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 24px 32px 18px 32px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    flex-shrink: 0;
-}
-
-.loader-modal-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 14px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 9999px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--jf-accent, #00a4dc);
-}
-
-/* Master-Detail Split Grid Layout */
-.loader-style-modal-split {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-    max-height: calc(85vh - 145px);
-    padding: 20px 32px;
-    gap: 28px;
-    box-sizing: border-box;
-    overflow: hidden;
-}
-
-/* Left Column: Interactive Option Buttons Scrollable List */
-.loader-style-options-column {
-    flex: 1.15;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    min-height: 0;
-    padding: 12px 14px 16px 10px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-}
-
-.loader-style-options-column::-webkit-scrollbar {
-    width: 6px;
-}
-
-.loader-style-options-column::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 6px;
-}
-
-/* Individual Style Choice Button */
-.loader-style-option-btn {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    padding: 18px 24px;
-    margin: 2px 4px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1.5px solid rgba(255, 255, 255, 0.08);
-    border-radius: 18px;
-    cursor: pointer;
-    text-align: left;
-    outline: none;
-    box-sizing: border-box;
-    color: #ffffff;
-    position: relative;
-    /* Fluid Spring Scale Animation */
-    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
-                background 0.2s ease,
-                border-color 0.2s ease;
-    -webkit-transition: -webkit-transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
-                        background 0.2s ease,
-                        border-color 0.2s ease;
-}
-
-/* Mouse Hover State */
-.loader-style-option-btn:hover,
-.loader-style-option-btn.hovered {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.22);
-}
-
-/* TV Remote D-Pad / Keyboard Focus State with Fluid Spring Scale */
-.loader-style-option-btn:focus,
-.loader-style-option-btn.focused {
-    transform: scale(1.02);
-    -webkit-transform: scale(1.02);
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.95);
-    z-index: 2;
-}
-
-/* Currently Active Setting State */
-.loader-style-option-btn.selected {
-    background: rgba(255, 255, 255, 0.09);
-    border-color: var(--jf-accent, #00a4dc);
-}
-
-.loader-style-option-btn.selected:focus,
-.loader-style-option-btn.selected.focused {
-    border-color: #ffffff;
-}
-
-/* Title & Description Stack */
-.loader-style-option-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex: 1;
-}
-
-.loader-style-option-title {
-    font-size: 1.05rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: #ffffff;
-}
-
-.loader-style-option-desc {
-    font-size: 0.84rem;
-    line-height: 1.35;
-    color: rgba(255, 255, 255, 0.65);
-}
-
-/* Category Badge Capsule */
-.loader-style-option-pill {
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.75);
-    flex-shrink: 0;
-}
-
-/* Checkmark Indicator */
-.loader-style-check-icon {
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--jf-accent, #00a4dc);
-    opacity: 0;
-    transform: scale(0.6);
-    -webkit-transform: scale(0.6);
-    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
-    -webkit-transition: opacity 0.2s ease, -webkit-transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
-    flex-shrink: 0;
-}
-
-.loader-style-option-btn.selected .loader-style-check-icon {
-    opacity: 1;
-    transform: scale(1);
-    -webkit-transform: scale(1);
-}
-
-/* ============================================================================
- * RIGHT COLUMN: LIVE ANIMATED PREVIEW STAGE
- * ============================================================================ */
-.loader-style-preview-stage {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Presentation Display Card */
-.loader-preview-card {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    box-sizing: border-box;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 20px;
-    position: relative;
-    overflow: hidden;
-}
-
-/* Central Pedestal Holding the Animated Spinner */
-.loader-preview-pedestal {
-    width: 110px;
-    height: 110px;
-    border-radius: 24px;
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 18px;
-    position: relative;
-    z-index: 1;
-}
-
-.loader-preview-spinner-mount {
-    width: 64px;
-    height: 64px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Descriptive Metadata Below the Pedestal */
-.loader-preview-meta {
-    text-align: center;
-    z-index: 1;
-    max-width: 240px;
-}
-
-.loader-preview-title {
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: #ffffff;
-    margin-bottom: 4px;
-    letter-spacing: -0.01em;
-}
-
-.loader-preview-subtitle {
-    font-size: 0.8rem;
-    line-height: 1.35;
-    color: rgba(255, 255, 255, 0.6);
-}
-
-/* ============================================================================
- * ISOLATED PREVIEW SPINNERS
- * Completely decoupled from page-level data-loader-style attributes.
- * ============================================================================ */
-.loader-preview-sample {
-    position: relative;
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* 1. Pulsing Dots Preview */
-.preview-spinner-dots {
-    width: 48px;
-    height: 48px;
-    position: relative;
-    animation: rotation 1s linear infinite;
-    -webkit-animation: rotation 1s linear infinite;
-    will-change: transform;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-}
-
-.preview-spinner-dots::before,
-.preview-spinner-dots::after {
-    content: '';
-    box-sizing: border-box;
-    position: absolute;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    animation: animloader-gpu 1s infinite ease-in-out;
-    -webkit-animation: animloader-gpu 1s infinite ease-in-out;
-    will-change: transform;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-}
-
-.preview-spinner-dots::after {
-    top: 0;
-    left: 0;
-    background-color: #ffffff;
-}
-
-.preview-spinner-dots::before {
-    bottom: 0;
-    right: 0;
-    background-color: var(--jf-accent, #00a4dc);
-}
-
-/* 2. Rotating Ring Preview */
-.preview-spinner-ring {
-    width: 44px;
-    height: 44px;
-    border: 3.5px solid rgba(255, 255, 255, 0.16);
-    border-top-color: var(--jf-accent, #00a4dc);
-    border-radius: 50%;
-    box-sizing: border-box;
-    animation: rotation 1s linear infinite;
-    -webkit-animation: rotation 1s linear infinite;
-    will-change: transform;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-}
-
-/* 3. Dual Ring Preview */
-.preview-spinner-dual-ring {
-    width: 44px;
-    height: 44px;
-    border: 3px solid rgba(255, 255, 255, 0.25);
-    border-radius: 50%;
-    position: relative;
-    box-sizing: border-box;
-    animation: rotation 1s linear infinite;
-    -webkit-animation: rotation 1s linear infinite;
-    will-change: transform;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-}
-
-.preview-spinner-dual-ring::after {
-    content: '';
-    box-sizing: border-box;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    -webkit-transform: translate(-50%, -50%);
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    border: 3px solid transparent;
-    border-bottom-color: var(--jf-accent, #00a4dc);
-}
-
-/* 4. Orbital Bead Preview */
-.preview-spinner-orbit {
-    width: 44px;
-    height: 44px;
-    border: 3px solid rgba(255, 255, 255, 0.25);
-    border-radius: 50%;
-    display: inline-block;
-    position: relative;
-    box-sizing: border-box;
-    animation: rotation 1s linear infinite;
-    -webkit-animation: rotation 1s linear infinite;
-    will-change: transform;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-}
-
-.preview-spinner-orbit::after {
-    content: '';
-    box-sizing: border-box;
-    position: absolute;
-    left: 0;
-    top: 0;
-    background: var(--jf-accent, #00a4dc);
-    width: 15px;
-    height: 15px;
-    transform: translate(-50%, 50%);
-    -webkit-transform: translate(-50%, 50%);
-    border-radius: 50%;
-}
-
-/* 5. Satellite Ring Preview */
-.preview-spinner-satellite {
-    width: 44px;
-    height: 44px;
-    border: 2.5px solid var(--jf-accent, #00a4dc);
-    border-radius: 50%;
-    display: inline-block;
-    position: relative;
-    box-sizing: border-box;
-    animation: rotation 1s linear infinite;
-    -webkit-animation: rotation 1s linear infinite;
-    will-change: transform;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-}
-
-.preview-spinner-satellite::after {
-    content: '';
-    box-sizing: border-box;
-    position: absolute;
-    left: 4px;
-    top: 4px;
-    border: 2px solid rgba(255, 255, 255, 0.9);
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-}
-
-/* 6. Triple Gyro Preview */
-.preview-spinner-triple-ring {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    display: inline-block;
-    position: relative;
-    border: 3px solid transparent;
-    border-color: rgba(255, 255, 255, 0.9) rgba(255, 255, 255, 0.9) transparent transparent;
-    box-sizing: border-box;
-    animation: rotation 1s linear infinite;
-    -webkit-animation: rotation 1s linear infinite;
-    will-change: transform;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-}
-
-.preview-spinner-triple-ring::after,
-.preview-spinner-triple-ring::before {
-    content: '';
-    box-sizing: border-box;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    margin: auto;
-    border-radius: 50%;
-    border: 3px solid transparent;
-    transform-origin: center center;
-    -webkit-transform-origin: center center;
-}
-
-.preview-spinner-triple-ring::after {
-    border-color: transparent transparent var(--jf-accent, #00a4dc) var(--jf-accent, #00a4dc);
-    width: 36px;
-    height: 36px;
-    animation: rotationBack 0.5s linear infinite;
-    -webkit-animation: rotationBack 0.5s linear infinite;
-}
-
-.preview-spinner-triple-ring::before {
-    border-color: rgba(255, 255, 255, 0.9) rgba(255, 255, 255, 0.9) transparent transparent;
-    width: 28px;
-    height: 28px;
-    animation: rotation 1.5s linear infinite;
-    -webkit-animation: rotation 1.5s linear infinite;
-}
-
-/* 7. Dotted Eclipse Preview */
-.preview-spinner-dotted-ring {
-    width: 44px;
-    height: 44px;
-    border: 3px dotted rgba(255, 255, 255, 0.9);
-    border-style: solid solid dotted dotted;
-    border-radius: 50%;
-    display: inline-block;
-    position: relative;
-    box-sizing: border-box;
-    animation: rotation 2s linear infinite;
-    -webkit-animation: rotation 2s linear infinite;
-    will-change: transform;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-}
-
-.preview-spinner-dotted-ring::after {
-    content: '';
-    box-sizing: border-box;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    margin: auto;
-    border: 3px dotted var(--jf-accent, #00a4dc);
-    border-style: solid solid dotted;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    animation: rotationBack 1s linear infinite;
-    -webkit-animation: rotationBack 1s linear infinite;
-    transform-origin: center center;
-    -webkit-transform-origin: center center;
-}
-
-/* 8. Crescent Sweep Preview */
-.preview-spinner-eclipse-sweep {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    display: inline-block;
-    box-sizing: border-box;
-    animation: eclipse-sweep-anim 1s linear infinite;
-    -webkit-animation: eclipse-sweep-anim 1s linear infinite;
-}
-
-/* 9. Sonar Aperture Preview */
-.preview-spinner-sonar-ring {
-    width: 44px;
-    height: 44px;
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    background: var(--jf-accent, #00a4dc);
-    border-radius: 50%;
-    display: inline-block;
-    position: relative;
-    box-sizing: border-box;
-    animation: rotation 2s linear infinite;
-    -webkit-animation: rotation 2s linear infinite;
-    will-change: transform;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-}
-
-.preview-spinner-sonar-ring::after {
-    content: '';
-    box-sizing: border-box;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    border: 22px solid;
-    border-color: transparent rgba(255, 255, 255, 0.95);
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    -webkit-transform: translate(-50%, -50%);
-}
-
-/* 10. Push Pulse Preview */
-.preview-spinner-push-pulse {
-    width: 48px;
-    height: 48px;
-    position: relative;
-    display: inline-block;
-}
-
-.preview-spinner-push-pulse::before,
-.preview-spinner-push-pulse::after {
-    content: '';
-    position: absolute;
-    border-radius: 50%;
-    box-sizing: border-box;
-    animation: push-pulse-anim 1s infinite linear alternate;
-    -webkit-animation: push-pulse-anim 1s infinite linear alternate;
-}
-
-.preview-spinner-push-pulse::before {
-    right: 0;
-    top: 0;
-    background: var(--jf-accent, #00a4dc);
-}
-
-.preview-spinner-push-pulse::after {
-    bottom: 0;
-    left: 0;
-    background: rgba(255, 255, 255, 0.9);
-    animation-direction: alternate-reverse;
-    -webkit-animation-direction: alternate-reverse;
-}
-
-/* 11. Fading Trio Preview */
-.preview-spinner-horizontal-dots {
-    font-size: 7px;
-    width: 2.5em;
-    height: 2.5em;
-    border-radius: 50%;
-    position: relative;
-    display: block;
-    color: var(--jf-accent, #00a4dc);
-    text-indent: -9999em;
-    /* Offset by -2.5em to account for the vertical 0 2.5em shadow drop in bblFadInOut */
-    margin-top: -2.5em;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-    animation: bblFadInOut 1.8s infinite ease-in-out both;
-    -webkit-animation: bblFadInOut 1.8s infinite ease-in-out both;
-    animation-delay: -0.16s;
-    -webkit-animation-delay: -0.16s;
-}
-
-.preview-spinner-horizontal-dots::before,
-.preview-spinner-horizontal-dots::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    width: 2.5em;
-    height: 2.5em;
-    border-radius: 50%;
-    animation: bblFadInOut 1.8s infinite ease-in-out both;
-    -webkit-animation: bblFadInOut 1.8s infinite ease-in-out both;
-}
-
-.preview-spinner-horizontal-dots::before {
-    left: -3.5em;
-    animation-delay: -0.32s;
-    -webkit-animation-delay: -0.32s;
-}
-
-.preview-spinner-horizontal-dots::after {
-    left: 3.5em;
-}
-
-/* 12. Morphing Grid Preview */
-.preview-spinner-pulsing-grid {
-    width: 48px;
-    height: 48px;
-    position: relative;
-    display: block;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.9) 12px, transparent 0),
-        linear-gradient(var(--jf-accent, #00a4dc) 12px, transparent 0),
-        linear-gradient(var(--jf-accent, #00a4dc) 12px, transparent 0),
-        linear-gradient(rgba(255, 255, 255, 0.9) 12px, transparent 0);
-    background-repeat: no-repeat;
-    background-size: 12px 12px;
-    background-position:
-        left top,
-        left bottom,
-        right top,
-        right bottom;
-    animation: preview-pulsing-grid-anim 1s linear infinite;
-    -webkit-animation: preview-pulsing-grid-anim 1s linear infinite;
-}
-
 @keyframes preview-pulsing-grid-anim {
     0% {
         width: 48px;
@@ -2672,12 +1586,6 @@ html[data-layout-quirks="c26"] .setting-control > * {
         height: 48px;
         -webkit-transform: translateZ(0) rotate(360deg);
     }
-}
-
-/* Ultra-Legacy Platform Fallback (Samsung Tizen 2.x & Chrome 26 quirks) */
-html[data-layout-quirks="c26"] .loader-style-modal-split {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal !important;
 }
 
 /* ==========================================================================
@@ -2716,8 +1624,6 @@ html[data-layout-quirks="c26"] .loader-style-modal-split {
     outline: none;
     box-shadow: none !important;
     text-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
     -webkit-transition: -webkit-transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }

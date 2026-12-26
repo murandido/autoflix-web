@@ -16,7 +16,7 @@
     height: auto;
     background: var(--jf-background-alt, #151515);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--jf-border-radius-lg, 12px);
+    border-radius: var(--jf-border-radius-lg);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -116,7 +116,7 @@
     justify-content: space-between;
     background: rgba(255, 255, 255, 0.05);
     border: 2px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 14px 18px;
     color: var(--jf-text-primary, #ffffff);
     cursor: pointer;
@@ -138,10 +138,9 @@
 
 .identify-toggle-indicator {
     padding: 3px 10px;
-    border-radius: 5px;
+    border-radius: 4px;
     font-size: 0.85rem;
     font-weight: 700;
-    text-transform: uppercase;
     background: rgba(255, 255, 255, 0.15);
     border: 1px solid rgba(255, 255, 255, 0.3);
 }
@@ -290,8 +289,6 @@
 .image-section-title {
     font-size: 0.95rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
     color: var(--jf-text-secondary, rgba(255, 255, 255, 0.75));
     margin-bottom: 10px;
     display: flex;
@@ -482,8 +479,6 @@
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: var(--jf-text-secondary, rgba(255, 255, 255, 0.8));
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
     flex-shrink: 0;
 }
 

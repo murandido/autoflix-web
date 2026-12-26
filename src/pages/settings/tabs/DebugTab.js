@@ -530,7 +530,7 @@ export class DebugTab {
             .map(([prefix, bytes]) => `${prefix}: ${fmt(bytes)}`)
             .join(' · ');
 
-        el.textContent = `${fmt(report.totalBytes)} across ${report.keyCount} keys — ${topGroups}`;
+        el.textContent = `${fmt(report.totalBytes)} em ${report.keyCount} chaves: ${topGroups}`;
     }
 
     /**

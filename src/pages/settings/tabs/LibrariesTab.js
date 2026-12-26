@@ -190,7 +190,11 @@ export class LibrariesTab {
             // Build rows for each library
             listContainer.innerHTML = libraries
                 .map((lib) => {
-                    const colTypeLabel = lib.CollectionType || 'library';
+                    const colTypeLabel = i18n.t(
+                        { movies: 'Movies', tvshows: 'Shows', music: 'Music', boxsets: 'Collections', playlists: 'Playlists', homevideos: 'HomeVideos', books: 'Books' }[
+                            lib.CollectionType
+                        ] || 'Library'
+                    );
 
                     return `
                         <div class="setting-item library-setting-row" data-id="${lib.Id}">

@@ -58,6 +58,7 @@ import { storage } from '../utils/StorageService.js';
 import { languageManager } from '../utils/LanguageManager.js';
 import { formatDate } from '../utils/TimeUtils.js';
 import { themeSongPlayer } from '../utils/ThemeSongPlayer.js';
+import { textoRico } from '../utils/TextoRico.js';
 import { detailsIcons, osdIcons } from '../utils/Icons.js';
 import {
     escapeHtml,
@@ -3061,7 +3062,7 @@ class DetailsPage extends Page {
         }
 
         if (overviewEl) {
-            overviewEl.innerHTML = item.Overview || '';
+            overviewEl.innerHTML = textoRico(item.Overview);
             overviewEl.querySelectorAll('a').forEach((anchor) => anchor.setAttribute('tabindex', '-1'));
 
             // Reset overview element styling with user-selected line clamp setting
@@ -3618,7 +3619,7 @@ class DetailsPage extends Page {
                                     ${endsAtText ? `<span>${endsAtText}</span>` : ''}
                                     ${animePillsHtml}
                                 </div>
-                                <div class="episode-row-overview">${ep.Overview || ''}</div>
+                                <div class="episode-row-overview">${textoRico(ep.Overview)}</div>
                             </div>
                         </button>
                     </div>
@@ -3888,7 +3889,7 @@ class DetailsPage extends Page {
                                         ${endsAtText ? `<span>${endsAtText}</span>` : ''}
                                         ${animePillsHtml}
                                     </div>
-                                    <p class="episode-row-overview">${ep.Overview || ''}</p>
+                                    <p class="episode-row-overview">${textoRico(ep.Overview)}</p>
                                 </div>
                             </button>
                         </div>
@@ -4026,7 +4027,7 @@ class DetailsPage extends Page {
                             <div class="episode-info">
                                 <span class="episode-number">${i18n.ensureBiDi(`S${(ep.ParentIndexNumber || 0).toString().padStart(2, '0')}E${(ep.IndexNumber || 0).toString().padStart(2, '0')}`)}</span>
                                 <span class="episode-title">${i18n.ensureBiDi(ep.Name)}</span>
-                                <p class="episode-overview">${ep.Overview?.substring(0, 100) || ''}...</p>
+                                <p class="episode-overview">${escapeHtml((ep.Overview || '').substring(0, 100))}...</p>
                             </div>
                         </button>
                     `;

@@ -9,6 +9,8 @@
  */
 
 // Dedicated stylesheet for administrator dialogs (Image Editor & Metadata Identify)
+import { escapeHtml } from '../utils/Utils.js';
+import { textoRico } from '../utils/TextoRico.js';
 import '../styles/admin-modals.css';
 
 import { api } from '../api/index.js';
@@ -332,12 +334,12 @@ export class IdentifyModal {
                                     <button class="identify-result-card" data-index="${idx}" tabindex="0">
                                         ${posterImg}
                                         <div class="identify-result-info">
-                                            <div class="identify-result-title">${res.Name || 'Unknown Title'}</div>
+                                            <div class="identify-result-title">${escapeHtml(res.Name || i18n.t('Untitled'))}</div>
                                             <div class="identify-result-meta">
                                                 ${res.ProductionYear ? `<span class="image-tag tag-dim">${res.ProductionYear}</span>` : ''}
                                                 <span class="image-tag tag-provider">${providerName}</span>
                                             </div>
-                                            ${res.Overview ? `<div class="identify-result-overview">${res.Overview}</div>` : ''}
+                                            ${res.Overview ? `<div class="identify-result-overview">${textoRico(res.Overview)}</div>` : ''}
                                         </div>
                                     </button>
                                 `;

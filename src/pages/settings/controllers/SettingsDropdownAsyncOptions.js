@@ -15,7 +15,6 @@ import { logger } from '../../../utils/Logger.js';
 const log = logger.create('SettingsDropdownAsyncOptions');
 
 export const SERVER_FONT_SELECTS = [
-    'ui-font-select',
     'subtitle-font-select',
     'subtitle-font-ass-select',
     'jellyfin-fallback-font-select'

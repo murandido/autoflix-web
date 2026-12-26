@@ -279,24 +279,6 @@ test('VirtualCardRow: Modern Portrait Rows calculate exact inline width and 2:3 
     assert.equal(card0Img.style.height, '382px', 'Card image must be explicitly sized to 382px (2:3)');
 });
 
-test('modern/home.css: Contains explicit legacy and ultra-legacy tier margin-left resets', () => {
-    // Read stylesheet using URL relative to test suite
-    const css = readFileSync(new URL('../src/styles/modern/home.css', import.meta.url), 'utf8');
-
-    assert.ok(
-        css.includes('html[data-layout-tier="legacy"][data-media-rows-cards="modern"]'),
-        'modern/home.css must contain legacy tier media card selector'
-    );
-    assert.ok(
-        css.includes('html[data-layout-tier="ultra-legacy"][data-media-rows-cards="modern"]'),
-        'modern/home.css must contain ultra-legacy tier media card selector'
-    );
-    assert.ok(
-        css.includes('margin-left: 0 !important'),
-        'modern/home.css must enforce margin-left: 0 !important for legacy tiers'
-    );
-});
-
 test('HomePage.js: Skeletons assign modern layout dimensions instead of expanding values', () => {
     // Read HomePage source using URL relative to test suite
     const js = readFileSync(new URL('../src/pages/HomePage.js', import.meta.url), 'utf8');

@@ -149,42 +149,13 @@ export class LayoutTab {
                 <h2 class="content-title" data-i18n="Layout">${i18n.t('Layout') || 'Layout'}</h2>
                 <p class="content-subtitle" data-i18n="LayoutTabDescription">${i18n.t('LayoutTabDescription') || 'Configure page structures, login and details layouts, and UI component alignments.'}</p>
 
-                <div class="setting-item">
-                    <div class="setting-label"><span class="setting-name" data-i18n="MediaRowsLayout">${i18n.t('MediaRowsLayout') || 'Media Rows Layout'}</span><span class="setting-description" data-i18n="MediaRowsLayoutDescription">${i18n.t('MediaRowsLayoutDescription') || 'Choose the layout mode for horizontal media rows.'}</span></div>
-                    <div class="setting-control">${this._drop(
-                        'media-rows-layout-select',
-                        [
-                            { value: 'classic', label: i18n.t('LayoutClassic') || 'Classic' },
-                            { value: 'modern', label: i18n.t('LayoutModern') || 'Modern' },
-                            { value: 'expanded', label: i18n.t('LayoutExpandedPosters') || 'Modern Cards' },
-                            { value: 'modern-posters', label: i18n.t('LayoutModernPosters') || 'Modern Posters' },
-                            { value: 'expanding', label: i18n.t('LayoutExpandingPosters') || 'Expanding Posters' }
-                        ],
-                        layoutManager.getMediaRowsLayout() || 'modern'
-                    )}</div>
-                </div>
 
                 <div class="setting-item ${mediaRowsLayout === 'expanding' || mediaRowsLayout === 'expanded' ? '' : 'hidden'}" id="item-prefer-backdrops-over-thumbs">
                     <div class="setting-label"><span class="setting-name" data-i18n="PreferBackdropsOverThumbs">${i18n.t('PreferBackdropsOverThumbs') || 'Use Backdrops Instead of Thumbs'}</span><span class="setting-description" data-i18n="PreferBackdropsOverThumbsDescription">${i18n.t('PreferBackdropsOverThumbsDescription') || 'Prefer backdrop artwork over thumbnails for wide cards.'}</span></div>
                     <div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:preferBackdropsOverThumbs') === 'true' ? 'active' : ''}" id="toggle-prefer-backdrops-over-thumbs" data-storage="pref:preferBackdropsOverThumbs" tabindex="0"></button></div>
                 </div>
 
-                <div class="setting-item ${mediaRowsLayout === 'expanding' ? '' : 'hidden'}" id="item-home-force-expandable-posters">
-                    <div class="setting-label"><span class="setting-name" data-i18n="HomeForceExpandablePosters">${i18n.t('HomeForceExpandablePosters') || 'Force Expandable Posters'}</span><span class="setting-description" data-i18n="HomeForceExpandablePostersDescription">${i18n.t('HomeForceExpandablePostersDescription') || 'Force all home screen rows to use portrait posters that expand horizontally.'}</span></div>
-                    <div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:homeForceExpandablePosters') === 'true' ? 'active' : ''}" id="toggle-home-force-expandable-posters" data-storage="pref:homeForceExpandablePosters" tabindex="0"></button></div>
-                </div>
 
-                <div class="setting-item">
-                    <div class="setting-label"><span class="setting-name" data-i18n="LoginPageLayout">${i18n.t('LoginPageLayout') || 'Login Page Layout'}</span><span class="setting-description" data-i18n="LoginPageLayoutDescription">${i18n.t('LoginPageLayoutDescription') || 'Choose the layout mode for the login pages.'}</span></div>
-                    <div class="setting-control">${this._drop(
-                        'login-page-layout-select',
-                        [
-                            { value: 'classic', label: i18n.t('LayoutClassic') || 'Classic' },
-                            { value: 'modern', label: i18n.t('LayoutModernLoginPage') || 'Modern layout' }
-                        ],
-                        layoutManager.getLoginPageLayout() || 'classic'
-                    )}</div>
-                </div>
 
                 <h3 class="setting-section-title" data-i18n="LibraryLayout">${i18n.t('LibraryLayout') || 'Library View Layout'}</h3>
                 <div class="setting-item">
@@ -248,32 +219,8 @@ export class LayoutTab {
                     )}</div>
                 </div>
 
-                <div class="setting-item">
-                    <div class="setting-label"><span class="setting-name" data-i18n="CardLabelAlign">${i18n.t('CardLabelAlign') || 'Card Label Alignment'}</span><span class="setting-description" data-i18n="CardLabelAlignDescription">${i18n.t('CardLabelAlignDescription') || 'Choose how titles and subtitles are aligned under media cards.'}</span></div>
-                    <div class="setting-control">${this._drop(
-                        'card-label-align-select',
-                        [
-                            { value: 'center', label: i18n.t('CardLabelAlignDefault') || 'Center' },
-                            { value: 'start', label: i18n.t('CardLabelAlignStart') || 'Align to Start' },
-                            { value: 'end', label: i18n.t('CardLabelAlignEnd') || 'Align to End' }
-                        ],
-                        storage.getItem('pref:cardLabelAlign') || 'start'
-                    )}</div>
-                </div>
 
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LoopOverflowingText">${i18n.t('LoopOverflowingText') || 'Loop Overflowing Text'}</span><span class="setting-description" data-i18n="LoopOverflowingTextDescription">${i18n.t('LoopOverflowingTextDescription') || 'Loop title and subtitle text horizontally on focus.'}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:loopOverflowingText') !== 'false' ? 'active' : ''}" id="toggle-loop-overflowing-text" data-storage="pref:loopOverflowingText" data-default="true" tabindex="0"></button></div></div>
-                <div class="setting-item">
-                    <div class="setting-label"><span class="setting-name" data-i18n="BadgeStyle">${i18n.t('BadgeStyle') || 'Badge Style'}</span><span class="setting-description" data-i18n="BadgeStyleDescription">${i18n.t('BadgeStyleDescription') || 'Select the appearance of media poster badges.'}</span></div>
-                    <div class="setting-control">${this._drop(
-                        'badge-style-select',
-                        [
-                            { value: 'auto', label: i18n.t('BadgeStyleAuto') || 'Auto (Follow Layout)' },
-                            { value: 'tinted', label: i18n.t('BadgeStyleTinted') || 'Accent Tinted' },
-                            { value: 'dark', label: i18n.t('BadgeStyleDark') || 'Translucent Dark' }
-                        ],
-                        layoutManager.getBadgeStyle() || 'auto'
-                    )}</div>
-                </div>
 
                 <div class="setting-item">
                     <div class="setting-label"><span class="setting-name" data-i18n="LabelCardRatings">${i18n.t('LabelCardRatings')}</span><span class="setting-description" data-i18n="CardRatingsDescription">${i18n.t('CardRatingsDescription')}</span></div>

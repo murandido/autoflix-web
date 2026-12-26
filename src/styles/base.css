@@ -96,12 +96,6 @@
     --jf-border-radius-lg: 4px;
 }
 
-/* Global Rounded Corners (Modern CSS Variables) */
-html[data-rounded-corners="true"] {
-    --jf-border-radius: 12px;
-    --jf-border-radius-lg: 16px;
-}
-
 /* 
  * ============================================================================
  * Primary Button Color Theme Customizations
@@ -122,112 +116,6 @@ html[data-button-style="theme-default"] {
     --jf-btn-primary-focus-color-rgb: var(--jf-primary-btn-color-rgb, 255, 255, 255);
 }
 
-/* 2. Theme Inverted: Contrast primary background, accent text, focus matches accent */
-html[data-button-style="theme-inverted"] {
-    --jf-btn-primary-bg: var(--jf-primary-btn-color);
-    --jf-btn-primary-color: var(--jf-accent);
-    --jf-btn-primary-border: var(--jf-primary-btn-color);
-
-    --jf-btn-primary-focus-bg: var(--jf-primary-btn-color);
-    --jf-btn-primary-focus-color: var(--jf-accent);
-    --jf-btn-primary-focus-border: var(--jf-accent);
-    --jf-btn-primary-focus-color-rgb: var(--jf-accent-rgb, 0, 164, 220);
-}
-
-/* 3. Monochrome B&W: White background, black text, focus matches black */
-html[data-button-style="monochrome-bw"] {
-    --jf-btn-primary-bg: #ffffff;
-    --jf-btn-primary-color: #000000;
-    --jf-btn-primary-border: #ffffff;
-
-    --jf-btn-primary-focus-bg: #f5f5f7; /* Subtle off-white hover/focus shade */
-    --jf-btn-primary-focus-color: #000000;
-    --jf-btn-primary-focus-border: #000000;
-    --jf-btn-primary-focus-color-rgb: 0, 0, 0;
-}
-
-/* 4. Monochrome W&B: Black background, white text, focus matches white */
-html[data-button-style="monochrome-wb"] {
-    --jf-btn-primary-bg: #000000;
-    --jf-btn-primary-color: #ffffff;
-    --jf-btn-primary-border: #000000;
-
-    --jf-btn-primary-focus-bg: #1c1c1e; /* dark gray secondary surface background */
-    --jf-btn-primary-focus-color: #ffffff;
-    --jf-btn-primary-focus-border: #ffffff;
-    --jf-btn-primary-focus-color-rgb: 255, 255, 255;
-}
-
-/* 5. White & Accent: White background, accent text, focus is off-white and accent hover */
-html[data-button-style="white-accent"] {
-    --jf-btn-primary-bg: #ffffff;
-    --jf-btn-primary-color: var(--jf-accent);
-    --jf-btn-primary-border: #ffffff;
-
-    --jf-btn-primary-focus-bg: #f5f5f7; /* Subtle off-white hover/focus shade */
-    --jf-btn-primary-focus-color: var(--jf-accent);
-    --jf-btn-primary-focus-border: var(--jf-accent);
-    --jf-btn-primary-focus-color-rgb: var(--jf-accent-rgb, 0, 164, 220);
-}
-
-/* 6. Black & Accent: Black background, accent text, focus is off-black and accent hover */
-html[data-button-style="black-accent"] {
-    --jf-btn-primary-bg: #000000;
-    --jf-btn-primary-color: var(--jf-accent);
-    --jf-btn-primary-border: #000000;
-
-    --jf-btn-primary-focus-bg: #1c1c1e; /* dark gray secondary surface background */
-    --jf-btn-primary-focus-color: var(--jf-accent);
-    --jf-btn-primary-focus-border: var(--jf-accent);
-    --jf-btn-primary-focus-color-rgb: var(--jf-accent-rgb, 0, 164, 220);
-}
-
-/* 7. Accent & White: Accent background, white text, focus is accent hover and white */
-html[data-button-style="accent-white"] {
-    --jf-btn-primary-bg: var(--jf-accent);
-    --jf-btn-primary-color: #ffffff;
-    --jf-btn-primary-border: transparent;
-
-    --jf-btn-primary-focus-bg: var(--jf-accent);
-    --jf-btn-primary-focus-color: #ffffff;
-    --jf-btn-primary-focus-border: #ffffff;
-    --jf-btn-primary-focus-color-rgb: 255, 255, 255;
-}
-
-/* 8. Accent & Black: Accent background, black text, focus is accent hover and black */
-html[data-button-style="accent-black"] {
-    --jf-btn-primary-bg: var(--jf-accent);
-    --jf-btn-primary-color: #000000;
-    --jf-btn-primary-border: transparent;
-
-    --jf-btn-primary-focus-bg: var(--jf-accent);
-    --jf-btn-primary-focus-color: #000000;
-    --jf-btn-primary-focus-border: #000000;
-    --jf-btn-primary-focus-color-rgb: 0, 0, 0;
-}
-
-/* 
- * ============================================================================
- * Hide Unfocused Borders Customization
- * ============================================================================
- * Under active configuration data-hide-unfocused-borders="true", we set unfocused 
- * border color to transparent. This keeps borders visually hidden while 
- * retaining width properties to prevent layout shifting on focus transitions.
- */
-html[data-hide-unfocused-borders="true"] .btn-primary:not(:focus):not(.focused),
-html[data-hide-unfocused-borders="true"] .btn-option:not(.active):not(:focus):not(.focused),
-html[data-hide-unfocused-borders="true"] .select-btn:not(:focus):not(.focused),
-html[data-hide-unfocused-borders="true"] .theme-color-select-btn:not(:focus):not(.focused),
-html[data-hide-unfocused-borders="true"] .tab-btn:not(.active):not(:focus):not(.focused),
-html[data-hide-unfocused-borders="true"] .control-btn:not(:focus):not(.focused),
-html[data-hide-unfocused-borders="true"] .pagination-btn:not(:focus):not(.focused),
-html[data-hide-unfocused-borders="true"] .empty-state-btn:not(:focus):not(.focused),
-html[data-hide-unfocused-borders="true"] .modal-option-btn:not(.selected):not(:focus):not(.focused),
-html[data-hide-unfocused-borders="true"] .toggle-switch:not(:focus):not(.focused),
-html[data-hide-unfocused-borders="true"] .modal-action-btn:not(.apply):not(:focus):not(.focused) {
-    border-color: transparent !important;
-}
-
 /* 
  * ============================================================================
  * Focus Border Style Customizations
@@ -235,27 +123,10 @@ html[data-hide-unfocused-borders="true"] .modal-action-btn:not(.apply):not(:focu
  * Controls the focus border highlight behavior dynamically via custom 
  * attribute states (Follow Theme, Inverted, White, Black, or Hidden).
  */
-html[data-focus-border-style="white"] {
-    --jf-btn-primary-focus-border: #ffffff !important;
-}
-
-html[data-focus-border-style="black"] {
-    --jf-btn-primary-focus-border: #000000 !important;
-}
 
 html[data-focus-border-style="hidden"] {
     --jf-btn-primary-focus-border: transparent !important;
 }
-
-/* Inverted focus border style logic */
-html[data-focus-border-style="inverted"][data-button-style="theme-default"] { --jf-btn-primary-focus-border: var(--jf-accent) !important; }
-html[data-focus-border-style="inverted"][data-button-style="theme-inverted"] { --jf-btn-primary-focus-border: var(--jf-primary-btn-color) !important; }
-html[data-focus-border-style="inverted"][data-button-style="monochrome-bw"] { --jf-btn-primary-focus-border: #ffffff !important; }
-html[data-focus-border-style="inverted"][data-button-style="monochrome-wb"] { --jf-btn-primary-focus-border: #000000 !important; }
-html[data-focus-border-style="inverted"][data-button-style="white-accent"] { --jf-btn-primary-focus-border: #ffffff !important; }
-html[data-focus-border-style="inverted"][data-button-style="black-accent"] { --jf-btn-primary-focus-border: #000000 !important; }
-html[data-focus-border-style="inverted"][data-button-style="accent-white"] { --jf-btn-primary-focus-border: var(--jf-accent) !important; }
-html[data-focus-border-style="inverted"][data-button-style="accent-black"] { --jf-btn-primary-focus-border: var(--jf-accent) !important; }
 
 /* 
  * ============================================================================
@@ -266,198 +137,6 @@ html[data-focus-border-style="inverted"][data-button-style="accent-black"] { --j
  */
 html[data-hover-border-style="white"] {
     --jf-btn-primary-hover-border: #ffffff !important;
-}
-
-html[data-hover-border-style="black"] {
-    --jf-btn-primary-hover-border: #000000 !important;
-}
-
-html[data-hover-border-style="hidden"] {
-    --jf-btn-primary-hover-border: transparent !important;
-}
-
-html[data-hover-border-style="follow-theme"] {
-    --jf-btn-primary-hover-border: var(--jf-primary-btn-color) !important;
-}
-
-/* Inverted hover border style logic */
-html[data-hover-border-style="inverted"][data-button-style="theme-default"] { --jf-btn-primary-hover-border: var(--jf-accent) !important; }
-html[data-hover-border-style="inverted"][data-button-style="theme-inverted"] { --jf-btn-primary-hover-border: var(--jf-primary-btn-color) !important; }
-html[data-hover-border-style="inverted"][data-button-style="monochrome-bw"] { --jf-btn-primary-hover-border: #ffffff !important; }
-html[data-hover-border-style="inverted"][data-button-style="monochrome-wb"] { --jf-btn-primary-hover-border: #000000 !important; }
-html[data-hover-border-style="inverted"][data-button-style="white-accent"] { --jf-btn-primary-hover-border: #ffffff !important; }
-html[data-hover-border-style="inverted"][data-button-style="black-accent"] { --jf-btn-primary-hover-border: #000000 !important; }
-html[data-hover-border-style="inverted"][data-button-style="accent-black"] { --jf-btn-primary-hover-border: var(--jf-accent) !important; }
-
-/* 
- * ============================================================================
- * Player OSD Button Style Overrides
- * ============================================================================
- * Custom styling rules specifically overriding standard buttons inside the 
- * playback OSD layout (.player-osd).
- */
-html[data-osd-button-style="theme-default"] .player-osd {
-    --jf-osd-btn-bg: var(--jf-accent);
-    --jf-osd-btn-color: var(--jf-primary-btn-color);
-    --jf-osd-btn-border: transparent;
-    --jf-osd-btn-focus-bg: var(--jf-accent);
-    --jf-osd-btn-focus-color: var(--jf-primary-btn-color);
-    --jf-osd-btn-focus-border: var(--jf-primary-btn-color);
-}
-html[data-osd-button-style="theme-inverted"] .player-osd {
-    --jf-osd-btn-bg: var(--jf-primary-btn-color);
-    --jf-osd-btn-color: var(--jf-accent);
-    --jf-osd-btn-border: var(--jf-primary-btn-color);
-    --jf-osd-btn-focus-bg: var(--jf-primary-btn-color);
-    --jf-osd-btn-focus-color: var(--jf-accent);
-    --jf-osd-btn-focus-border: var(--jf-accent);
-}
-html[data-osd-button-style="monochrome-bw"] .player-osd {
-    --jf-osd-btn-bg: #ffffff;
-    --jf-osd-btn-color: #000000;
-    --jf-osd-btn-border: #ffffff;
-    --jf-osd-btn-focus-bg: #f5f5f7;
-    --jf-osd-btn-focus-color: #000000;
-    --jf-osd-btn-focus-border: #000000;
-}
-html[data-osd-button-style="monochrome-wb"] .player-osd {
-    --jf-osd-btn-bg: #000000;
-    --jf-osd-btn-color: #ffffff;
-    --jf-osd-btn-border: #000000;
-    --jf-osd-btn-focus-bg: #1c1c1e;
-    --jf-osd-btn-focus-color: #ffffff;
-    --jf-osd-btn-focus-border: #ffffff;
-}
-html[data-osd-button-style="white-accent"] .player-osd {
-    --jf-osd-btn-bg: #ffffff;
-    --jf-osd-btn-color: var(--jf-accent);
-    --jf-osd-btn-border: #ffffff;
-    --jf-osd-btn-focus-bg: #f5f5f7;
-    --jf-osd-btn-focus-color: var(--jf-accent);
-    --jf-osd-btn-focus-border: var(--jf-accent);
-}
-html[data-osd-button-style="black-accent"] .player-osd {
-    --jf-osd-btn-bg: #000000;
-    --jf-osd-btn-color: var(--jf-accent);
-    --jf-osd-btn-border: #000000;
-    --jf-osd-btn-focus-bg: #1c1c1e;
-    --jf-osd-btn-focus-color: var(--jf-accent);
-    --jf-osd-btn-focus-border: var(--jf-accent);
-}
-html[data-osd-button-style="accent-white"] .player-osd {
-    --jf-osd-btn-bg: var(--jf-accent);
-    --jf-osd-btn-color: #ffffff;
-    --jf-osd-btn-border: transparent;
-    --jf-osd-btn-focus-bg: var(--jf-accent);
-    --jf-osd-btn-focus-color: #ffffff;
-    --jf-osd-btn-focus-border: #ffffff;
-}
-html[data-osd-button-style="accent-black"] .player-osd {
-    --jf-osd-btn-bg: var(--jf-accent);
-    --jf-osd-btn-color: #000000;
-    --jf-osd-btn-border: transparent;
-    --jf-osd-btn-focus-bg: var(--jf-accent);
-    --jf-osd-btn-focus-color: #000000;
-    --jf-osd-btn-focus-border: #000000;
-}
-
-/* 
- * ============================================================================
- * Player OSD Focus Border Style Overrides
- * ============================================================================
- */
-html[data-osd-focus-border-style="white"] .player-osd {
-    --jf-osd-btn-focus-border: #ffffff !important;
-}
-html[data-osd-focus-border-style="black"] .player-osd {
-    --jf-osd-btn-focus-border: #000000 !important;
-}
-html[data-osd-focus-border-style="hidden"] .player-osd {
-    --jf-osd-btn-focus-border: transparent !important;
-}
-
-/* Follow Theme OSD focus border style logic */
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="theme-default"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"]:not([data-osd-button-style])[data-button-style="theme-default"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="follow-global"][data-button-style="theme-default"] .player-osd { 
-    --jf-osd-btn-focus-border: var(--jf-primary-btn-color) !important; 
-}
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="theme-inverted"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"]:not([data-osd-button-style])[data-button-style="theme-inverted"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="follow-global"][data-button-style="theme-inverted"] .player-osd { 
-    --jf-osd-btn-focus-border: var(--jf-accent) !important; 
-}
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="monochrome-bw"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"]:not([data-osd-button-style])[data-button-style="monochrome-bw"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="follow-global"][data-button-style="monochrome-bw"] .player-osd { 
-    --jf-osd-btn-focus-border: #000000 !important; 
-}
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="monochrome-wb"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"]:not([data-osd-button-style])[data-button-style="monochrome-wb"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="follow-global"][data-button-style="monochrome-wb"] .player-osd { 
-    --jf-osd-btn-focus-border: #ffffff !important; 
-}
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="white-accent"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"]:not([data-osd-button-style])[data-button-style="white-accent"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="follow-global"][data-button-style="white-accent"] .player-osd { 
-    --jf-osd-btn-focus-border: var(--jf-accent) !important; 
-}
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="black-accent"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"]:not([data-osd-button-style])[data-button-style="black-accent"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="follow-global"][data-button-style="black-accent"] .player-osd { 
-    --jf-osd-btn-focus-border: var(--jf-accent) !important; 
-}
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="accent-white"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"]:not([data-osd-button-style])[data-button-style="accent-white"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="follow-global"][data-button-style="accent-white"] .player-osd { 
-    --jf-osd-btn-focus-border: #ffffff !important; 
-}
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="accent-black"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"]:not([data-osd-button-style])[data-button-style="accent-black"] .player-osd,
-html[data-osd-focus-border-style="follow-theme"][data-osd-button-style="follow-global"][data-button-style="accent-black"] .player-osd { 
-    --jf-osd-btn-focus-border: #000000 !important; 
-}
-
-/* Inverted OSD focus border style logic */
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="theme-default"] .player-osd,
-html[data-osd-focus-border-style="inverted"]:not([data-osd-button-style])[data-button-style="theme-default"] .player-osd,
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="follow-global"][data-button-style="theme-default"] .player-osd {
-    --jf-osd-btn-focus-border: var(--jf-accent) !important;
-}
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="theme-inverted"] .player-osd,
-html[data-osd-focus-border-style="inverted"]:not([data-osd-button-style])[data-button-style="theme-inverted"] .player-osd,
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="follow-global"][data-button-style="theme-inverted"] .player-osd {
-    --jf-osd-btn-focus-border: var(--jf-primary-btn-color) !important;
-}
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="monochrome-bw"] .player-osd,
-html[data-osd-focus-border-style="inverted"]:not([data-osd-button-style])[data-button-style="monochrome-bw"] .player-osd,
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="follow-global"][data-button-style="monochrome-bw"] .player-osd {
-    --jf-osd-btn-focus-border: #ffffff !important;
-}
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="monochrome-wb"] .player-osd,
-html[data-osd-focus-border-style="inverted"]:not([data-osd-button-style])[data-button-style="monochrome-wb"] .player-osd,
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="follow-global"][data-button-style="monochrome-wb"] .player-osd {
-    --jf-osd-btn-focus-border: #000000 !important;
-}
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="white-accent"] .player-osd,
-html[data-osd-focus-border-style="inverted"]:not([data-osd-button-style])[data-button-style="white-accent"] .player-osd,
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="follow-global"][data-button-style="white-accent"] .player-osd {
-    --jf-osd-btn-focus-border: #ffffff !important;
-}
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="black-accent"] .player-osd,
-html[data-osd-focus-border-style="inverted"]:not([data-osd-button-style])[data-button-style="black-accent"] .player-osd,
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="follow-global"][data-button-style="black-accent"] .player-osd {
-    --jf-osd-btn-focus-border: #000000 !important;
-}
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="accent-white"] .player-osd,
-html[data-osd-focus-border-style="inverted"]:not([data-osd-button-style])[data-button-style="accent-white"] .player-osd,
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="follow-global"][data-button-style="accent-white"] .player-osd {
-    --jf-osd-btn-focus-border: var(--jf-accent) !important;
-}
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="accent-black"] .player-osd,
-html[data-osd-focus-border-style="inverted"]:not([data-osd-button-style])[data-button-style="accent-black"] .player-osd,
-html[data-osd-focus-border-style="inverted"][data-osd-button-style="follow-global"][data-button-style="accent-black"] .player-osd {
-    --jf-osd-btn-focus-border: var(--jf-accent) !important;
 }
 
 /* 
@@ -472,127 +151,12 @@ html[data-osd-unfocused-button-style="icon-only"] .player-osd .osd-btn#osdFavori
     border: 2px solid transparent !important;
 }
 
-/* 2. Outline - Transparent background, action border */
-html[data-osd-unfocused-button-style="outline"] .player-osd .osd-btn:not(:focus):not(.focused):not(:hover):not(.active),
-html[data-osd-unfocused-button-style="outline"] .player-osd .osd-btn#osdFavoriteBtn:not(:focus):not(.focused):not(:hover) {
-    background: transparent !important;
-    border: 2px solid var(--jf-action-btn-border, rgba(255, 255, 255, 0.2)) !important;
-}
-
-/* 3. Semi-Transparent - Action background, transparent border */
-html[data-osd-unfocused-button-style="semi-transparent"] .player-osd .osd-btn:not(:focus):not(.focused):not(:hover):not(.active),
-html[data-osd-unfocused-button-style="semi-transparent"] .player-osd .osd-btn#osdFavoriteBtn:not(:focus):not(.focused):not(:hover) {
-    background: rgba(255, 255, 255, 0.1) !important;
-    border: 2px solid transparent !important;
-}
-
-/* Custom UI Font Overrides */
-html[data-ui-font="system"] {
-    --jf-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-}
-
-html[data-ui-font="poppins"] {
-    --jf-font-family: 'Archivo', sans-serif;
-}
-
-html[data-ui-font="noto-arabic"] {
-    --jf-font-family: 'Noto Sans Arabic', sans-serif;
-}
-
-html[data-ui-font="roboto"] {
-    --jf-font-family: 'Roboto', sans-serif;
-}
-
-html[data-ui-font="google"] {
-    --jf-font-family: 'Google Sans', sans-serif;
-}
-
-html[data-ui-font="typewriter"] {
-    --jf-font-family: 'Courier Prime', monospace, 'Courier New', Courier;
-}
-
-html[data-ui-font="print"] {
-    --jf-font-family: 'Merriweather', serif;
-}
-
-html[data-ui-font="console"] {
-    --jf-font-family: 'Inconsolata', monospace, Consolas, 'Lucida Console', Monaco;
-}
-
-html[data-ui-font="cursive"] {
-    --jf-font-family: 'Dancing Script', cursive;
-}
-
-html[data-ui-font="casual"] {
-    --jf-font-family: 'Patrick Hand', cursive, 'Comic Sans MS', 'Segoe Print';
-}
-
-html[data-ui-font="smallcaps"] {
-    --jf-font-family: 'Cinzel', 'Copperplate', serif;
-    font-variant: small-caps;
-}
-
-html[data-ui-font="silkscreen"] {
-    --jf-font-family: 'Silkscreen', 'Courier New', monospace;
-}
-
-html[data-ui-font="space-grotesk"] {
-    --jf-font-family: 'Space Grotesk', sans-serif;
-}
-
-html[data-ui-font="retrotech"] {
-    --jf-font-family: 'RETROTECH', sans-serif;
-}
-
-html[data-ui-font="kitty"] {
-    --jf-font-family: 'Kitty', cursive;
-}
-
-html[data-ui-font="inter"] {
-    --jf-font-family: 'Inter', sans-serif;
-}
-
-html[data-ui-font="proxima"] {
-    --jf-font-family: 'Proxima Nova', sans-serif;
-}
-
-html[data-ui-font="baloo"] {
-    --jf-font-family: 'Baloo Bhaijaan 2', sans-serif;
-}
-
-html[data-ui-font="opendyslexic"] {
-    --jf-font-family: 'OpenDyslexic', sans-serif;
-}
-
-html[data-ui-font="atkinson"] {
-    --jf-font-family: 'Atkinson Hyperlegible', sans-serif;
-}
-
-html[data-ui-font="manrope"] {
-    --jf-font-family: 'Manrope', sans-serif;
-}
-
 /* 
  * ============================================================================
  * Poiret One & Zen Kaku Gothic New UI Font overrides
  * Sets the global app-wide typography family mapping when selected.
  * ============================================================================
  */
-html[data-ui-font="poiret-one"] {
-    --jf-font-family: 'Poiret One', sans-serif;
-}
-
-html[data-ui-font="zen-kaku-gothic-new"] {
-    --jf-font-family: 'Zen Kaku Gothic New', sans-serif;
-}
-
-html[data-ui-font="fallback-font"] {
-    --jf-font-family: 'Jellyfin Fallback Font', sans-serif;
-}
-
-html[data-ui-font^="fallback-font:"] {
-    --jf-font-family: var(--ui-fallback-font-family), sans-serif;
-}
 
 html {
     /* Apply global font-family here so it inherits downwards to * */
@@ -1258,12 +822,6 @@ html[data-media-rows-family="modern"] .media-source-count-badge ~ .favorite-badg
 /* Elevate badges above floating progress track (bottom: 20px, height: 8px) with 10px buffer */
 html[data-layout-media-rows="modern"] .card-progress-container ~ .card-anime-pills,
 html[data-layout-media-rows="modern"] .media-card.has-progress .card-anime-pills,
-html[data-layout-media-rows="expanded"] .card-progress-container ~ .card-anime-pills,
-html[data-layout-media-rows="expanded"] .media-card.has-progress .card-anime-pills,
-html[data-layout-media-rows="modern-posters"] .card-progress-container ~ .card-anime-pills,
-html[data-layout-media-rows="modern-posters"] .media-card.has-progress .card-anime-pills,
-html[data-layout-media-rows="expanding"] .card-progress-container ~ .card-anime-pills,
-html[data-layout-media-rows="expanding"] .media-card.has-progress .card-anime-pills,
 html[data-media-rows-family="modern"] .card-progress-container ~ .card-anime-pills,
 html[data-media-rows-family="modern"] .card-progress-container ~ .anime-pills-row.card-anime-pills,
 html[data-media-rows-family="modern"] .media-card.has-progress .card-anime-pills,
@@ -1271,19 +829,7 @@ html[data-media-rows-family="modern"] .media-card.has-progress .anime-pills-row.
     bottom: 38px !important;
 }
 
-/* Expanding layout: badges elevate above inside text on landscape and square cards */
-html[data-layout-media-rows="expanding"] .media-card.landscape .card-anime-pills,
-html[data-layout-media-rows="expanding"] .media-card.square .card-anime-pills {
-    bottom: 112px;
-    left: 30px;
-    right: auto;
-}
-
 /* Expanding layout elevation when active playback progress bar is present */
-html[data-layout-media-rows="expanding"] .media-card.landscape.has-progress .card-anime-pills,
-html[data-layout-media-rows="expanding"] .media-card.square.has-progress .card-anime-pills {
-    bottom: 122px;
-}
 
 .video-badge {
     position: absolute;
@@ -1292,7 +838,7 @@ html[data-layout-media-rows="expanding"] .media-card.square.has-progress .card-a
     transform: translate(-50%, -50%);
     width: 48px;
     height: 48px;
-    border-radius: 50%;
+    border-radius: 4px;
     background-color: rgba(0, 0, 0, 0.5);
     color: #fff;
     display: flex;
@@ -1409,8 +955,6 @@ html[data-layout-media-rows="expanding"] .media-card.square.has-progress .card-a
     border-width: 1px;
     border-style: solid;
     box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     box-sizing: border-box;
 }
 
@@ -1549,23 +1093,6 @@ html[data-badge-style="tinted"] .favorite-badge {
     color: var(--jf-accent-content-color, #ffffff);
 }
 
-html[data-badge-style="dark"] .count-badge,
-html[data-badge-style="dark"] .played-badge,
-html[data-badge-style="dark"] .episode-badge,
-html[data-badge-style="dark"] .quality-badge,
-html[data-badge-style="dark"] .version-badge,
-html[data-badge-style="dark"] .media-source-count-badge,
-html[data-badge-style="dark"] .favorite-badge,
-html[data-badge-style="dark"] .card-rating-badge {
-    background-color: rgba(0, 0, 0, 0.65);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-html[data-badge-style="dark"] .favorite-badge {
-    color: #ff3b30;
-}
-
 /* ============================================================================
    Universal Mouse & Pointer Support Across All Platforms
    ============================================================================ */
@@ -1678,18 +1205,11 @@ html[data-low-vram="true"] .grid-card {
 }
 
 /* Ensure card progress bar remains visible in Low VRAM mode and on Legacy/Ultra-Legacy hardware without animations */
-html[data-low-vram="true"] .card-progress-container,
-html[data-layout-tier="legacy"] .card-progress-container {
+html[data-low-vram="true"] .card-progress-container {
     opacity: 1 !important;
     -webkit-animation: none !important;
     animation: none !important;
     will-change: auto !important;
-}
-
-/* Ensure progress value has a definitive fill on Legacy and Ultra-Legacy engines */
-html[data-layout-tier="legacy"] progress.card-progress::-webkit-progress-value {
-    background-color: #00a4dc !important;
-    background-color: var(--jf-accent, #00a4dc) !important;
 }
 
 /* Maintain skeleton shimmer fallback (solid color instead of animation) */
@@ -1737,13 +1257,6 @@ html[data-disable-card-scaling="true"] .osd-bottom {
  * 3. COMPONENT FALLBACKS
  * Adjust UI elements that rely on animations to be usable when animations are disabled.
  */
-/* Carousel Indicators: Show active slide as solid color since progress animation is disabled */
-html[data-low-vram="true"] .hero-dot.active .hero-dot-progress {
-    width: 100% !important;
-    background-color: var(--jf-accent) !important;
-    -webkit-animation: none !important;
-    animation: none !important;
-}
 
 /* 
  * 4. SIMPLE / RING LOADING INDICATOR
@@ -1776,334 +1289,6 @@ html[data-loader-style="ring"] .loading-spinner-small::before {
     display: none !important;
 }
 
-/* 
- * 5. DUAL RING LOADING INDICATOR
- * Concentric inner ring with theme accent outer arc.
- */
-html[data-loader-style="dual-ring"] .loading-spinner,
-html[data-loader-style="dual-ring"] .loading-spinner-small {
-    border: 3px solid rgba(255, 255, 255, 0.25);
-    border-radius: 50%;
-    background: transparent !important;
-}
-
-html[data-loader-style="dual-ring"] .loading-spinner::before,
-html[data-loader-style="dual-ring"] .loading-spinner-small::before {
-    display: none !important;
-}
-
-html[data-loader-style="dual-ring"] .loading-spinner::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    -webkit-transform: translate(-50%, -50%);
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    border: 3px solid transparent;
-    border-bottom-color: var(--jf-accent);
-    background: transparent !important;
-    animation: none !important;
-    -webkit-animation: none !important;
-}
-
-html[data-loader-style="dual-ring"] .loading-spinner-small {
-    border-width: 2px;
-}
-
-html[data-loader-style="dual-ring"] .loading-spinner-small::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    -webkit-transform: translate(-50%, -50%);
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    border-bottom-color: var(--jf-accent);
-    background: transparent !important;
-    animation: none !important;
-    -webkit-animation: none !important;
-}
-
-/* 
- * 6. ORBITAL BEAD LOADING INDICATOR (Style 1)
- * Translucent circular boundary with an orbiting accent satellite dot.
- */
-html[data-loader-style="orbit"] .loading-spinner,
-html[data-loader-style="orbit"] .loading-spinner-small {
-    border: 3px solid rgba(255, 255, 255, 0.25);
-    border-radius: 50%;
-    background: transparent !important;
-}
-
-html[data-loader-style="orbit"] .loading-spinner-small {
-    border-width: 2px;
-}
-
-html[data-loader-style="orbit"] .loading-spinner::before,
-html[data-loader-style="orbit"] .loading-spinner-small::before {
-    display: none !important;
-}
-
-html[data-loader-style="orbit"] .loading-spinner::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 0;
-    top: 0;
-    background: var(--jf-accent);
-    width: 16px;
-    height: 16px;
-    transform: translate(-50%, 50%);
-    -webkit-transform: translate(-50%, 50%);
-    border-radius: 50%;
-    animation: none !important;
-    -webkit-animation: none !important;
-}
-
-html[data-loader-style="orbit"] .loading-spinner-small::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 0;
-    top: 0;
-    background: var(--jf-accent);
-    width: 8px;
-    height: 8px;
-    transform: translate(-50%, 50%);
-    -webkit-transform: translate(-50%, 50%);
-    border-radius: 50%;
-    animation: none !important;
-    -webkit-animation: none !important;
-}
-
-/* 
- * 7. SATELLITE RING LOADING INDICATOR (Style 2)
- * Primary rotating accent ring with an offset secondary orbiting ring.
- */
-html[data-loader-style="satellite"] .loading-spinner,
-html[data-loader-style="satellite"] .loading-spinner-small {
-    border: 2px solid var(--jf-accent);
-    border-radius: 50%;
-    background: transparent !important;
-}
-
-html[data-loader-style="satellite"] .loading-spinner::before,
-html[data-loader-style="satellite"] .loading-spinner-small::before {
-    display: none !important;
-}
-
-html[data-loader-style="satellite"] .loading-spinner::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 4px;
-    top: 4px;
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: transparent !important;
-    animation: none !important;
-    -webkit-animation: none !important;
-}
-
-html[data-loader-style="satellite"] .loading-spinner-small::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 2px;
-    top: 2px;
-    border: 1.5px solid rgba(255, 255, 255, 0.85);
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: transparent !important;
-    animation: none !important;
-    -webkit-animation: none !important;
-}
-
-/* 
- * 8. TRIPLE GYRO LOADING INDICATOR (Style 3)
- * Concentric dual and triple counter-rotating arcs.
- */
-html[data-loader-style="triple-ring"] .loading-spinner {
-    border: 3px solid transparent;
-    border-color: rgba(255, 255, 255, 0.85) rgba(255, 255, 255, 0.85) transparent transparent;
-    border-radius: 50%;
-    background: transparent !important;
-}
-
-html[data-loader-style="triple-ring"] .loading-spinner-small {
-    border: 2px solid transparent;
-    border-color: rgba(255, 255, 255, 0.85) rgba(255, 255, 255, 0.85) transparent transparent;
-    border-radius: 50%;
-    background: transparent !important;
-}
-
-html[data-loader-style="triple-ring"] .loading-spinner::before,
-html[data-loader-style="triple-ring"] .loading-spinner::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    margin: auto;
-    border-radius: 50%;
-    background: transparent !important;
-    transform-origin: center center;
-    -webkit-transform-origin: center center;
-}
-
-html[data-loader-style="triple-ring"] .loading-spinner::after {
-    border: 3px solid transparent;
-    border-color: transparent transparent var(--jf-accent) var(--jf-accent);
-    width: 40px;
-    height: 40px;
-    animation: rotationBack 0.5s linear infinite !important;
-    -webkit-animation: rotationBack 0.5s linear infinite !important;
-}
-
-html[data-loader-style="triple-ring"] .loading-spinner::before {
-    border: 3px solid transparent;
-    border-color: rgba(255, 255, 255, 0.85) rgba(255, 255, 255, 0.85) transparent transparent;
-    width: 32px;
-    height: 32px;
-    animation: rotation 1.5s linear infinite !important;
-    -webkit-animation: rotation 1.5s linear infinite !important;
-}
-
-html[data-loader-style="triple-ring"] .loading-spinner-small::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    margin: auto;
-    border-radius: 50%;
-    background: transparent !important;
-    transform-origin: center center;
-    -webkit-transform-origin: center center;
-    border: 2px solid transparent;
-    border-color: transparent transparent var(--jf-accent) var(--jf-accent);
-    width: 20px;
-    height: 20px;
-    animation: rotationBack 0.5s linear infinite !important;
-    -webkit-animation: rotationBack 0.5s linear infinite !important;
-}
-
-html[data-loader-style="triple-ring"] .loading-spinner-small::before {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    margin: auto;
-    border-radius: 50%;
-    background: transparent !important;
-    transform-origin: center center;
-    -webkit-transform-origin: center center;
-    border: 2px solid transparent;
-    border-color: rgba(255, 255, 255, 0.85) rgba(255, 255, 255, 0.85) transparent transparent;
-    width: 16px;
-    height: 16px;
-    animation: rotation 1.5s linear infinite !important;
-    -webkit-animation: rotation 1.5s linear infinite !important;
-}
-
-/* 
- * 9. DOTTED ECLIPSE LOADING INDICATOR (Style 4)
- * Concentric spinner with alternating dotted and solid tracks.
- */
-html[data-loader-style="dotted-ring"] .loading-spinner {
-    border: 3px dotted rgba(255, 255, 255, 0.85);
-    border-style: solid solid dotted dotted;
-    border-radius: 50%;
-    background: transparent !important;
-    animation: rotation 2s linear infinite;
-    -webkit-animation: rotation 2s linear infinite;
-}
-
-html[data-loader-style="dotted-ring"] .loading-spinner-small {
-    border: 2px dotted rgba(255, 255, 255, 0.85);
-    border-style: solid solid dotted dotted;
-    border-radius: 50%;
-    background: transparent !important;
-    animation: rotation 2s linear infinite;
-    -webkit-animation: rotation 2s linear infinite;
-}
-
-html[data-loader-style="dotted-ring"] .loading-spinner::before,
-html[data-loader-style="dotted-ring"] .loading-spinner-small::before {
-    display: none !important;
-}
-
-html[data-loader-style="dotted-ring"] .loading-spinner::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    margin: auto;
-    border: 3px dotted var(--jf-accent);
-    border-style: solid solid dotted;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: transparent !important;
-    animation: rotationBack 1s linear infinite !important;
-    -webkit-animation: rotationBack 1s linear infinite !important;
-    transform-origin: center center;
-    -webkit-transform-origin: center center;
-}
-
-html[data-loader-style="dotted-ring"] .loading-spinner-small::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    margin: auto;
-    border: 2px dotted var(--jf-accent);
-    border-style: solid solid dotted;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: transparent !important;
-    animation: rotationBack 1s linear infinite !important;
-    -webkit-animation: rotationBack 1s linear infinite !important;
-    transform-origin: center center;
-    -webkit-transform-origin: center center;
-}
-
 /* Reusable counter-rotation keyframe for multi-ring spinners */
 @keyframes rotationBack {
     0% {
@@ -2127,20 +1312,6 @@ html[data-loader-style="dotted-ring"] .loading-spinner-small::after {
  * 10. CRESCENT SWEEP LOADING INDICATOR (Style 0)
  * Inset crescent shadow sweep across a circular boundary.
  */
-html[data-loader-style="eclipse-sweep"] .loading-spinner,
-html[data-loader-style="eclipse-sweep"] .loading-spinner-small {
-    border-radius: 50%;
-    background: transparent !important;
-    animation: eclipse-sweep-anim 1s linear infinite !important;
-    -webkit-animation: eclipse-sweep-anim 1s linear infinite !important;
-}
-
-html[data-loader-style="eclipse-sweep"] .loading-spinner::before,
-html[data-loader-style="eclipse-sweep"] .loading-spinner::after,
-html[data-loader-style="eclipse-sweep"] .loading-spinner-small::before,
-html[data-loader-style="eclipse-sweep"] .loading-spinner-small::after {
-    display: none !important;
-}
 
 @keyframes eclipse-sweep-anim {
     0% {
@@ -2161,126 +1332,9 @@ html[data-loader-style="eclipse-sweep"] .loading-spinner-small::after {
 }
 
 /* 
- * 11. SONAR APERTURE LOADING INDICATOR (Style 1)
- * Rotating circular disc with theme-color backdrop and translucent aperture arcs.
- */
-html[data-loader-style="sonar-ring"] .loading-spinner,
-html[data-loader-style="sonar-ring"] .loading-spinner-small {
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    background: var(--jf-accent) !important;
-    border-radius: 50%;
-    animation: rotation 2s linear infinite;
-    -webkit-animation: rotation 2s linear infinite;
-}
-
-html[data-loader-style="sonar-ring"] .loading-spinner::before,
-html[data-loader-style="sonar-ring"] .loading-spinner-small::before {
-    display: none !important;
-}
-
-html[data-loader-style="sonar-ring"] .loading-spinner::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    border: 24px solid;
-    border-color: transparent rgba(255, 255, 255, 0.95);
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    -webkit-transform: translate(-50%, -50%);
-    background: transparent !important;
-    animation: none !important;
-    -webkit-animation: none !important;
-}
-
-html[data-loader-style="sonar-ring"] .loading-spinner-small::after {
-    content: '';
-    display: block !important;
-    box-sizing: border-box;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    border: 12px solid;
-    border-color: transparent rgba(255, 255, 255, 0.95);
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    -webkit-transform: translate(-50%, -50%);
-    background: transparent !important;
-    animation: none !important;
-    -webkit-animation: none !important;
-}
-
-/* 
  * 12. PUSH PULSE LOADING INDICATOR (Style 2)
  * Alternating concentric dual-pulse spheres expanding and contracting.
  */
-html[data-loader-style="push-pulse"] .loading-spinner,
-html[data-loader-style="push-pulse"] .loading-spinner-small {
-    background: transparent !important;
-    border: none !important;
-    animation: none !important;
-    -webkit-animation: none !important;
-}
-
-html[data-loader-style="push-pulse"] .loading-spinner::before,
-html[data-loader-style="push-pulse"] .loading-spinner::after {
-    content: '';
-    display: block !important;
-    position: absolute;
-    border-radius: 50%;
-    box-sizing: border-box;
-    animation: push-pulse-anim 1s infinite linear alternate !important;
-    -webkit-animation: push-pulse-anim 1s infinite linear alternate !important;
-}
-
-html[data-loader-style="push-pulse"] .loading-spinner::before {
-    right: 0;
-    top: 0;
-    left: auto;
-    bottom: auto;
-    background: var(--jf-accent);
-}
-
-html[data-loader-style="push-pulse"] .loading-spinner::after {
-    left: 0;
-    bottom: 0;
-    top: auto;
-    right: auto;
-    background: rgba(255, 255, 255, 0.85);
-    animation-direction: alternate-reverse !important;
-    -webkit-animation-direction: alternate-reverse !important;
-}
-
-html[data-loader-style="push-pulse"] .loading-spinner-small::before,
-html[data-loader-style="push-pulse"] .loading-spinner-small::after {
-    content: '';
-    display: block !important;
-    position: absolute;
-    border-radius: 50%;
-    box-sizing: border-box;
-    animation: push-pulse-small-anim 1s infinite linear alternate !important;
-    -webkit-animation: push-pulse-small-anim 1s infinite linear alternate !important;
-}
-
-html[data-loader-style="push-pulse"] .loading-spinner-small::before {
-    right: 0;
-    top: 0;
-    left: auto;
-    bottom: auto;
-    background: var(--jf-accent);
-}
-
-html[data-loader-style="push-pulse"] .loading-spinner-small::after {
-    left: 0;
-    bottom: 0;
-    top: auto;
-    right: auto;
-    background: rgba(255, 255, 255, 0.85);
-    animation-direction: alternate-reverse !important;
-    -webkit-animation-direction: alternate-reverse !important;
-}
 
 @keyframes push-pulse-anim {
     0% {
@@ -2330,87 +1384,6 @@ html[data-loader-style="push-pulse"] .loading-spinner-small::after {
  * 13. FADING TRIO LOADING INDICATOR (Style 3)
  * Horizontal inline three-dot sequence with progressive wave shadow fades.
  */
-html[data-loader-style="horizontal-dots"] .loading-spinner {
-    font-size: 7px;
-    width: 2.5em;
-    height: 2.5em;
-    border-radius: 50%;
-    background: transparent !important;
-    border: none !important;
-    color: var(--jf-accent);
-    text-indent: -9999em;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-    animation: bblFadInOut 1.8s infinite ease-in-out both !important;
-    -webkit-animation: bblFadInOut 1.8s infinite ease-in-out both !important;
-    animation-delay: -0.16s !important;
-    -webkit-animation-delay: -0.16s !important;
-}
-
-html[data-loader-style="horizontal-dots"] .loading-spinner::before,
-html[data-loader-style="horizontal-dots"] .loading-spinner::after {
-    content: '';
-    display: block !important;
-    position: absolute;
-    top: 0;
-    width: 2.5em;
-    height: 2.5em;
-    border-radius: 50%;
-    background: transparent !important;
-    animation: bblFadInOut 1.8s infinite ease-in-out both !important;
-    -webkit-animation: bblFadInOut 1.8s infinite ease-in-out both !important;
-}
-
-html[data-loader-style="horizontal-dots"] .loading-spinner::before {
-    left: -3.5em;
-    animation-delay: -0.32s !important;
-    -webkit-animation-delay: -0.32s !important;
-}
-
-html[data-loader-style="horizontal-dots"] .loading-spinner::after {
-    left: 3.5em;
-}
-
-html[data-loader-style="horizontal-dots"] .loading-spinner-small {
-    font-size: 4px;
-    width: 2.5em;
-    height: 2.5em;
-    border-radius: 50%;
-    background: transparent !important;
-    border: none !important;
-    color: var(--jf-accent);
-    text-indent: -9999em;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-    animation: bblFadInOut 1.8s infinite ease-in-out both !important;
-    -webkit-animation: bblFadInOut 1.8s infinite ease-in-out both !important;
-    animation-delay: -0.16s !important;
-    -webkit-animation-delay: -0.16s !important;
-}
-
-html[data-loader-style="horizontal-dots"] .loading-spinner-small::before,
-html[data-loader-style="horizontal-dots"] .loading-spinner-small::after {
-    content: '';
-    display: block !important;
-    position: absolute;
-    top: 0;
-    width: 2.5em;
-    height: 2.5em;
-    border-radius: 50%;
-    background: transparent !important;
-    animation: bblFadInOut 1.8s infinite ease-in-out both !important;
-    -webkit-animation: bblFadInOut 1.8s infinite ease-in-out both !important;
-}
-
-html[data-loader-style="horizontal-dots"] .loading-spinner-small::before {
-    left: -3.5em;
-    animation-delay: -0.32s !important;
-    -webkit-animation-delay: -0.32s !important;
-}
-
-html[data-loader-style="horizontal-dots"] .loading-spinner-small::after {
-    left: 3.5em;
-}
 
 @keyframes bblFadInOut {
     0%,
@@ -2438,58 +1411,6 @@ html[data-loader-style="horizontal-dots"] .loading-spinner-small::after {
  * 14. MORPHING GRID LOADING INDICATOR (Style 4)
  * Pinwheel four-quadrant pin grid that shrinks, rotates, and expands.
  */
-html[data-loader-style="pulsing-grid"] .loading-spinner {
-    width: 48px;
-    height: 48px;
-    margin-top: -24px;
-    margin-left: -24px;
-    background-color: transparent !important;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.9) 12px, transparent 0),
-        linear-gradient(var(--jf-accent) 12px, transparent 0),
-        linear-gradient(var(--jf-accent) 12px, transparent 0),
-        linear-gradient(rgba(255, 255, 255, 0.9) 12px, transparent 0);
-    background-repeat: no-repeat;
-    background-size: 12px 12px;
-    background-position:
-        left top,
-        left bottom,
-        right top,
-        right bottom;
-    border: none !important;
-    border-radius: 0 !important;
-    animation: pulsing-grid-anim 1s linear infinite !important;
-    -webkit-animation: pulsing-grid-anim 1s linear infinite !important;
-}
-
-html[data-loader-style="pulsing-grid"] .loading-spinner-small {
-    width: 24px;
-    height: 24px;
-    background-color: transparent !important;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.9) 6px, transparent 0),
-        linear-gradient(var(--jf-accent) 6px, transparent 0),
-        linear-gradient(var(--jf-accent) 6px, transparent 0),
-        linear-gradient(rgba(255, 255, 255, 0.9) 6px, transparent 0);
-    background-repeat: no-repeat;
-    background-size: 6px 6px;
-    background-position:
-        left top,
-        left bottom,
-        right top,
-        right bottom;
-    border: none !important;
-    border-radius: 0 !important;
-    animation: pulsing-grid-small-anim 1s linear infinite !important;
-    -webkit-animation: pulsing-grid-small-anim 1s linear infinite !important;
-}
-
-html[data-loader-style="pulsing-grid"] .loading-spinner::before,
-html[data-loader-style="pulsing-grid"] .loading-spinner::after,
-html[data-loader-style="pulsing-grid"] .loading-spinner-small::before,
-html[data-loader-style="pulsing-grid"] .loading-spinner-small::after {
-    display: none !important;
-}
 
 @keyframes pulsing-grid-anim {
     0% {
@@ -2665,24 +1586,6 @@ html[dir="rtl"][data-card-label-align="start"] .media-card:not(.list-skeleton) .
     text-align: start !important;
 }
 
-/* End Alignment (Right in LTR, Left in RTL) */
-html[data-card-label-align="end"] .media-card:not(.list-skeleton) .card-title,
-html[data-card-label-align="end"] .media-card:not(.list-skeleton) .card-subtitle {
-    text-align: right !important;
-    text-align: end !important;
-}
-html[dir="rtl"][data-card-label-align="end"] .media-card:not(.list-skeleton) .card-title,
-html[dir="rtl"][data-card-label-align="end"] .media-card:not(.list-skeleton) .card-subtitle {
-    text-align: left !important;
-    text-align: end !important;
-}
-
-/* Center Alignment */
-html[data-card-label-align="center"] .media-card:not(.list-skeleton) .card-title,
-html[data-card-label-align="center"] .media-card:not(.list-skeleton) .card-subtitle {
-    text-align: center !important;
-}
-
 /* Skeleton loader lines alignment (excluding list-views) */
 html[data-card-label-align="start"] .media-card:not(.list-skeleton) .skeleton-line {
     margin-left: 0 !important;
@@ -2692,20 +1595,6 @@ html[data-card-label-align="start"] .media-card:not(.list-skeleton) .skeleton-li
 html[dir="rtl"][data-card-label-align="start"] .media-card:not(.list-skeleton) .skeleton-line {
     margin-left: auto !important;
     margin-right: 0 !important;
-}
-
-html[data-card-label-align="end"] .media-card:not(.list-skeleton) .skeleton-line {
-    margin-left: auto !important;
-    margin-right: 0 !important;
-}
-html[dir="rtl"][data-card-label-align="end"] .media-card:not(.list-skeleton) .skeleton-line {
-    margin-left: 0 !important;
-    margin-right: auto !important;
-}
-
-html[data-card-label-align="center"] .media-card:not(.list-skeleton) .skeleton-line {
-    margin-left: auto !important;
-    margin-right: auto !important;
 }
 
 /* List view cards always retain start alignment (left in LTR, right in RTL) */

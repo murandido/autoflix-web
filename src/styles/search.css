@@ -43,15 +43,6 @@
 /*
  * ── Ultra-Legacy Overrides: Search (Chrome <47 / Tizen 2.x) ───────────────
  */
-html[data-layout-tier="ultra-legacy"] .search-controls {
-    display: block;
-    text-align: left;
-}
-
-html[data-layout-tier="ultra-legacy"] .search-input {
-    display: inline-block;
-    vertical-align: middle;
-}
 
 
 .search-input:focus,
@@ -117,29 +108,4 @@ html[data-layout-tier="ultra-legacy"] .search-input {
     width: -webkit-calc(25% - 24px) !important;
     width: calc(25% - 24px) !important;
     max-width: 400px !important;
-}
-
-/*
- * Ultra-Legacy Search Results (Tizen 2.x / Chrome < 47):
- * Fixed 220x330 portrait (2:3) and 380x214 landscape (16:9) cards
- * avoid calc() and percentage padding-bottom quirks in old WebKit.
- */
-html[data-layout-tier="ultra-legacy"] .search-results .person-grid .media-card {
-    width: 220px !important;
-    max-width: 220px !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .search-results .person-grid .card-image {
-    height: 330px !important;
-    padding-bottom: 0 !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .search-results .person-grid.landscape-grid .media-card {
-    width: 380px !important;
-    max-width: 380px !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .search-results .person-grid.landscape-grid .card-image {
-    height: 214px !important;
-    padding-bottom: 0 !important;
 }

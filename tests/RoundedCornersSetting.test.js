@@ -56,7 +56,7 @@ test('Rounded corners: only base.css sets the global border-radius variables', (
     assert.deepEqual(offenders, [], 'Global radius variables must not be redeclared outside base.css');
 });
 
-test('Rounded corners: base.css keeps square defaults and the setting-controlled override', () => {
+test('Rounded corners: base.css keeps the square corners and nothing overrides them', () => {
     const root = postcss.parse(fs.readFileSync(path.join(stylesDir, 'base.css'), 'utf8'));
     const values = { off: {}, on: {} };
     root.walkDecls(RADIUS_VAR_RE, (decl) => {
@@ -65,5 +65,5 @@ test('Rounded corners: base.css keeps square defaults and the setting-controlled
         if (selector === 'html[data-rounded-corners="true"]') values.on[decl.prop] = decl.value;
     });
     assert.deepEqual(values.off, { '--jf-border-radius': '3px', '--jf-border-radius-lg': '4px' });
-    assert.deepEqual(values.on, { '--jf-border-radius': '12px', '--jf-border-radius-lg': '16px' });
+    assert.deepEqual(values.on, {});
 });

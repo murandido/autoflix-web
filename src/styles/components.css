@@ -101,7 +101,7 @@
     font-size: 1.2rem;
     cursor: pointer;
     padding: 4px;
-    border-radius: 50%;
+    border-radius: 4px;
     width: 32px;
     height: 32px;
     display: flex;
@@ -156,14 +156,14 @@
 .header-avatar {
     width: 32px;
     height: 32px;
-    border-radius: 50%;
+    border-radius: 4px;
     object-fit: cover;
 }
 
 .header-avatar-placeholder {
     width: 32px;
     height: 32px;
-    border-radius: 50%;
+    border-radius: 4px;
     background: var(--jf-accent);
     color: var(--jf-accent-content-color, #111111);
     display: flex;
@@ -238,14 +238,7 @@ progress.card-progress::-webkit-progress-bar {
 }
 
 progress.card-progress::-webkit-progress-value {
-    /* Solid color fallback for Chromium 26-47 lacking CSS variable or gradient support */
-    background-color: #00a4dc;
-    background-color: var(--jf-accent, #00a4dc);
-    /* WebKit gradient fallback for Chromium 26-38 */
-    background: -webkit-linear-gradient(left, #00a4dc 0%, #0084b4 100%);
-    background: -webkit-linear-gradient(left, var(--jf-accent, #00a4dc) 0%, var(--jf-accent-hover, #0084b4) 100%);
-    /* Standard linear gradient */
-    background: linear-gradient(90deg, var(--jf-accent, #00a4dc) 0%, var(--jf-accent-hover, #0084b4) 100%);
+    background: var(--jf-accent, #ffb000);
     /* Ensure sharp edges for the value bar */
     border-radius: 0;
 }
@@ -253,7 +246,7 @@ progress.card-progress::-webkit-progress-value {
 progress.card-progress::-moz-progress-bar {
     background-color: #00a4dc;
     background-color: var(--jf-accent, #00a4dc);
-    background: linear-gradient(90deg, var(--jf-accent, #00a4dc) 0%, var(--jf-accent-hover, #0084b4) 100%);
+    background: var(--jf-accent, #ffb000);
 }
 
 /* Skeleton Utility Classes (CSP-Safe) */
@@ -299,36 +292,34 @@ progress.card-progress::-moz-progress-bar {
 
 /* Gradient Variants */
 .grad-1 {
-    background: linear-gradient(135deg, #007aff 0%, #004a99 100%);
+    background: #6fb1dc;
 }
 
 .grad-2 {
-    background: linear-gradient(135deg, #af52de 0%, #7a35a1 100%);
+    background: #e79bbd;
 }
 
 .grad-3 {
-    background: linear-gradient(135deg, #ff2d55 0%, #cc1d41 100%);
+    background: #74bf8e;
 }
 
 .grad-4 {
-    background: linear-gradient(135deg, #ff9500 0%, #cc7700 100%);
+    background: #ae9be0;
 }
 
 .grad-5 {
-    background: linear-gradient(135deg, #34c759 0%, #248a3d 100%);
+    background: #e2735f;
 }
 
 .grad-6 {
-    background: linear-gradient(135deg, #5856d6 0%, #3e3ca3 100%);
+    background: #d9d6c8;
 }
 
 .media-fallback-initials {
     font-size: 4rem;
     font-weight: 800;
-    color: rgba(255, 255, 255, 0.9);
+    color: #111;
     margin-bottom: 8px;
-    /* Simplified shadow to avoid Tizen rendering artifacts */
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 .landscape .media-fallback-initials {
@@ -338,7 +329,7 @@ progress.card-progress::-moz-progress-bar {
 .media-fallback-name {
     font-size: 1.8rem;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.9);
+    color: #111;
     max-width: 90%;
     line-height: 1.6;
     display: -webkit-box;
@@ -436,7 +427,6 @@ progress.card-progress::-moz-progress-bar {
 
 .settings-modal {
     background: var(--jf-background-alt, #151515);
-    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%);
     border-radius: var(--jf-border-radius-lg);
     -webkit-border-radius: var(--jf-border-radius-lg);
     overflow: hidden;
@@ -628,10 +618,8 @@ progress.card-progress::-moz-progress-bar {
     font-size: 0.85rem; /* Slightly smaller for the wider pill look */
     font-weight: 700;
     white-space: nowrap;
-    text-transform: uppercase;
     color: var(--jf-text-primary);
     transition: all 0.2s ease;
-    letter-spacing: 0.8px;
     line-height: 1;
 }
 
@@ -894,7 +882,7 @@ progress.card-progress::-moz-progress-bar {
     font-size: 1.3rem;
     background: var(--jf-input-bg, rgba(255, 255, 255, 0.06));
     border: 2px solid var(--jf-input-border, rgba(255, 255, 255, 0.15));
-    border-radius: var(--jf-border-radius, 8px);
+    border-radius: var(--jf-border-radius);
     color: var(--jf-text-primary);
     box-sizing: border-box;
 }
@@ -1113,7 +1101,6 @@ progress.card-progress::-moz-progress-bar {
     font-weight: 700;
     margin-left: 10px;
     color: var(--jf-text-primary);
-    text-transform: uppercase;
     flex-shrink: 0;
     line-height: normal;
 }
@@ -1181,8 +1168,6 @@ progress.card-progress::-moz-progress-bar {
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--jf-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 1px;
 }
 
 .subtitle-tracks-list {
@@ -1438,8 +1423,6 @@ progress.card-progress::-moz-progress-bar {
     border-radius: var(--jf-border-radius);
     font-size: 0.8rem;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     background: rgba(255, 255, 255, 0.1);
 }
 
@@ -1493,19 +1476,6 @@ progress.card-progress::-moz-progress-bar {
     line-height: 1.4;
     word-break: break-all;
     width: 100%;
-}
-
-/* Fallback for Tizen 3/4 (Legacy browser) and ultra-legacy */
-html[data-layout-tier="legacy"] .media-info-grid,
-html[data-layout-tier="ultra-legacy"] .media-info-grid {
-    display: flex;
-    flex-wrap: wrap;
-}
-
-html[data-layout-tier="legacy"] .media-info-row,
-html[data-layout-tier="ultra-legacy"] .media-info-row {
-    width: 45%;
-    margin-right: 5%;
 }
 
 /* ==========================================================================
@@ -1809,144 +1779,6 @@ html[data-litefin-touch] .settings-modal .modal-option-btn {
     z-index: 10;
 }
 
-/* Small Icon Button: center SVG via ghost */
-html[data-layout-tier="ultra-legacy"] .btn-icon-small {
-    display: inline-block;
-    vertical-align: middle;
-    text-align: center;
-    padding: 0;
-    font-size: 0;
-}
-
-html[data-layout-tier="ultra-legacy"] .btn-icon-small::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .btn-icon-small svg {
-    display: inline-block;
-    vertical-align: middle;
-}
-
-/* Header Avatar Placeholder: center initials via ghost */
-html[data-layout-tier="ultra-legacy"] .header-avatar-placeholder {
-    display: inline-block;
-    vertical-align: middle;
-    text-align: center;
-    font-size: 0;
-}
-
-html[data-layout-tier="ultra-legacy"] .header-avatar-placeholder::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-/* Modal Options Scroll Container */
-html[data-layout-tier="ultra-legacy"] .settings-modal .modal-options {
-    display: block;
-}
-
-/* Modal Option Button: block + ghost centering */
-html[data-layout-tier="ultra-legacy"] .modal-option-btn {
-    display: block;
-    font-size: 0; /* Collapse whitespace */
-    line-height: normal;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-html[data-layout-tier="ultra-legacy"] .modal-option-btn::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .modal-option-btn > * {
-    display: inline-block;
-    vertical-align: middle;
-    font-size: 1.25rem; /* Restore after parent collapse */
-    white-space: normal;
-}
-
-html[data-layout-tier="ultra-legacy"] .modal-option-btn span,
-html[data-layout-tier="ultra-legacy"] .modal-option-btn div {
-    display: inline-block;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .modal-option-btn span:first-of-type,
-html[data-layout-tier="ultra-legacy"] .modal-option-btn div:first-of-type {
-    white-space: nowrap;
-}
-
-/* Filter/Sort Columns: float-based layout */
-html[data-layout-tier="ultra-legacy"] .filter-split-container {
-    display: block;
-}
-
-html[data-layout-tier="ultra-legacy"] .filter-sidebar {
-    float: left;
-}
-
-html[data-layout-tier="ultra-legacy"] .filter-main {
-    display: block;
-    float: left;
-    width: 70%;
-    height: 100%;
-    overflow-y: auto;
-    padding: 0 20px;
-    -webkit-box-sizing: border-box;
-    box-sizing: border-box;
-}
-
-html[data-layout-tier="ultra-legacy"] .filter-split-container::after {
-    content: '';
-    display: block;
-    clear: both;
-}
-
-html[data-layout-tier="ultra-legacy"] .sort-columns {
-    display: block;
-}
-
-html[data-layout-tier="ultra-legacy"] .sort-column {
-    display: block;
-    float: left;
-    -webkit-box-sizing: border-box;
-    box-sizing: border-box;
-}
-
-html[data-layout-tier="ultra-legacy"] .sort-columns::after {
-    content: '';
-    display: block;
-    clear: both;
-}
-
-/* Modal Actions Footer */
-html[data-layout-tier="ultra-legacy"] .modal-actions {
-    display: block;
-    text-align: right;
-}
-
-/* Track Option Labels */
-html[data-layout-tier="ultra-legacy"] .track-option-label {
-    display: block;
-    width: 100%;
-}
-
-html[data-layout-tier="ultra-legacy"] .subtitle-result-info {
-    display: block;
-}
-
-html[data-layout-tier="ultra-legacy"] .subtitle-result-meta {
-    display: block;
-}
-
 /* ==========================================================================
    Card Text Marquee Scrolling (Loop Overflowing Titles/Subtitles)
    ========================================================================== */
@@ -2031,38 +1863,6 @@ html[data-layout-tier="ultra-legacy"] .subtitle-result-meta {
     word-break: break-word;
     color: var(--jf-text-primary);
     font-size: 1.65rem;
-}
-
-/*
- * ── Chrome 26 Quirks Overrides: Modals & Media Fallbacks ────────────────────
- * Older browser engines lacking flexbox display defaults will stick modals to the 
- * top-left. We force the overlay block to relative and align settings-modals 
- * using an absolute offset centering strategy.
- */
-html[data-layout-quirks="c26"] .modal-overlay {
-    display: block !important;
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-}
-
-html[data-layout-quirks="c26"] .settings-modal {
-    position: absolute !important;
-    top: 50% !important;
-    left: 50% !important;
-    -webkit-transform: translate(-50%, -50%) !important;
-    transform: translate(-50%, -50%) !important;
-    margin: 0 !important;
-}
-
-/* Vertical and horizontal centering for fallback text inside media cards */
-html[data-layout-quirks="c26"] .media-fallback {
-    display: -webkit-box !important;
-    -webkit-box-orient: vertical !important;
-    -webkit-box-align: center !important;
-    -webkit-box-pack: center !important;
 }
 
 /* ============================================================================
@@ -2248,8 +2048,7 @@ html[data-layout-quirks="c26"] .media-fallback {
 .fav-lang-search-input.focused {
     background: #2a2a2a;
     border-color: #ffffff;
-    outline: 2px solid var(--jf-accent, #00a4dc);
-    outline-offset: 2px;
+    outline: none;
 }
 
 /* Scrollable Full Language List */
@@ -2315,7 +2114,7 @@ html[data-layout-quirks="c26"] .media-fallback {
     max-width: 95vw;
     background: #151518;
     border: 2px solid #28282e;
-    border-radius: var(--jf-border-radius-lg, 12px);
+    border-radius: var(--jf-border-radius-lg);
     box-shadow: none !important;
 }
 
@@ -2357,8 +2156,6 @@ html[data-layout-quirks="c26"] .media-fallback {
 .custom-headers-presets-label {
     font-size: 0.9rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: rgba(255, 255, 255, 0.45);
     margin-right: 4px;
 }
@@ -2420,8 +2217,6 @@ html[data-layout-quirks="c26"] .media-fallback {
     padding: 12px 24px 6px;
     font-size: 0.85rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: rgba(255, 255, 255, 0.4);
 }
 
@@ -2510,7 +2305,7 @@ html[data-layout-quirks="c26"] .media-fallback {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    border-radius: 6px;
+    border-radius: 4px;
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
@@ -2568,27 +2363,4 @@ html[data-layout-quirks="c26"] .media-fallback {
     border-color: #ef4444 !important;
     outline: none;
     transform: scale(1.06);
-}
-
-
-
-
-
-
-/* Description rows are opt-in (Starfish's three webOS settings). */
-html[data-platform="webos"] .modal-option-btn .phase4-mode-label {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
-    white-space: normal;
-    text-align: start;
-}
-html[data-platform="webos"] .phase4-mode-description {
-    font-size: .78em;
-    font-weight: 400;
-    opacity: .88;
-    margin-top: 7px;
-    line-height: 1.35;
-    white-space: normal;
 }

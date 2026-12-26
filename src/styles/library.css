@@ -254,125 +254,6 @@
     /* Spacing before buttons */
 }
 
-/*
- * ── Ultra-Legacy Overrides (Chrome <47 / Tizen 2.x) ────────────────────────
- * Chrome 32 has broken flex alignment in many contexts.
- * Replace flex with inline-block + ghost ::before centering.
- */
-html[data-layout-tier="ultra-legacy"] .library-tabs {
-    display: block;
-    text-align: center;
-    white-space: nowrap;
-}
-
-html[data-layout-tier="ultra-legacy"] .tab-btn {
-    display: inline-block;
-    vertical-align: middle;
-    height: 52px;
-    padding: 0 28px;
-    line-height: normal;
-    /* Use font-size: 0 to strip whitespace between inline-blocks, 
-       but ensure children have their own font-size. */
-    font-size: 0; 
-}
-
-html[data-layout-tier="ultra-legacy"] .tab-btn::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-/* Ensure the text inside the tab is visible and centered */
-html[data-layout-tier="ultra-legacy"] .tab-btn {
-    font-size: 20px;
-}
-
-html[data-layout-tier="ultra-legacy"] .library-controls {
-    display: block;
-    text-align: center;
-}
-
-html[data-layout-tier="ultra-legacy"] .control-btn,
-html[data-layout-tier="ultra-legacy"] .pagination-btn {
-    display: inline-block;
-    vertical-align: middle;
-    height: 52px;
-    padding: 0 18px;
-    line-height: normal;
-    /* Use font-size: 0 to strip whitespace between inline-blocks */
-    font-size: 0;
-}
-
-html[data-layout-tier="ultra-legacy"] .control-btn::before,
-html[data-layout-tier="ultra-legacy"] .pagination-btn::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .control-btn .icon,
-html[data-layout-tier="ultra-legacy"] .control-svg {
-    display: inline-block;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .control-btn-text {
-    display: inline-block;
-    vertical-align: middle;
-    font-size: 18px;
-    /* On ultra-legacy, the ::before ghost is the first child.
-       We must ensure the text has margin only if it's NOT the first visible child. */
-}
-
-/* Correct margins on ultra-legacy.
-   Child 1 (usually .icon) should have no left margin.
-   Child 2 (usually text) should have the 10px margin.
-   Note: ::before pseudo-element is NOT a child element. */
-html[data-layout-tier="ultra-legacy"] .control-btn > *:nth-child(1),
-html[data-layout-tier="ultra-legacy"] .pagination-btn > *:nth-child(1) {
-    margin-left: 0 !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .control-btn > *:nth-child(2),
-html[data-layout-tier="ultra-legacy"] .pagination-btn > *:nth-child(2) {
-    margin-left: 10px !important;
-}
-
-/* --- Alpha Picker Ultra-Legacy --- */
-html[data-layout-tier="ultra-legacy"] .alpha-picker-container {
-    display: block;
-    text-align: center;
-}
-
-html[data-layout-tier="ultra-legacy"] .alpha-picker {
-    display: inline-block;
-    vertical-align: top;
-    white-space: normal;
-}
-
-html[data-layout-tier="ultra-legacy"] .alpha-btn {
-    display: inline-block;
-    vertical-align: middle;
-    line-height: normal; 
-    text-align: center;
-    /* Use font-size: 0 to strip any possible remaining text node whitespace, 
-       then set font-size on the pseudo-element? No, that won't work for direct text.
-       The JS fix removed whitespace, so font-size: 18px is safe here. */
-    font-size: 18px;
-    width: 38px;
-    height: 38px;
-    padding: 0;
-}
-
-html[data-layout-tier="ultra-legacy"] .alpha-btn::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
 
 /* --- Main Grid Content --- */
 
@@ -571,18 +452,6 @@ html[data-layout-tier="ultra-legacy"] .alpha-btn::before {
     align-items: flex-start;
     box-sizing: border-box;
 }
-
-/* Ultra-Legacy (Chrome < 47 / Tizen 2.x): inline-block row fallback */
-html[data-layout-tier="ultra-legacy"] .virtual-grid-row {
-    display: block !important;
-    white-space: nowrap !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .virtual-grid-row .media-card {
-    display: inline-block !important;
-    vertical-align: top !important;
-    white-space: normal !important;
-}
 /* ── View mode: Poster (default) ─────────────────────────────────── */
 /* Standard 2:3 portrait card. Each card fixes at 320px — exactly 5 per 1080p row. 
    Calculated: 5 * 320px + 4 * 20px = 1680px block width. 
@@ -627,11 +496,6 @@ html[data-layout-tier="ultra-legacy"] .virtual-grid-row .media-card {
    scrolls into view, and the main thread waits ~20 ms per frame for that raster.
    The grid is virtualized, so only the rendered cards get a layer.
    Only on ~2021+ engines (Chromium 85+), like the Home row cards (home.css). */
-@supports (content-visibility: hidden) {
-    html[data-device-type="tv"] .library-grid .media-card {
-        will-change: transform;
-    }
-}
 
 /* Ensure images and fallbacks use the larger 'LG' radius for a modern feel */
 .library-grid .media-card .card-image {
@@ -653,9 +517,7 @@ html[data-layout-tier="ultra-legacy"] .virtual-grid-row .media-card {
 }
 
 /* Modern Layouts: 24px Rounded Corners for Library Grids */
-html[data-layout-media-rows="modern"] .library-grid .media-card .card-image,
-html[data-layout-media-rows="expanded"] .library-grid .media-card .card-image,
-html[data-layout-media-rows="modern-posters"] .library-grid .media-card .card-image {
+html[data-layout-media-rows="modern"] .library-grid .media-card .card-image {
     border-radius: 4px !important;
     -webkit-border-radius: 4px !important;
     border: none !important;
@@ -665,11 +527,7 @@ html[data-layout-media-rows="modern-posters"] .library-grid .media-card .card-im
 }
 
 html[data-layout-media-rows="modern"] .library-grid .media-card .card-image img,
-html[data-layout-media-rows="expanded"] .library-grid .media-card .card-image img,
-html[data-layout-media-rows="modern-posters"] .library-grid .media-card .card-image img,
-html[data-layout-media-rows="modern"] .library-grid .media-card .media-fallback,
-html[data-layout-media-rows="expanded"] .library-grid .media-card .media-fallback,
-html[data-layout-media-rows="modern-posters"] .library-grid .media-card .media-fallback {
+html[data-layout-media-rows="modern"] .library-grid .media-card .media-fallback {
     border-radius: 4px !important;
     -webkit-border-radius: 4px !important;
     width: 100% !important;
@@ -692,22 +550,14 @@ html[data-layout-media-rows="modern-posters"] .library-grid .media-card .media-f
 }
 
 html[data-layout-media-rows="modern"] .library-grid .media-card:focus .card-image,
-html[data-layout-media-rows="modern"] .library-grid .media-card.focused .card-image,
-html[data-layout-media-rows="expanded"] .library-grid .media-card:focus .card-image,
-html[data-layout-media-rows="expanded"] .library-grid .media-card.focused .card-image,
-html[data-layout-media-rows="modern-posters"] .library-grid .media-card:focus .card-image,
-html[data-layout-media-rows="modern-posters"] .library-grid .media-card.focused .card-image {
+html[data-layout-media-rows="modern"] .library-grid .media-card.focused .card-image {
     border: none !important;
     outline: none !important;
 }
 
 /* Modern Layouts: Library Grid Overlay Focus Ring */
 html[data-layout-media-rows="modern"] .library-grid .media-card:focus .card-image::after,
-html[data-layout-media-rows="modern"] .library-grid .media-card.focused .card-image::after,
-html[data-layout-media-rows="expanded"] .library-grid .media-card:focus .card-image::after,
-html[data-layout-media-rows="expanded"] .library-grid .media-card.focused .card-image::after,
-html[data-layout-media-rows="modern-posters"] .library-grid .media-card:focus .card-image::after,
-html[data-layout-media-rows="modern-posters"] .library-grid .media-card.focused .card-image::after {
+html[data-layout-media-rows="modern"] .library-grid .media-card.focused .card-image::after {
     content: '';
     position: absolute;
     top: 0;
@@ -724,25 +574,17 @@ html[data-layout-media-rows="modern-posters"] .library-grid .media-card.focused 
 
 /* Modern Layouts: Banner & List View Radius */
 html[data-layout-media-rows="modern"] .library-grid.view-banner .media-card,
-html[data-layout-media-rows="expanded"] .library-grid.view-banner .media-card,
-html[data-layout-media-rows="modern-posters"] .library-grid.view-banner .media-card,
-html[data-layout-media-rows="modern"] .library-grid.view-banner .card-image,
-html[data-layout-media-rows="expanded"] .library-grid.view-banner .card-image,
-html[data-layout-media-rows="modern-posters"] .library-grid.view-banner .card-image {
+html[data-layout-media-rows="modern"] .library-grid.view-banner .card-image {
     border-radius: 4px !important;
     -webkit-border-radius: 4px !important;
 }
 
-html[data-layout-media-rows="modern"] .library-grid.view-list .media-card,
-html[data-layout-media-rows="expanded"] .library-grid.view-list .media-card,
-html[data-layout-media-rows="modern-posters"] .library-grid.view-list .media-card {
+html[data-layout-media-rows="modern"] .library-grid.view-list .media-card {
     border-radius: 4px !important;
     -webkit-border-radius: 4px !important;
 }
 
-html[data-layout-media-rows="modern"] .library-grid.view-list .media-card .card-image,
-html[data-layout-media-rows="expanded"] .library-grid.view-list .media-card .card-image,
-html[data-layout-media-rows="modern-posters"] .library-grid.view-list .media-card .card-image {
+html[data-layout-media-rows="modern"] .library-grid.view-list .media-card .card-image {
     border-radius: 4px 0 0 4px !important;
     -webkit-border-radius: 4px 0 0 4px !important;
 }
@@ -1177,34 +1019,6 @@ html[data-layout-media-rows="modern-posters"] .library-grid.view-list .media-car
     transform: scale(1.03); 
 }
 
-/*
- * Tizen 3.0 / 4.0 (Chrome 47–56): CSS Grid was unavailable.
- * Since we use flexbox as the base, these overrides set explicit widths so
- * the flex-wrap grid behaves like a correct n-column layout.
- * Ultra-legacy (Chrome <47) inherits these same overrides.
- */
-html[data-layout-tier="legacy"] .library-grid .media-card,
-html[data-layout-tier="ultra-legacy"] .library-grid .media-card {
-    /* (100% - 4 gaps * 30px) / 5 ≈ calc(20% - 24px) — perfectly hits 5 items per row */
-    width: -webkit-calc(20% - 24px);
-    width: calc(20% - 24px);
-}
-
-html[data-layout-tier="legacy"] .library-grid.view-thumb .media-card,
-html[data-layout-tier="ultra-legacy"] .library-grid.view-thumb .media-card {
-    /* 5 thumb cards per row on legacy devices */
-    width: -webkit-calc(20% - 16px);
-    width: calc(20% - 16px);
-}
-
-html[data-layout-tier="legacy"] .library-grid.view-banner .media-card,
-html[data-layout-tier="legacy"] .library-grid.view-list .media-card,
-html[data-layout-tier="ultra-legacy"] .library-grid.view-banner .media-card,
-html[data-layout-tier="ultra-legacy"] .library-grid.view-list .media-card {
-    /* Full width strips work identically on legacy */
-    width: 100%;
-}
-
 /* --- Alpha Picker (Right Side) --- */
 .alpha-picker-container {
     display: flex;
@@ -1325,9 +1139,7 @@ html[data-alpha-picker-position="right"] .alpha-picker {
     max-height: 96vh !important;
     overflow: visible !important;
     /* Glassmorphism frosted aesthetic */
-    background: rgba(18, 18, 22, 0.75) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-    backdrop-filter: blur(24px) saturate(180%) !important;
+    background: #18181a !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     border-radius: 4px !important;
     -webkit-border-radius: 4px !important;
@@ -1385,7 +1197,7 @@ html[data-alpha-picker-position="right"] .alpha-btn:hover {
     border: 2px solid var(--jf-btn-primary-focus-border) !important;
     transform: scale(1.35) translateX(-4px) !important;
     -webkit-transform: scale(1.35) translateX(-4px) !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 12px var(--jf-btn-primary-focus-border, rgba(255, 255, 255, 0.5)) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55) !important;
     z-index: 10 !important;
     will-change: transform;
 }
@@ -1421,21 +1233,6 @@ html[dir="rtl"][data-alpha-picker-position="right"] .library-page .library-conte
 html[dir="rtl"][data-alpha-picker-position="right"] .library-page .library-pagination {
     padding-right: 50px !important;
     padding-left: 80px !important;
-}
-
-/*
- * Ultra-Legacy Low VRAM Overrides (Tizen 2.x/3.x / WebKit <538)
- */
-html[data-layout-tier="ultra-legacy"][data-alpha-picker-position="right"] .alpha-picker {
-    background: rgba(20, 20, 24, 0.95) !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
-}
-
-html[data-layout-tier="ultra-legacy"][data-alpha-picker-position="right"] .alpha-btn {
-    display: block !important;
-    height: 30px !important;
-    width: 30px !important;
-    line-height: 30px !important;
 }
 
 /* --- Pagination Footer --- */
@@ -1629,7 +1426,6 @@ html[data-layout-tier="ultra-legacy"][data-alpha-picker-position="right"] .alpha
 
 .library-modal {
     background: var(--jf-background-alt, #151515);
-    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%);
     border-radius: var(--jf-border-radius-lg);
     -webkit-border-radius: var(--jf-border-radius-lg);
     overflow: hidden;
@@ -2015,18 +1811,6 @@ html[data-layout-tier="ultra-legacy"][data-alpha-picker-position="right"] .alpha
 .library-rows-container {
     display: flex;
     flex-direction: column;
-}
-
-/* --- Legacy / Ultra-Legacy Tier Stacking Fix --- */
-html[data-layout-tier="legacy"] .library-rows-container,
-html[data-layout-tier="ultra-legacy"] .library-rows-container {
-    display: block !important;
-}
-
-html[data-layout-tier="legacy"] .library-row,
-html[data-layout-tier="ultra-legacy"] .library-row {
-    display: block !important;
-    width: 100% !important;
 }
 
 /* =============================================================================

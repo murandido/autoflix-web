@@ -124,21 +124,21 @@ export class MobileNav extends Component {
                         </div>
 
                         <!-- Search Shortcut Launcher -->
-                        <button class="mobile-topbar-btn" id="mobile-topbar-search" aria-label="Search" tabindex="0">
+                        <button class="mobile-topbar-btn" id="mobile-topbar-search" aria-label="${i18n.t('Search')}" tabindex="0">
                             <div class="mobile-topbar-icon-wrap">
                                 ${sidebarIcons.search}
                             </div>
                         </button>
 
                         <!-- Favorites Shortcut Launcher (Moved to top navigation bar) -->
-                        <button class="mobile-topbar-btn" id="mobile-topbar-favorites" aria-label="Favorites" tabindex="0">
+                        <button class="mobile-topbar-btn" id="mobile-topbar-favorites" aria-label="${i18n.t('Favorites')}" tabindex="0">
                             <div class="mobile-topbar-icon-wrap">
                                 ${sidebarIcons.favorites}
                             </div>
                         </button>
 
                         <!-- User Profile & Account Switcher -->
-                        <button class="mobile-topbar-btn mobile-topbar-user" id="mobile-topbar-user" aria-label="Switch User" tabindex="0">
+                        <button class="mobile-topbar-btn mobile-topbar-user" id="mobile-topbar-user" aria-label="${i18n.t('SwitchUser')}" tabindex="0">
                             <div class="mobile-topbar-avatar" id="mobile-topbar-avatar-container">
                                 ${this._renderUserAvatar()}
                             </div>
@@ -192,7 +192,7 @@ export class MobileNav extends Component {
                 <!-- ========================================================= -->
                 <div class="mobile-sheet-overlay hidden" id="mobile-more-overlay">
                     <div class="mobile-sheet-backdrop" id="mobile-more-backdrop"></div>
-                    <div class="mobile-sheet-panel" id="mobile-more-panel" role="dialog" aria-modal="true" aria-label="More Options">
+                    <div class="mobile-sheet-panel" id="mobile-more-panel" role="dialog" aria-modal="true" aria-label="${i18n.t('MoreOptions')}">
                         <div class="mobile-sheet-handle"></div>
                         <div class="mobile-sheet-header">
                             <h3 class="mobile-sheet-title">More Options</h3>
@@ -235,7 +235,7 @@ export class MobileNav extends Component {
                 <!-- ========================================================= -->
                 <div class="mobile-sheet-overlay hidden" id="mobile-libraries-overlay">
                     <div class="mobile-sheet-backdrop" id="mobile-libraries-backdrop"></div>
-                    <div class="mobile-sheet-panel" id="mobile-libraries-panel" role="dialog" aria-modal="true" aria-label="Libraries">
+                    <div class="mobile-sheet-panel" id="mobile-libraries-panel" role="dialog" aria-modal="true" aria-label="${i18n.t('Libraries')}">
                         <div class="mobile-sheet-handle"></div>
                         <div class="mobile-sheet-header">
                             <h3 class="mobile-sheet-title" data-i18n="Libraries">${i18n.t('Libraries') || 'Libraries'}</h3>

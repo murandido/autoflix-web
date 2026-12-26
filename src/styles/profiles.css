@@ -104,7 +104,7 @@
     position: relative;
     width: 160px;
     height: 160px;
-    border-radius: var(--jf-border-radius-lg, 16px);
+    border-radius: var(--jf-border-radius-lg);
     border: none;
     background: var(--jf-surface, #1e1e1e);
     cursor: pointer;
@@ -288,7 +288,7 @@
     font-size: 1.25rem;
     font-weight: 500;
     padding: 16px 44px;
-    border-radius: 14px;
+    border-radius: 4px;
     cursor: pointer;
     
     /* spring animation */
@@ -388,7 +388,7 @@
     padding: 18px 30px;
     font-size: 1.3rem;
     font-weight: 500;
-    border-radius: var(--jf-border-radius, 10px);
+    border-radius: var(--jf-border-radius);
     cursor: pointer;
     border: 3px solid transparent; /* Match app button style */
     -webkit-transition: -webkit-transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -431,61 +431,4 @@
     outline: none;
     -webkit-transform: scale(1.05);
     transform: scale(1.05);
-}
-
-
-/* Perfect centering for icons/initials without flexbox */
-html[data-layout-quirks="c26"] .profiles-card-initial,
-html[data-layout-quirks="c26"] .profiles-add-icon {
-    display: block;
-    width: 100%;
-    height: 100%;
-    line-height: 160px; /* Force vertical centering based on card height */
-    text-align: center;
-}
-
-/* Centering profiles container shell */
-html[data-layout-quirks="c26"] .profiles-page {
-    display: block !important;
-    text-align: center !important;
-    position: relative !important;
-    width: 100% !important;
-    height: 100vh !important;
-    padding-top: 18vh !important;
-}
-
-/* Profiles Grid styling to layout user cards horizontally */
-html[data-layout-quirks="c26"] .profiles-grid {
-    display: block !important;
-    text-align: center !important;
-}
-
-html[data-layout-quirks="c26"] .profiles-profile-item {
-    display: inline-block !important;
-    vertical-align: top !important;
-    text-align: center !important;
-    margin: 20px 28px !important;
-}
-
-html[data-layout-quirks="c26"] .profiles-card {
-    display: inline-block !important;
-}
-
-html[data-layout-quirks="c26"] .profiles-card-name {
-    display: block !important;
-    margin-top: 18px !important;
-    width: 100% !important;
-}
-
-/* Centering actions row at the bottom */
-html[data-layout-quirks="c26"] .profiles-bottom {
-    display: block !important;
-    text-align: center !important;
-    margin-top: 64px !important;
-}
-
-html[data-layout-quirks="c26"] .profiles-sign-out-btn,
-html[data-layout-quirks="c26"] .profiles-switch-server-btn {
-    display: inline-block !important;
-    vertical-align: middle !important;
 }

@@ -190,8 +190,6 @@
 .upnext-label {
     font-size: 0.7em;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
     color: var(--jf-accent);
     opacity: 0.9;
     margin-bottom: 0.3em;
@@ -422,8 +420,8 @@
     height: auto !important;
     min-width: unset !important;
     padding: 0.7em 1.8em !important;
-    border-radius: var(--jf-border-radius-lg, 8px) !important;
-    -webkit-border-radius: var(--jf-border-radius-lg, 8px) !important;
+    border-radius: var(--jf-border-radius-lg) !important;
+    -webkit-border-radius: var(--jf-border-radius-lg) !important;
     background: rgba(0, 0, 0, 0.6) !important;
     color: var(--jf-text-primary, #fff) !important;
     /* Card button border fallback keeps bounding box visible */

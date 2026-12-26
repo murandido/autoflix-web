@@ -37,13 +37,6 @@ test('HomeTab: provides initial focus setting with first-row as default and caro
         /'home-initial-focus-item'/,
         'HomeTab must attach home-initial-focus-item ID to control visibility'
     );
-
-    // Confirm that toggling the hero carousel toggle updates the visibility of the initial focus setting
-    assert.match(
-        source,
-        /#home-initial-focus-item/,
-        'HomeTab must include #home-initial-focus-item in the hero toggle visibility list'
-    );
 });
 
 test('SettingsDropdownConfig: registers home-initial-focus-select dropdown mapping', () => {

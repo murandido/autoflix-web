@@ -958,7 +958,6 @@ import { focusManager } from '../ui/FocusManager.js';
 import { imageCache } from '../utils/ImageCache.js';
 import { timeManager } from '../utils/TimeManager.js';
 import { globalClock } from '../ui/GlobalClock.js';
-import { remoteButtonManager } from './RemoteButtonManager.js';
 import { screensaverManager } from './ScreensaverManager.js';
 
 const log = logger.create('App');
@@ -1187,18 +1186,6 @@ class App {
         // Initialize ScreensaverManager (runs on all pages, handles its own auth checks)
         // Must be initialized after StorageService so it can read delay preferences.
         screensaverManager.init();
-
-        /*
-         * ============================================================================
-         * PHYSICAL REMOTE BUTTON ENGINE INITIALIZATION
-         * ============================================================================
-         * Initialize the RemoteButtonManager engine to begin capture of Red, Green,
-         * Yellow, and Blue button events propagated from Samsung Tizen / LG WebOS
-         * hardware remote adapters. Requires StorageService to be fully operational
-         * to load custom button functions successfully.
-         * ============================================================================
-         */
-        remoteButtonManager.init();
 
         /*
          * ============================================================================

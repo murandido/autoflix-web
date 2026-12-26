@@ -21,7 +21,6 @@ const log = logger.create('SettingsFontOptions');
  * Control IDs for dropdown selectors that support dynamic server-provided fonts.
  */
 export const SERVER_FONT_SELECTS = [
-    'ui-font-select',
     'subtitle-font-select',
     'subtitle-font-ass-select',
     'jellyfin-fallback-font-select'

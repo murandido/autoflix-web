@@ -444,13 +444,6 @@ test('CSS rules elevate subtitle overlays above OSD gradients and enforce opacit
         /\.player-page\.osd-active\s+\.subtitle-overlay\s+\.subtitle-line[^{]*\{[^}]*opacity:\s*1\s*!important/s,
         'Active OSD dodging must enforce opacity: 1 !important on subtitle lines'
     );
-
-    // Ultra-legacy must also elevate to z-index: 150 !important
-    assert.match(
-        cssContent,
-        /html\[data-layout-tier="ultra-legacy"\]\s+\.subtitle-overlay\s*\{[^}]*z-index:\s*150\s*!important;/s,
-        'Ultra-legacy .subtitle-overlay must have z-index: 150 !important'
-    );
 });
 
 test('Modal menus suspend subtitle dodging while open and restore it when closed', () => {

@@ -62,14 +62,6 @@ html[data-layout-login="modern"] .login-logo {
     color: var(--jf-text-primary);
 }
 
-html[data-layout-login="modern"] .login-tagline {
-    font-size: 1.4rem;
-    opacity: 0.5;
-    color: var(--jf-text-primary);
-    max-width: 500px;
-    line-height: 1.4;
-}
-
 /* Right Content Area Base */
 html[data-layout-login="modern"] .login-section {
     flex: 1;

@@ -78,38 +78,3 @@
     height: 0 !important;
     padding-bottom: 56.25% !important;
 }
-
-/*
- * Ultra-Legacy (Tizen 2.x / Chrome < 47):
- * Older WebKit lacks reliable flex-wrap and calc() inside <button>.
- * Use inline-block cards with fixed pixel dimensions so images cannot
- * trigger layout expansion or reflows after loading.
- */
-html[data-layout-tier="ultra-legacy"] .person-grid {
-    display: block !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .person-grid .media-card {
-    display: inline-block !important;
-    vertical-align: top !important;
-    width: 240px !important;
-    max-width: 240px !important;
-    margin: 0 12px 24px 12px !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .person-grid .card-image {
-    width: 100% !important;
-    height: 360px !important;
-    padding-bottom: 0 !important;
-    overflow: hidden !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .person-grid.landscape-grid .media-card {
-    width: 400px !important;
-    max-width: 400px !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .person-grid.landscape-grid .card-image {
-    height: 225px !important;
-    padding-bottom: 0 !important;
-}

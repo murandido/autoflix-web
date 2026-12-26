@@ -6,6 +6,7 @@
  * ============================================================================
  */
 
+import { textoRico } from '../utils/TextoRico.js';
 import Page from './Page.js';
 import { api } from '../api/index.js';
 import { router } from '../core/Router.js';
@@ -637,7 +638,7 @@ class PersonPage extends Page {
         const bioEl = this.$('#person-bio');
         if (bioEl) {
             // Assign biography overview content safely
-            bioEl.innerHTML = p.Overview || '';
+            bioEl.innerHTML = textoRico(p.Overview);
             bioEl.querySelectorAll('a').forEach((anchor) => anchor.setAttribute('tabindex', '-1'));
             // Apply user-configured overview max lines clamp class
             const clampClass = getOverviewClampClass();

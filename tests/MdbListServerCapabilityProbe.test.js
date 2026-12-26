@@ -105,18 +105,3 @@ test('MDBList plugin: Source code integrity for capability fallback and error su
     );
 });
 
-test('HomePage: Source contains _isServerAvailable check in _enrichHeroItemsWithMdbList', () => {
-    const homePagePath = path.resolve('src/pages/HomePage.js');
-    const source = fs.readFileSync(homePagePath, 'utf8');
-
-    // Locate _enrichHeroItemsWithMdbList function
-    const enrichIdx = source.indexOf('async _enrichHeroItemsWithMdbList(');
-    assert.ok(enrichIdx !== -1, '_enrichHeroItemsWithMdbList must exist in HomePage.js');
-
-    const enrichBody = source.slice(enrichIdx, enrichIdx + 1200);
-
-    assert.ok(
-        enrichBody.includes('_isServerAvailable === false'),
-        '_enrichHeroItemsWithMdbList must check _isServerAvailable before and during batch iteration'
-    );
-});

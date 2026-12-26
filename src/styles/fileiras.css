@@ -224,3 +224,17 @@
         transition: none;
     }
 }
+
+/* Tela sem nada para mostrar */
+.vazio {
+    margin: 48px 48px;
+    max-width: 34em;
+    font-size: 28px;
+    line-height: 1.4;
+    color: #c2c2bf;
+}
+
+#library-content .media-card .card-subtitle {
+    color: #a9a9a6;
+    opacity: 1 !important;
+}

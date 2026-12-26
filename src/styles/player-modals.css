@@ -311,7 +311,6 @@
     background: var(--jf-accent);
     -webkit-animation: playing-dot-pulse 1.4s ease-in-out infinite;
     animation: playing-dot-pulse 1.4s ease-in-out infinite;
-    box-shadow: 0 0 6px rgba(var(--jf-accent-rgb), 0.8);
 }
 
 .chapter-row > .chapter-row__playing-dot {
@@ -572,7 +571,7 @@
     max-width: 90%;
     background: #161618;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--jf-border-radius-lg, 14px);
+    border-radius: var(--jf-border-radius-lg);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -619,7 +618,7 @@
     padding: 12px 28px;
     font-size: 1.05rem;
     font-weight: 600;
-    border-radius: var(--jf-border-radius-lg, 10px);
+    border-radius: var(--jf-border-radius-lg);
     cursor: pointer;
     text-align: center;
 }
@@ -639,7 +638,7 @@ html[data-litefin-touch] .queue-modal {
     width: 86vw !important;
     min-width: 0 !important;
     max-width: 440px !important;
-    border-radius: var(--jf-border-radius-lg, 12px) 0 0 var(--jf-border-radius-lg, 12px) !important;
+    border-radius: var(--jf-border-radius-lg) 0 0 var(--jf-border-radius-lg) !important;
     background: rgba(var(--jf-overlay-bg-rgb, 10, 10, 18), 0.95) !important;
     border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
 }

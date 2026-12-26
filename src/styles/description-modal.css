@@ -49,8 +49,6 @@
     -webkit-flex-direction: column;
     flex-direction: column;
     background: rgba(12, 12, 20, 0.98);
-    background-image: -webkit-linear-gradient(top, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%);
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%);
     border-left: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: -20px 0 60px rgba(0, 0, 0, 0.8);
     -webkit-transform: translate3d(100%, 0, 0);
@@ -105,8 +103,6 @@
     font-size: 1.6rem;
     font-weight: 600;
     margin-bottom: 20px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
 }
 
 .description-modal__meta-row {
@@ -247,8 +243,6 @@
     border-top: 1px solid rgba(255, 255, 255, 0.05);
     font-size: 1.1rem;
     color: rgba(255, 255, 255, 0.3);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
     font-weight: 600;
 }
 
@@ -260,7 +254,7 @@ html[data-litefin-touch] .description-modal {
     width: 88vw !important;
     min-width: 0 !important;
     max-width: 440px !important;
-    border-radius: var(--jf-border-radius-lg, 12px) 0 0 var(--jf-border-radius-lg, 12px) !important;
+    border-radius: var(--jf-border-radius-lg) 0 0 var(--jf-border-radius-lg) !important;
     background: rgba(var(--jf-overlay-bg-rgb, 14, 14, 18), 0.96) !important;
     border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
 }

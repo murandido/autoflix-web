@@ -17,10 +17,7 @@ import { focusManager } from '../../../ui/FocusManager.js';
 import { languageManager } from '../../../utils/LanguageManager.js';
 import { imageService } from '../../../utils/ImageService.js';
 import { PlayerSettings } from '../../../utils/PlayerSettings.js';
-import { getSupportedStyles } from '../../../utils/Icons.js';
-import { escapeHtml } from '../../../utils/Utils.js';
 import { logger } from '../../../utils/Logger.js';
-import { getThemeColors } from '../modals/ThemeColorModal.js';
 
 const log = logger.create('DisplayTab');
 
@@ -105,7 +102,7 @@ export class DisplayTab {
 
     /**
      * Compiles the primary above-the-fold markup for the Display tab.
-     * Remaining sections (Time, Screensaver, ColorTheme, Extra, WakeOnLan)
+     * Remaining sections (Time, Screensaver, Extra, WakeOnLan)
      * are incrementally mounted across post-paint frames inside
      * `#display-deferred-sections` so entering `/settings` stays well under 50ms.
      *
@@ -117,17 +114,6 @@ export class DisplayTab {
         const favLabel = languageManager.hasFavorites()
             ? i18n.t('LanguagesSelected', [languageManager.getFavorites().length])
             : i18n.t('AllLanguages') || 'All Languages';
-
-        // Resolve icon style variants supported by the active icon pack
-        const supports = getSupportedStyles();
-        let iconVariantOptions = [
-            { value: 'dynamic', label: 'Dynamic (Outlined/Filled)' },
-            { value: 'outlined', label: 'Always Outlined' },
-            { value: 'filled', label: 'Always Filled' }
-        ];
-        if (supports === 'filled') iconVariantOptions = [{ value: 'filled', label: 'Always Filled' }];
-        else if (supports === 'outlined') iconVariantOptions = [{ value: 'outlined', label: 'Always Outlined' }];
-        const activeIconVariant = supports === 'both' ? storage.getItem('pref:iconVariant') || 'dynamic' : supports;
 
         return `
             <div class="settings-tab-content">
@@ -210,49 +196,6 @@ export class DisplayTab {
                     )
                 )}
 
-                ${this._item(
-                    i18n.t('AppFont'),
-                    i18n.t('AppFontDescription'),
-                    this._drop(
-                        'ui-font-select',
-                        [
-                            { value: 'poppins', label: i18n.t('ModernPoppins') },
-                            {
-                                value: 'system',
-                                label: i18n.t('DefaultTizenSans')
-                            },
-                            {
-                                value: 'fallback-font',
-                                label: i18n.t('JellyfinFallbackFont') || 'Jellyfin Fallback Font'
-                            },
-                            { value: 'noto-arabic', label: i18n.t('ArabicNotoSans') },
-                            { value: 'roboto', label: i18n.t('FontRoboto') },
-                            { value: 'google', label: i18n.t('FontGoogleSans') },
-                            { value: 'typewriter', label: i18n.t('Typewriter') },
-                            { value: 'print', label: i18n.t('Print') },
-                            { value: 'console', label: i18n.t('Console') },
-                            { value: 'cursive', label: i18n.t('Cursive') },
-                            { value: 'casual', label: i18n.t('Casual') },
-                            { value: 'smallcaps', label: i18n.t('SmallCaps') },
-                            { value: 'silkscreen', label: i18n.t('FontSilkscreen') || 'Silkscreen' },
-                            { value: 'space-grotesk', label: i18n.t('FontSpaceGrotesk') || 'Space Grotesk' },
-                            { value: 'retrotech', label: i18n.t('FontRetrotech') || 'RETROTECH' },
-                            { value: 'kitty', label: i18n.t('FontKitty') || 'Kitty' },
-                            { value: 'inter', label: i18n.t('FontInter') || 'Inter' },
-                            { value: 'proxima', label: i18n.t('FontProxima') || 'Proxima Nova' },
-                            { value: 'baloo', label: i18n.t('FontBaloo') || 'Baloo Bhaijaan 2' },
-                            { value: 'poiret-one', label: i18n.t('FontPoiretOne') || 'Poiret One' },
-                            {
-                                value: 'zen-kaku-gothic-new',
-                                label: i18n.t('FontZenKakuGothicNew') || 'Zen Kaku Gothic New'
-                            },
-                            { value: 'opendyslexic', label: i18n.t('FontOpenDyslexic') || 'OpenDyslexic' },
-                            { value: 'atkinson', label: i18n.t('FontAtkinson') || 'Atkinson Hyperlegible' },
-                            { value: 'manrope', label: i18n.t('FontManrope') || 'Manrope' }
-                        ],
-                        layoutManager.getUiFont()
-                    )
-                )}
 
                 ${this._item(
                     i18n.t('JellyfinFallbackFontSelection') || 'Jellyfin Fallback Font File',
@@ -261,19 +204,6 @@ export class DisplayTab {
                     this._drop('jellyfin-fallback-font-select', [], storage.getItem('pref:jellyfinFallbackFont') || '')
                 )}
 
-                ${this._item(
-                    'Icon Style',
-                    'Choose a visual style theme for icons across the app.',
-                    this._drop(
-                        'icon-style-select',
-                        [
-                            { value: 'default', label: 'Default' },
-                            { value: 'material3', label: 'Material 3' }
-                        ],
-                        storage.getItem('pref:iconStyle') || 'default'
-                    )
-                )}
-                ${this._item('Icon Variant Preference', 'Select whether icons should be outlined, filled, or change dynamically based on focus state.', this._drop('icon-variant-select', iconVariantOptions, activeIconVariant, false))}
 
                 <h3 class="setting-section-title" data-i18n="ImageRelated">${i18n.t('ImageRelated')}</h3>
                 ${this._item(
@@ -471,101 +401,6 @@ export class DisplayTab {
     }
 
     /**
-     * Compiles the Color & Theme section as a dedicated deferred chunk.
-     *
-     * @returns {string} Serialized HTML markup for the Color & Theme section
-     * @private
-     */
-    _renderThemeSection() {
-        // Resolve current theme color swatch and display name
-        const currentColorHex = (layoutManager.getThemeColor() || '#00a4dc').toLowerCase();
-        const colors = getThemeColors();
-        const activeColor = colors.find((c) => c.hex.toLowerCase() === currentColorHex) || {
-            name: 'Jellyfin Blue',
-            hex: currentColorHex
-        };
-
-        // Resolve localized name for the active loading spinner style
-        const currentLoader = layoutManager.getLoaderStyle() || 'dots';
-        const loaderNames = {
-            dots: i18n.t('LoaderStyleDots') || 'Pulsing Dots',
-            ring: i18n.t('LoaderStyleRing') || 'Rotating Ring',
-            'dual-ring': i18n.t('LoaderStyleDualRing') || 'Dual Ring',
-            orbit: i18n.t('LoaderStyleOrbit') || 'Orbital Bead',
-            satellite: i18n.t('LoaderStyleSatellite') || 'Satellite Ring',
-            'triple-ring': i18n.t('LoaderStyleTripleRing') || 'Triple Gyro',
-            'dotted-ring': i18n.t('LoaderStyleDottedRing') || 'Dotted Eclipse',
-            'eclipse-sweep': i18n.t('LoaderStyleEclipseSweep') || 'Crescent Sweep',
-            'sonar-ring': i18n.t('LoaderStyleSonarRing') || 'Sonar Aperture',
-            'push-pulse': i18n.t('LoaderStylePushPulse') || 'Push Pulse',
-            'horizontal-dots': i18n.t('LoaderStyleHorizontalDots') || 'Fading Trio',
-            'pulsing-grid': i18n.t('LoaderStylePulsingGrid') || 'Morphing Grid'
-        };
-        const activeLoaderName = loaderNames[currentLoader] || 'Pulsing Dots';
-
-        return `
-                <h3 class="setting-section-title" data-i18n="ColorTheme">${i18n.t('ColorTheme')}</h3>
-                ${this._item(i18n.t('ThemeColor') || 'Theme Color', i18n.t('ThemeColorDescription') || 'Choose your primary accent color.', `<button class="setting-action-btn theme-color-select-btn" id="btn-theme-color-picker" tabindex="0" data-focusable="true" title="${activeColor.name}"><span class="theme-color-swatch-badge" style="background-color: ${activeColor.hex};"></span><span class="btn-label" id="theme-color-btn-label">${escapeHtml(activeColor.name)}</span></button>`)}
-                ${this._item(i18n.t('LabelLoaderStyle') || 'Loading Indicator Style', i18n.t('LoaderStyleDescription') || 'Choose visual animation style for loading spinners and indicators.', `<button class="setting-action-btn loader-style-select-btn" id="btn-loader-style-picker" tabindex="0" data-focusable="true" title="${escapeHtml(activeLoaderName)}"><span class="btn-label" id="loader-style-btn-label">${escapeHtml(activeLoaderName)}</span></button>`)}
-                ${this._item(
-                    i18n.t('ButtonStyle') || 'Button Style',
-                    i18n.t('ButtonStyleDescription') || 'Customize the look of primary buttons.',
-                    this._drop(
-                        'button-style-select',
-                        [
-                            {
-                                value: 'theme-default',
-                                label: i18n.t('BtnStyleThemeDefault') || 'Theme Accent (Default)'
-                            },
-                            { value: 'theme-inverted', label: i18n.t('BtnStyleThemeInverted') || 'Theme Inverted' },
-                            { value: 'monochrome-bw', label: i18n.t('BtnStyleMonoBW') || 'White & Black' },
-                            { value: 'monochrome-wb', label: i18n.t('BtnStyleMonoWB') || 'Black & White' },
-                            { value: 'white-accent', label: i18n.t('BtnStyleWhiteAccent') || 'White & Accent' },
-                            { value: 'black-accent', label: i18n.t('BtnStyleBlackAccent') || 'Black & Accent' },
-                            { value: 'accent-white', label: i18n.t('BtnStyleAccentWhite') || 'Accent & White' },
-                            { value: 'accent-black', label: i18n.t('BtnStyleAccentBlack') || 'Accent & Black' }
-                        ],
-                        layoutManager.getButtonStyle()
-                    )
-                )}
-                ${this._item(i18n.t('HideUnfocusedBorders') || 'Hide Unfocused Borders', i18n.t('HideUnfocusedBordersDescription') || 'Hide borders on buttons when they are not focused.', `<button class="toggle-switch ${layoutManager.getHideUnfocusedBorders() ? 'active' : ''}" id="toggle-hide-unfocused-borders" tabindex="0"></button>`)}
-                ${this._item(
-                    i18n.t('FocusBorderStyle') || 'Focus Border Style',
-                    i18n.t('FocusBorderStyleDescription') ||
-                        'Customize the border color style when buttons are focused.',
-                    this._drop(
-                        'focus-border-style-select',
-                        [
-                            { value: 'hidden', label: i18n.t('FocusBorderHidden') || 'Hidden' },
-                            { value: 'follow-theme', label: i18n.t('FocusBorderFollowTheme') || 'Follow Theme' },
-                            { value: 'inverted', label: i18n.t('FocusBorderInverted') || 'Inverted' },
-                            { value: 'white', label: i18n.t('FocusBorderWhite') || 'White' },
-                            { value: 'black', label: i18n.t('FocusBorderBlack') || 'Black' }
-                        ],
-                        layoutManager.getFocusBorderStyle()
-                    )
-                )}
-                ${this._item(
-                    i18n.t('HoverBorderStyle') || 'Hover Border Style',
-                    i18n.t('HoverBorderStyleDescription') ||
-                        'Customize the border color style when buttons are hovered.',
-                    this._drop(
-                        'hover-border-style-select',
-                        [
-                            { value: 'white', label: i18n.t('HoverBorderWhite') || 'White' },
-                            { value: 'follow-theme', label: i18n.t('HoverBorderFollowTheme') || 'Follow Theme' },
-                            { value: 'inverted', label: i18n.t('HoverBorderInverted') || 'Inverted' },
-                            { value: 'black', label: i18n.t('HoverBorderBlack') || 'Black' },
-                            { value: 'hidden', label: i18n.t('HoverBorderHidden') || 'Hidden' }
-                        ],
-                        layoutManager.getHoverBorderStyle()
-                    )
-                )}
-                ${this._item(i18n.t('RoundedCorners'), i18n.t('RoundedCornersDescription'), `<button class="toggle-switch ${layoutManager.getRoundedCorners() ? 'active' : ''}" id="toggle-rounded-corners" tabindex="0"></button>`)}
-        `;
-    }
-
-    /**
      * Compiles Extra audio/theme song and Wake-on-LAN sections as the tail chunk.
      *
      * @returns {string} Serialized HTML markup for Extra and Wake-on-LAN sections
@@ -624,7 +459,6 @@ export class DisplayTab {
         const deferredWrapper = container.querySelector('#display-deferred-sections');
         if (deferredWrapper && !deferredWrapper.hasChildNodes()) {
             const chunkRenderers = [
-                () => this._renderThemeSection(),
                 () => this._renderTimeAndScreensaverSections(),
                 () => this._renderExtraSection()
             ];
@@ -728,29 +562,6 @@ export class DisplayTab {
                 btn.classList.toggle('active', nextVal);
                 log.info(`Display player setting changed: ${settingKey} = ${nextVal}`);
             });
-        });
-
-        // LayoutManager theme and styling switches
-        [
-            [
-                '#toggle-hide-unfocused-borders',
-                () => layoutManager.getHideUnfocusedBorders(),
-                (v) => layoutManager.setHideUnfocusedBorders(v)
-            ],
-            [
-                '#toggle-rounded-corners',
-                () => layoutManager.getRoundedCorners(),
-                (v) => layoutManager.setRoundedCorners(v)
-            ]
-        ].forEach(([sel, getter, setter]) => {
-            const btn = scope.querySelector(sel);
-            if (btn) {
-                this._listen(btn, 'click', () => {
-                    const next = !getter();
-                    setter(next);
-                    btn.classList.toggle('active', next);
-                });
-            }
         });
     }
 

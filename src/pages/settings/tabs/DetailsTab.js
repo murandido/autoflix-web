@@ -82,7 +82,7 @@ export class DetailsTab {
                 <p class="content-subtitle" data-i18n="SettingsDescDetails">${i18n.t('SettingsDescDetails') || 'Configure movie, series, and episode details page layouts and content.'}</p>
 
                 <div class="setting-item">
-                    <div class="setting-label"><span class="setting-name" data-i18n="EpisodeLayout">${i18n.t('EpisodeLayout') || 'Episode Layout'}</span><span class="setting-description">Choose the layout mode for TV show episodes on Season details pages.</span></div>
+                    <div class="setting-label"><span class="setting-name" data-i18n="EpisodeLayout">${i18n.t('EpisodeLayout') || 'Episode Layout'}</span><span class="setting-description">${i18n.t('EpisodeLayoutDescription')}</span></div>
                     <div class="setting-control">${this._drop(
                         'episode-layout-select',
                         [
@@ -144,7 +144,6 @@ export class DetailsTab {
                 </div>
 
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LabelHideOriginalTitle">${i18n.t('LabelHideOriginalTitle') || 'Hide Original Language Title'}</span><span class="setting-description" data-i18n="HideOriginalTitleDescription">${i18n.t('HideOriginalTitleDescription') || 'Do not show original language title on details page.'}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:hideOriginalTitle') === 'true' ? 'active' : ''}" id="toggle-hide-original-title" data-storage="pref:hideOriginalTitle" tabindex="0"></button></div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LabelSecondaryTitleSecondaryColor">${i18n.t('LabelSecondaryTitleSecondaryColor') || 'Use Secondary Color for Episode Info'}</span><span class="setting-description" data-i18n="SecondaryTitleSecondaryColorDescription">${i18n.t('SecondaryTitleSecondaryColorDescription') || 'Use secondary text color for episode info.'}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:secondaryTitleSecondaryColor') !== 'false' ? 'active' : ''}" id="toggle-secondary-title-color" data-storage="pref:secondaryTitleSecondaryColor" data-default="true" tabindex="0"></button></div></div>
                 <div class="setting-item" id="mdb-awards-item" style="display: ${pluginManager.isEnabled('mdblist-ratings') ? '' : 'none'}"><div class="setting-label"><span class="setting-name" data-i18n="ShowMdbAwards">${i18n.t('ShowMdbAwards') || 'Show Awards Badges'}</span><span class="setting-description" data-i18n="ShowMdbAwardsDescription">${i18n.t('ShowMdbAwardsDescription') || 'Display award badges from MDBList.'}</span></div><div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:showMdbAwards') !== 'false' ? 'active' : ''}" id="toggle-mdb-awards" data-storage="pref:showMdbAwards" data-default="true" tabindex="0"></button></div></div>
                 <div class="setting-item">
                     <div class="setting-label"><span class="setting-name" data-i18n="LabelShowDates">${i18n.t('LabelShowDates') || 'Show Dates'}</span><span class="setting-description" data-i18n="ShowDatesDescription">${i18n.t('ShowDatesDescription') || 'Display added or premiere date on details page.'}</span></div>

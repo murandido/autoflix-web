@@ -80,21 +80,8 @@ export class ControlsTab {
         // Read library focus preference
         const focusFirstItemEnabled = storage.getItem('pref:focusFirstItemLibrary') !== 'false';
 
-        // Read current physical remote button assignments
-        const redAction = storage.getItem('pref:remoteRedAction') || 'none';
-        const greenAction = storage.getItem('pref:remoteGreenAction') || 'none';
-        const yellowAction = storage.getItem('pref:remoteYellowAction') || 'none';
-        const blueAction = storage.getItem('pref:remoteBlueAction') || 'none';
 
-        const remoteOptions = this.getRemoteButtonOptions();
 
-        // Helper to render dropdown via parent page facade
-        const renderDropdown = (id, options, current) => {
-            if (this.page && typeof this.page._renderDropdown === 'function') {
-                return this.page._renderDropdown(id, options, current);
-            }
-            return '';
-        };
 
         return `
             <div class="settings-tab-content">
@@ -144,49 +131,6 @@ export class ControlsTab {
                     </div>
                     <div class="setting-control">
                          <button class="toggle-switch ${focusFirstItemEnabled ? 'active' : ''}" id="toggle-focus-first-item-library" tabindex="0"></button>
-                    </div>
-                </div>
-
-                <!-- Physical Hardware Remote Keymap Assignments -->
-                <h3 class="setting-section-title" style="margin-top: 40px;" data-i18n="HeaderRemoteButtons">${i18n.t('HeaderRemoteButtons') || 'Remote Button Mapping'}</h3>
-
-                <div class="setting-item">
-                    <div class="setting-label">
-                        <span class="setting-name" data-i18n="LabelRemoteRed">${i18n.t('LabelRemoteRed') || 'Red Button Action'}</span>
-                        <span class="setting-description" data-i18n="RemoteRedActionDescription">${i18n.t('RemoteRedActionDescription') || 'Action to perform when the Red button on the remote is pressed.'}</span>
-                    </div>
-                    <div class="setting-control">
-                        ${renderDropdown('remote-red-select', remoteOptions, redAction)}
-                    </div>
-                </div>
-
-                <div class="setting-item">
-                    <div class="setting-label">
-                         <span class="setting-name" data-i18n="LabelRemoteGreen">${i18n.t('LabelRemoteGreen') || 'Green Button Action'}</span>
-                        <span class="setting-description" data-i18n="RemoteGreenActionDescription">${i18n.t('RemoteGreenActionDescription') || 'Action to perform when the Green button on the remote is pressed.'}</span>
-                    </div>
-                    <div class="setting-control">
-                        ${renderDropdown('remote-green-select', remoteOptions, greenAction)}
-                    </div>
-                </div>
-
-                <div class="setting-item">
-                    <div class="setting-label">
-                         <span class="setting-name" data-i18n="LabelRemoteYellow">${i18n.t('LabelRemoteYellow') || 'Yellow Button Action'}</span>
-                        <span class="setting-description" data-i18n="RemoteYellowActionDescription">${i18n.t('RemoteYellowActionDescription') || 'Action to perform when the Yellow button on the remote is pressed.'}</span>
-                    </div>
-                    <div class="setting-control">
-                        ${renderDropdown('remote-yellow-select', remoteOptions, yellowAction)}
-                    </div>
-                </div>
-
-                <div class="setting-item">
-                    <div class="setting-label">
-                         <span class="setting-name" data-i18n="LabelRemoteBlue">${i18n.t('LabelRemoteBlue') || 'Blue Button Action'}</span>
-                        <span class="setting-description" data-i18n="RemoteBlueActionDescription">${i18n.t('RemoteBlueActionDescription') || 'Action to perform when the Blue button on the remote is pressed.'}</span>
-                    </div>
-                    <div class="setting-control">
-                        ${renderDropdown('remote-blue-select', remoteOptions, blueAction)}
                     </div>
                 </div>
             </div>

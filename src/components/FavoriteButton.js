@@ -7,6 +7,7 @@
  * ============================================================================
  */
 
+import { i18n } from '../utils/i18n.js';
 import Component from '../core/Component.js';
 import { api } from '../api/index.js';
 import { eventBus } from '../core/EventBus.js';
@@ -31,7 +32,7 @@ class FavoriteButton extends Component {
         const iconInfo = this._getIcon();
 
         return `
-            <button class="${this.className} ${activeClass}" id="${this.id}" tabindex="0" aria-label="Favorite" data-tooltip="Favorite">
+            <button class="${this.className} ${activeClass}" id="${this.id}" tabindex="0" aria-label="${i18n.t('Favorite')}" aria-pressed="${this.isFavorite}" data-tooltip="${i18n.t('Favorite')}">
                 ${iconInfo}
             </button>
         `;

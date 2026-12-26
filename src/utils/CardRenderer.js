@@ -1382,7 +1382,7 @@ class CardRenderer {
             const e = (item.IndexNumber || 0).toString().padStart(2, '0');
             episodeBadgeHtml = `<div class="episode-badge">S${s}E${e}</div>`;
         } else if (item.Type === 'Season' && item.IndexNumber !== undefined && useSeasonBadges) {
-            episodeBadgeHtml = `<div class="episode-badge">Season ${item.IndexNumber}</div>`;
+            episodeBadgeHtml = `<div class="episode-badge">${i18n.t('Season')} ${item.IndexNumber}</div>`;
         }
 
         // Quality Badge (Resolution/HDR)
@@ -1394,7 +1394,7 @@ class CardRenderer {
         let subtitleText = '';
 
         if (type === 'person') {
-            subtitleText = i18n.ensureBiDi(item.Role || item.Type);
+            subtitleText = i18n.ensureBiDi(item.Role || (item.Type && i18n.t(item.Type)));
         } else if (item.Type === 'Episode') {
             const s = (item.ParentIndexNumber || 0).toString().padStart(2, '0');
             const e = (item.IndexNumber || 0).toString().padStart(2, '0');

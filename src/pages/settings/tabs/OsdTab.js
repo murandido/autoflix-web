@@ -13,7 +13,6 @@
 
 import { i18n } from '../../../utils/i18n.js';
 import { storage } from '../../../utils/StorageService.js';
-import { layoutManager } from '../../../ui/LayoutManager.js';
 import { focusManager } from '../../../ui/FocusManager.js';
 import { PlayerSettings } from '../../../utils/PlayerSettings.js';
 import { logger } from '../../../utils/Logger.js';
@@ -116,12 +115,6 @@ export class OsdTab {
                     )
                 )}
                 ${this._item(
-                    i18n.t('LabelOsdGradientOpacity') || 'OSD Background Gradient Opacity',
-                    i18n.t('OsdGradientOpacityDescription') ||
-                        'Adjust the opacity of the top and bottom dark gradient overlays.',
-                    this._slider('osd-gradient-opacity', PlayerSettings.get('osdGradientOpacity') ?? 75, 0, 100, 5)
-                )}
-                ${this._item(
                     i18n.t('LabelOsdHideFavorite') || 'Hide Favorite Button',
                     i18n.t('OsdHideFavoriteDescription') || 'Hide the favorite heart button from the playback overlay.',
                     this._playerToggle('toggle-osd-hide-favorite', 'osdHideFavorite', false)
@@ -161,12 +154,6 @@ export class OsdTab {
                     i18n.t('OkShowOsdOnlyDescription') ||
                         'When the player controls are hidden, pressing OK will only show them instead of also running the focused action.',
                     this._playerToggle('toggle-ok-show-osd-only', 'okShowOsdOnly', false)
-                )}
-                ${this._item(
-                    i18n.t('OsdColorButtonsReveal') || 'Colored Buttons Reveal OSD',
-                    i18n.t('OsdColorButtonsRevealDescription') ||
-                        'Allow pressing colored remote buttons to instantly reveal controls in stealth mode instead of holding Down.',
-                    this._playerToggle('toggle-osd-color-buttons-reveal', 'osdColorButtonsReveal', true)
                 )}
                 ${this._item(
                     i18n.t('LabelOsdHideUnfocusedProgress') || 'Hide Progress and Time on Seekbar',
@@ -231,40 +218,6 @@ export class OsdTab {
                     this._slider('osd-dovi-brightness', PlayerSettings.get('osdDoviBrightness') ?? 55, 10, 100, 5)
                 )}
                 ${this._item(
-                    i18n.t('LabelShowLogoInOsd') || 'Show Logo in OSD',
-                    i18n.t('ShowLogoInOsdDescription') ||
-                        'Display show or movie logo instead of text title in the player interface.',
-                    this._playerToggle('toggle-osd-show-logo', 'osdShowLogo', false)
-                )}
-                ${this._item(
-                    i18n.t('LabelOsdLogoSize') || 'OSD Logo Size',
-                    i18n.t('OsdLogoSizeDescription') ||
-                        'Choose the display size of the show or movie logo in the playback overlay.',
-                    this._drop(
-                        'osd-logo-size-select',
-                        [
-                            { value: 'small', label: i18n.t('Small') || 'Small' },
-                            { value: 'medium', label: i18n.t('Medium') || 'Medium' },
-                            { value: 'large', label: i18n.t('Large') || 'Large' },
-                            { value: 'extralarge', label: i18n.t('ExtraLarge') || 'Extra Large' },
-                            { value: 'xxl', label: i18n.t('DoubleExtraLarge') || 'XXL' }
-                        ],
-                        PlayerSettings.get('osdLogoSize') || 'medium'
-                    ),
-                    { id: 'osd-logo-size-container', style: PlayerSettings.get('osdShowLogo') ? '' : 'display: none;' }
-                )}
-                ${this._item(
-                    i18n.t('LabelHideYearInOsd') || 'Hide Year in OSD',
-                    i18n.t('HideYearInOsdDescription') || 'Hides the production year from the playback overlay title.',
-                    this._playerToggle('toggle-osd-hide-year', 'osdHideYear', false)
-                )}
-                ${this._item(
-                    i18n.t('LabelHideShowNameInOsd') || 'Hide Show Name',
-                    i18n.t('HideShowNameInOsdDescription') ||
-                        'Hides the show name (or logo) for episodes in the playback overlay.',
-                    this._playerToggle('toggle-osd-hide-show-name', 'osdHideShowName', false)
-                )}
-                ${this._item(
                     i18n.t('LabelOsdTimeDisplay') || 'Time Display Mode',
                     i18n.t('OsdTimeDisplayDescription') ||
                         'Choose whether to show total duration or remaining time on seek bar.',
@@ -291,105 +244,7 @@ export class OsdTab {
                     )
                 )}
 
-                <h3 class="setting-section-title" data-i18n="OsdButtonStyle">${i18n.t('OsdButtonStyle') || 'OSD Button Style'}</h3>
-                ${this._item(
-                    i18n.t('OsdButtonStyle') || 'OSD Button Style',
-                    i18n.t('OsdButtonStyleDescription') ||
-                        'Choose a button color theme specifically for player control buttons.',
-                    this._drop(
-                        'osd-button-style-select',
-                        [
-                            { value: 'follow-global', label: i18n.t('OsdStyleFollowGlobal') || 'Follow Global' },
-                            { value: 'theme-default', label: i18n.t('BtnStyleThemeDefault') || 'Theme Default' },
-                            { value: 'theme-inverted', label: i18n.t('BtnStyleThemeInverted') || 'Theme Inverted' },
-                            { value: 'monochrome-bw', label: i18n.t('BtnStyleMonoBW') || 'White & Black' },
-                            { value: 'monochrome-wb', label: i18n.t('BtnStyleMonoWB') || 'Black & White' },
-                            { value: 'white-accent', label: i18n.t('BtnStyleWhiteAccent') || 'White & Accent' },
-                            { value: 'black-accent', label: i18n.t('BtnStyleBlackAccent') || 'Black & Accent' },
-                            { value: 'accent-white', label: i18n.t('BtnStyleAccentWhite') || 'Accent & White' },
-                            { value: 'accent-black', label: i18n.t('BtnStyleAccentBlack') || 'Accent & Black' }
-                        ],
-                        layoutManager.getOsdButtonStyle()
-                    )
-                )}
-                ${this._item(
-                    i18n.t('OsdFocusBorderStyle') || 'OSD Focus Border Style',
-                    i18n.t('OsdFocusBorderStyleDescription') ||
-                        'Choose focus border highlight style for player control buttons.',
-                    this._drop(
-                        'osd-focus-border-style-select',
-                        [
-                            { value: 'follow-global', label: i18n.t('OsdStyleFollowGlobal') || 'Follow Global' },
-                            { value: 'hidden', label: i18n.t('FocusBorderHidden') || 'Hidden' },
-                            { value: 'follow-theme', label: i18n.t('FocusBorderFollowTheme') || 'Follow Theme' },
-                            { value: 'inverted', label: i18n.t('FocusBorderInverted') || 'Inverted' },
-                            { value: 'white', label: i18n.t('FocusBorderWhite') || 'White' },
-                            { value: 'black', label: i18n.t('FocusBorderBlack') || 'Black' }
-                        ],
-                        layoutManager.getOsdFocusBorderStyle()
-                    )
-                )}
-                ${this._item(
-                    i18n.t('OsdUnfocusedButtonStyle') || 'OSD Unfocused Button Style',
-                    i18n.t('OsdUnfocusedButtonStyleDescription') ||
-                        'Choose the style of player control buttons when not focused.',
-                    this._drop(
-                        'osd-unfocused-button-style-select',
-                        [
-                            { value: 'icon-only', label: i18n.t('OsdUnfocusedStyleIconOnly') || 'Icon Only' },
-                            { value: 'outline', label: i18n.t('OsdUnfocusedStyleOutline') || 'Outline' },
-                            {
-                                value: 'semi-transparent',
-                                label: i18n.t('OsdUnfocusedStyleSemiTransparent') || 'Semi-Transparent'
-                            }
-                        ],
-                        layoutManager.getOsdUnfocusedButtonStyle()
-                    )
-                )}
-                ${this._item(
-                    i18n.t('OsdSeekBarThumbColor') || 'OSD Seek Bar Thumb Color',
-                    i18n.t('OsdSeekBarThumbColorDescription') || 'Choose the color for the seek bar thumb.',
-                    this._drop(
-                        'osd-seekbar-thumb-color-select',
-                        [
-                            { value: 'white', label: i18n.t('OsdThumbWhite') || 'White' },
-                            { value: 'black', label: i18n.t('OsdThumbBlack') || 'Black' },
-                            { value: 'theme-accent', label: i18n.t('OsdThumbAccent') || 'Theme Accent' },
-                            { value: 'theme-inverted', label: i18n.t('OsdThumbInverted') || 'Theme Inverted' }
-                        ],
-                        layoutManager.getOsdSeekBarThumbColor()
-                    )
-                )}
-                ${this._item(
-                    i18n.t('OsdSeekBarProgressColor') || 'OSD Seek Bar Progress Color',
-                    i18n.t('OsdSeekBarProgressColorDescription') || 'Choose the color for the seek bar progress fill.',
-                    this._drop(
-                        'osd-seekbar-progress-color-select',
-                        [
-                            { value: 'theme-accent', label: i18n.t('OsdThumbAccent') || 'Theme Accent' },
-                            { value: 'white', label: i18n.t('OsdThumbWhite') || 'White' },
-                            { value: 'black', label: i18n.t('OsdThumbBlack') || 'Black' },
-                            { value: 'theme-inverted', label: i18n.t('OsdThumbInverted') || 'Theme Inverted' }
-                        ],
-                        layoutManager.getOsdSeekBarProgressColor()
-                    )
-                )}
-
                 <h3 class="setting-section-title" data-i18n="UpNext">${i18n.t('UpNext') || 'Up Next'}</h3>
-                ${this._item(
-                    i18n.t('LabelNextUpDialogStyle') || 'Up Next Style',
-                    i18n.t('NextUpDialogStyleDescription') || 'Choose the layout style of the next episode dialog.',
-                    this._drop(
-                        'next-up-dialog-style-select',
-                        [
-                            { value: 'normal', label: i18n.t('OptionStyleNormal') || 'Normal' },
-                            { value: 'no_image', label: i18n.t('OptionStyleNoImage') || 'No Image' },
-                            { value: 'compact', label: i18n.t('OptionStyleCompact') || 'Compact' },
-                            { value: 'button', label: i18n.t('OptionStyleButton') || 'Button' }
-                        ],
-                        PlayerSettings.get('nextUpDialogStyle') || 'normal'
-                    )
-                )}
                 ${this._item(
                     i18n.t('LabelNextUpDialogScale') || 'Up Next Scale',
                     i18n.t('NextUpDialogScaleDescription') ||

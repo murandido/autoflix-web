@@ -43,7 +43,7 @@ const syncPlayPlugin = {
     version: '1.0.0',
 
     /** @type {string} Short description shown in Settings */
-    description: 'Synchronize playback with other Jellyfin clients in real time.',
+    description: 'Assista junto com outras pessoas, com a reprodução sincronizada.',
 
     /**
      * =========================================================================

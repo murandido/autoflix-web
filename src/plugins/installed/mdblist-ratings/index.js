@@ -22,7 +22,7 @@ import {
 export default {
     id: 'mdblist-ratings',
     name: 'MDBList Ratings',
-    description: 'Displays comprehensive ratings (IMDB, RT, etc.) from MDBList.',
+    description: 'Mostra notas do IMDb, Rotten Tomatoes e outros pelo MDBList.',
     version: '1.5.0',
     serverDependency: 'mdblist-ratings',
     defaultEnabled: false,

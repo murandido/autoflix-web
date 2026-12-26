@@ -12,7 +12,6 @@ import { i18n } from '../../utils/i18n.js';
 import { shouldShowScore } from '../../utils/visibility.js';
 import { api } from '../../api/index.js';
 import { pluginManager } from '../../plugins/PluginManager.js';
-import { storage } from '../../utils/StorageService.js';
 import { detailsIcons } from '../../utils/Icons.js';
 import { getMdbProviderInfo } from '../../plugins/installed/mdblist-ratings/ratingsFormatter.js';
 
@@ -139,7 +138,6 @@ export default class DescriptionModal extends BaseMenu {
         if (!item || !shouldShowScore(item)) return;
 
         // Check if MDBList integration is enabled in settings (reusing carousel toggle for now)
-        if (storage.getItem('pref:heroCarouselMdbList') === 'false') return;
 
         // Get plugin
         const pluginEntry = pluginManager.getPlugin('mdblist-ratings');

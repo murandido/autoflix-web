@@ -2591,42 +2591,6 @@ export default class OSDController extends Component {
         };
         document.addEventListener('keyup', this._onStealthKeyUp, true);
 
-        // COLOR BUTTONS (Red, Green, Yellow, Blue)
-        // Instantly reveal player controls in stealth mode without holding Down.
-        const handleColorButtonReveal = (color, e) => {
-            // Suppress automatic reveal if this event was already consumed by RemoteButtonManager
-            if (e && (e.defaultPrevented || e._remoteActionHandled)) {
-                return false;
-            }
-
-            // Check if this specific color key is mapped to an intentional custom layout toggle
-            const capColor = color.charAt(0).toUpperCase() + color.slice(1);
-            const mappedAction = storage.getItem(`pref:remote${capColor}Action`) || 'none';
-            if (mappedAction === 'playerToggleOsdLayout' || mappedAction === 'playerToggleStealth') {
-                return false;
-            }
-
-            if (PlayerSettings.get('osdColorButtonsReveal') !== false &&
-                PlayerSettings.get('osdLayout') === 'hidden' &&
-                !this._isOsdVisible) {
-                log.info(`OSDController: Color button (${color}) pressed in stealth mode, revealing Layer 1`);
-                this._cancelDownHold();
-                this.show();
-                this.showAndFocusPlayPause();
-                if (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                }
-                return true;
-            }
-            return false;
-        };
-
-        this.on('key:red', (e) => handleColorButtonReveal('red', e));
-        this.on('key:green', (e) => handleColorButtonReveal('green', e));
-        this.on('key:yellow', (e) => handleColorButtonReveal('yellow', e));
-        this.on('key:blue', (e) => handleColorButtonReveal('blue', e));
-
         // Listen for live OSD layout preference changes triggered via shortcuts or settings
         this.on('pref:osdLayout', (newLayout) => {
             this.updateLayoutMode(newLayout);

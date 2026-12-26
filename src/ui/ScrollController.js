@@ -2363,7 +2363,7 @@ class ScrollController {
         // to the top directly. This shaves 2-5ms off every hero ↔ row
         // focus transition on Tizen hardware.
         // ----------------------------------------------------------------
-        if (element.id === 'hero-carousel-container' || element.closest('#hero-carousel-container')) {
+        if (element.id === 'etiqueta' || element.closest('#etiqueta')) {
             // Skip vertical snap when the caller already restored scrollTop manually
             if (!options.skipVerticalScroll && pageContent) {
                 // ============================================================

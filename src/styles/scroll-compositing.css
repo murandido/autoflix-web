@@ -18,16 +18,13 @@
  * ============================================================================
  */
 
-html[data-horizontal-scroll="gpu"] [data-platform="android"] .row-items,
 html[data-horizontal-scroll="gpu"] .row-items,
-html[data-horizontal-scroll="instant"] [data-platform="android"] .row-items,
 html[data-horizontal-scroll="instant"] .row-items {
     /* Disable overflow scroller to prevent scrollLeft fighting CSS transform */
     overflow-x: hidden !important;
     touch-action: pan-y;
 }
 
-html[data-horizontal-scroll="gpu"] [data-platform="android"] .row-items-track,
 html[data-horizontal-scroll="gpu"] .row-items-track {
     /* Promote sliding track element to its own dedicated hardware compositor plane */
     will-change: transform;
@@ -41,13 +38,9 @@ html[data-horizontal-scroll="gpu"] .row-items-track {
  * The CSS transition would then lag every JS write by 150ms and visibly
  * fight the integrator — so disable it while physics is active.
  * ============================================================================ */
-html[data-scroll-physics="spring"] [data-platform="android"] .row-items-track,
 html[data-scroll-physics="spring"] .row-items-track,
-html[data-scroll-physics="chase"] [data-platform="android"] .row-items-track,
 html[data-scroll-physics="chase"] .row-items-track,
-html[data-scroll-physics="rail"] [data-platform="android"] .row-items-track,
 html[data-scroll-physics="rail"] .row-items-track,
-html[data-scroll-physics="fling"] [data-platform="android"] .row-items-track,
 html[data-scroll-physics="fling"] .row-items-track {
     -webkit-transition: none;
     transition: none;

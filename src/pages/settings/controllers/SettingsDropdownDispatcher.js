@@ -161,28 +161,10 @@ export class SettingsDropdownDispatcher {
                 const activeDefaultMode = layoutManager.getDefaultLibraryViewMode() || 'poster';
                 layoutManager.setDefaultLibraryGridColumns(newValue, activeDefaultMode);
             },
-            'badge-style-select': () => layoutManager.setBadgeStyle(newValue),
-            'button-style-select': () => layoutManager.setButtonStyle(newValue),
-            'focus-border-style-select': () => layoutManager.setFocusBorderStyle(newValue),
-            'hover-border-style-select': () => layoutManager.setHoverBorderStyle(newValue),
-            'sidebar-layout-select': () => layoutManager.setSidebarLayout(newValue),
-            'sidebar-selected-color-select': () => layoutManager.setSidebarSelectedColor(newValue),
-            'sidebar-unselected-color-select': () => layoutManager.setSidebarUnselectedColor(newValue),
-            'sidebar-logo-color-select': () => layoutManager.setSidebarLogoColor(newValue),
-            'sidebar-icon-shadows-select': () =>
-                layoutManager.setSidebarIconShadows(newValue === 'shadow' || newValue === 'true'),
-            'osd-button-style-select': () => layoutManager.setOsdButtonStyle(newValue),
-            'osd-focus-border-style-select': () => layoutManager.setOsdFocusBorderStyle(newValue),
-            'osd-unfocused-button-style-select': () => layoutManager.setOsdUnfocusedButtonStyle(newValue),
-            'osd-seekbar-thumb-color-select': () => layoutManager.setOsdSeekBarThumbColor(newValue),
-            'osd-seekbar-progress-color-select': () => layoutManager.setOsdSeekBarProgressColor(newValue),
-            'ui-font-select': () => layoutManager.setUiFont(newValue),
             'display-scale-select': () => layoutManager.setDisplayScale(newValue),
             'text-scale-select': () => layoutManager.setTextScale(newValue),
             'card-label-scale-select': () => layoutManager.setCardLabelScale(newValue),
             'card-label-style-select': () => layoutManager.setCardLabelStyle(newValue),
-            'card-label-align-select': () => layoutManager.setCardLabelAlign(newValue),
-            'hero-carousel-vignette-select': () => layoutManager.setHeroVignette(newValue),
             'watched-threshold-select': () => {
                 PlayerSettings.set('watchedThreshold', newValue);
                 if (newValue === 'server') {

@@ -51,10 +51,8 @@
 
 .syncplay-panel {
     background: var(--jf-background-alt, rgba(40, 40, 40, 0.95));
-    background-image: -webkit-linear-gradient(top, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
     border: 1px solid var(--jf-action-btn-border, rgba(255, 255, 255, 0.15));
-    border-radius: var(--jf-border-radius-lg, 28px);
+    border-radius: var(--jf-border-radius-lg);
     padding: 40px;
     min-width: 520px;
     max-width: 720px;
@@ -158,7 +156,6 @@
 }
 
 .syncplay-status-dot.pulse {
-    box-shadow: 0 0 8px currentColor;
     -webkit-animation: syncplay-pulse 2s ease-in-out infinite;
     animation: syncplay-pulse 2s ease-in-out infinite;
 }
@@ -213,7 +210,7 @@
     padding: 18px 24px;
     background: var(--jf-action-btn-bg, rgba(255, 255, 255, 0.06));
     border: 1px solid var(--jf-action-btn-border, rgba(255, 255, 255, 0.12));
-    border-radius: var(--jf-border-radius-lg, 24px);
+    border-radius: var(--jf-border-radius-lg);
     cursor: pointer;
     -webkit-transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -271,7 +268,7 @@
     color: var(--jf-text-secondary, rgba(255, 255, 255, 0.4));
     font-size: 15px;
     background: var(--jf-action-btn-bg, rgba(255, 255, 255, 0.02));
-    border-radius: var(--jf-border-radius, 16px);
+    border-radius: var(--jf-border-radius);
     margin-bottom: 28px;
 }
 
@@ -295,7 +292,7 @@
     -webkit-flex: 1;
     flex: 1;
     padding: 16px;
-    border-radius: var(--jf-border-radius, 16px);
+    border-radius: var(--jf-border-radius);
     border: none;
     font-size: 16px;
     font-weight: 700;
@@ -320,12 +317,6 @@
  * ── Ultra-Legacy Overrides: SyncPlay Buttons ────────────────────────────────
  * Chromium 32 has buggy flex centering for buttons.
  */
-html[data-layout-tier="ultra-legacy"] .syncplay-btn {
-    display: block !important;
-    text-align: center;
-    line-height: normal;
-    padding: 16px 0;
-}
 
 .syncplay-btn-primary {
     background: var(--jf-primary-btn-color, #fff);

@@ -20,8 +20,6 @@ import {
     TASTE_HEADER_KEYS,
     TASTE_LABEL_KEYS
 } from '../../../utils/TasteRecommendations.js';
-import { layoutManager } from '../../../ui/LayoutManager.js';
-import { pluginManager } from '../../../plugins/PluginManager.js';
 import { router } from '../../../core/Router.js';
 import { state } from '../../../core/StateManager.js';
 import { logger } from '../../../utils/Logger.js';
@@ -75,7 +73,6 @@ export class HomeTab {
 
     render() {
         const enableRows = storage.getItem('pref:enableCollectionRows') === 'true';
-        const heroEnabled = layoutManager.isHeroCarouselEnabled();
         const initialFocus = storage.getItem('pref:homeInitialFocus') || 'first-row';
 
         // Options for homepage initial landing focus
@@ -86,11 +83,9 @@ export class HomeTab {
             },
             {
                 value: 'carousel',
-                label: i18n.t('HeroCarousel') || 'Hero Carousel'
+                label: i18n.t('Etiqueta') || 'Label'
             }
         ];
-        const heroStyle = storage.getItem('pref:heroCarouselStyle') || 'immersive-performance';
-        const indicatorStyle = storage.getItem('pref:heroCarouselIndicatorStyle') || 'dots';
         const thumbMode = storage.getItem('pref:libraryThumbMode') || 'off';
 
         const rowsOpts = [8, 10, 12, 15, 20, 25, 30, 50, 100, 200].map((v) => ({
@@ -134,51 +129,10 @@ export class HomeTab {
                         : i18n.t('DaysValue', [v])
         }));
 
-        const heroStyles = [
-            { value: 'banner', label: i18n.t('StyleBanner') || 'Banner' },
-            { value: 'semi-immersive', label: i18n.t('StyleSemiImmersive') || 'Semi-Immersive' },
-            { value: 'immersive', label: i18n.t('StyleImmersive') || 'Immersive' },
-            { value: 'immersive-performance', label: i18n.t('StyleImmersivePerformance') || 'Immersive (Performance)' }
-        ];
 
-        const heroQualities = [
-            'default',
-            'low',
-            'medium-low',
-            'medium',
-            'medium-high',
-            'high',
-            'very-high',
-            'ultra',
-            'original'
-        ].map((q) => ({
-            value: q,
-            label: i18n.t(q.charAt(0).toUpperCase() + q.slice(1).replace('-', '')) || q
-        }));
 
-        const intervals = [2, 4, 5, 8, 10, 15, 20, 25, 30, 40, 60].map((s) => ({
-            value: (s * 1000).toString(),
-            label: i18n.t('Seconds', [s]) || `${s} seconds`
-        }));
 
-        const autoRotateModes = [
-            { value: 'hero', label: i18n.t('HeroAutoRotateHero') || 'While the hero is focused' },
-            { value: 'row', label: i18n.t('HeroAutoRotateRow') || 'While the row below is focused' },
-            {
-                value: 'heroOrRow',
-                label: i18n.t('HeroAutoRotateHeroOrRow') || 'While the hero or the row below is focused'
-            },
-            { value: 'visible', label: i18n.t('HeroAutoRotateVisible') || 'While the hero is visible' },
-            { value: 'never', label: i18n.t('HeroAutoRotateNever') || 'Never' }
-        ];
 
-        const vignettes = [
-            { value: 'transparent', label: i18n.t('Transparent') || 'Transparent (0%)' },
-            ...[10, 20, 30, 40, 50, 60, 70, 80, 90].map((p) => ({
-                value: p.toString(),
-                label: p === 70 ? `70% (${i18n.t('Default') || 'Default'})` : `${p}%`
-            }))
-        ];
 
         const customColsBtn = `<button class="setting-action-btn select-btn" id="btn-manage-custom-collections" tabindex="0" data-focusable="true"><span class="btn-label" id="custom-collections-count-label">${this.getCustomCollectionsLabel()}</span></button>`;
         const regenBtn = `<button class="btn btn-option" id="btn-regenerate-thumbs" tabindex="0" style="width: auto; min-width: 120px;" data-i18n="Regenerate">${i18n.t('Regenerate') || 'Regenerate'}</button>`;
@@ -188,7 +142,7 @@ export class HomeTab {
                 <h2 class="content-title" data-i18n="Home">${i18n.t('Home') || 'Home'}</h2>
                 <p class="content-subtitle" data-i18n="HomeTabDescription">${i18n.t('HomeTabDescription') || 'Manage home screen sections, featured hero carousel, and content row limits.'}</p>
 
-                ${this._item(i18n.t('HomeInitialFocus') || 'Initial Focus', i18n.t('HomeInitialFocusDescription') || 'Choose whether the home page initially focuses the hero carousel or the first content row.', this._drop('home-initial-focus-select', initialFocusOpts, initialFocus), 'home-initial-focus-item', heroEnabled)}
+                ${this._item(i18n.t('HomeInitialFocus') || 'Initial Focus', i18n.t('HomeInitialFocusDescription') || 'Choose whether the home page initially focuses the label or the first row.', this._drop('home-initial-focus-select', initialFocusOpts, initialFocus), 'home-initial-focus-item')}
                 ${this._item(i18n.t('LabelHomeRowsLimit') || 'Home Rows Limit', i18n.t('HomeRowsLimitDescription') || 'Maximum items per row.', this._drop('home-rows-limit-select', rowsOpts, parseInt(storage.getItem('pref:homeRowsLimit') || 12, 10)))}
                 ${this._item(i18n.t('LabelMergeResumeNextUp'), i18n.t('LabelMergeResumeNextUpDescription'), this._toggle('toggle-merge-resume-nextup', shouldMergeResumeNextUp()))}
                 ${this._item(i18n.t('LabelEnableRecommendationRows') || i18n.t('EnableRecommendationRows') || 'Enable Recommendation Rows', i18n.t('LabelEnableRecommendationRowsDescription') || i18n.t('EnableRecommendationRowsDescription') || 'Display personalized recommendations based on viewing history and favorites.', this._toggle('toggle-enable-recommendations', enableRecommendations))}
@@ -235,51 +189,6 @@ export class HomeTab {
                 )}
                 ${this._item(i18n.t('RegenerateThumbnails') || 'Regenerate Thumbnails', i18n.t('RegenerateThumbnailsDescription') || 'Pick new random backdrops for libraries', regenBtn, 'library-thumb-regenerate-container', thumbMode === 'static')}
                 ${this._item(i18n.t('HideLibraryLabels'), i18n.t('HideLibraryLabelsDescription'), this._toggle('toggle-library-labels', storage.getItem('pref:hideLibraryLabels') === 'true'))}
-
-                <h3 class="setting-section-title" data-i18n="HeroCarousel" style="margin-top: 40px;">${i18n.t('HeroCarousel') || 'Hero Carousel'}</h3>
-                ${this._item(i18n.t('EnableHeroCarousel') || 'Hero Carousel', i18n.t('EnableHeroCarouselDescription') || 'Show featured carousel at the top of the home screen.', this._toggle('toggle-hero-carousel', heroEnabled))}
-                ${this._item(i18n.t('HeroStyle'), i18n.t('HeroStyleDescription') || 'Visual style of the hero carousel', this._drop('hero-carousel-style-select', heroStyles, heroStyle), 'hero-carousel-style-item', heroEnabled)}
-                ${this._item(i18n.t('HeroCarouselCompact') || 'Compact Mode', i18n.t('HeroCarouselCompactDescription') || 'Reduces height of hero section.', this._toggle('toggle-hero-carousel-compact', storage.getItem('pref:heroCarouselCompact') !== 'false'), 'hero-carousel-compact-item', heroEnabled)}
-                ${this._item(i18n.t('HeroImageQuality') || 'Hero Background Quality', i18n.t('HeroImageQualityDescription') || 'Image quality for hero backgrounds.', this._drop('hero-image-quality-select', heroQualities, storage.getItem('pref:heroImageQuality') || 'default'), 'hero-image-quality-item', heroEnabled)}
-                ${this._item(i18n.t('HeroCarouselInterval') || 'Carousel Switch Timer', i18n.t('HeroCarouselIntervalDescription') || 'Slide switch duration.', this._drop('hero-carousel-interval-select', intervals, storage.getItem('pref:heroCarouselInterval') || '8000'), 'hero-carousel-interval-item', heroEnabled)}
-                ${this._item(i18n.t('HeroCarouselAutoRotate') || 'Auto-Rotate', i18n.t('HeroCarouselAutoRotateDescription') || 'When the carousel switches to the next slide by itself.', this._drop('hero-carousel-auto-rotate-select', autoRotateModes, storage.getItem('pref:heroCarouselAutoRotate') || 'hero'), 'hero-carousel-auto-rotate-item', heroEnabled)}
-                ${this._item(
-                    i18n.t('HeroCarouselCount') || 'Carousel Item Count',
-                    i18n.t('HeroCarouselCountDescription') || 'Items to load in carousel (1-30).',
-                    this._drop(
-                        'hero-carousel-count-select',
-                        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30].map((v) => ({
-                            value: v.toString(),
-                            label: v.toString()
-                        })),
-                        storage.getItem('pref:heroCarouselCount') || '5'
-                    ),
-                    'hero-carousel-count-item',
-                    heroEnabled
-                )}
-                ${this._item(i18n.t('HeroCarouselMdbList') || 'Show MDB Ratings & Awards', i18n.t('HeroCarouselMdbListDescription') || 'Display premium ratings and awards.', this._toggle('toggle-hero-carousel-mdb', storage.getItem('pref:heroCarouselMdbList') !== 'false'), 'hero-carousel-mdb-item', heroEnabled && pluginManager.isEnabled('mdblist-ratings'))}
-                ${this._item(i18n.t('HeroCarouselIgnoreWatched') || 'Ignore Watched Content', i18n.t('HeroCarouselIgnoreWatchedDescription') || 'Excludes watched content from carousel.', this._toggle('toggle-hero-carousel-ignore-watched', storage.getItem('pref:heroCarouselIgnoreWatched') === 'true'), 'hero-carousel-ignore-watched-item', heroEnabled)}
-                ${this._item(i18n.t('HeroCarouselTextTitle') || 'Use Text Titles', i18n.t('HeroCarouselTextTitleDescription') || 'Prefer text titles over logos.', this._toggle('toggle-hero-carousel-text-title', storage.getItem('pref:heroCarouselTextTitle') === 'true'), 'hero-carousel-text-title-item', heroEnabled)}
-                ${this._item(i18n.t('HeroCarouselVignette') || 'Text Vignette Contrast', i18n.t('HeroCarouselVignetteDescription') || 'Dark vignette gradient behind titles.', this._drop('hero-carousel-vignette-select', vignettes, layoutManager.getHeroVignette()), 'hero-carousel-vignette-item', heroEnabled)}
-                ${this._item(i18n.t('HeroCarouselZoom') || 'Enable Zoom Effect', i18n.t('HeroCarouselZoomDescription') || 'Subtle zoom animation on focus.', this._toggle('toggle-hero-carousel-zoom', storage.getItem('pref:heroCarouselZoom') === 'true'), 'hero-carousel-zoom-item', heroEnabled)}
-                ${this._item(i18n.t('HeroCarouselFocusGlow') || 'Focus Glow', i18n.t('HeroCarouselFocusGlowDescription') || 'Accent glow over the hero when it is focused.', this._toggle('toggle-hero-carousel-focus-glow', storage.getItem('pref:heroCarouselFocusGlow') !== 'false'), 'hero-carousel-focus-glow-item', heroEnabled)}
-                ${this._item(i18n.t('HeroCarouselBlurhashFill') || 'BlurHash Color Fill', i18n.t('HeroCarouselBlurhashFillDescription') || 'Fill background with BlurHash colors.', this._toggle('toggle-hero-carousel-blurhash-fill', storage.getItem('pref:heroCarouselBlurhashFill') === 'true'), 'hero-carousel-blurhash-fill-item', heroEnabled && heroStyle === 'immersive-performance')}
-                ${this._item(
-                    i18n.t('HeroCarouselIndicatorStyle') || 'Indicator Style',
-                    i18n.t('HeroCarouselIndicatorStyleDescription') || 'Visual style of position indicators.',
-                    this._drop(
-                        'hero-carousel-indicator-style-select',
-                        [
-                            { value: 'dots', label: i18n.t('IndicatorStyleDots') || 'Simple Dots' },
-                            { value: 'lines', label: i18n.t('IndicatorStyleLines') || 'Lines' },
-                            { value: 'progress', label: i18n.t('IndicatorStyleProgress') || 'Progress Pill' }
-                        ],
-                        indicatorStyle
-                    ),
-                    'hero-carousel-indicator-style-item',
-                    heroEnabled
-                )}
-                ${this._item(i18n.t('HeroCarouselIndicatorAnimation') || 'Indicator Animation', i18n.t('HeroCarouselIndicatorAnimationDescription') || 'Progress animation for indicators.', this._toggle('toggle-indicator-animation', storage.getItem('pref:heroCarouselIndicatorAnimation') !== 'false'), 'hero-carousel-indicator-animation-item', heroEnabled && indicatorStyle === 'progress')}
 
                 <h3 class="setting-section-title" data-i18n="HomeLayoutOrder" style="margin-top: 40px;">${i18n.t('HomeLayoutOrder') || 'Home Screen Layout'}</h3>
                 <div class="home-layout-container" id="home-layout-container">
@@ -529,13 +438,6 @@ export class HomeTab {
             }
         });
         bindToggle('#toggle-library-labels', 'pref:hideLibraryLabels');
-        bindToggle('#toggle-hero-carousel-text-title', 'pref:heroCarouselTextTitle');
-        bindToggle('#toggle-hero-carousel-compact', 'pref:heroCarouselCompact', true);
-        bindToggle('#toggle-hero-carousel-zoom', 'pref:heroCarouselZoom');
-        bindToggle('#toggle-hero-carousel-focus-glow', 'pref:heroCarouselFocusGlow');
-        bindToggle('#toggle-hero-carousel-blurhash-fill', 'pref:heroCarouselBlurhashFill');
-        bindToggle('#toggle-indicator-animation', 'pref:heroCarouselIndicatorAnimation', true);
-        bindToggle('#toggle-hero-carousel-mdb', 'pref:heroCarouselMdbList', true);
         // --------------------------------------------------------------------
         // Master Recommendation Rows Toggle:
         // Controls visibility of individual recommendation row types and row count,
@@ -588,7 +490,6 @@ export class HomeTab {
             bindToggle(`#toggle-reco-${kind}`, TASTE_PREF_KEYS[kind], false, onRecommendationToggle);
         });
         bindToggle('#toggle-because-you-watched', 'pref:becauseYouWatched', false, onRecommendationToggle);
-        bindToggle('#toggle-hero-carousel-ignore-watched', 'pref:heroCarouselIgnoreWatched');
 
         const mergeBtn = rootEl.querySelector('#toggle-merge-resume-nextup');
         if (mergeBtn) {
@@ -597,48 +498,6 @@ export class HomeTab {
                 storage.setItem('pref:mergeResumeNextUp', next.toString());
                 mergeBtn.classList.toggle('active', next);
                 this.setupHomeLayoutUI();
-                focusManager.invalidateCache('settings-content');
-                state.delete('home:pageCache');
-            });
-        }
-
-        const heroBtn = rootEl.querySelector('#toggle-hero-carousel');
-        if (heroBtn) {
-            heroBtn.addEventListener('click', () => {
-                const next = !layoutManager.isHeroCarouselEnabled();
-                storage.setItem('pref:heroCarousel', next.toString());
-                heroBtn.classList.toggle('active', next);
-
-                const ids = [
-                    '#home-initial-focus-item',
-                    '#hero-carousel-text-title-item',
-                    '#hero-carousel-compact-item',
-                    '#hero-carousel-style-item',
-                    '#hero-carousel-zoom-item',
-                    '#hero-carousel-focus-glow-item',
-                    '#hero-image-quality-item',
-                    '#hero-carousel-indicator-style-item',
-                    '#hero-carousel-interval-item',
-                    '#hero-carousel-auto-rotate-item',
-                    '#hero-carousel-count-item',
-                    '#hero-carousel-ignore-watched-item'
-                ];
-                ids.forEach((id) => {
-                    const el = rootEl.querySelector(id);
-                    if (el) el.style.display = next ? '' : 'none';
-                });
-
-                const curStyle = storage.getItem('pref:heroCarouselStyle') || 'immersive-performance';
-                const blurFill = rootEl.querySelector('#hero-carousel-blurhash-fill-item');
-                if (blurFill) blurFill.style.display = next && curStyle === 'immersive-performance' ? '' : 'none';
-
-                const indStyle = storage.getItem('pref:heroCarouselIndicatorStyle') || 'dots';
-                const indAnim = rootEl.querySelector('#hero-carousel-indicator-animation-item');
-                if (indAnim) indAnim.style.display = next && indStyle === 'progress' ? '' : 'none';
-
-                const mdbItem = rootEl.querySelector('#hero-carousel-mdb-item');
-                if (mdbItem) mdbItem.style.display = next && pluginManager.isEnabled('mdblist-ratings') ? '' : 'none';
-
                 focusManager.invalidateCache('settings-content');
                 state.delete('home:pageCache');
             });

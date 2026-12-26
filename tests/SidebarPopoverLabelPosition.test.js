@@ -22,7 +22,7 @@ const css = readFileSync(new URL('../src/styles/modern/sidebar.css', import.meta
     .replace(/\r\n/g, '\n')
     .replace(/\/\*[\s\S]*?\*\//g, '');
 
-const LAYOUTS = ['modern-collapsed', 'floating-buttons', 'floating-island'];
+const LAYOUTS = ['modern-collapsed'];
 
 /** All rules as { selectors, body }. The file has no nested at-rules around these blocks. */
 function rules() {

@@ -21,8 +21,6 @@ export function getSettingsDropdownMap() {
         'library-thumb-mode-select': { key: 'pref:libraryThumbMode', type: 'local' },
         'app-language-select': { key: 'app_language', type: 'local' },
         'layout-direction-select': { key: 'layout_direction', type: 'local' },
-        'media-rows-layout-select': { key: 'pref:mediaRowsLayout', type: 'local', triggerEvent: true },
-        'login-page-layout-select': { key: 'pref:loginPageLayout', type: 'local', triggerEvent: true },
         'alpha-picker-position-select': { key: 'pref:alphaPickerPosition', type: 'local', triggerEvent: true },
         'default-library-view-mode-select': {
             key: 'pref:defaultLibraryViewMode',
@@ -34,7 +32,6 @@ export function getSettingsDropdownMap() {
             type: 'local',
             triggerEvent: true
         },
-        'sidebar-layout-select': { key: 'pref:sidebarLayoutMode', type: 'local', triggerEvent: true },
         'classic-card-size-scale-select': {
             key: (() => {
                 const layout = layoutManager.getMediaRowsLayout();
@@ -54,13 +51,8 @@ export function getSettingsDropdownMap() {
         'home-rows-limit-select': { key: 'pref:homeRowsLimit', type: 'local', triggerEvent: true },
         'next-up-max-days-select': { key: 'pref:nextUpMaxDays', type: 'local' },
         'recommendation-row-count-select': { key: 'pref:recommendationRowCount', type: 'local', triggerEvent: true },
-        'badge-style-select': { key: 'litefin:badgeStyle', type: 'local' },
-        'button-style-select': { key: 'litefin:buttonStyle', type: 'local' },
-        'focus-border-style-select': { key: 'litefin:focusBorderStyle', type: 'local' },
         'card-label-style-select': { key: 'pref:cardLabelStyle', type: 'local' },
-        'card-label-align-select': { key: 'pref:cardLabelAlign', type: 'local' },
         'card-label-scale-select': { key: 'pref:cardLabelScale', type: 'local' },
-        'ui-font-select': { key: 'uiFont', type: 'local' },
         'jellyfin-fallback-font-select': { key: 'pref:jellyfinFallbackFont', type: 'local', triggerEvent: true },
         'image-quality-select': { key: 'imageQuality', type: 'service' },
         'details-image-quality-select': { key: 'detailsImageQuality', type: 'details-service' },
@@ -142,11 +134,6 @@ export function getSettingsDropdownMap() {
             triggerEvent: true
         },
 
-        // Hardware TV Remote Color Button Actions
-        'remote-red-select': { key: 'pref:remoteRedAction', type: 'local', triggerEvent: true },
-        'remote-green-select': { key: 'pref:remoteGreenAction', type: 'local', triggerEvent: true },
-        'remote-yellow-select': { key: 'pref:remoteYellowAction', type: 'local', triggerEvent: true },
-        'remote-blue-select': { key: 'pref:remoteBlueAction', type: 'local', triggerEvent: true },
 
         // System Time & Clock Formats
         'time-format-select': { key: 'timeFormat', type: 'player' },
@@ -190,37 +177,16 @@ export function getSettingsDropdownMap() {
         'library-fast-scroll-select': { key: 'pref:libraryFastScrollMs', type: 'local' },
         'play-queue-episode-limit-select': { type: 'player', key: 'playQueueEpisodeLimit' },
 
-        // Hero Carousel Banner Styling
-        // Hero Carousel Banner Styling & Initial Focus Target
-        // Controls whether landing on home focuses the hero carousel or the first content row
         'home-initial-focus-select': { key: 'pref:homeInitialFocus', type: 'local', triggerEvent: true },
-        'hero-carousel-style-select': { key: 'pref:heroCarouselStyle', type: 'local' },
-        'hero-carousel-indicator-style-select': { key: 'pref:heroCarouselIndicatorStyle', type: 'local' },
-        'hero-image-quality-select': { key: 'pref:heroImageQuality', type: 'local' },
-        'hero-carousel-interval-select': { key: 'pref:heroCarouselInterval', type: 'local' },
-        'hero-carousel-auto-rotate-select': { key: 'pref:heroCarouselAutoRotate', type: 'local' },
-        'hero-carousel-count-select': { key: 'pref:heroCarouselCount', type: 'local' },
-        'hero-carousel-vignette-select': { key: 'pref:heroCarouselVignette', type: 'local' },
 
         // Navigation Sidebar Accents & Icon Variants
         'sidebar-mode-select': { key: 'pref:sidebarMode', type: 'local' },
-        'icon-style-select': { key: 'pref:iconStyle', type: 'local', triggerEvent: true },
-        'icon-variant-select': { key: 'pref:iconVariant', type: 'local', triggerEvent: true },
-        'hover-border-style-select': { key: 'litefin:hoverBorderStyle', type: 'local' },
-        'sidebar-selected-color-select': { key: 'litefin:sidebarSelectedColor', type: 'local' },
-        'sidebar-unselected-color-select': { key: 'litefin:sidebarUnselectedColor', type: 'local' },
-        'sidebar-logo-color-select': { key: 'litefin:sidebarLogoColor', type: 'local' },
-        'osd-button-style-select': { key: 'litefin:osdButtonStyle', type: 'local' },
-        'osd-focus-border-style-select': { key: 'litefin:osdFocusBorderStyle', type: 'local' },
-        'osd-unfocused-button-style-select': { key: 'litefin:osdUnfocusedButtonStyle', type: 'local' },
         'osd-focus-mode-select': { type: 'player', key: 'osdFocusRestoreMode' },
         'osd-time-display-select': { type: 'player', key: 'osdTimeDisplayMode' },
-        'osd-logo-size-select': { type: 'player', key: 'osdLogoSize' },
         // HDR OSD color override selector
         'osd-hdr-color-select': { type: 'player', key: 'osdHdrColor' },
         'osd-buttons-location-select': { type: 'player', key: 'osdButtonsLocation' },
         'osd-layout-select': { type: 'player', key: 'osdLayout' },
-        'next-up-dialog-style-select': { type: 'player', key: 'nextUpDialogStyle' },
         'next-up-dialog-scale-select': { type: 'player', key: 'nextUpDialogScale' },
         'next-up-dialog-trigger-select': { type: 'player', key: 'nextUpTriggerMode' },
         'segment-source-select': { type: 'player', key: 'skipSegmentSource' },
@@ -228,15 +194,8 @@ export function getSettingsDropdownMap() {
         'segment-action-outro-select': { type: 'player', key: 'skipActionOutro' },
         'segment-action-recap-select': { type: 'player', key: 'skipActionRecap' },
         'segment-action-preview-select': { type: 'player', key: 'skipActionPreview' },
-        'osd-seekbar-thumb-color-select': { key: 'litefin:osdSeekBarThumbColor', type: 'local' },
-        'osd-seekbar-progress-color-select': { key: 'litefin:osdSeekBarProgressColor', type: 'local' },
         'theme-song-volume-select': { key: 'pref:themeSongVolume', type: 'local' },
-        'collapsed-sidebar-color-select': { key: 'pref:collapsedSidebarColor', type: 'local', triggerEvent: true },
-        'expanded-sidebar-color-select': { key: 'pref:expandedSidebarColor', type: 'local', triggerEvent: true },
-        'bottom-nav-bar-color-select': { key: 'pref:bottomNavBarColor', type: 'local', triggerEvent: true },
-        'sidebar-logo-settings-select': { key: 'pref:logoSettings', type: 'local', triggerEvent: true },
         'sidebar-back-button-select': { key: 'pref:sidebarBackButton', type: 'local', triggerEvent: true },
-        'sidebar-icon-shadows-select': { key: 'pref:sidebarIconShadows', type: 'local', triggerEvent: true },
         'sidebar-items-align-select': { key: 'pref:sidebarItemsAlign', type: 'local', triggerEvent: true },
         'trending-movies-collection-select': {
             key: 'pref:trendingMoviesCollection',

@@ -14,7 +14,6 @@ import { i18n } from '../../../utils/i18n.js';
 import { api } from '../../../api/index.js';
 import { eventBus } from '../../../core/EventBus.js';
 import { focusManager } from '../../../ui/FocusManager.js';
-import { layoutManager } from '../../../ui/LayoutManager.js';
 import { sidebarLayoutManager } from '../../../utils/SidebarLayoutManager.js';
 import { logger } from '../../../utils/Logger.js';
 import { UP_SVG, DOWN_SVG, EYE_OFF, EYE_ON } from '../../../utils/Icons.js';
@@ -47,13 +46,6 @@ export class SidebarTab {
     }
 
     render() {
-        const layoutModes = [
-            { value: 'classic', label: i18n.t('LayoutClassic') || 'Classic' },
-            { value: 'modern', label: i18n.t('LayoutModernSidebar') || 'Modern' },
-            { value: 'modern-collapsed', label: i18n.t('LayoutModernCollapsedSidebar') || 'Modern Collapsed' },
-            { value: 'floating-buttons', label: i18n.t('LayoutFloatingButtonsSidebar') || 'Floating Buttons' },
-            { value: 'floating-island', label: i18n.t('LayoutFloatingIslandSidebar') || 'Floating Island' }
-        ];
 
         const sidebarModes = [
             { value: 'shown', label: i18n.t('AlwaysShown') || 'Always Shown' },
@@ -68,42 +60,10 @@ export class SidebarTab {
             { value: 'bottom', label: i18n.t('OptionSidebarItemsAlignBottom') || 'Bottom' }
         ];
 
-        const colors = [
-            { value: 'white', label: i18n.t('SidebarColorWhite') || 'White' },
-            { value: 'accent', label: i18n.t('SidebarColorAccent') || 'Accent' },
-            { value: 'grey', label: i18n.t('SidebarColorGrey') || 'Grey' },
-            { value: 'black', label: i18n.t('SidebarColorBlack') || 'Black' }
-        ];
 
-        const unselectedColors = [
-            { value: 'grey', label: i18n.t('SidebarColorGrey') || 'Grey' },
-            { value: 'white', label: i18n.t('SidebarColorWhite') || 'White' },
-            { value: 'black', label: i18n.t('SidebarColorBlack') || 'Black' },
-            { value: 'accent', label: i18n.t('SidebarColorAccent') || 'Accent' }
-        ];
 
-        const bgStyles = [
-            { value: 'theme', label: i18n.t('OptionCollapsedSidebarColorTheme') || 'Follow Theme' },
-            { value: 'black', label: i18n.t('OptionCollapsedSidebarColorBlack') || 'Black' },
-            { value: 'semi', label: i18n.t('OptionCollapsedSidebarColorSemi') || 'Semi-transparent' },
-            {
-                value: 'tinted-semi',
-                label: i18n.t('OptionCollapsedSidebarColorTintedSemi') || 'Tinted Semi-transparent'
-            },
-            { value: 'transparent', label: i18n.t('OptionCollapsedSidebarColorTransparent') || 'Transparent' }
-        ];
 
-        const logoOpts = [
-            { value: 'visible', label: i18n.t('OptionLogoSettingsVisible') || 'Visible' },
-            { value: 'settings', label: i18n.t('OptionLogoSettingsSettings') || 'Visible as Settings' },
-            { value: 'home', label: i18n.t('OptionLogoSettingsHome') || 'Visible as Home' },
-            { value: 'hidden', label: i18n.t('OptionLogoSettingsHidden') || 'Hidden' }
-        ];
 
-        const logoVal = (() => {
-            const v = storage.getItem('pref:logoSettings') || 'visible';
-            return v === 'true' ? 'settings' : v === 'false' ? 'visible' : v;
-        })();
 
         const backOpts = [
             { value: 'auto', label: i18n.t('OptionSidebarBackButtonAuto') || 'Desktop & Web Only' },
@@ -111,17 +71,7 @@ export class SidebarTab {
             { value: 'disabled', label: i18n.t('OptionSidebarBackButtonDisabled') || 'Disabled' }
         ];
 
-        const shadowOpts = [
-            { value: 'none', label: i18n.t('OptionSidebarIconShadowsNone') || 'None' },
-            { value: 'shadow', label: i18n.t('OptionSidebarIconShadowsShadow') || 'Shadow' }
-        ];
 
-        const logoColors = [
-            { value: 'icon-colors', label: i18n.t('SidebarColorIconColors') || 'Icon Colors' },
-            { value: 'follow-theme', label: i18n.t('SidebarColorFollowTheme') || 'Follow Theme' },
-            { value: 'white', label: i18n.t('SidebarColorWhite') || 'White' },
-            { value: 'black', label: i18n.t('SidebarColorBlack') || 'Black' }
-        ];
 
         const focusControl =
             '<div class="setting-control" id="sidebar-focus-select-container"><div class="loading-spinner small"></div></div>';
@@ -131,7 +81,6 @@ export class SidebarTab {
                 <h2 class="content-title" data-i18n="Sidebar">${i18n.t('Sidebar') || 'Sidebar'}</h2>
                 <p class="content-subtitle" data-i18n="SidebarTabDescription">${i18n.t('SidebarTabDescription') || 'Customize navigation bar layout, pin libraries, and manage sidebar shortcuts.'}</p>
 
-                ${this._item(i18n.t('SidebarLayout') || 'Sidebar Layout', i18n.t('SidebarLayoutDescription') || 'Choose the layout mode for the navigation sidebar.', this._drop('sidebar-layout-select', layoutModes, layoutManager.getSidebarLayout() || 'modern-collapsed'))}
                 ${this._item(i18n.t('SidebarMode') || 'Sidebar Mode', i18n.t('SidebarModeDescription') || 'Choose how the sidebar behaves when collapsed.', this._drop('sidebar-mode-select', sidebarModes, storage.getItem('pref:sidebarMode') || 'shown'))}
                 ${this._item(i18n.t('LabelSidebarItemsAlign') || 'Sidebar Items Alignment', i18n.t('SidebarItemsAlignDescription') || 'Choose the vertical alignment of items inside the sidebar.', this._drop('sidebar-items-align-select', alignModes, storage.getItem('pref:sidebarItemsAlign') || 'center'))}
                 
@@ -140,16 +89,7 @@ export class SidebarTab {
                     ${focusControl}
                 </div>
 
-                ${this._item(i18n.t('SidebarSelectedColor') || 'Sidebar Selected Color', i18n.t('SidebarSelectedColorDescription') || 'Choose the color for selected sidebar items.', this._drop('sidebar-selected-color-select', colors, layoutManager.getSidebarSelectedColor()))}
-                ${this._item(i18n.t('SidebarUnselectedColor') || 'Sidebar Unselected Color', i18n.t('SidebarUnselectedColorDescription') || 'Choose the color for unselected sidebar items.', this._drop('sidebar-unselected-color-select', unselectedColors, layoutManager.getSidebarUnselectedColor()))}
-                ${this._item(i18n.t('LabelCollapsedSidebarColor') || 'Collapsed Sidebar Color', i18n.t('CollapsedSidebarColorDescription') || 'Background style for collapsed sidebar.', this._drop('collapsed-sidebar-color-select', bgStyles, storage.getItem('pref:collapsedSidebarColor') || 'transparent'))}
-                ${this._item(i18n.t('LabelExpandedSidebarColor') || 'Expanded Sidebar Color', i18n.t('ExpandedSidebarColorDescription') || 'Background style for expanded sidebar.', this._drop('expanded-sidebar-color-select', bgStyles, storage.getItem('pref:expandedSidebarColor') || 'theme'))}
-                ${this._item(i18n.t('LabelBottomNavBarColor') || 'Bottom Nav Bar Color', i18n.t('BottomNavBarColorDescription') || 'Background style for mobile bottom nav bar.', this._drop('bottom-nav-bar-color-select', bgStyles, storage.getItem('pref:bottomNavBarColor') || storage.getItem('pref:collapsedSidebarColor') || 'theme'))}
-                ${this._item(i18n.t('LabelLogoSettings') || 'Litefin Logo', i18n.t('LogoSettingsDescription') || 'Top sidebar logo behavior.', this._drop('sidebar-logo-settings-select', logoOpts, logoVal))}
-                ${this._item(i18n.t('KeepSidebarNavButton') || 'Keep Dedicated Sidebar Button', i18n.t('KeepSidebarNavButtonDescription') || 'Do not hide Home or Settings button when logo is mapped.', this._toggle('toggle-keep-sidebar-button', storage.getItem('pref:keepSidebarNavButton') === 'true'), 'keep-sidebar-button-item')}
                 ${this._item(i18n.t('SidebarBackButton') || 'Sidebar Back Button', i18n.t('SidebarBackButtonDescription') || 'Show back button above logo.', this._drop('sidebar-back-button-select', backOpts, storage.getItem('pref:sidebarBackButton') || 'auto'))}
-                ${this._item(i18n.t('SidebarIconShadows') || 'Sidebar Icon Shadows', i18n.t('SidebarIconShadowsDescription') || 'Add subtle drop shadows to sidebar icons.', this._drop('sidebar-icon-shadows-select', shadowOpts, layoutManager.getSidebarIconShadows() ? 'shadow' : 'none'))}
-                ${this._item(i18n.t('SidebarLogoColor') || 'Sidebar Logo Color', i18n.t('SidebarLogoColorDescription') || 'Choose color for the Litefin logo.', this._drop('sidebar-logo-color-select', logoColors, layoutManager.getSidebarLogoColor()))}
                 ${this._item(i18n.t('DisableSidebarAnimation') || 'Disable Sidebar Animation', i18n.t('DisableSidebarAnimationDescription') || 'Sidebar opens and closes instantly.', this._toggle('toggle-disable-sidebar-animation', storage.getItem('pref:disableSidebarAnimation') === 'true'))}
                 ${this._item(i18n.t('ShowCollapsedLibraryIcons') || 'Show Collapsed Library Icons', i18n.t('ShowCollapsedLibraryIconsDescription') || 'Show library icons even when collapsed.', this._toggle('toggle-show-collapsed-library-icons', storage.getItem('pref:showCollapsedLibraryIcons') === 'true'))}
                 ${this._item(i18n.t('HideSidebarLibraryHeader') || 'Hide Sidebar Library Header', i18n.t('HideSidebarLibraryHeaderDescription') || 'Hide My Media title and divider.', this._toggle('toggle-hide-sidebar-library-header', storage.getItem('pref:hideSidebarLibraryHeader') === 'true'))}
@@ -326,7 +266,6 @@ export class SidebarTab {
             });
         };
 
-        bindToggle('#toggle-keep-sidebar-button', 'pref:keepSidebarNavButton', 'pref:keepSidebarNavButton');
         bindToggle(
             '#toggle-disable-sidebar-animation',
             'pref:disableSidebarAnimation',

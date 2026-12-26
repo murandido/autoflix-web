@@ -144,11 +144,7 @@
 
 /* Modern Layouts: 24px Rounded Corners for Library Rows & Genre Grids */
 html[data-layout-media-rows="modern"] .library-row .media-card .card-image,
-html[data-layout-media-rows="expanded"] .library-row .media-card .card-image,
-html[data-layout-media-rows="modern-posters"] .library-row .media-card .card-image,
-html[data-layout-media-rows="modern"] .genre-grid-items .media-card .card-image,
-html[data-layout-media-rows="expanded"] .genre-grid-items .media-card .card-image,
-html[data-layout-media-rows="modern-posters"] .genre-grid-items .media-card .card-image {
+html[data-layout-media-rows="modern"] .genre-grid-items .media-card .card-image {
     border-radius: 4px !important;
     -webkit-border-radius: 4px !important;
     border: none !important;
@@ -158,17 +154,9 @@ html[data-layout-media-rows="modern-posters"] .genre-grid-items .media-card .car
 }
 
 html[data-layout-media-rows="modern"] .library-row .media-card .card-image img,
-html[data-layout-media-rows="expanded"] .library-row .media-card .card-image img,
-html[data-layout-media-rows="modern-posters"] .library-row .media-card .card-image img,
 html[data-layout-media-rows="modern"] .genre-grid-items .media-card .card-image img,
-html[data-layout-media-rows="expanded"] .genre-grid-items .media-card .card-image img,
-html[data-layout-media-rows="modern-posters"] .genre-grid-items .media-card .card-image img,
 html[data-layout-media-rows="modern"] .library-row .media-card .media-fallback,
-html[data-layout-media-rows="expanded"] .library-row .media-card .media-fallback,
-html[data-layout-media-rows="modern-posters"] .library-row .media-card .media-fallback,
-html[data-layout-media-rows="modern"] .genre-grid-items .media-card .media-fallback,
-html[data-layout-media-rows="expanded"] .genre-grid-items .media-card .media-fallback,
-html[data-layout-media-rows="modern-posters"] .genre-grid-items .media-card .media-fallback {
+html[data-layout-media-rows="modern"] .genre-grid-items .media-card .media-fallback {
     border-radius: 4px !important;
     -webkit-border-radius: 4px !important;
     width: 100% !important;
@@ -193,16 +181,8 @@ html[data-layout-media-rows="modern-posters"] .genre-grid-items .media-card .med
 
 html[data-layout-media-rows="modern"] .library-row .media-card:focus .card-image,
 html[data-layout-media-rows="modern"] .library-row .media-card.focused .card-image,
-html[data-layout-media-rows="expanded"] .library-row .media-card:focus .card-image,
-html[data-layout-media-rows="expanded"] .library-row .media-card.focused .card-image,
-html[data-layout-media-rows="modern-posters"] .library-row .media-card:focus .card-image,
-html[data-layout-media-rows="modern-posters"] .library-row .media-card.focused .card-image,
 html[data-layout-media-rows="modern"] .genre-grid-items .media-card:focus .card-image,
-html[data-layout-media-rows="modern"] .genre-grid-items .media-card.focused .card-image,
-html[data-layout-media-rows="expanded"] .genre-grid-items .media-card:focus .card-image,
-html[data-layout-media-rows="expanded"] .genre-grid-items .media-card.focused .card-image,
-html[data-layout-media-rows="modern-posters"] .genre-grid-items .media-card:focus .card-image,
-html[data-layout-media-rows="modern-posters"] .genre-grid-items .media-card.focused .card-image {
+html[data-layout-media-rows="modern"] .genre-grid-items .media-card.focused .card-image {
     border: none !important;
     outline: none !important;
 }
@@ -210,16 +190,8 @@ html[data-layout-media-rows="modern-posters"] .genre-grid-items .media-card.focu
 /* Modern Layouts: Library Rows Overlay Focus Ring */
 html[data-layout-media-rows="modern"] .library-row .media-card:focus .card-image::after,
 html[data-layout-media-rows="modern"] .library-row .media-card.focused .card-image::after,
-html[data-layout-media-rows="expanded"] .library-row .media-card:focus .card-image::after,
-html[data-layout-media-rows="expanded"] .library-row .media-card.focused .card-image::after,
-html[data-layout-media-rows="modern-posters"] .library-row .media-card:focus .card-image::after,
-html[data-layout-media-rows="modern-posters"] .library-row .media-card.focused .card-image::after,
 html[data-layout-media-rows="modern"] .genre-grid-items .media-card:focus .card-image::after,
-html[data-layout-media-rows="modern"] .genre-grid-items .media-card.focused .card-image::after,
-html[data-layout-media-rows="expanded"] .genre-grid-items .media-card:focus .card-image::after,
-html[data-layout-media-rows="expanded"] .genre-grid-items .media-card.focused .card-image::after,
-html[data-layout-media-rows="modern-posters"] .genre-grid-items .media-card:focus .card-image::after,
-html[data-layout-media-rows="modern-posters"] .genre-grid-items .media-card.focused .card-image::after {
+html[data-layout-media-rows="modern"] .genre-grid-items .media-card.focused .card-image::after {
     content: '';
     position: absolute;
     top: 0;
@@ -265,27 +237,4 @@ html[data-layout-media-rows="modern-posters"] .genre-grid-items .media-card.focu
 .genre-grid-items.landscape .media-card {
     width: 400px !important;
     max-width: 400px !important;
-}
-
-/*
- * Tizen 3.0 / 4.0 (Chrome 47–56): CSS Grid is unavailable.
- * Replicate the auto-fill grid with flex-wrap and explicit card widths.
- * Ultra-legacy (Chrome <47) inherits this too — no CSS Grid either.
- */
-html[data-layout-tier="legacy"] .genre-grid-items,
-html[data-layout-tier="ultra-legacy"] .genre-grid-items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0; /* Remove grid gap; spacing comes from card margins below */
-}
-
-html[data-layout-tier="legacy"] .genre-grid-items .media-card,
-html[data-layout-tier="ultra-legacy"] .genre-grid-items .media-card {
-    /* Re-enable margin since grid gap no longer applies */
-    margin: 0 32px 32px 0 !important;
-}
-
-html[data-layout-tier="legacy"] .genre-grid-items.landscape .media-card,
-html[data-layout-tier="ultra-legacy"] .genre-grid-items.landscape .media-card {
-    margin: 0 32px 32px 0 !important;
 }

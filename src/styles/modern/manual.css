@@ -41,7 +41,7 @@ html[data-layout-login="modern"] .password-section .selected-user .login-user-av
 html[data-layout-login="modern"] .password-section .selected-user .user-avatar-placeholder {
     width: 130px;
     height: 130px;
-    border-radius: 50%;
+    border-radius: 4px;
     object-fit: cover;
     border: 4px solid transparent;
 }

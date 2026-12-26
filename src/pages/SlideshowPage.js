@@ -167,7 +167,7 @@ class SlideshowPage extends Page {
                 <!-- These provide large clickable/hoverable targets for Mouse/Magic Remote.
                      The arrows are contained within them and shown via CSS :hover. -->
                 <div class="slideshow-nav-area slideshow-nav-area-left" id="nav-area-left" data-direction="prev">
-                    <button class="slideshow-arrow slideshow-arrow-left" id="arrow-left" tabindex="-1" aria-label="Previous">
+                    <button class="slideshow-arrow slideshow-arrow-left" id="arrow-left" tabindex="-1" aria-label="${i18n.t('Previous')}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="15 18 9 12 15 6"/>
@@ -175,7 +175,7 @@ class SlideshowPage extends Page {
                     </button>
                 </div>
                 <div class="slideshow-nav-area slideshow-nav-area-right" id="nav-area-right" data-direction="next">
-                    <button class="slideshow-arrow slideshow-arrow-right" id="arrow-right" tabindex="-1" aria-label="Next">
+                    <button class="slideshow-arrow slideshow-arrow-right" id="arrow-right" tabindex="-1" aria-label="${i18n.t('Next')}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"/>
@@ -196,7 +196,7 @@ class SlideshowPage extends Page {
                      D-pad input in the document keydown handler, but we still need
                      at least one focusable element so the browser doesn't fire
                      unhandled Tab events. -->
-                <button class="slideshow-focus-trap" id="slideshow-focus-trap" tabindex="0" aria-label="Slideshow"></button>
+                <button class="slideshow-focus-trap" id="slideshow-focus-trap" tabindex="0" aria-label="${i18n.t('Slideshow')}"></button>
             </div>
         `;
     }

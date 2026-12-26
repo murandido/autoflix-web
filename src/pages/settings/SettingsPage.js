@@ -45,8 +45,6 @@ import { OsdTab } from './tabs/OsdTab.js';
 import { DetailsTab } from './tabs/DetailsTab.js';
 import { DisplayTab } from './tabs/DisplayTab.js';
 import { AudioFallbackModal } from './modals/AudioFallbackModal.js';
-import { ThemeColorModal } from './modals/ThemeColorModal.js';
-import { LoaderStyleModal } from './modals/LoaderStyleModal.js';
 import { FavoriteLanguagesModal } from './modals/FavoriteLanguagesModal.js';
 import { SelectionModal } from './modals/SelectionModal.js';
 import { SettingsDropdownDispatcher } from './controllers/SettingsDropdownDispatcher.js';
@@ -66,7 +64,6 @@ const log = logger.create('SettingsPage');
 // Cache cultures across page instances
 let cachedCultures = null;
 const SERVER_FONT_SELECTS = [
-    'ui-font-select',
     'subtitle-font-select',
     'subtitle-font-ass-select',
     'jellyfin-fallback-font-select'
@@ -104,7 +101,6 @@ class SettingsPage extends Page {
         this._destroyed = false;
         this._fallbackFontsTask = null;
         this._fallbackFontsTimer = null;
-        this._loaderStyleUnsub = null;
 
         // Encapsulated tab controllers (Phase 1 modularization)
         this.aboutTab = typeof AboutTab !== 'undefined' ? new AboutTab(this) : null;
@@ -123,8 +119,6 @@ class SettingsPage extends Page {
         this.osdTab = typeof OsdTab !== 'undefined' ? new OsdTab(this) : null;
         this.detailsTab = typeof DetailsTab !== 'undefined' ? new DetailsTab(this) : null;
         this.displayTab = typeof DisplayTab !== 'undefined' ? new DisplayTab(this) : null;
-        this.themeColorModal = typeof ThemeColorModal !== 'undefined' ? new ThemeColorModal(this) : null;
-        this.loaderStyleModal = typeof LoaderStyleModal !== 'undefined' ? new LoaderStyleModal(this) : null;
         this.favoriteLanguagesModal =
             typeof FavoriteLanguagesModal !== 'undefined' ? new FavoriteLanguagesModal(this) : null;
         this.selectionModal = typeof SelectionModal !== 'undefined' ? new SelectionModal(this) : null;
@@ -631,31 +625,6 @@ class SettingsPage extends Page {
 
         // Playback, navigation, OSD, and profile toggles are mounted via this.playerTab.mount()
 
-        // Keep loading style button label in sync via a single idempotent subscription
-        // (avoids leaking duplicate listeners when switching between settings tabs)
-        if (!this._loaderStyleUnsub && typeof eventBus !== 'undefined' && typeof eventBus.on === 'function') {
-            this._loaderStyleUnsub = eventBus.on('loaderStyle:changed', ({ style }) => {
-                const triggerLabel = this.$('#loader-style-btn-label');
-                if (triggerLabel) {
-                    const styleNames = {
-                        dots: i18n.t('LoaderStyleDots') || 'Pulsing Dots',
-                        ring: i18n.t('LoaderStyleRing') || 'Rotating Ring',
-                        'dual-ring': i18n.t('LoaderStyleDualRing') || 'Dual Ring',
-                        orbit: i18n.t('LoaderStyleOrbit') || 'Orbital Bead',
-                        satellite: i18n.t('LoaderStyleSatellite') || 'Satellite Ring',
-                        'triple-ring': i18n.t('LoaderStyleTripleRing') || 'Triple Gyro',
-                        'dotted-ring': i18n.t('LoaderStyleDottedRing') || 'Dotted Eclipse',
-                        'sonar-ring': i18n.t('LoaderStyleSonarRing') || 'Sonar Aperture',
-                        'eclipse-sweep': i18n.t('LoaderStyleEclipseSweep') || 'Crescent Sweep',
-                        'push-pulse': i18n.t('LoaderStylePushPulse') || 'Push Pulse',
-                        'horizontal-dots': i18n.t('LoaderStyleHorizontalDots') || 'Fading Trio',
-                        'pulsing-grid': i18n.t('LoaderStylePulsingGrid') || 'Morphing Grid'
-                    };
-                    triggerLabel.textContent = styleNames[style] || style;
-                }
-            });
-        }
-
         // Initialize Custom Dropdowns
         this._bindDropdownEvents();
 
@@ -698,24 +667,6 @@ class SettingsPage extends Page {
                 storage.setItem('pref:suppressScreensaverOnPlayback', String(newValue));
                 storage.flush();
                 suppressScreensaverBtn.classList.toggle('active', newValue);
-            });
-        }
-
-        // Theme Color Picker Dialog Trigger (lives inside deferred ColorTheme chunk)
-        const btnThemeColorPicker = find('#btn-theme-color-picker');
-        if (btnThemeColorPicker && btnThemeColorPicker.dataset.pickerBound !== 'true') {
-            btnThemeColorPicker.dataset.pickerBound = 'true';
-            btnThemeColorPicker.addEventListener('click', () => {
-                this._openThemeColorModal();
-            });
-        }
-
-        // Loading Indicator Style Picker Dialog Trigger (lives inside deferred ColorTheme chunk)
-        const btnLoaderStylePicker = find('#btn-loader-style-picker');
-        if (btnLoaderStylePicker && btnLoaderStylePicker.dataset.pickerBound !== 'true') {
-            btnLoaderStylePicker.dataset.pickerBound = 'true';
-            btnLoaderStylePicker.addEventListener('click', () => {
-                this._openLoaderStyleModal();
             });
         }
     }
@@ -989,26 +940,6 @@ class SettingsPage extends Page {
     }
 
     /**
-     * Opens theme color selection modal dialog.
-     * Delegated to ThemeColorModal controller.
-     */
-    _openThemeColorModal() {
-        if (this.themeColorModal) {
-            this.themeColorModal.open();
-        }
-    }
-
-    /**
-     * Opens loading indicator style selection modal dialog.
-     * Delegated to LoaderStyleModal controller.
-     */
-    _openLoaderStyleModal() {
-        if (this.loaderStyleModal) {
-            this.loaderStyleModal.open();
-        }
-    }
-
-    /**
      * =========================================================================
      * Dropdown Event Wiring & Selection Dispatcher
      * =========================================================================
@@ -1022,11 +953,9 @@ class SettingsPage extends Page {
      *     'default-library-columns-select': { key: 'pref:defaultLibraryGridColumns', type: 'local', triggerEvent: true },
      *     'details-overview-max-lines-select': { key: 'pref:detailsOverviewMaxLines', type: 'local' },
      *     'sidebar-back-button-select': { key: 'pref:sidebarBackButton', type: 'local', triggerEvent: true },
-     *     'sidebar-icon-shadows-select': { key: 'pref:sidebarIconShadows', type: 'local', triggerEvent: true },
      *     'watched-threshold-select': { type: 'player', key: 'watchedThreshold' },
      *     'play-queue-episode-limit-select': { type: 'player', key: 'playQueueEpisodeLimit' },
      *     'vertical-scroll-alignment-select': { key: 'pref:verticalScrollAlignment', type: 'local', triggerEvent: true },
-     *     'ui-font-select': { key: 'uiFont', type: 'local' },
      *     'subtitle-font-select': { key: 'subtitleFont', type: 'player' },
      *     'subtitle-font-ass-select': { key: 'subtitleFontAss', type: 'player' }
      * };
@@ -1037,7 +966,6 @@ class SettingsPage extends Page {
      *     router.clearHistoryState('/library');
      *     eventBus.emit('pref:libraryPageSize:changed', newValue);
      * }
-     * layoutManager.setSidebarIconShadows(newValue === 'shadow' || newValue === 'true');
      * pref:detailsAlwaysShowSeeMore
      * =========================================================================
      */
@@ -1067,9 +995,7 @@ class SettingsPage extends Page {
                     currentValue,
                     (newValue) => {
                         btn.dataset.value = newValue;
-                        if (id === 'ui-font-select') {
-                            layoutManager.setUiFont(newValue);
-                        } else if (id === 'subtitle-font-select' || id === 'subtitle-font-ass-select') {
+                        if (id === 'subtitle-font-select' || id === 'subtitle-font-ass-select') {
                             const playerKey = id === 'subtitle-font-select' ? 'subtitleFont' : 'subtitleFontAss';
                             PlayerSettings.set(playerKey, newValue);
                             storage.flush();
@@ -1432,12 +1358,6 @@ class SettingsPage extends Page {
         this._destroyed = true;
         this._clearFallbackFontSchedule();
 
-        // Remove single EventBus subscription for loader style label sync
-        if (typeof this._loaderStyleUnsub === 'function') {
-            this._loaderStyleUnsub();
-            this._loaderStyleUnsub = null;
-        }
-
         // Detach viewport resize observer to avoid memory leaks
         if (this._onResize) {
             window.removeEventListener('resize', this._onResize);
@@ -1493,12 +1413,6 @@ class SettingsPage extends Page {
         }
         if (this.displayTab) {
             this.displayTab.destroy();
-        }
-        if (this.themeColorModal) {
-            this.themeColorModal.destroy();
-        }
-        if (this.loaderStyleModal) {
-            this.loaderStyleModal.destroy();
         }
         if (this.favoriteLanguagesModal) {
             this.favoriteLanguagesModal.destroy();

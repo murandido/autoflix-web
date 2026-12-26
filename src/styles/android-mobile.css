@@ -20,47 +20,13 @@
  */
 html[data-litefin-touch] *,
 html[data-litefin-touch] *::before,
-html[data-litefin-touch] *::after,
-[data-platform="android"] *,
-[data-platform="android"] *::before,
-[data-platform="android"] *::after {
+html[data-litefin-touch] *::after {
     /* Suppress WebKit tap highlight overlay box */
     -webkit-tap-highlight-color: transparent !important;
     -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important;
 
     /* Disable native long-press callout magnifier / popup */
     -webkit-touch-callout: none !important;
-}
-
-/* ============================================================================
- * Android Native Touch Horizontal Scrolling
- * ============================================================================
- * Enables hardware-accelerated overflow-x scrolling managed by the compositor,
- * suppressing scrollbars and overscroll glows for a seamless TV/mobile interface.
- */
-[data-platform="android"] .row-items {
-    /* Allow native compositor-driven horizontal panning */
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-
-    /* Hide scrollbars across all rendering engines */
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-
-    /* Permits horizontal row swipes while passing vertical drags to page scroll */
-    touch-action: pan-x pan-y;
-}
-
-[data-platform="android"] .row-items::-webkit-scrollbar {
-    /* Suppress WebKit scrollbar thumbs */
-    display: none;
-}
-
-/* Ensure row track does not prematurely GPU-clip inner cards */
-[data-platform="android"] .row-items-track {
-    will-change: auto;
 }
 
 /* ============================================================================
@@ -140,11 +106,6 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     html[data-litefin-scaled] .home-rows {
         /* Reduce negative top margin to keep rows below landscape hero text */
         margin-top: -160px !important;
-    }
-
-    html[data-litefin-scaled] .hero-carousel-container .hero-item {
-        /* Adjust hero bottom padding for mobile landscape proportions */
-        padding-bottom: 180px !important;
     }
 
     html[data-litefin-scaled] {
@@ -321,24 +282,6 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         border-radius: 4px !important;
     }
 
-
-    html[data-litefin-scaled] .hero-carousel-container.immersive .hero-carousel {
-        /* Hero height bounds for landscape mobile */
-        height: var(--litefin-app-h, 90vh) !important;
-        min-height: var(--litefin-app-h, 650px) !important;
-    }
-
-    html[data-litefin-scaled] .hero-carousel-container.immersive .hero-indicators {
-        /* Indicator dots bottom offset */
-        bottom: 400px !important;
-    }
-
-    html[data-litefin-scaled] .hero-carousel-container.immersive .hero-item,
-    html[data-litefin-scaled] .hero-carousel-container.immersive-performance .hero-item {
-        /* Immersive item padding */
-        padding-bottom: 423px !important;
-    }
-
     html[data-litefin-scaled] #home-hero-placeholder.style-immersive + .home-rows,
     html[data-litefin-scaled] #home-hero-placeholder.style-immersive-performance + .home-rows {
         /* Pull media rows upward behind immersive backdrop */
@@ -414,7 +357,6 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         min-height: 100vh !important;
         justify-content: center !important;
         align-items: center !important;
-        background: radial-gradient(circle at 50% 36%, rgba(var(--jf-accent-rgb, 0, 164, 220), 0.12) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 72%), #000000 !important;
     }
 
     html[data-litefin-scaled] .profiles-header,
@@ -454,7 +396,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         overflow: hidden !important;
         width: 170px !important;
         height: 170px !important;
-        border-radius: 24px !important;
+        border-radius: 4px !important;
     }
 
     html[data-litefin-scaled] .profiles-card-name,
@@ -479,7 +421,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         min-height: 50px !important;
         padding: 12px 24px !important;
         font-size: calc(18px * var(--litefin-text-scale, 1)) !important;
-        border-radius: 25px !important;
+        border-radius: 4px !important;
         margin: 0 !important;
     }
 
@@ -576,9 +518,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         max-height: calc(100vh - 28px) !important;
         height: auto !important;
         /* Translucent dark glass background with backdrop blur */
-        background: rgba(12, 12, 16, 0.94) !important;
-        -webkit-backdrop-filter: blur(24px) !important;
-        backdrop-filter: blur(24px) !important;
+        background: #18181a !important;
         /* Subtle perimeter stroke and rounded surface geometry */
         border: 1px solid rgba(255, 255, 255, 0.16) !important;
         border-radius: 4px !important;
@@ -976,36 +916,6 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         padding-right: 20px !important;
     }
 
-    /*
-     * ========================================================================
-     * Portrait Home Carousel Sizing (Recalibrated 120% Vertical Bound)
-     * ========================================================================
-     * Adjusts the home carousel height to 120% (1.2x) in portrait mode, giving
-     * the title, metadata badges, overview synopsis, and progress dots ideal
-     * breathing room without pushing media rows too far down the display.
-     * ========================================================================
-     */
-    html[data-litefin-scaled] .hero-carousel-container.immersive .hero-carousel,
-    html[data-litefin-portrait] .hero-carousel-container.immersive .hero-carousel {
-        /* Hero container height in portrait */
-        height: var(--litefin-app-h, 90vh) !important;
-        min-height: var(--litefin-app-h, 650px) !important;
-    }
-
-    html[data-litefin-scaled] .hero-carousel-container.immersive .hero-item,
-    html[data-litefin-portrait] .hero-carousel-container.immersive .hero-item {
-        /* Recalibrated item bottom padding for 1.2x longer carousel content */
-        padding-bottom: 997px !important;
-    }
-
-    html[data-litefin-scaled] .hero-carousel-container.immersive .hero-indicators,
-    html[data-litefin-scaled] .hero-carousel-container.immersive-performance .hero-indicators,
-    html[data-litefin-portrait] .hero-carousel-container.immersive .hero-indicators,
-    html[data-litefin-portrait] .hero-carousel-container.immersive-performance .hero-indicators {
-        /* Position carousel indicators cleanly below description and above rows */
-        bottom: 944px !important;
-    }
-
     html[data-litefin-scaled] #home-hero-placeholder.style-immersive + .home-rows,
     html[data-litefin-scaled] #home-hero-placeholder.style-immersive-performance + .home-rows,
     html[data-litefin-portrait] #home-hero-placeholder.style-immersive + .home-rows,
@@ -1023,148 +933,6 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * Prevents abrupt horizontal cutoff lines and guarantees crystal-clear legibility.
      * ========================================================================
      */
-
-    /*
-     * Universal Unmasked Typography Container (.hero-item):
-     * Removes full-canvas clipping masks from .hero-item so that overview text,
-     * badges, action controls, and indicators remain 100% visible and unclipped.
-     * All gradient blends and alpha dissolves are scoped directly to the artwork layers.
-     */
-    html[data-litefin-scaled] .hero-carousel-container .hero-item,
-    html[data-litefin-portrait] .hero-carousel-container .hero-item {
-        -webkit-mask-image: none !important;
-        mask-image: none !important;
-    }
-
-    /*
-     * Backdrop Artwork Boundary & Seamless Bottom Alpha Dissolve:
-     * Restricts backdrop artwork height to 60% of portrait height, giving ideal
-     * presence while applying a non-linear vertical alpha fade that smoothly
-     * dissolves the artwork texture into the solid canvas background.
-     */
-    html[data-litefin-scaled] .hero-carousel-container .hero-backdrop,
-    html[data-litefin-portrait] .hero-carousel-container .hero-backdrop {
-        width: 100% !important;
-        left: 0 !important;
-        right: 0 !important;
-        height: calc(var(--litefin-app-h, 100vh) * 0.60) !important;
-        max-height: 60vh !important;
-        -webkit-mask-image: linear-gradient(
-            to bottom,
-            black 0%,
-            black 35%,
-            rgba(0, 0, 0, 0.95) 50%,
-            rgba(0, 0, 0, 0.70) 68%,
-            rgba(0, 0, 0, 0.32) 84%,
-            rgba(0, 0, 0, 0.08) 94%,
-            transparent 100%
-        ) !important;
-        mask-image: linear-gradient(
-            to bottom,
-            black 0%,
-            black 35%,
-            rgba(0, 0, 0, 0.95) 50%,
-            rgba(0, 0, 0, 0.70) 68%,
-            rgba(0, 0, 0, 0.32) 84%,
-            rgba(0, 0, 0, 0.08) 94%,
-            transparent 100%
-        ) !important;
-    }
-
-    /*
-     * Mobile Hero Typography Contrast Vignette (::before):
-     * Restores directional contrast backing behind titles, metadata badges, and
-     * synopsis descriptions. Prevents white typography from washing out against
-     * bright background artwork while leaving the main visual focal point clean.
-     */
-    html[data-litefin-scaled] .hero-carousel-container .hero-item::before,
-    html[data-litefin-portrait] .hero-carousel-container .hero-item::before,
-    html[data-litefin-scaled] .hero-carousel-container.immersive-performance .hero-item::before,
-    html[data-litefin-portrait] .hero-carousel-container.immersive-performance .hero-item::before,
-    [data-platform="android"] .hero-carousel-container .hero-item::before {
-        content: '' !important;
-        display: block !important;
-        position: absolute !important;
-        top: 0 !important;
-        left: 0 !important;
-        width: 100% !important;
-        height: calc(var(--litefin-app-h, 100vh) * 0.60) !important;
-        max-height: 60vh !important;
-        pointer-events: none !important;
-        z-index: 1 !important;
-        background: linear-gradient(
-            to right,
-            rgba(0, 0, 0, 0.75) 0%,
-            rgba(0, 0, 0, 0.50) 45%,
-            rgba(0, 0, 0, 0.15) 75%,
-            transparent 100%
-        ) !important;
-    }
-
-    /* Mirrored horizontal text contrast vignette for RTL reading direction */
-    html[dir="rtl"][data-litefin-scaled] .hero-carousel-container .hero-item::before,
-    html[dir="rtl"][data-litefin-portrait] .hero-carousel-container .hero-item::before,
-    html[dir="rtl"][data-litefin-scaled] .hero-carousel-container.immersive-performance .hero-item::before,
-    html[dir="rtl"][data-litefin-portrait] .hero-carousel-container.immersive-performance .hero-item::before,
-    [dir="rtl"][data-platform="android"] .hero-carousel-container .hero-item::before {
-        left: auto !important;
-        right: 0 !important;
-        background: linear-gradient(
-            to left,
-            rgba(0, 0, 0, 0.75) 0%,
-            rgba(0, 0, 0, 0.50) 45%,
-            rgba(0, 0, 0, 0.15) 75%,
-            transparent 100%
-        ) !important;
-    }
-
-    /*
-     * Dual-Direction Atmospheric Gradient & Theme Canvas Blending (::after):
-     * 1. Top subtle darkening (0%-15%) shields the status bar, clock, and header controls.
-     * 2. Center aperture (20%-35%) keeps artwork vibrant and punchy.
-     * 3. Bottom progressive fade (40%-100%) merges smoothly into the solid page background,
-     *    ensuring zero harsh boundaries before the media rows commence.
-     */
-    html[data-litefin-scaled] .hero-carousel-container .hero-item::after,
-    html[data-litefin-portrait] .hero-carousel-container .hero-item::after,
-    html[data-litefin-scaled] .hero-carousel-container.immersive-performance .hero-item::after,
-    html[data-litefin-portrait] .hero-carousel-container.immersive-performance .hero-item::after,
-    html[data-litefin-scaled] .hero-carousel-container.immersive .hero-item::after,
-    html[data-litefin-portrait] .hero-carousel-container.immersive .hero-item::after {
-        content: '' !important;
-        display: block !important;
-        position: absolute !important;
-        top: 0 !important;
-        bottom: auto !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
-        height: calc(var(--litefin-app-h, 100vh) * 0.60) !important;
-        max-height: 60vh !important;
-        pointer-events: none !important;
-        z-index: 2 !important;
-        background: linear-gradient(
-            to bottom,
-            rgba(0, 0, 0, 0.50) 0%,
-            rgba(0, 0, 0, 0.22) 12%,
-            transparent 22%,
-            transparent 35%,
-            rgba(0, 0, 0, 0.38) 60%,
-            rgba(0, 0, 0, 0.82) 84%,
-            var(--jf-background, #000000) 98%,
-            var(--jf-background, #000000) 100%
-        ) !important;
-    }
-
-    /*
-     * BlurHash Fill Container Constraint for Mobile:
-     * Bounds the ambient BlurHash canvas to the exact 60% portrait artwork frame.
-     */
-    html[data-litefin-scaled] .hero-carousel-container .hero-blurhash-fill-wrap,
-    html[data-litefin-portrait] .hero-carousel-container .hero-blurhash-fill-wrap {
-        height: calc(var(--litefin-app-h, 100vh) * 0.60) !important;
-        max-height: 60vh !important;
-    }
 
     html[data-litefin-scaled] .person-grid {
         /* 3-column person grid layout in portrait */
@@ -1368,8 +1136,6 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         border-radius: 4px !important;
         background: rgba(255, 255, 255, 0.04) !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        -webkit-backdrop-filter: blur(16px) !important;
-        backdrop-filter: blur(16px) !important;
         cursor: pointer !important;
         text-align: left !important;
         color: var(--jf-text-primary, #ffffff) !important;
@@ -1677,16 +1443,10 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
 
     /* Option select triggers and action buttons styled and positioned on the right */
     html[data-litefin-scaled] .settings-page .setting-item .select-btn,
-    html[data-litefin-scaled] .settings-page .setting-item .theme-color-select-btn,
-    html[data-litefin-scaled] .settings-page .setting-item .loader-style-select-btn,
     html[data-litefin-scaled] .settings-page .setting-item .setting-action-btn,
     html[data-litefin-portrait] .settings-page .setting-item .select-btn,
-    html[data-litefin-portrait] .settings-page .setting-item .theme-color-select-btn,
-    html[data-litefin-portrait] .settings-page .setting-item .loader-style-select-btn,
     html[data-litefin-portrait] .settings-page .setting-item .setting-action-btn,
     .settings-page.mobile-portrait .setting-item .select-btn,
-    .settings-page.mobile-portrait .setting-item .theme-color-select-btn,
-    .settings-page.mobile-portrait .setting-item .loader-style-select-btn,
     .settings-page.mobile-portrait .setting-item .setting-action-btn {
         min-width: 0 !important;
         max-width: 100% !important;
@@ -1694,7 +1454,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         padding: 10px 16px !important;
         font-size: 1.15rem !important;
         font-weight: 500 !important;
-        border-radius: 12px !important;
+        border-radius: 4px !important;
         background: rgba(255, 255, 255, 0.08) !important;
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
         color: #ffffff !important;
@@ -1800,9 +1560,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         max-height: calc(100vh - 48px) !important;
         max-height: calc(100% - 48px) !important;
         /* High-opacity frosted dark backdrop */
-        background: rgba(12, 12, 16, 0.95) !important;
-        -webkit-backdrop-filter: blur(24px) !important;
-        backdrop-filter: blur(24px) !important;
+        background: #18181a !important;
         /* Elevated surface border and continuous rounded curvature */
         border: 1px solid rgba(255, 255, 255, 0.16) !important;
         border-radius: 4px !important;
@@ -1960,10 +1718,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         height: auto !important;
         min-height: 0 !important;
         /* Rich dark card container with glass blur */
-        background: rgba(14, 14, 18, 0.92) !important;
+        background: #18181a !important;
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        -webkit-backdrop-filter: blur(20px) !important;
-        backdrop-filter: blur(20px) !important;
         border-radius: 4px !important;
         overflow: hidden !important;
         position: relative !important;
@@ -2043,9 +1799,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         box-sizing: border-box !important;
         justify-content: flex-start !important;
         /* Black tint behind text to enhance contrast over bright backdrops */
-        background: rgba(8, 8, 12, 0.88) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
-        backdrop-filter: blur(12px) !important;
+        background: #18181a !important;
         overflow: visible !important;
     }
 
@@ -2250,17 +2004,6 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         margin: 0 !important;
     }
 
-    html[data-litefin-portrait] .login-page .login-tagline {
-        /* Clear secondary app descriptor */
-        font-size: 1.25rem !important;
-        font-weight: 400 !important;
-        opacity: 0.6 !important;
-        color: var(--jf-text-primary, #ffffff) !important;
-        text-align: center !important;
-        margin: 0 !important;
-        line-height: 1.35 !important;
-    }
-
     html[data-litefin-portrait] .login-page .login-section {
         /* Interactive section shell with bottom auto-margin for vertical centering */
         flex: none !important;
@@ -2431,9 +2174,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         /* Subtle uppercase tracking for discovered header */
         font-size: 1.05rem !important;
         font-weight: 700 !important;
-        letter-spacing: 1.5px !important;
         color: rgba(255, 255, 255, 0.35) !important;
-        text-transform: uppercase !important;
         margin: 0 !important;
         padding: 0 !important;
         position: static !important;
@@ -2559,7 +2300,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         min-width: 140px !important;
         min-height: 140px !important;
         background: var(--jf-surface, #121212) !important;
-        border-radius: 50% !important;
+        border-radius: 4px !important;
         overflow: hidden !important;
         border: 3px solid rgba(255, 255, 255, 0.1) !important;
         display: block !important;
@@ -2587,7 +2328,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         left: 0 !important;
         width: 100% !important;
         height: 100% !important;
-        border-radius: 50% !important;
+        border-radius: 4px !important;
     }
 
     html[data-litefin-portrait] .login-page .login-user-avatar,
@@ -2799,7 +2540,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     html[data-litefin-portrait] .password-section .selected-user .user-avatar-placeholder {
         width: 120px !important;
         height: 120px !important;
-        border-radius: 50% !important;
+        border-radius: 4px !important;
         border: 3px solid rgba(255, 255, 255, 0.15) !important;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
         object-fit: cover !important;
@@ -2882,7 +2623,6 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         -webkit-overflow-scrolling: touch !important;
 
         /* Ambient soft backdrop lighting centered behind the avatars */
-        background: radial-gradient(circle at 50% 45%, rgba(var(--jf-accent-rgb, 0, 164, 220), 0.14) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 72%), #000000 !important;
     }
 
     html[data-litefin-portrait] .profiles-header {
@@ -2939,7 +2679,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         height: 160px !important;
         min-width: 160px !important;
         min-height: 160px !important;
-        border-radius: 26px !important;
+        border-radius: 4px !important;
         background: rgba(255, 255, 255, 0.06) !important;
         border: 2px solid rgba(255, 255, 255, 0.1) !important;
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
@@ -2977,7 +2717,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         width: 100% !important;
         height: 100% !important;
         object-fit: cover !important;
-        border-radius: 24px !important;
+        border-radius: 4px !important;
         display: block !important;
     }
 
@@ -2996,8 +2736,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         height: 100% !important;
         font-size: 4.8rem !important;
         font-weight: 700 !important;
-        border-radius: 24px !important;
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+        border-radius: 4px !important;
         color: var(--jf-accent, #00a4dc) !important;
         display: flex !important;
         align-items: center !important;
@@ -3061,7 +2800,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         padding: 12px 28px !important;
         font-size: calc(21px * var(--litefin-text-scale, 1)) !important;
         font-weight: 600 !important;
-        border-radius: 27px !important;
+        border-radius: 4px !important;
         background: rgba(255, 255, 255, 0.08) !important;
         border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
         color: var(--jf-text-primary, #ffffff) !important;
@@ -3110,11 +2849,6 @@ html[data-litefin-touch] .page.loading .loading-spinner,
 html[data-litefin-touch] #app-splash .loading-spinner,
 html[data-litefin-touch] .loading-section .loading-spinner,
 html[data-litefin-touch] .search-loading .loading-spinner,
-[data-platform="android"] .page-loading .loading-spinner,
-[data-platform="android"] .page.loading .loading-spinner,
-[data-platform="android"] #app-splash .loading-spinner,
-[data-platform="android"] .loading-section .loading-spinner,
-[data-platform="android"] .search-loading .loading-spinner,
 html[data-litefin-portrait] .page-loading .loading-spinner,
 html[data-litefin-portrait] .page.loading .loading-spinner,
 html[data-litefin-portrait] #app-splash .loading-spinner,

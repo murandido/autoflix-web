@@ -155,7 +155,6 @@ test('CSS: rating badge shares the badge skins and anchors top-left', () => {
     const modern = readFileSync(new URL('../src/styles/modern/home.css', import.meta.url), 'utf8');
 
     assert.ok(base.includes('html[data-badge-style="tinted"] .card-rating-badge'));
-    assert.ok(base.includes('html[data-badge-style="dark"] .card-rating-badge'));
     assert.ok(modern.includes('.media-card:focus .card-rating-badge'));
     assert.ok(rating.includes('top: 12px;'));
     assert.ok(rating.includes('right: 12px;'));

@@ -91,9 +91,9 @@ function createSettings(storageData = {}) {
     return { page, saved, loads, addButton, getModal: () => modal, getFlushes: () => flushes };
 }
 
-test('all server font files appear in UI, plain subtitle, and ASS font menus', async () => {
+test('all server font files appear in plain subtitle, and ASS font menus', async () => {
     const { page, addButton } = createSettings();
-    const buttons = ['ui-font-select', 'subtitle-font-select', 'subtitle-font-ass-select'].map((id) => addButton(id));
+    const buttons = ['subtitle-font-select', 'subtitle-font-ass-select'].map((id) => addButton(id));
     await page._loadFallbackFontOptions();
     for (const { button } of buttons) {
         const options = JSON.parse(button.dataset.options);
@@ -109,7 +109,7 @@ test('all server font files appear in UI, plain subtitle, and ASS font menus', a
 test('a saved named font retains its label and value before the server font list arrives', () => {
     const { page } = createSettings();
     const id = getFallbackFontId(fonts[1].Name);
-    for (const select of ['ui-font-select', 'subtitle-font-select', 'subtitle-font-ass-select']) {
+    for (const select of ['subtitle-font-select', 'subtitle-font-ass-select']) {
         const html = page._renderDropdown(select, baseOptions, id);
         assert.ok(html.includes(`data-value="${id}"`));
         assert.ok(html.includes('Subtitle (O&#39;Brien).otf'));
@@ -120,14 +120,12 @@ test('a saved named font retains its label and value before the server font list
 
 test('font selection saves the complete per-file ID and restores it on a fresh settings page', async () => {
     const settings = createSettings();
-    const ui = settings.addButton('ui-font-select');
     const subtitles = settings.addButton('subtitle-font-select');
     const ass = settings.addButton('subtitle-font-ass-select');
     settings.page._bindDropdownEvents();
     const uiId = getFallbackFontId(fonts[0].Name);
     const subtitleId = getFallbackFontId(fonts[1].Name);
     for (const [button, value] of [
-        [ui, uiId],
         [subtitles, subtitleId],
         [ass, uiId]
     ]) {
@@ -135,7 +133,6 @@ test('font selection saves the complete per-file ID and restores it on a fresh s
         assert.ok(settings.getModal().options.some((option) => option.value === value));
         settings.getModal().select(value);
     }
-    assert.equal(settings.saved.get('litefin:uiFont'), uiId);
     assert.equal(settings.saved.get('player:subtitleFont'), subtitleId);
     assert.equal(settings.saved.get('player:subtitleFontAss'), uiId);
     assert.equal(settings.getFlushes(), 2);

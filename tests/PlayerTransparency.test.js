@@ -53,18 +53,3 @@ test('Hardware Transparency: index.html critical inline style covers data-theme-
 });
 
 
-test('Hardware Transparency: player-page.css scopes webOS video element with transparent background', () => {
-    // Read player page stylesheet directly from source
-    const playerPageCssPath = path.resolve('src/styles/player-page.css');
-    const playerPageCss = fs.readFileSync(playerPageCssPath, 'utf8');
-
-    // On LG webOS, hardware video decoding (AV1 / 4K HEVC) renders on the native VDC
-    // video plane behind the Chromium webview. The <video> element must have an explicitly
-    // transparent background so it does not mask the hardware overlay with an opaque black quad.
-    assert.match(
-        playerPageCss,
-        /html\[data-platform="webos"\]\s+\.player-container\s+video\s*\{[^}]*background(-color)?:\s*transparent\s*!important;/s,
-        'player-page.css must define transparent background for html[data-platform="webos"] .player-container video'
-    );
-});
-

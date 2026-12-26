@@ -240,7 +240,7 @@ class FavoritesPage extends Page {
                 sectionsData.push({ id: 'fav-song', title: i18n.t('Songs'), items: songs.Items, type: 'square' });
 
             if (sectionsData.length === 0) {
-                container.innerHTML = `<div class="page-error" style="display:block; position:static; margin:40px;">${i18n.t('NoFavoritesFound')}</div>`;
+                container.innerHTML = `<p class="vazio">${i18n.t('NoFavoritesFound')}</p>`;
                 return;
             }
 
@@ -314,7 +314,7 @@ class FavoritesPage extends Page {
             this.setLoading(false);
             const container = this.$('#favorites-rows');
             if (container)
-                container.innerHTML = `<div class="page-error" style="display:block; padding: 20px;">Failed to load favorites: ${e.message || e}</div>`;
+                container.innerHTML = `<div class="page-error" style="display:block; padding: 20px;">${i18n.t('ErrorLoadingFavorites')}</div>`;
         }
     }
 

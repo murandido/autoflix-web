@@ -21,7 +21,7 @@ export default {
     id: 'local-intros',
     serverDependency: 'local-intros',
     version: '1.0.0',
-    description: 'Plays local intros before movies and episodes.',
+    description: 'Toca vinhetas do servidor antes de filmes e episódios.',
     defaultEnabled: false,
 
     /**

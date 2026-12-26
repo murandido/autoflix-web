@@ -67,30 +67,6 @@ test('VirtualCardRow: scroll navigation arrows are injected on all platforms whe
     );
 });
 
-test('HeroCarousel: navigation arrows are rendered and bound on all platforms when items.length > 1', () => {
-    // Read source code of HeroCarousel.js and normalize line endings
-    const carouselSource = readFileSync('./src/ui/HeroCarousel.js', 'utf8').replace(/\r\n/g, '\n');
-
-    // Verify rendering is not guarded by platform check
-    assert.equal(
-        carouselSource.includes('(platformInfo.isWeb || platformInfo.isDesktop || platformInfo.isWebOS) && this._items.length > 1'),
-        false,
-        'HeroCarousel must not restrict arrow template rendering to specific platforms'
-    );
-
-    // Verify rendering condition is based on items count
-    assert.ok(
-        carouselSource.includes('if (this._items.length > 1) {\n            navArrowsHtml = `\n                <div class="hero-nav-arrows">'),
-        'HeroCarousel must render navArrowsHtml whenever _items.length > 1'
-    );
-
-    // Verify arrow click listeners are bound unconditionally when buttons exist
-    assert.ok(
-        carouselSource.includes('const leftBtn = this._container.querySelector(\'.hero-arrow-left\');\n        const rightBtn = this._container.querySelector(\'.hero-arrow-right\');\n        if (leftBtn && rightBtn) {'),
-        'HeroCarousel must bind previous and next click events when arrow buttons exist'
-    );
-});
-
 test('PlayerSettings: enableMagicCursor defaults to true across all platforms', () => {
     // Read source code of PlayerSettings.js and normalize line endings
     const playerSettingsSource = readFileSync('./src/utils/PlayerSettings.js', 'utf8').replace(/\r\n/g, '\n');

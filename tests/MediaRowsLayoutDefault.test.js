@@ -35,15 +35,3 @@ test('LayoutManager: source code defaults media rows layout to modern', () => {
     );
 });
 
-test('LayoutTab: dropdown configuration defaults to modern fallback', () => {
-    // Read source code of LayoutTab
-    const tabPath = path.resolve('src/pages/settings/tabs/LayoutTab.js');
-    const tabSource = readFileSync(tabPath, 'utf8');
-
-    // Verify media-rows-layout-select fallback is 'modern'
-    assert.match(
-        tabSource,
-        /layoutManager\.getMediaRowsLayout\(\)\s*\|\|\s*['"]modern['"]/,
-        'LayoutTab must use "modern" fallback for media-rows-layout-select'
-    );
-});

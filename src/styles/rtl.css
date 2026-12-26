@@ -63,16 +63,6 @@
     margin-left: 16px;
 }
 
-[dir="rtl"] .theme-color-swatch-badge {
-    margin-right: 0;
-    margin-left: 12px;
-}
-
-[dir="rtl"] .theme-color-modal-header-preview .preview-dot {
-    margin-right: 0;
-    margin-left: 10px;
-}
-
 [dir="rtl"] .sidebar.hidden {
     transform: translate3d(100%, 0, 0);
 }
@@ -99,10 +89,6 @@
  * in modern/sidebar.css, so this reset must stay classic-only or it wins the
  * cascade (rtl.css loads last) and pushes the icons off-screen.
  */
-html[dir="rtl"]:not([data-sidebar-family="modern"]) body:not(.sidebar-mode-hidden) .sidebar.collapsed .logo-icon,
-html[dir="rtl"]:not([data-sidebar-family="modern"]) body:not(.sidebar-mode-hidden) .sidebar.collapsed .item-icon {
-    transform: none !important;
-}
 
 [dir="rtl"] .sidebar-header {
     padding: 0;
@@ -325,122 +311,6 @@ html[data-media-rows-family="modern"][dir="rtl"] .media-source-count-badge ~ .fa
     right: 126px;
 }
 
-/* RTL: Expanding layout expanded badges positioned above text */
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.landscape .version-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.landscape .media-source-count-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.landscape .favorite-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.landscape .card-anime-pills,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.square .version-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.square .media-source-count-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.square .favorite-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.square .card-anime-pills {
-    left: auto;
-    right: 30px;
-}
-
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.landscape .played-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.square .played-badge {
-    right: auto;
-    left: 30px;
-}
-
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.landscape .version-badge ~ .favorite-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.landscape .media-source-count-badge ~ .favorite-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.square .version-badge ~ .favorite-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.square .media-source-count-badge ~ .favorite-badge {
-    left: auto;
-    right: 82px;
-}
-
-/* RTL: expanding posters move their badges with a mirrored transform (see modern/home.css) */
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion:focus .version-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion:focus .media-source-count-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion:focus .favorite-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.focused .version-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.focused .media-source-count-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.focused .favorite-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion:hover .version-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion:hover .media-source-count-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion:hover .favorite-badge {
-    -webkit-transform: translate(-8px, -90px) scale(1.05);
-    transform: translate(-8px, -90px) scale(1.05);
-}
-
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion:focus .played-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.focused .played-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion:hover .played-badge {
-    -webkit-transform: translate(8px, -90px) scale(1.05);
-    transform: translate(8px, -90px) scale(1.05);
-}
-
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress:focus .version-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress:focus .media-source-count-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress:focus .favorite-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress.focused .version-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress.focused .media-source-count-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress.focused .favorite-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress:hover .version-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress:hover .media-source-count-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress:hover .favorite-badge {
-    -webkit-transform: translate(-8px, -84px) scale(1.05);
-    transform: translate(-8px, -84px) scale(1.05);
-}
-
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress:focus .played-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress.focused .played-badge,
-html[data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress:hover .played-badge {
-    -webkit-transform: translate(8px, -84px) scale(1.05);
-    transform: translate(8px, -84px) scale(1.05);
-}
-
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion:focus .version-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion:focus .media-source-count-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion:focus .favorite-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.focused .version-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.focused .media-source-count-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.focused .favorite-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion:focus:hover .version-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.focused:hover .version-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion:focus:hover .media-source-count-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.focused:hover .media-source-count-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion:focus:hover .favorite-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.focused:hover .favorite-badge {
-    -webkit-transform: translate(-8px, -90px) !important;
-    transform: translate(-8px, -90px) !important;
-}
-
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion:focus .played-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.focused .played-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion:focus:hover .played-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.focused:hover .played-badge {
-    -webkit-transform: translate(8px, -90px) !important;
-    transform: translate(8px, -90px) !important;
-}
-
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress:focus .version-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress:focus .media-source-count-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress:focus .favorite-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress.focused .version-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress.focused .media-source-count-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress.focused .favorite-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress:focus:hover .version-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress.focused:hover .version-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress:focus:hover .media-source-count-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress.focused:hover .media-source-count-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress:focus:hover .favorite-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress.focused:hover .favorite-badge {
-    -webkit-transform: translate(-8px, -84px) !important;
-    transform: translate(-8px, -84px) !important;
-}
-
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress:focus .played-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-row:not(:hover) .media-card.has-expansion.has-progress.focused .played-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress:focus:hover .played-badge,
-html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="rtl"] .media-card.has-expansion.has-progress.focused:hover .played-badge {
-    -webkit-transform: translate(8px, -84px) !important;
-    transform: translate(8px, -84px) !important;
-}
-
 /* ================== DETAILS PAGE ================== */
 [dir="rtl"] .hero-poster {
     margin-right: 0;
@@ -629,10 +499,6 @@ html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="
 }
 
 /* ================== OFFLINE PAGE ================== */
-[dir="rtl"] .offline-page {
-    /* Mirror the background gradient to top-right to bottom-left */
-    background-image: linear-gradient(225deg, rgba(0, 164, 220, 0.05) 0%, transparent 100%);
-}
 
 [dir="rtl"] .offline-icon {
     /* Mirror the diagonal slash in the SVG */
@@ -707,66 +573,6 @@ html[data-disable-card-scaling="true"][data-layout-media-rows="expanding"][dir="
 /* ================== SYNCPLAY NOTIFICATIONS ================== */
 [dir="rtl"] .osd-syncplay-notification-glass {
     padding: 16px 24px 16px 32px;
-}
-
-/* ================== HERO CAROUSEL ================== */
-[dir="rtl"] .hero-indicators {
-    right: auto;
-    left: 80px;
-}
-
-/* Mirror the progress bar growth direction for the dots */
-[dir="rtl"] .hero-dot-progress {
-    left: auto;
-    right: 0;
-}
-
-[dir="rtl"] .hero-carousel-container.banner .hero-indicators {
-    right: auto;
-    left: 40px;
-}
-
-[dir="rtl"] .hero-carousel-container.banner.compact .hero-indicators {
-    right: auto;
-    left: 30px;
-}
-
-[dir="rtl"] .hero-meta-item {
-    margin-right: 0;
-    margin-left: 16px;
-}
-
-[dir="rtl"] .hero-dot {
-    margin-right: 0;
-    margin-left: 12px;
-}
-
-[dir="rtl"] .hero-carousel-container.indicator-lines .hero-dot {
-    margin-right: 0;
-    margin-left: 8px;
-}
-
-[dir="rtl"] .hero-carousel-container.indicator-lines .hero-dot:last-child {
-    margin-left: 0;
-}
-
-[dir="rtl"] .hero-carousel-container.indicator-dots .hero-dot {
-    margin-right: 0;
-    margin-left: 10px;
-}
-
-[dir="rtl"] .hero-carousel-container.indicator-dots .hero-dot:last-child {
-    margin-left: 0;
-}
-
-[dir="rtl"] .hero-carousel-container.banner.indicator-lines .hero-indicators {
-    left: 40px;
-    right: 40px;
-}
-
-[dir="rtl"] .hero-carousel-container.banner.compact.indicator-lines .hero-indicators {
-    left: 30px;
-    right: 30px;
 }
 
 /* ========================================================================= */

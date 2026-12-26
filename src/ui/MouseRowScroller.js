@@ -799,7 +799,7 @@ export class MouseRowScroller {
             return null;
         }
         const el = /** @type {Element} */ (target);
-        if (el.closest('#hero-carousel-container') || el.closest('aside') || el.closest('.modal-overlay')) {
+        if (el.closest('#etiqueta') || el.closest('aside') || el.closest('.modal-overlay')) {
             return null;
         }
         const rowItems = el.closest('.row-items');

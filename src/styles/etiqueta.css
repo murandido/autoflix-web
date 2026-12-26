@@ -134,12 +134,12 @@
     .etq-cena {
         flex: none;
         aspect-ratio: 16 / 9;
-        border-radius: 6px 6px 0 0;
+        border-radius: 4px 4px 0 0;
     }
 
     .etq-papel {
         padding: 28px 32px 32px;
-        border-radius: 0 0 6px 6px;
+        border-radius: 0 0 4px 4px;
     }
 
     .etq-papel h1 {

@@ -142,15 +142,6 @@ test('Media Card Alignment: CSS Selectors Level 3 backward compatibility in base
         section.includes('html[data-card-label-align="start"] .media-card:not(.list-skeleton) .card-title'),
         'base.css must define start alignment rule without invalid complex :not'
     );
-    assert.ok(
-        section.includes('html[data-card-label-align="end"] .media-card:not(.list-skeleton) .card-title'),
-        'base.css must define end alignment rule without invalid complex :not'
-    );
-    assert.ok(
-        section.includes('html[data-card-label-align="center"] .media-card:not(.list-skeleton) .card-title'),
-        'base.css must define center alignment rule without invalid complex :not'
-    );
-
     // Verify explicit list view override exists to preserve horizontal layout alignment
     assert.ok(
         section.includes('html[data-card-label-align] .view-list .media-card .card-title'),
@@ -175,24 +166,11 @@ test('Media Card Progress Bar: Legacy & Ultra-Legacy CSS backward compatibility'
         '.card-progress-container must provide -webkit-animation prefix for Chrome 26-42'
     );
 
-    // Ensure ::-webkit-progress-value has solid background-color fallbacks
+    // A barra é âmbar lisa, sem gradiente
     const valueMatch = componentsCss.match(/progress\.card-progress::-webkit-progress-value\s*\{([\s\S]*?)\}/);
     assert.ok(valueMatch, 'progress.card-progress::-webkit-progress-value rule must exist');
-    assert.ok(
-        valueMatch[1].includes('background-color: #00a4dc;'),
-        '::-webkit-progress-value must include solid color fallback for browsers without CSS variable support'
-    );
-    assert.ok(
-        valueMatch[1].includes('-webkit-linear-gradient'),
-        '::-webkit-progress-value must include -webkit-linear-gradient for Chromium 26-38'
-    );
-
-    // 2. Read base.css to verify legacy & ultra-legacy tier overrides
-    const baseCss = readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8');
-    assert.ok(
-        baseCss.includes('html[data-layout-tier="legacy"] .card-progress-container'),
-        'base.css must define tier-level overrides ensuring opacity: 1 on the Legacy tier'
-    );
+    assert.match(valueMatch[1], /background: var\(--jf-accent/);
+    assert.doesNotMatch(valueMatch[1], /gradient/);
 });
 
 test('Media Card Progress Bar: CardRenderer constructs progress bar for playback states', () => {

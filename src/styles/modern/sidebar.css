@@ -4,14 +4,6 @@
  * ============================================================================
  */
 
-/* ----------------------------------------------------------------------------
-   1. Modern Sidebar Container (Applies to both Modern & Modern Collapsed)
-   ---------------------------------------------------------------------------- */
-html[data-sidebar-floating="modern"] .sidebar {
-    /* Rounded outer right profile for a modern floating look */
-    border-right: none !important;
-}
-
 /* 
  * True Transparent Collapsed Rail:
  * Completely clears any legacy artificial dark gradients so the underlying
@@ -103,11 +95,6 @@ html[data-sidebar-family="modern"] .sidebar-item.active .item-icon {
     color: #ffffff;
 }
 
-/* Custom selected color override support (Only when NOT focused) */
-html[data-sidebar-family="modern"][data-sidebar-selected-color="accent"] .sidebar-item.active:not(:focus):not(.focused) .item-icon {
-    color: var(--jf-accent);
-}
-
 /* Focus on collapsed state: scale icon with spring physics */
 html[data-sidebar-family="modern"] .sidebar-item:focus,
 html[data-sidebar-family="modern"] .sidebar-item.focused {
@@ -138,116 +125,6 @@ html[data-sidebar-family="modern"] .sidebar-focus-indicator {
    Links the collapsed 56px squircle indicator seamlessly with the full-width
    expanded row capsule so the background morphs smoothly during hover/expansion.
    ---------------------------------------------------------------------------- */
-/* Suppress separate icon squircle pseudo-element in expandable modern so the morphing capsule is the single source of truth */
-html[data-layout-sidebar="modern"] .item-icon::before {
-    display: none !important;
-}
-
-html[data-layout-sidebar="modern"] .sidebar-item {
-    position: relative;
-}
-
-/* Base Indicator Capsule (Collapsed Geometry: 56px squared squircle anchored over the 100px rail) */
-html[data-layout-sidebar="modern"] .sidebar-item::after {
-    content: '';
-    position: absolute;
-    top: 8px;
-    bottom: 8px;
-    left: 272px;
-    right: 22px;
-    border-radius: 4px;
-    background: transparent;
-    border: 1px solid transparent;
-    box-shadow: none !important;
-    z-index: 1;
-    pointer-events: none;
-    -webkit-transition: left 0.25s cubic-bezier(0.2, 0, 0, 1),
-                        right 0.25s cubic-bezier(0.2, 0, 0, 1),
-                        top 0.25s cubic-bezier(0.2, 0, 0, 1),
-                        bottom 0.25s cubic-bezier(0.2, 0, 0, 1),
-                        border-radius 0.25s cubic-bezier(0.2, 0, 0, 1),
-                        background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
-                        border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
-                        -webkit-transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    transition: left 0.25s cubic-bezier(0.2, 0, 0, 1),
-                right 0.25s cubic-bezier(0.2, 0, 0, 1),
-                top 0.25s cubic-bezier(0.2, 0, 0, 1),
-                bottom 0.25s cubic-bezier(0.2, 0, 0, 1),
-                border-radius 0.25s cubic-bezier(0.2, 0, 0, 1),
-                background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
-                border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
-                transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* Expanded state: morphs smoothly into full-width squared row capsule */
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-item::after,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-item::after {
-    left: 12px;
-    right: 12px;
-    top: 6px;
-    bottom: 6px;
-    border-radius: 4px;
-    box-shadow: none !important;
-}
-
-/* RTL Support for collapsed indicator morphing */
-html[dir="rtl"][data-layout-sidebar="modern"] .sidebar:not(.expanded):not(:hover) .sidebar-item::after {
-    left: 22px !important;
-    right: 272px !important;
-}
-
-html[dir="rtl"][data-layout-sidebar="modern"] .sidebar.expanded .sidebar-item::after,
-html[dir="rtl"][data-layout-sidebar="modern"] .sidebar:hover .sidebar-item::after {
-    left: 12px !important;
-    right: 12px !important;
-}
-
-/* Unified Active Capsule (Morphs seamlessly from 56px squared squircle to full row pill) */
-html[data-layout-sidebar="modern"] .sidebar-item.active::after {
-    background: rgba(255, 255, 255, 0.14) !important;
-    border-color: rgba(255, 255, 255, 0.08) !important;
-    box-shadow: none !important;
-}
-
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-item.active .item-text,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-item.active .item-text {
-    font-weight: 600;
-}
-
-/* Hover on unselected item in collapsed & expanded mode */
-html[data-layout-sidebar="modern"] .sidebar-item:hover:not(:focus):not(.focused):not(.active)::after {
-    background: rgba(255, 255, 255, 0.08) !important;
-    box-shadow: none !important;
-}
-
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-item:hover:not(:focus):not(.focused):not(.active),
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-item:hover:not(:focus):not(.focused):not(.active) {
-    color: rgba(255, 255, 255, 0.9);
-}
-
-/* Unified Focus Pill (Morphs seamlessly from 56px focus squircle to full row focus pill) */
-html[data-layout-sidebar="modern"] .sidebar-item:focus::after,
-html[data-layout-sidebar="modern"] .sidebar-item.focused::after {
-    background: var(--jf-accent, #ffb000) !important;
-    border-color: rgba(255, 255, 255, 0.25) !important;
-    box-shadow: none !important;
-}
-
-html[data-layout-sidebar="modern"] .sidebar:not(.expanded):not(:hover) .sidebar-item:focus::after,
-html[data-layout-sidebar="modern"] .sidebar:not(.expanded):not(:hover) .sidebar-item.focused::after {
-    -webkit-transform: scale(1.08);
-    transform: scale(1.08);
-    box-shadow: none !important;
-}
-
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-item:focus::after,
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-item.focused::after,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-item:focus::after,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-item.focused::after {
-    -webkit-transform: scale(1.02);
-    transform: scale(1.02);
-    box-shadow: none !important;
-}
 
 /* ----------------------------------------------------------------------------
    5. Modern Libraries Single Accordion Item & Sub-list
@@ -263,117 +140,9 @@ html[data-layout-sidebar^="modern"] #sidebar-libraries {
     display: flex;
 }
 
-/* Chevron icon indicator for modern libraries accordion */
-html[data-layout-sidebar="modern"] .sidebar-chevron {
-    margin-left: auto;
-    margin-right: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(255, 255, 255, 0.4);
-    opacity: 0;
-    visibility: hidden;
-    -webkit-transition: -webkit-transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, color 0.15s ease;
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, color 0.15s ease;
-    z-index: 6;
-}
-
-/* In expanded mode, chevron becomes visible */
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-chevron,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-chevron {
-    opacity: 1;
-    visibility: visible;
-}
-
-/* Rotated chevron when sub-libraries accordion is open */
-html[data-layout-sidebar="modern"] #sidebar-libraries.open .sidebar-chevron {
-    -webkit-transform: rotate(180deg);
-    transform: rotate(180deg);
-    color: #ffffff;
-}
-
-/* Focus and hover color highlight for chevron icon */
-html[data-layout-sidebar="modern"] #sidebar-libraries:focus .sidebar-chevron,
-html[data-layout-sidebar="modern"] #sidebar-libraries.focused .sidebar-chevron {
-    color: var(--jf-primary-btn-color, #ffffff) !important;
-}
-
-html[data-layout-sidebar="modern"] #sidebar-libraries:hover:not(:focus):not(.focused) .sidebar-chevron {
-    color: rgba(255, 255, 255, 0.85);
-}
-
-/* Sub-libraries accordion container */
-html[data-layout-sidebar="modern"] .sidebar-sub-libraries {
-    display: none;
-    flex-direction: column;
-    width: 100%;
-    overflow: hidden;
-}
-
-/* Open sub-libraries list in expanded sidebar */
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries.open,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries.open {
-    display: flex !important;
-    padding: 0px 20px;
-}
-
 /* In collapsed mode, keep sub-libraries completely hidden so only the single libraries icon shows */
 html[data-layout-sidebar^="modern"] .sidebar:not(.expanded):not(:hover) .sidebar-sub-libraries {
     display: none !important;
-}
-
-/* Nested library sub-items styling */
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries .library-item,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries .library-item {
-    height: 60px;
-    min-height: 60px;
-}
-
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries .library-item .item-icon,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries .library-item .item-icon {
-    width: 80px;
-    min-width: 80px;
-    padding-left: 12px;
-}
-
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries .library-item .item-text,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries .library-item .item-text {
-    font-size: 1.25rem;
-    color: rgba(255, 255, 255, 0.7);
-}
-
-/* Selected / Active State: Crisp White with Semi-Bold Weight */
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries .library-item.active .item-text,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries .library-item.active .item-text {
-    color: #ffffff !important;
-    font-weight: 600;
-}
-
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries .library-item.active .item-icon,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries .library-item.active .item-icon {
-    color: #ffffff !important;
-}
-
-/* Focused State: Theme Primary Button Color */
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries .library-item:focus,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries .library-item:focus,
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries .library-item.focused,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries .library-item.focused {
-    color: var(--jf-primary-btn-color, #ffffff) !important;
-}
-
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries .library-item:focus .item-text,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries .library-item:focus .item-text,
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries .library-item.focused .item-text,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries .library-item.focused .item-text {
-    color: var(--jf-primary-btn-color, #ffffff) !important;
-}
-
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries .library-item:focus .item-icon,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries .library-item:focus .item-icon,
-html[data-layout-sidebar="modern"] .sidebar.expanded .sidebar-sub-libraries .library-item.focused .item-icon,
-html[data-layout-sidebar="modern"] .sidebar:hover .sidebar-sub-libraries .library-item.focused .item-icon {
-    color: var(--jf-primary-btn-color, #ffffff) !important;
 }
 
 /* ----------------------------------------------------------------------------
@@ -409,17 +178,6 @@ html[dir="rtl"][data-sidebar-family="modern"] .sidebar-header {
  * (element translated +250px in RTL), so mirror the LTR icon compensation:
  * pull the icons back into the visible right-hand rail while collapsed.
  */
-html[dir="rtl"][data-layout-sidebar="modern"] body:not(.sidebar-mode-hidden) .sidebar.collapsed:not(:hover) .logo-icon,
-html[dir="rtl"][data-layout-sidebar="modern"] body:not(.sidebar-mode-hidden) .sidebar.collapsed:not(:hover) .item-icon {
-    -webkit-transform: translate3d(-250px, 0, 0) !important;
-    transform: translate3d(-250px, 0, 0) !important;
-}
-
-html[dir="rtl"][data-layout-sidebar="modern"] .sidebar:not(.expanded):not(:hover) .sidebar-item:focus .item-icon,
-html[dir="rtl"][data-layout-sidebar="modern"] .sidebar:not(.expanded):not(:hover) .sidebar-item.focused .item-icon {
-    -webkit-transform: translate3d(-250px, 0, 0) scale(1.08) !important;
-    transform: translate3d(-250px, 0, 0) scale(1.08) !important;
-}
 
 html[dir="rtl"][data-layout-sidebar^="modern"] .sidebar {
     border-top-right-radius: 0;
@@ -444,23 +202,12 @@ html[dir="rtl"][data-layout-sidebar^="modern"] .sidebar.transparent-collapsed:no
     border-left-color: transparent !important;
 }
 
-html[dir="rtl"][data-layout-sidebar="modern"] .sidebar-chevron {
-    margin-left: 18px;
-    margin-right: auto;
-}
-
 /* ----------------------------------------------------------------------------
    8. Modern Collapsed, Floating Buttons & Floating Island Shared Tooltip & Geometry
    ---------------------------------------------------------------------------- */
 html[data-layout-sidebar="modern-collapsed"] .sidebar,
 html[data-layout-sidebar="modern-collapsed"] .sidebar-footer,
-html[data-layout-sidebar="modern-collapsed"] .sidebar-item,
-html[data-layout-sidebar="floating-buttons"] .sidebar,
-html[data-layout-sidebar="floating-buttons"] .sidebar-footer,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item,
-html[data-layout-sidebar="floating-island"] .sidebar,
-html[data-layout-sidebar="floating-island"] .sidebar-footer,
-html[data-layout-sidebar="floating-island"] .sidebar-item {
+html[data-layout-sidebar="modern-collapsed"] .sidebar-item {
     overflow: visible !important;
 }
 
@@ -476,9 +223,7 @@ html[data-layout-sidebar="floating-island"] .sidebar-item {
  * Vertical overflow is enabled across all states so spatial navigation on TV
  * hardware can scroll rail items into view seamlessly.
  * ---------------------------------------------------------------------------- */
-html[data-layout-sidebar="modern-collapsed"] .sidebar-content,
-html[data-layout-sidebar="floating-buttons"] .sidebar-content,
-html[data-layout-sidebar="floating-island"] .sidebar-content {
+html[data-layout-sidebar="modern-collapsed"] .sidebar-content {
     width: 700px !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
@@ -487,20 +232,14 @@ html[data-layout-sidebar="floating-island"] .sidebar-content {
     -ms-overflow-style: none !important;
 }
 
-html[data-layout-sidebar="modern-collapsed"] .sidebar-content::-webkit-scrollbar,
-html[data-layout-sidebar="floating-buttons"] .sidebar-content::-webkit-scrollbar,
-html[data-layout-sidebar="floating-island"] .sidebar-content::-webkit-scrollbar {
+html[data-layout-sidebar="modern-collapsed"] .sidebar-content::-webkit-scrollbar {
     display: none !important;
     width: 0 !important;
     height: 0 !important;
 }
 
 html[data-layout-sidebar="modern-collapsed"] .sidebar-content .sidebar-item,
-html[data-layout-sidebar="floating-buttons"] .sidebar-content .sidebar-item,
-html[data-layout-sidebar="floating-island"] .sidebar-content .sidebar-item,
-html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries {
+html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries {
     width: 350px !important;
     pointer-events: auto !important;
 }
@@ -508,13 +247,7 @@ html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries {
 /* Force fixed collapsed rail translation and width across all hover / expanded states */
 html[data-layout-sidebar="modern-collapsed"] .sidebar,
 html[data-layout-sidebar="modern-collapsed"] .sidebar:hover,
-html[data-layout-sidebar="modern-collapsed"] .sidebar.expanded,
-html[data-layout-sidebar="floating-buttons"] .sidebar,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover,
-html[data-layout-sidebar="floating-buttons"] .sidebar.expanded,
-html[data-layout-sidebar="floating-island"] .sidebar,
-html[data-layout-sidebar="floating-island"] .sidebar:hover,
-html[data-layout-sidebar="floating-island"] .sidebar.expanded {
+html[data-layout-sidebar="modern-collapsed"] .sidebar.expanded {
     width: 350px !important;
     width: var(--sidebar-width-expanded, 350px) !important;
     -webkit-transform: translate3d(-250px, 0, 0) !important;
@@ -525,15 +258,7 @@ html[data-layout-sidebar="floating-island"] .sidebar.expanded {
 html[data-layout-sidebar="modern-collapsed"] .sidebar .logo-icon,
 html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .logo-icon,
 html[data-layout-sidebar="modern-collapsed"] .sidebar .item-icon,
-html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar .logo-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .logo-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar .logo-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .logo-icon,
-html[data-layout-sidebar="floating-island"] .sidebar .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .item-icon {
+html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .item-icon {
     -webkit-transform: translate3d(250px, 0, 0) !important;
     transform: translate3d(250px, 0, 0) !important;
 }
@@ -542,26 +267,10 @@ html[data-layout-sidebar="modern-collapsed"] .sidebar .sidebar-item:focus .item-
 html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item:focus .item-icon,
 html[data-layout-sidebar="modern-collapsed"] .sidebar .sidebar-item.focused .item-icon,
 html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item.focused .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar .sidebar-item:focus .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item:focus .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar .sidebar-item.focused .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item.focused .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar .sidebar-item:focus .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-item:focus .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar .sidebar-item.focused .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-item.focused .item-icon,
 html[data-layout-sidebar="modern-collapsed"] .sidebar #sidebar-logo-header.sidebar-item:focus .logo-icon,
 html[data-layout-sidebar="modern-collapsed"] .sidebar:hover #sidebar-logo-header.sidebar-item:focus .logo-icon,
 html[data-layout-sidebar="modern-collapsed"] .sidebar #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[data-layout-sidebar="modern-collapsed"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[data-layout-sidebar="floating-island"] .sidebar #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[data-layout-sidebar="floating-island"] .sidebar #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon {
+html[data-layout-sidebar="modern-collapsed"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon {
     -webkit-transform: translate3d(250px, 0, 0) scale(1.08) !important;
     transform: translate3d(250px, 0, 0) scale(1.08) !important;
 }
@@ -570,18 +279,8 @@ html[data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.
 html[data-layout-sidebar="modern-collapsed"] .logo-text,
 html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .logo-text,
 html[data-layout-sidebar="modern-collapsed"] .sidebar-hover-trigger,
-html[data-layout-sidebar="floating-buttons"] .logo-text,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .logo-text,
-html[data-layout-sidebar="floating-buttons"] .sidebar-hover-trigger,
-html[data-layout-sidebar="floating-island"] .logo-text,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .logo-text,
-html[data-layout-sidebar="floating-island"] .sidebar-hover-trigger,
 html[data-layout-sidebar="modern-collapsed"] .sidebar .back-text,
-html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .back-text,
-html[data-layout-sidebar="floating-buttons"] .sidebar .back-text,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .back-text,
-html[data-layout-sidebar="floating-island"] .sidebar .back-text,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .back-text {
+html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .back-text {
     display: none !important;
 }
 
@@ -593,30 +292,11 @@ html[data-sidebar-family="modern"] .sidebar-back-btn .item-icon::before {
     display: none !important;
 }
 
-/*
- * Hide logo action tooltip in normal expanded modern and classic sidebars
- * where the logo branding text is already rendered in the main drawer body.
- */
-html[data-layout-sidebar="modern"] #sidebar-logo-header .logo-tooltip,
-html[data-layout-sidebar="modern"] .logo-tooltip,
-html:not([data-layout-sidebar="modern-collapsed"]):not([data-layout-sidebar="floating-buttons"]):not([data-layout-sidebar="floating-island"]) #sidebar-logo-header .logo-tooltip,
-html:not([data-layout-sidebar="modern-collapsed"]):not([data-layout-sidebar="floating-buttons"]):not([data-layout-sidebar="floating-island"]) .logo-tooltip {
-    display: none !important;
-}
-
 /* Tooltip floating to the right of focused / hovered item */
 html[data-layout-sidebar="modern-collapsed"] #sidebar-logo-header .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header .logo-tooltip,
 html[data-layout-sidebar="modern-collapsed"] .sidebar-item .item-text,
 html[data-layout-sidebar="modern-collapsed"] .sidebar-item .sidebar-user-name,
-html[data-layout-sidebar="modern-collapsed"] .sidebar-item .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item .item-text,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item .sidebar-user-name,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-island"] .sidebar-item .item-text,
-html[data-layout-sidebar="floating-island"] .sidebar-item .sidebar-user-name,
-html[data-layout-sidebar="floating-island"] .sidebar-item .sidebar-syncplay-label {
+html[data-layout-sidebar="modern-collapsed"] .sidebar-item .sidebar-syncplay-label {
     position: absolute !important;
     left: 342px !important;
     right: auto !important;
@@ -664,15 +344,7 @@ html[data-layout-sidebar="floating-island"] .sidebar-item .sidebar-syncplay-labe
 html[data-layout-sidebar="modern-collapsed"] .sidebar-item:not(#sidebar-sub-libraries *):not(:focus):not(.focused):not(:hover) .item-text,
 html[data-layout-sidebar="modern-collapsed"] .sidebar-item:not(:focus):not(.focused):not(:hover) .sidebar-user-name,
 html[data-layout-sidebar="modern-collapsed"] .sidebar-item:not(:focus):not(.focused):not(:hover) .sidebar-syncplay-label,
-html[data-layout-sidebar="modern-collapsed"] #sidebar-logo-header:not(:focus):not(.focused):not(:hover) .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:not(#sidebar-sub-libraries *):not(:focus):not(.focused):not(:hover) .item-text,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:not(:focus):not(.focused):not(:hover) .sidebar-user-name,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:not(:focus):not(.focused):not(:hover) .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header:not(:focus):not(.focused):not(:hover) .logo-tooltip,
-html[data-layout-sidebar="floating-island"] .sidebar-item:not(#sidebar-sub-libraries *):not(:focus):not(.focused):not(:hover) .item-text,
-html[data-layout-sidebar="floating-island"] .sidebar-item:not(:focus):not(.focused):not(:hover) .sidebar-user-name,
-html[data-layout-sidebar="floating-island"] .sidebar-item:not(:focus):not(.focused):not(:hover) .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header:not(:focus):not(.focused):not(:hover) .logo-tooltip {
+html[data-layout-sidebar="modern-collapsed"] #sidebar-logo-header:not(:focus):not(.focused):not(:hover) .logo-tooltip {
     display: none !important;
     opacity: 0 !important;
     visibility: hidden !important;
@@ -713,67 +385,7 @@ html[data-layout-sidebar="modern-collapsed"] .sidebar-item.focused .sidebar-user
 html[data-layout-sidebar="modern-collapsed"] .sidebar-item:hover .sidebar-user-name,
 html[data-layout-sidebar="modern-collapsed"] .sidebar-item:focus .sidebar-syncplay-label,
 html[data-layout-sidebar="modern-collapsed"] .sidebar-item.focused .sidebar-syncplay-label,
-html[data-layout-sidebar="modern-collapsed"] .sidebar-item:hover .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar .sidebar-item:focus .item-text,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar .sidebar-item.focused .item-text,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar .sidebar-item:hover .item-text,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar #sidebar-logo-header:focus .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar #sidebar-logo-header.focused .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar #sidebar-logo-header:hover .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar #sidebar-logo-header.sidebar-item:focus .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar #sidebar-logo-header.sidebar-item.focused .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar #sidebar-logo-header.sidebar-item:hover .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar .sidebar-item:focus .sidebar-user-name,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar .sidebar-item.focused .sidebar-user-name,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar .sidebar-item:hover .sidebar-user-name,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar .sidebar-item:focus .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar .sidebar-item.focused .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar .sidebar-item:hover .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:focus .item-text,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.focused .item-text,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:hover .item-text,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header:focus .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.focused .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header:hover .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item:focus .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item.focused .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item:hover .logo-tooltip,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:focus .sidebar-user-name,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.focused .sidebar-user-name,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:hover .sidebar-user-name,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:focus .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.focused .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:hover .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-island"] #main-sidebar .sidebar-item:focus .item-text,
-html[data-layout-sidebar="floating-island"] #main-sidebar .sidebar-item.focused .item-text,
-html[data-layout-sidebar="floating-island"] #main-sidebar .sidebar-item:hover .item-text,
-html[data-layout-sidebar="floating-island"] #main-sidebar #sidebar-logo-header:focus .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #main-sidebar #sidebar-logo-header.focused .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #main-sidebar #sidebar-logo-header:hover .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #main-sidebar #sidebar-logo-header.sidebar-item:focus .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #main-sidebar #sidebar-logo-header.sidebar-item.focused .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #main-sidebar #sidebar-logo-header.sidebar-item:hover .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #main-sidebar .sidebar-item:focus .sidebar-user-name,
-html[data-layout-sidebar="floating-island"] #main-sidebar .sidebar-item.focused .sidebar-user-name,
-html[data-layout-sidebar="floating-island"] #main-sidebar .sidebar-item:hover .sidebar-user-name,
-html[data-layout-sidebar="floating-island"] #main-sidebar .sidebar-item:focus .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-island"] #main-sidebar .sidebar-item.focused .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-island"] #main-sidebar .sidebar-item:hover .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-island"] .sidebar-item:focus .item-text,
-html[data-layout-sidebar="floating-island"] .sidebar-item.focused .item-text,
-html[data-layout-sidebar="floating-island"] .sidebar-item:hover .item-text,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header:focus .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.focused .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header:hover .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item:focus .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item.focused .logo-tooltip,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item:hover .logo-tooltip,
-html[data-layout-sidebar="floating-island"] .sidebar-item:focus .sidebar-user-name,
-html[data-layout-sidebar="floating-island"] .sidebar-item.focused .sidebar-user-name,
-html[data-layout-sidebar="floating-island"] .sidebar-item:hover .sidebar-user-name,
-html[data-layout-sidebar="floating-island"] .sidebar-item:focus .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-island"] .sidebar-item.focused .sidebar-syncplay-label,
-html[data-layout-sidebar="floating-island"] .sidebar-item:hover .sidebar-syncplay-label {
+html[data-layout-sidebar="modern-collapsed"] .sidebar-item:hover .sidebar-syncplay-label {
     display: inline-block !important;
     opacity: 1 !important;
     visibility: visible !important;
@@ -782,16 +394,11 @@ html[data-layout-sidebar="floating-island"] .sidebar-item:hover .sidebar-syncpla
 }
 
 /* Suppress expanded mode row capsule overlays completely in collapsed modes */
-html[data-layout-sidebar="modern-collapsed"] .sidebar-item::after,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item::after,
-html[data-layout-sidebar="floating-island"] .sidebar-item::after {
+html[data-layout-sidebar="modern-collapsed"] .sidebar-item::after {
     display: none !important;
 }
 html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item::after,
-html[data-layout-sidebar="modern-collapsed"] .sidebar.expanded .sidebar-item::after,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item::after,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item::after,
-html[data-layout-sidebar="floating-buttons"] .sidebar.expanded .sidebar-item::after {
+html[data-layout-sidebar="modern-collapsed"] .sidebar.expanded .sidebar-item::after {
     display: none !important;
 }
 
@@ -829,20 +436,8 @@ html[data-layout-sidebar="modern-collapsed"] #sidebar-logo-header.sidebar-item.f
 
 /* Maintain active icon color (Only when not focused) */
 html[data-layout-sidebar="modern-collapsed"] .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-item.active:not(:focus):not(.focused) .item-icon {
+html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item.active:not(:focus):not(.focused) .item-icon {
     color: #ffffff !important;
-}
-html[data-layout-sidebar="modern-collapsed"][data-sidebar-selected-color="accent"] .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="modern-collapsed"][data-sidebar-selected-color="accent"] .sidebar:hover .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-buttons"][data-sidebar-selected-color="accent"] .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-buttons"][data-sidebar-selected-color="accent"] .sidebar:hover .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-island"][data-sidebar-selected-color="accent"] .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-island"][data-sidebar-selected-color="accent"] .sidebar:hover .sidebar-item.active:not(:focus):not(.focused) .item-icon {
-    color: var(--jf-accent) !important;
 }
 
 /* Maintain focused item color (Always crisp solid white on top of active/accent squircle) */
@@ -857,42 +452,22 @@ html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item.focuse
 html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item:focus .item-icon,
 html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item.focused .item-icon,
 html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item.active:focus .item-icon,
-html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item.active.focused .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:focus,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.focused,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:focus .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.focused .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.active:focus .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.active.focused .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item:focus,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item.focused,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item:focus .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item.focused .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item.active:focus .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item.active.focused .item-icon {
+html[data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item.active.focused .item-icon {
     color: var(--jf-primary-btn-color, #ffffff) !important;
 }
 
 html[data-layout-sidebar^="modern"] .sidebar-item:focus .item-icon svg,
 html[data-layout-sidebar^="modern"] .sidebar-item.focused .item-icon svg,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:focus .item-icon svg,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.focused .item-icon svg,
 html[data-layout-sidebar^="modern"] .sidebar-item.active:focus .item-icon svg,
-html[data-layout-sidebar^="modern"] .sidebar-item.active.focused .item-icon svg,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.active:focus .item-icon svg,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.active.focused .item-icon svg {
+html[data-layout-sidebar^="modern"] .sidebar-item.active.focused .item-icon svg {
     color: var(--jf-primary-btn-color, #ffffff) !important;
     fill: currentColor !important;
 }
 
 html[data-layout-sidebar^="modern"] .sidebar-item:focus .item-icon svg path,
 html[data-layout-sidebar^="modern"] .sidebar-item.focused .item-icon svg path,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:focus .item-icon svg path,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.focused .item-icon svg path,
 html[data-layout-sidebar^="modern"] .sidebar-item.active:focus .item-icon svg path,
-html[data-layout-sidebar^="modern"] .sidebar-item.active.focused .item-icon svg path,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.active:focus .item-icon svg path,
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.active.focused .item-icon svg path {
+html[data-layout-sidebar^="modern"] .sidebar-item.active.focused .item-icon svg path {
     fill: currentColor !important;
     color: inherit !important;
 }
@@ -909,48 +484,8 @@ html[data-layout-sidebar="modern-collapsed"] .sidebar-item:not(.active):not(:foc
     background: rgba(255, 255, 255, 0.08) !important;
 }
 
-/* Floating Buttons unselected icons match normal action button color and contrast */
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:not(.active):not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item:not(.active):not(:focus):not(.focused) .logo-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item:not(.active):not(:focus):not(.focused):not(:hover) .item-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item:not(.active):not(:focus):not(.focused):not(:hover) .logo-icon {
-    color: var(--jf-action-btn-color, #ffffff) !important;
-}
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:not(.active):not(:focus):not(.focused):hover,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item:not(.active):not(:focus):not(.focused):hover {
-    color: #ffffff !important;
-}
-
-/* Floating Buttons active logo icon color override */
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon {
-    color: #ffffff !important;
-}
-html[data-layout-sidebar="floating-buttons"][data-sidebar-selected-color="accent"] #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon,
-html[data-layout-sidebar="floating-buttons"][data-sidebar-selected-color="accent"] .sidebar:hover #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon {
-    color: var(--jf-accent) !important;
-}
-
-/* Floating Buttons focused logo icon color override */
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item.active:focus .logo-icon,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item.active.focused .logo-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon {
-    color: var(--jf-primary-btn-color, #ffffff) !important;
-}
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item:focus .logo-icon svg path,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item.focused .logo-icon svg path,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item.active:focus .logo-icon svg path,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item.active.focused .logo-icon svg path {
-    fill: currentColor !important;
-}
-
 /* Lock default and themed sidebar container backgrounds across all hover and expanded states */
 html[data-layout-sidebar="modern-collapsed"] .sidebar,
-html[data-layout-sidebar="floating-buttons"] .sidebar,
-html[data-layout-sidebar="floating-island"] .sidebar,
 html[data-sidebar-family="modern"] .sidebar:hover,
 html[data-sidebar-family="modern"] .sidebar.expanded {
     background-color: #101010 !important;
@@ -992,18 +527,8 @@ html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body:not(.sidebar-mode-h
 html[data-layout-sidebar="modern-collapsed"] .sidebar.transparent-collapsed,
 html[data-layout-sidebar="modern-collapsed"] .sidebar.transparent-collapsed:hover,
 html[data-layout-sidebar="modern-collapsed"] .sidebar.transparent-collapsed.expanded,
-html[data-layout-sidebar="floating-buttons"] .sidebar.transparent-collapsed,
-html[data-layout-sidebar="floating-buttons"] .sidebar.transparent-collapsed:hover,
-html[data-layout-sidebar="floating-buttons"] .sidebar.transparent-collapsed.expanded,
-html[data-layout-sidebar="floating-island"] .sidebar.transparent-collapsed,
-html[data-layout-sidebar="floating-island"] .sidebar.transparent-collapsed:hover,
-html[data-layout-sidebar="floating-island"] .sidebar.transparent-collapsed.expanded,
 html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.transparent-collapsed,
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar.transparent-collapsed,
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.transparent-collapsed,
-html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.transparent-expanded,
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar.transparent-expanded,
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.transparent-expanded {
+html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.transparent-expanded {
     background: transparent !important;
     background-color: transparent !important;
     background-image: none !important;
@@ -1013,18 +538,8 @@ html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.tr
 html[data-layout-sidebar="modern-collapsed"] .sidebar.semi-transparent-collapsed,
 html[data-layout-sidebar="modern-collapsed"] .sidebar.semi-transparent-collapsed:hover,
 html[data-layout-sidebar="modern-collapsed"] .sidebar.semi-transparent-collapsed.expanded,
-html[data-layout-sidebar="floating-buttons"] .sidebar.semi-transparent-collapsed,
-html[data-layout-sidebar="floating-buttons"] .sidebar.semi-transparent-collapsed:hover,
-html[data-layout-sidebar="floating-buttons"] .sidebar.semi-transparent-collapsed.expanded,
-html[data-layout-sidebar="floating-island"] .sidebar.semi-transparent-collapsed,
-html[data-layout-sidebar="floating-island"] .sidebar.semi-transparent-collapsed:hover,
-html[data-layout-sidebar="floating-island"] .sidebar.semi-transparent-collapsed.expanded,
 html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.semi-transparent-collapsed,
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar.semi-transparent-collapsed,
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.semi-transparent-collapsed,
-html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.semi-transparent-expanded,
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar.semi-transparent-expanded,
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.semi-transparent-expanded {
+html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.semi-transparent-expanded {
     background: rgba(16, 16, 16, 0.4) !important;
     background-color: rgba(16, 16, 16, 0.4) !important;
     background-image: none !important;
@@ -1033,18 +548,8 @@ html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.se
 html[data-layout-sidebar="modern-collapsed"] .sidebar.tinted-semi-collapsed,
 html[data-layout-sidebar="modern-collapsed"] .sidebar.tinted-semi-collapsed:hover,
 html[data-layout-sidebar="modern-collapsed"] .sidebar.tinted-semi-collapsed.expanded,
-html[data-layout-sidebar="floating-buttons"] .sidebar.tinted-semi-collapsed,
-html[data-layout-sidebar="floating-buttons"] .sidebar.tinted-semi-collapsed:hover,
-html[data-layout-sidebar="floating-buttons"] .sidebar.tinted-semi-collapsed.expanded,
-html[data-layout-sidebar="floating-island"] .sidebar.tinted-semi-collapsed,
-html[data-layout-sidebar="floating-island"] .sidebar.tinted-semi-collapsed:hover,
-html[data-layout-sidebar="floating-island"] .sidebar.tinted-semi-collapsed.expanded,
 html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.tinted-semi-collapsed,
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar.tinted-semi-collapsed,
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.tinted-semi-collapsed,
-html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.tinted-semi-expanded,
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar.tinted-semi-expanded,
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.tinted-semi-expanded {
+html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.tinted-semi-expanded {
     background: rgba(var(--jf-accent-dark-rgb, 15, 15, 20), 0.85) !important;
     background-color: rgba(var(--jf-accent-dark-rgb, 15, 15, 20), 0.85) !important;
     background-image: none !important;
@@ -1053,39 +558,22 @@ html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.ti
 html[data-layout-sidebar="modern-collapsed"] .sidebar.black-collapsed,
 html[data-layout-sidebar="modern-collapsed"] .sidebar.black-collapsed:hover,
 html[data-layout-sidebar="modern-collapsed"] .sidebar.black-collapsed.expanded,
-html[data-layout-sidebar="floating-buttons"] .sidebar.black-collapsed,
-html[data-layout-sidebar="floating-buttons"] .sidebar.black-collapsed:hover,
-html[data-layout-sidebar="floating-buttons"] .sidebar.black-collapsed.expanded,
-html[data-layout-sidebar="floating-island"] .sidebar.black-collapsed,
-html[data-layout-sidebar="floating-island"] .sidebar.black-collapsed:hover,
-html[data-layout-sidebar="floating-island"] .sidebar.black-collapsed.expanded,
 html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.black-collapsed,
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar.black-collapsed,
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.black-collapsed,
-html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.black-expanded,
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar.black-expanded,
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.black-expanded {
+html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.black-expanded {
     background: #000000 !important;
     background-color: #000000 !important;
     background-image: none !important;
 }
 
 /* Hide chevron in collapsed modes */
-html[data-layout-sidebar="modern-collapsed"] .sidebar-chevron,
-html[data-layout-sidebar="floating-buttons"] .sidebar-chevron {
+html[data-layout-sidebar="modern-collapsed"] .sidebar-chevron {
     display: none !important;
 }
 
 /* RTL Support for Tooltips */
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar,
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar:hover,
-html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar.expanded,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar:hover,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar.expanded,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar.expanded {
+html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar.expanded {
     -webkit-transform: translate3d(250px, 0, 0) !important;
     transform: translate3d(250px, 0, 0) !important;
 }
@@ -1093,15 +581,7 @@ html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar.expanded {
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar .logo-icon,
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar:hover .logo-icon,
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar .item-icon,
-html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar:hover .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar:hover .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar:hover .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover .item-icon {
+html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar:hover .item-icon {
     /* Icons live on the element's right edge; shift them into the visible left
        100px once the right-anchored rail is translated +250px off-screen. */
     -webkit-transform: translate3d(-250px, 0, 0) !important;
@@ -1112,39 +592,17 @@ html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar .sidebar-item:f
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item:focus .item-icon,
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar .sidebar-item.focused .item-icon,
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar:hover .sidebar-item.focused .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar .sidebar-item:focus .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item:focus .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar .sidebar-item.focused .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item.focused .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar .sidebar-item:focus .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-item:focus .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar .sidebar-item.focused .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-item.focused .item-icon,
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar #sidebar-logo-header.sidebar-item:focus .logo-icon,
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar:hover #sidebar-logo-header.sidebar-item:focus .logo-icon,
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon {
+html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon {
     -webkit-transform: translate3d(-250px, 0, 0) scale(1.08) !important;
     transform: translate3d(-250px, 0, 0) scale(1.08) !important;
 }
 
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar-item .item-text,
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar-item .sidebar-user-name,
-html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar-item .sidebar-syncplay-label,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar-item .item-text,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar-item .sidebar-user-name,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] .sidebar-item .sidebar-syncplay-label,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar-item .item-text,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar-item .sidebar-user-name,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar-item .sidebar-syncplay-label {
+html[dir="rtl"][data-layout-sidebar="modern-collapsed"] .sidebar-item .sidebar-syncplay-label {
     left: auto !important;
     right: 342px !important;
 }
@@ -1152,9 +610,7 @@ html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar-item .sidebar-sy
 /* ----------------------------------------------------------------------------
    9. Floating Libraries Popover Window (Shared across Collapsed, Buttons & Island)
    ---------------------------------------------------------------------------- */
-html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries {
+html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries {
     position: absolute !important;
     left: 342px !important;
     right: auto !important;
@@ -1184,9 +640,7 @@ html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries {
                 visibility 0.2s;
 }
 
-html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries.open,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries.open,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries.open {
+html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries.open {
     display: flex !important;
     opacity: 1 !important;
     visibility: visible !important;
@@ -1195,9 +649,7 @@ html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries.open {
 }
 
 /* Individual library item row inside popover */
-html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item {
+html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item {
     display: flex !important;
     align-items: center !important;
     width: 100% !important;
@@ -1217,9 +669,7 @@ html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item
 }
 
 /* Library icon reset inside popover */
-html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item .item-icon,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item .item-icon,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item .item-icon {
+html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item .item-icon {
     width: 28px !important;
     min-width: 28px !important;
     height: 28px !important;
@@ -1233,9 +683,7 @@ html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item
     color: inherit !important;
 }
 
-html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item .item-icon::before,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item .item-icon::before {
+html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item .item-icon::before {
     display: none !important;
     content: none !important;
     background: transparent !important;
@@ -1245,8 +693,6 @@ html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item
 
 /* Library text reset inside popover */
 html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item .item-text,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item .item-text,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item .item-text,
 #sidebar-sub-libraries .library-item .item-text {
     display: inline-block !important;
     position: static !important;
@@ -1278,17 +724,13 @@ html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item
  * (2,3,1) keeps the names in place; only the transform is at stake, the other
  * properties the reveal sets match the reset.
  */
-html[data-layout-sidebar="modern-collapsed"] #main-sidebar #sidebar-sub-libraries .library-item .item-text,
-html[data-layout-sidebar="floating-buttons"] #main-sidebar #sidebar-sub-libraries .library-item .item-text,
-html[data-layout-sidebar="floating-island"] #main-sidebar #sidebar-sub-libraries .library-item .item-text {
+html[data-layout-sidebar="modern-collapsed"] #main-sidebar #sidebar-sub-libraries .library-item .item-text {
     -webkit-transform: none !important;
     transform: none !important;
 }
 
 /* Active library item in popover */
-html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item.active,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item.active,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item.active {
+html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item.active {
     background: rgba(255, 255, 255, 0.1) !important;
     color: #ffffff !important;
     font-weight: 600 !important;
@@ -1297,74 +739,40 @@ html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item
 /* Focused & Hovered library item in popover */
 html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item:focus,
 html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item.focused,
-html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item:hover,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item:focus,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item.focused,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item:hover,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item:focus,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item.focused,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item:hover {
+html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item:hover {
     background: var(--jf-accent, #ffb000) !important;
-    color: var(--jf-primary-btn-color, #ffffff) !important;
+    color: #111111 !important;
     -webkit-transform: scale(1.02) !important;
     transform: scale(1.02) !important;
 }
 
 html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item:focus .item-icon,
-html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item.focused .item-icon,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item:focus .item-icon,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item.focused .item-icon,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item:focus .item-icon,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item.focused .item-icon {
-    color: #ffffff !important;
+html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item.focused .item-icon {
+    color: #111111 !important;
 }
 
 html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item:focus .item-icon svg,
 html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item.focused .item-icon svg,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item:focus .item-icon svg,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item.focused .item-icon svg,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item:focus .item-icon svg,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item.focused .item-icon svg,
 html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item:focus .item-icon svg path,
-html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item.focused .item-icon svg path,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item:focus .item-icon svg path,
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item.focused .item-icon svg path,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item:focus .item-icon svg path,
-html[data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item.focused .item-icon svg path {
-    color: #ffffff !important;
-    fill: #ffffff !important;
+html[data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item.focused .item-icon svg path {
+    color: #111111 !important;
+    fill: #111111 !important;
 }
 
 /* RTL Support for popover */
-html[dir="rtl"][data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries,
-html[dir="rtl"][data-layout-sidebar="floating-island"] #sidebar-sub-libraries {
+html[dir="rtl"][data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries {
     left: auto !important;
     /* Mirror the LTR left: 342px anchor so the popover opens to the left of the rail */
     right: 342px !important;
 }
 
-html[dir="rtl"][data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .library-item .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] #sidebar-sub-libraries .library-item .item-icon {
+html[dir="rtl"][data-layout-sidebar="modern-collapsed"] #sidebar-sub-libraries .library-item .item-icon {
     margin: 0 0 0 12px !important;
 }
 
 /* ----------------------------------------------------------------------------
    10. Floating Buttons Layout Dedicated Styling
    ---------------------------------------------------------------------------- */
-/* Transparent sidebar rail container */
-html[data-layout-sidebar="floating-buttons"] .sidebar,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover,
-html[data-layout-sidebar="floating-buttons"] .sidebar.expanded {
-    background: transparent !important;
-    background-color: transparent !important;
-    background-image: none !important;
-    border: none !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-}
 
 /*
  * ============================================================================
@@ -1400,168 +808,11 @@ html:not([data-theme-mode="ambient"]) .sidebar.in-settings.expanded:not(.black-c
  * and high-contrast borders. Items inside the floating popover submenu are suppressed.
  * ---------------------------------------------------------------------------- */
 
-/* Each unselected / unfocused button has its own square/squircle background island matching standard action buttons */
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:not(#sidebar-logo-header):not(:focus):not(.focused):not(.active) .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header:not(:focus):not(.focused):not(.active) .logo-icon::before {
-    display: block !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    background: var(--jf-action-btn-bg, rgba(255, 255, 255, 0.10)) !important;
-    border: 2px solid var(--jf-action-btn-border, rgba(255, 255, 255, 0.20)) !important;
-    border-radius: 4px !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    -webkit-transform: scale(1) !important;
-    transform: scale(1) !important;
-}
-
-/* Hover state on unfocused floating button */
-html[data-layout-sidebar="floating-buttons"] .sidebar-item:not(#sidebar-logo-header):hover:not(:focus):not(.focused):not(.active) .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item:hover:not(:focus):not(.focused):not(.active) .logo-icon::before {
-    background: var(--jf-action-btn-bg, rgba(255, 255, 255, 0.14)) !important;
-    border: 2px solid var(--jf-action-btn-active-border, rgba(255, 255, 255, 0.50)) !important;
-    -webkit-transform: scale(1.04) !important;
-    transform: scale(1.04) !important;
-}
-
-/* Active route floating button (Only when NOT focused) */
-html[data-layout-sidebar="floating-buttons"] .sidebar-item.active:not(:focus):not(.focused) .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item.active:not(:focus):not(.focused) .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon::before {
-    background: var(--jf-action-btn-bg, rgba(255, 255, 255, 0.18)) !important;
-    border: 2px solid var(--jf-action-btn-active-border, rgba(255, 255, 255, 0.35)) !important;
-    border-radius: 4px !important;
-}
-
-/* Master Focused Floating Button Squircle (Always vibrant accent on focus across all themes & active states) */
-html[data-layout-sidebar="floating-buttons"] .sidebar .sidebar-item:focus .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar .sidebar-item.focused .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar .sidebar-item.active:focus .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar .sidebar-item.active.focused .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item:focus .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item.focused .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item.active:focus .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover .sidebar-item.active.focused .item-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar #sidebar-logo-header.sidebar-item:focus .logo-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar #sidebar-logo-header.sidebar-item.focused .logo-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar #sidebar-logo-header.sidebar-item.active:focus .logo-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar #sidebar-logo-header.sidebar-item.active.focused .logo-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item:focus .logo-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item.active:focus .logo-icon::before,
-html[data-layout-sidebar="floating-buttons"] .sidebar:hover #sidebar-logo-header.sidebar-item.active.focused .logo-icon::before {
-    background: var(--jf-accent, #ffb000) !important;
-    border-color: rgba(255, 255, 255, 0.35) !important;
-    border-radius: 4px !important;
-    -webkit-transform: scale(1.08) !important;
-    transform: scale(1.08) !important;
-}
-
-/* Suppress floating button squircle pseudo-elements inside the floating sub-libraries popover menu */
-html[data-layout-sidebar="floating-buttons"] #sidebar-sub-libraries .sidebar-item .item-icon::before {
-    display: none !important;
-    content: none !important;
-}
-
 /* ----------------------------------------------------------------------------
    11. Floating Island Layout Dedicated Styling
    ---------------------------------------------------------------------------- */
-/* Transparent sidebar rail container*/
-html[data-layout-sidebar="floating-island"] .sidebar,
-html[data-layout-sidebar="floating-island"] .sidebar:hover,
-html[data-layout-sidebar="floating-island"] .sidebar.expanded {
-    /* Use column flexbox layout with top alignment so auto margins distribute space cleanly */
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    align-items: flex-start !important;
-    /* Fill the full-height #sidebar-container. Using 100% (instead of 100vh)
-       keeps the rail flush with the screen when the root CSS zoom scales the
-       canvas, since viewport units are not compensated for zoom. */
-    height: 100% !important;
-    padding: 20px 0 16px 0 !important;
-    box-sizing: border-box !important;
-    /* Completely transparent rail backdrop */
-    background: transparent !important;
-    background-color: transparent !important;
-    background-image: none !important;
-    border: none !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-}
-
-
-/* Litefin Logo Rounded Floating Island Base */
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header {
-    flex-shrink: 0 !important;
-    margin: 0 !important;
-    height: 72px !important;
-    min-height: 72px !important;
-}
-
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header .logo-icon::before {
-    display: block !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    background: var(--jf-action-btn-bg, rgba(255, 255, 255, 0.10)) !important;
-    border: 2px solid var(--jf-action-btn-border, rgba(255, 255, 255, 0.20)) !important;
-    border-radius: 4px !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    -webkit-transform: scale(1) !important;
-    transform: scale(1) !important;
-}
 
 /* User Profile in footer Rounded Floating Island Base */
-/* Pinned unconditionally to the bottom edge using flexbox auto margins */
-html[data-layout-sidebar="floating-island"] .sidebar-footer {
-    /* Prevent shrinking under constrained height */
-    flex-shrink: 0 !important;
-    /* Auto top margin guarantees it remains at the bottom, even if the logo is hidden */
-    margin-top: auto !important;
-    margin-bottom: 0 !important;
-    padding-bottom: 0 !important;
-}
-
-html[data-layout-sidebar="floating-island"] .sidebar-footer .sidebar-item .item-icon::before {
-    display: block !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    background: var(--jf-action-btn-bg, rgba(255, 255, 255, 0.10)) !important;
-    border: 2px solid var(--jf-action-btn-border, rgba(255, 255, 255, 0.20)) !important;
-    border-radius: 4px !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    -webkit-transform: scale(1) !important;
-    transform: scale(1) !important;
-}
-
-/* User Profile Focus Border */
-html[data-layout-sidebar="floating-island"] .sidebar-footer .sidebar-item:focus .item-icon::before,
-html[data-layout-sidebar="floating-island"] .sidebar-footer .sidebar-item.focused .item-icon::before,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-footer .sidebar-item:focus .item-icon::before,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-footer .sidebar-item.focused .item-icon::before {
-    background: var(--jf-action-btn-bg, rgba(255, 255, 255, 0.14)) !important;
-    border: 2px solid var(--jf-accent, #ffb000) !important;
-    -webkit-transform: scale(1.06) !important;
-    transform: scale(1.06) !important;
-}
-
-/* Logo Header Focus Border when focused as a button */
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item:focus .logo-icon::before,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item.focused .logo-icon::before,
-html[data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item:focus .logo-icon::before,
-html[data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon::before {
-    background: var(--jf-action-btn-bg, rgba(255, 255, 255, 0.14)) !important;
-    border: 2px solid var(--jf-accent, #ffb000) !important;
-    -webkit-transform: scale(1.06) !important;
-    transform: scale(1.06) !important;
-}
 
 /*
  * ============================================================================
@@ -1575,56 +826,6 @@ html[data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.
  * ============================================================================
  */
 
-/* Content container remains in normal flexbox flow and centers dynamically */
-html[data-layout-sidebar="floating-island"] .sidebar-content {
-    /* Allow flexbox to size content to children while respecting max available space */
-    flex: 0 1 auto !important;
-    height: auto !important;
-    /* Reserve headroom for header logo and footer user profile. Percentage is
-       resolved against the zoom-aware rail height (100%), unlike 100vh. */
-    max-height: calc(100% - 200px) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    justify-content: flex-start !important;
-    position: relative !important;
-    /* Auto top margin paired with footer auto top margin evenly splits vertical space */
-    margin-top: auto !important;
-    margin-bottom: 0 !important;
-    padding: 6px 0 !important;
-    box-sizing: border-box !important;
-    /* Native smooth vertical scrolling when content exceeds container bounds */
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-    z-index: 5 !important;
-    width: 700px !important;
-    /* Transparent hit test passthrough so empty rail area doesn't trap mouse clicks */
-    pointer-events: none !important;
-}
-
-/* When logo is hidden in settings, expand available vertical headroom */
-html[data-layout-sidebar="floating-island"] .sidebar.sidebar-logo-hidden .sidebar-content {
-    max-height: calc(100% - 128px) !important;
-}
-
-/* Individual navigation buttons within the island */
-html[data-layout-sidebar="floating-island"] .sidebar-content .sidebar-item,
-html[data-layout-sidebar="floating-island"] .sidebar-content .library-item {
-    height: 60px !important;
-    min-height: 60px !important;
-    margin: 2px 0 !important;
-    /* Re-enable pointer events for buttons themselves */
-    pointer-events: auto !important;
-}
-
-/* Suppress redundant ::before pseudo-element on content container in favor of the stationary capsule */
-html[data-layout-sidebar="floating-island"] .sidebar-content::before {
-    display: none !important;
-    content: none !important;
-}
-
 /*
  * The capsule is exclusive to the floating-island layout. Hide it everywhere
  * else so it can never occupy flex space (defensive against inline geometry
@@ -1634,159 +835,7 @@ html:not([data-layout-sidebar="floating-island"]) .floating-island-pill {
     display: none !important;
 }
 
-/*
- * Stationary Floating Island Capsule Pill
- * Dynamically synchronized to .sidebar-content bounds via JS geometry.
- * Because it resides on .sidebar outside .sidebar-content, scrolling items
- * will never displace or distort the rounded pill capsule.
- */
-html[data-layout-sidebar="floating-island"] .floating-island-pill {
-    display: block !important;
-    position: absolute !important;
-    left: 268px !important;
-    width: 64px !important;
-    /* Glassmorphism visual styling */
-    background: var(--jf-action-btn-bg, rgba(255, 255, 255, 0.10)) !important;
-    border: 2px solid var(--jf-action-btn-border, rgba(255, 255, 255, 0.20)) !important;
-    border-radius: 4px !important;
-    z-index: 1 !important;
-    pointer-events: none !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: blur(20px) !important;
-    backdrop-filter: blur(20px) !important;
-    /* Smooth spring/cubic-bezier transition when resizing or re-centering */
-    transition: top 0.2s cubic-bezier(0.25, 0.1, 0.25, 1), height 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
-}
-
-html[dir="rtl"][data-layout-sidebar="floating-island"] .floating-island-pill {
-    left: auto !important;
-    /* Mirror LTR left: 268px within the 350px rail */
-    right: 268px !important;
-}
-
-/* All middle buttons in floating island have NO background pseudo-elements */
-html[data-layout-sidebar="floating-island"] .sidebar-content .sidebar-item .item-icon::before,
-html[data-layout-sidebar="floating-island"] .sidebar-content .sidebar-item.active .item-icon::before,
-html[data-layout-sidebar="floating-island"] .sidebar-content .sidebar-item:focus .item-icon::before,
-html[data-layout-sidebar="floating-island"] .sidebar-content .sidebar-item.focused .item-icon::before,
-html[data-layout-sidebar="floating-island"] .sidebar-content .sidebar-item:hover .item-icon::before {
-    display: none !important;
-    content: none !important;
-}
-
-/* Floating Island Unselected Icon Appearance */
-html[data-layout-sidebar="floating-island"] .sidebar-item:not(.active):not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item:not(.active):not(:focus):not(.focused) .logo-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-item:not(.active):not(:focus):not(.focused):not(:hover) .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item:not(.active):not(:focus):not(.focused):not(:hover) .logo-icon {
-    color: var(--jf-action-btn-color, rgba(255, 255, 255, 0.65)) !important;
-    -webkit-transform: translate3d(250px, 0, 0) scale(1) !important;
-    transform: translate3d(250px, 0, 0) scale(1) !important;
-}
-
-/* Floating Island Hover on Unfocused Icon */
-html[data-layout-sidebar="floating-island"] .sidebar-item:not(.active):not(:focus):not(.focused):hover .item-icon,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item:not(.active):not(:focus):not(.focused):hover .logo-icon {
-    color: #ffffff !important;
-    -webkit-transform: translate3d(250px, 0, 0) scale(1.10) !important;
-    transform: translate3d(250px, 0, 0) scale(1.10) !important;
-}
-
-/* Floating Island Active (Selected) Route: Solid Crisp White Icon */
-html[data-layout-sidebar="floating-island"] .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon {
-    color: #ffffff !important;
-    -webkit-transform: translate3d(250px, 0, 0) scale(1.05) !important;
-    transform: translate3d(250px, 0, 0) scale(1.05) !important;
-}
-
-html[data-layout-sidebar="floating-island"][data-sidebar-selected-color="accent"] .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-island"][data-sidebar-selected-color="accent"] .sidebar:hover .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[data-layout-sidebar="floating-island"][data-sidebar-selected-color="accent"] #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon,
-html[data-layout-sidebar="floating-island"][data-sidebar-selected-color="accent"] .sidebar:hover #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon {
-    color: var(--jf-accent) !important;
-}
-
-/* Floating Island Focused State: Scale & Accent-Color the Icon Directly (Zero Background Box) */
-html[data-layout-sidebar="floating-island"] .sidebar-content > .sidebar-item:focus .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar-content > .sidebar-item.focused .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar-footer > .sidebar-item:focus .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar-footer > .sidebar-item.focused .item-icon,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-content > .sidebar-item:focus .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-content > .sidebar-item.focused .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-footer > .sidebar-item:focus .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-footer > .sidebar-item.focused .item-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon {
-    color: var(--jf-accent, #ffb000) !important;
-    -webkit-transform: translate3d(250px, 0, 0) scale(1.22) !important;
-    transform: translate3d(250px, 0, 0) scale(1.22) !important;
-    z-index: 10 !important;
-}
-
-html[data-layout-sidebar="floating-island"] .sidebar-content > .sidebar-item:focus .item-icon svg,
-html[data-layout-sidebar="floating-island"] .sidebar-content > .sidebar-item.focused .item-icon svg,
-html[data-layout-sidebar="floating-island"] .sidebar-footer > .sidebar-item:focus .item-icon svg,
-html[data-layout-sidebar="floating-island"] .sidebar-footer > .sidebar-item.focused .item-icon svg,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item:focus .logo-icon svg,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item.focused .logo-icon svg,
-html[data-layout-sidebar="floating-island"] .sidebar-content > .sidebar-item:focus .item-icon svg path,
-html[data-layout-sidebar="floating-island"] .sidebar-content > .sidebar-item.focused .item-icon svg path,
-html[data-layout-sidebar="floating-island"] .sidebar-footer > .sidebar-item:focus .item-icon svg path,
-html[data-layout-sidebar="floating-island"] .sidebar-footer > .sidebar-item.focused .item-icon svg path,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item:focus .logo-icon svg path,
-html[data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item.focused .logo-icon svg path {
-    color: var(--jf-accent, #ffb000) !important;
-    fill: currentColor !important;
-}
-
 /* RTL Support for Floating Island */
-/*
- * The floating-island rail uses align-items: flex-start. In RTL, flex-start
- * maps to the right edge, which shrink-wraps the header to the off-screen part
- * of the translated rail. Stretch it so the logo keeps a visible hit area in
- * the on-screen 100px icon column (the logo icon itself is translated back in).
- */
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar-header {
-    align-self: stretch !important;
-    width: 100% !important;
-}
-
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar-item:not(.active):not(:focus):not(.focused) .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item:not(.active):not(:focus):not(.focused) .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-item:not(.active):not(:focus):not(.focused):not(:hover) .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item:not(.active):not(:focus):not(.focused):not(:hover) .logo-icon {
-    -webkit-transform: translate3d(-250px, 0, 0) scale(1) !important;
-    transform: translate3d(-250px, 0, 0) scale(1) !important;
-}
-
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar-content > .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-content > .sidebar-item.active:not(:focus):not(.focused) .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item.active:not(:focus):not(.focused) .logo-icon {
-    -webkit-transform: translate3d(-250px, 0, 0) scale(1.05) !important;
-    transform: translate3d(-250px, 0, 0) scale(1.05) !important;
-}
-
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar-content > .sidebar-item:focus .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar-content > .sidebar-item.focused .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar-footer > .sidebar-item:focus .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar-footer > .sidebar-item.focused .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-content > .sidebar-item:focus .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-content > .sidebar-item.focused .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-footer > .sidebar-item:focus .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover .sidebar-footer > .sidebar-item.focused .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar #sidebar-logo-header.sidebar-item.focused .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item:focus .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-logo-header.sidebar-item.focused .logo-icon {
-    -webkit-transform: translate3d(-250px, 0, 0) scale(1.22) !important;
-    transform: translate3d(-250px, 0, 0) scale(1.22) !important;
-}
 
 /* ----------------------------------------------------------------------------
    13. Sidebar Mode Overrides: Hidden & Mixed (Hidden in Details) Support
@@ -1797,16 +846,12 @@ html[dir="rtl"][data-layout-sidebar="floating-island"] .sidebar:hover #sidebar-l
    ---------------------------------------------------------------------------- */
 
 /* Re-enable hover trigger when sidebar is in hidden mode */
-html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar-hover-trigger,
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar-hover-trigger,
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar-hover-trigger {
+html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar-hover-trigger {
     display: block !important;
 }
 
 /* Off-screen translation when hidden (LTR) - omit :focus-within for Chromium <63 compatibility */
-html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar:not(.expanded):not(.has-focus),
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar:not(.expanded):not(.has-focus),
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar:not(.expanded):not(.has-focus) {
+html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar:not(.expanded):not(.has-focus) {
     -webkit-transform: translate3d(-100%, 0, 0) !important;
     transform: translate3d(-100%, 0, 0) !important;
 }
@@ -1814,29 +859,19 @@ html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar:no
 /* Hover or Focus reveal from hidden mode: reveals back into collapsed rail position (LTR) */
 html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar-hover-trigger:hover + .sidebar:not(.expanded),
 html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar:hover:not(.expanded),
-html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.has-focus,
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar-hover-trigger:hover + .sidebar:not(.expanded),
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar:hover:not(.expanded),
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar.has-focus,
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar-hover-trigger:hover + .sidebar:not(.expanded),
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar:hover:not(.expanded),
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.has-focus {
+html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.has-focus {
     -webkit-transform: translate3d(-250px, 0, 0) !important;
     transform: translate3d(-250px, 0, 0) !important;
 }
 
 /* Isolate :focus-within so Chromium < 63 doesn't drop the entire rule block above */
-html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar:focus-within,
-html[data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar:focus-within,
-html[data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar:focus-within {
+html[data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar:focus-within {
     -webkit-transform: translate3d(-250px, 0, 0) !important;
     transform: translate3d(-250px, 0, 0) !important;
 }
 
 /* RTL: Off-screen translation when hidden - omit :focus-within for Chromium <63 compatibility */
-html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar:not(.expanded):not(.has-focus),
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar:not(.expanded):not(.has-focus),
-html[dir="rtl"][data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar:not(.expanded):not(.has-focus) {
+html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar:not(.expanded):not(.has-focus) {
     -webkit-transform: translate3d(100%, 0, 0) !important;
     transform: translate3d(100%, 0, 0) !important;
 }
@@ -1844,32 +879,20 @@ html[dir="rtl"][data-layout-sidebar="floating-island"] body.sidebar-mode-hidden 
 /* RTL: Hover or Focus reveal from hidden mode */
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar-hover-trigger:hover + .sidebar:not(.expanded),
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar:hover:not(.expanded),
-html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.has-focus,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar-hover-trigger:hover + .sidebar:not(.expanded),
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar:hover:not(.expanded),
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar.has-focus,
-html[dir="rtl"][data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar-hover-trigger:hover + .sidebar:not(.expanded),
-html[dir="rtl"][data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar:hover:not(.expanded),
-html[dir="rtl"][data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar.has-focus {
+html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar.has-focus {
     -webkit-transform: translate3d(250px, 0, 0) !important;
     transform: translate3d(250px, 0, 0) !important;
 }
 
 /* Isolate RTL :focus-within so Chromium < 63 doesn't drop the entire rule block above */
-html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar:focus-within,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] body.sidebar-mode-hidden .sidebar:focus-within,
-html[dir="rtl"][data-layout-sidebar="floating-island"] body.sidebar-mode-hidden .sidebar:focus-within {
+html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body.sidebar-mode-hidden .sidebar:focus-within {
     -webkit-transform: translate3d(250px, 0, 0) !important;
     transform: translate3d(250px, 0, 0) !important;
 }
 
 /* Ensure RTL icon translation remains correct if sidebar-mode-collapsed is applied */
 html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body.sidebar-mode-collapsed .sidebar .logo-icon,
-html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body.sidebar-mode-collapsed .sidebar .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] body.sidebar-mode-collapsed .sidebar .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-buttons"] body.sidebar-mode-collapsed .sidebar .item-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] body.sidebar-mode-collapsed .sidebar .logo-icon,
-html[dir="rtl"][data-layout-sidebar="floating-island"] body.sidebar-mode-collapsed .sidebar .item-icon {
+html[dir="rtl"][data-layout-sidebar="modern-collapsed"] body.sidebar-mode-collapsed .sidebar .item-icon {
     -webkit-transform: translate3d(-250px, 0, 0) !important;
     transform: translate3d(-250px, 0, 0) !important;
 }

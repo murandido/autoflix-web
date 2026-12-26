@@ -44,71 +44,6 @@ const sliceBetween = (source, startMarker, endMarker) => {
 // Cluster 1 — HeroCarousel slide transitions
 // ============================================================================
 
-test('HeroCarousel: goTo() is a pure class toggle (no preload / BlurHash work)', () => {
-    const source = read('src/ui/HeroCarousel.js');
-    const goToBody = sliceBetween(source, 'goTo(index) {', '_onItemClick() {');
-
-    assert.ok(!goToBody.includes('_preloadSlide('), 'goTo() must not start image preloads during the transition frame');
-    assert.ok(
-        !goToBody.includes('_decodeBlurhashFill('),
-        'goTo() must not synchronously decode BlurHash during the transition frame'
-    );
-    assert.ok(goToBody.includes('this._scheduleIdlePreload('), 'goTo() must defer the next preload sweep to idle');
-    assert.ok(
-        !goToBody.includes('style.visibility') && !goToBody.includes('willChange'),
-        'goTo() must strictly toggle classes without visibility or willChange style mutations'
-    );
-});
-
-test('HeroCarousel: slide preloads are deduplicated and idle-scheduled', () => {
-    const source = read('src/ui/HeroCarousel.js');
-
-    assert.ok(
-        source.includes("import { idleGate } from '../utils/IdleGate.js';"),
-        'HeroCarousel must import the idle gate'
-    );
-
-    const preloadBody = sliceBetween(source, '_preloadSlide(index) {', '_scheduleIdlePreload(delay');
-    assert.ok(
-        preloadBody.includes('if (this._preloadedSlides[index]) return;'),
-        '_preloadSlide must deduplicate per slide index'
-    );
-    assert.ok(
-        !preloadBody.includes('_decodeBlurhashFill('),
-        '_preloadSlide must not decode BlurHash (idle sweep owns that work)'
-    );
-    assert.ok(preloadBody.includes('typeof img.decode ==='), 'Backdrop commit must use img.decode() before painting');
-
-    const sweepBody = sliceBetween(source, '_scheduleIdlePreload(delay = 800) {', 'next() {');
-    assert.ok(sweepBody.includes('idleGate.runWhenIdle('), 'Preload sweep must run through idleGate');
-    assert.ok(
-        sweepBody.includes('this._currentIndex - 1') && sweepBody.includes('this._currentIndex + 2'),
-        'Preload sweep must cover the sliding previous/next window'
-    );
-    assert.ok(sweepBody.includes('this._preloadSlide(i)'), 'Preload sweep must preload the window slides');
-
-    const destroyBody = sliceBetween(source, 'destroy() {', '_decodeBlurhashFill(itemElement, preload = false)');
-    assert.ok(
-        destroyBody.includes('idleGate.cancel(this._idlePreloadTask)'),
-        'destroy() must cancel the pending idle preload sweep'
-    );
-});
-
-test('HeroCarousel: BlurHash fill decode is deferred during transitions/scroll', () => {
-    const source = read('src/ui/HeroCarousel.js');
-    const decodeBody = sliceBetween(source, '_decodeBlurhashFill(itemElement, preload = false) {', '_handleBlur() {');
-
-    assert.ok(
-        decodeBody.includes('this._hideTimeoutId') && decodeBody.includes('isAnimating'),
-        'BlurHash fill must detect active transitions and scroll animations'
-    );
-    assert.ok(
-        decodeBody.includes("canvas.dataset.decodeDeferred = '1'"),
-        'BlurHash fill must requeue instead of decoding mid-transition'
-    );
-    assert.ok(decodeBody.includes('idleGate.runWhenIdle('), 'BlurHash fill requeue must go through the idle gate');
-});
-
 // ============================================================================
 // Cluster 2 — D-pad row transitions
 // ============================================================================
@@ -663,8 +598,6 @@ function createSettingsPerfHarness() {
     const saved = new Map();
     const idleTasks = [];
     const cancelledTasks = [];
-    const loaderStyleHandlers = [];
-    let loaderUnsubCalls = 0;
     let fontFetchCalls = 0;
     let openedThemeModal = 0;
     let openedLoaderModal = 0;
@@ -708,13 +641,8 @@ function createSettingsPerfHarness() {
         focusManager: { invalidateCache() {} },
         // Capture EventBus subscriptions and provide trackable unsubscribe callbacks
         eventBus: {
-            on(eventName, handler) {
-                if (eventName === 'loaderStyle:changed') {
-                    loaderStyleHandlers.push(handler);
-                }
-                return () => {
-                    loaderUnsubCalls++;
-                };
+            on() {
+                return () => {};
             },
             emit() {}
         },
@@ -755,8 +683,6 @@ function createSettingsPerfHarness() {
         saved,
         idleTasks,
         cancelledTasks,
-        loaderStyleHandlers,
-        getLoaderUnsubCalls: () => loaderUnsubCalls,
         getFontFetchCalls: () => fontFetchCalls,
         getOpenedThemeModal: () => openedThemeModal,
         getOpenedLoaderModal: () => openedLoaderModal,
@@ -764,7 +690,7 @@ function createSettingsPerfHarness() {
     };
 }
 
-test('SettingsPage: defers fallback fonts to IdleGate, cancels on destroy, and deduplicates listener', async () => {
+test('SettingsPage: defers fallback fonts to IdleGate, and cancels on destroy', async () => {
     const harness = createSettingsPerfHarness();
 
     // 1. Page teardown before idle fires must cancel task and block font XHR
@@ -789,53 +715,7 @@ test('SettingsPage: defers fallback fonts to IdleGate, cancels on destroy, and d
     harness.idleTasks[1].fn();
     assert.equal(harness.getFontFetchCalls(), 1, 'Idle callback must trigger fallback font discovery');
 
-    // 3. Switching tabs / re-running _bindContentEvents must attach loaderStyle listener once
-    activePage._bindContentEvents();
-    activePage._bindContentEvents();
-    assert.equal(
-        harness.loaderStyleHandlers.length,
-        1,
-        'loaderStyle:changed EventBus listener must be registered at most once'
-    );
-
     activePage.onBeforeDestroy();
-    assert.equal(harness.getLoaderUnsubCalls(), 1, 'onBeforeDestroy must unsubscribe loaderStyle listener');
-
-    // 4. Scoped _bindDisplayDeferredControls wires pickers idempotently
-    const handlers = {};
-    const themeBtn = {
-        dataset: {},
-        addEventListener(ev, fn) {
-            handlers[`theme:${ev}`] = (handlers[`theme:${ev}`] || 0) + 1;
-            handlers[`themeFn:${ev}`] = fn;
-        }
-    };
-    const loaderBtn = {
-        dataset: {},
-        addEventListener(ev, fn) {
-            handlers[`loader:${ev}`] = (handlers[`loader:${ev}`] || 0) + 1;
-            handlers[`loaderFn:${ev}`] = fn;
-        }
-    };
-    const chunkScope = {
-        querySelector(sel) {
-            if (sel === '#btn-theme-color-picker') return themeBtn;
-            if (sel === '#btn-loader-style-picker') return loaderBtn;
-            return null;
-        }
-    };
-
-    // Call twice on the same mounted chunk and verify listeners bind only once
-    activePage._bindDisplayDeferredControls(chunkScope);
-    activePage._bindDisplayDeferredControls(chunkScope);
-    assert.equal(handlers['theme:click'], 1, 'Theme color button listener must not bind twice');
-    assert.equal(handlers['loader:click'], 1, 'Loader style button listener must not bind twice');
-
-    // Triggering handlers must invoke modal triggers
-    handlers['themeFn:click']();
-    handlers['loaderFn:click']();
-    assert.equal(harness.getOpenedThemeModal(), 1);
-    assert.equal(harness.getOpenedLoaderModal(), 1);
 });
 
 test('DisplayTab, DropdownDispatcher & Slider: progressively mount deferred sections in scoped chunks', () => {
@@ -856,7 +736,6 @@ test('DisplayTab, DropdownDispatcher & Slider: progressively mount deferred sect
     // (the Player OSD section was extracted into tabs/OsdTab.js)
     for (const methodName of [
         '_renderTimeAndScreensaverSections()',
-        '_renderThemeSection()',
         '_renderExtraSection()'
     ]) {
         assert.ok(displaySource.includes(methodName), `DisplayTab must define ${methodName}`);
@@ -867,7 +746,6 @@ test('DisplayTab, DropdownDispatcher & Slider: progressively mount deferred sect
     for (const osdId of [
         'osd-layout-select',
         'osd-buttons-location-select',
-        'osd-gradient-opacity',
         'toggle-osd-hide-favorite',
         'osd-focus-mode-select',
         'toggle-ok-show-osd-only',
@@ -877,11 +755,7 @@ test('DisplayTab, DropdownDispatcher & Slider: progressively mount deferred sect
         'osd-hdr-color-select',
         'osd-hdr-brightness',
         'osd-dovi-brightness',
-        'toggle-osd-show-logo',
-        'osd-logo-size-select',
-        'osd-track-menu-bg-opacity',
-        'osd-button-style-select',
-        'osd-seekbar-progress-color-select'
+        'osd-track-menu-bg-opacity'
     ]) {
         assert.ok(osdSource.includes(osdId), `OsdTab must own the ${osdId} control`);
     }

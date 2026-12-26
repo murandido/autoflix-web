@@ -163,9 +163,7 @@ html[data-layout-login="modern"] .clear-saved-servers-btn.focused {
 html[data-layout-login="modern"] .discovered-header h3 {
     font-size: 1.1rem;
     font-weight: 700;
-    letter-spacing: 1px;
     color: rgba(255, 255, 255, 0.25);
-    text-transform: uppercase;
     margin-right: 12px;
 }
 
@@ -336,7 +334,6 @@ html[data-layout-login="modern"] .status-dot {
     background: #2ecc71;
     border-radius: 50%;
     /* Subtle neon green glow matching status indicators */
-    box-shadow: 0 0 5px rgba(46, 204, 113, 0.6);
     position: absolute;
     top: 6px;
     left: 41px;
@@ -356,27 +353,6 @@ html[data-layout-login="modern"] .server-item.focused {
 html[data-layout-login="modern"] .server-item:focus .server-name,
 html[data-layout-login="modern"] .server-item.focused .server-name {
     color: var(--jf-text-primary);
-}
-
-/*
- * ── Ultra-Legacy Overrides: Server input & Connect Button ────────────────────
- * Older engines (Chrome <47 / Tizen 2.x) need block display for the modern layout 
- * connect button to ensure it renders underneath the input container instead of beside it.
- */
-html[data-layout-tier="ultra-legacy"][data-layout-login="modern"] .server-input-container {
-    display: block !important;
-}
-
-html[data-layout-tier="ultra-legacy"][data-layout-login="modern"] .server-url-input {
-    display: block !important;
-    margin-bottom: 24px;
-}
-
-html[data-layout-tier="ultra-legacy"][data-layout-login="modern"] .connect-btn {
-    display: block !important;
-    width: 100%;
-    margin-top: 0;
-    margin-left: 0px;
 }
 
 

@@ -61,8 +61,6 @@ body.sidebar-mode-hidden .sidebar.transparent-collapsed {
     background: transparent !important;
     background-color: transparent !important;
     background-image: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     box-shadow: none !important;
 }
 
@@ -91,8 +89,6 @@ body.sidebar-mode-hidden .sidebar.transparent-expanded {
     background: transparent !important;
     background-color: transparent !important;
     background-image: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     box-shadow: none !important;
 }
 
@@ -155,8 +151,6 @@ body.sidebar-mode-collapsed .sidebar:hover {
 body.sidebar-mode-collapsed .sidebar.transparent-collapsed.expanded,
 body.sidebar-mode-collapsed .sidebar.transparent-collapsed:hover {
     background: transparent !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     box-shadow: none !important;
 }
 
@@ -366,15 +360,13 @@ body:not(.sidebar-mode-hidden) .sidebar.collapsed:not(:hover) .item-icon {
     height: 36px;
     padding: 7px;
     box-sizing: border-box;
-    border-radius: 50%;
+    border-radius: 4px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: rgba(255, 255, 255, 0.85);
     /* Unified resting state: flat by default without drop shadow */
     box-shadow: none;
     /* PERFORMANCE: Avoid GPU framebuffer readback blur on embedded/TV hardware */
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
     -webkit-transition: background-color 0.25s cubic-bezier(0.2, 0, 0, 1),
                         border-color 0.25s cubic-bezier(0.2, 0, 0, 1),
                         color 0.2s ease,
@@ -396,7 +388,7 @@ body:not(.sidebar-mode-hidden) .sidebar.collapsed:not(:hover) .item-icon {
     color: #ffffff;
     -webkit-transform: scale(1.08);
     transform: scale(1.08);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), 0 0 16px rgba(var(--jf-accent-rgb, 0, 164, 220), 0.35);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
 }
 
 /* Active / Pressed state: tactile bounce feedback */
@@ -470,8 +462,6 @@ body:not(.sidebar-mode-hidden) .sidebar.collapsed:not(:hover) .item-icon {
  * icons in the sidebar rail (navigation items, Litefin brand logo, user avatar,
  * and circular back button capsule) for elevated visual depth and contrast.
  * ============================================================================ */
-html[data-sidebar-icon-shadows="true"] .sidebar-back-btn .back-icon svg,
-html[data-sidebar-icon-shadows="shadow"] .sidebar-back-btn .back-icon svg,
 .sidebar.has-icon-shadows .sidebar-back-btn .back-icon svg {
     /* Restore elevated capsule depth for the back button when shadows enabled */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
@@ -479,18 +469,6 @@ html[data-sidebar-icon-shadows="shadow"] .sidebar-back-btn .back-icon svg,
     filter: none;
 }
 
-html[data-sidebar-icon-shadows="true"] .sidebar .item-icon svg,
-html[data-sidebar-icon-shadows="shadow"] .sidebar .item-icon svg,
-html[data-sidebar-icon-shadows="true"] .sidebar .logo-icon svg,
-html[data-sidebar-icon-shadows="shadow"] .sidebar .logo-icon svg,
-html[data-sidebar-icon-shadows="true"] .sidebar-logo-img,
-html[data-sidebar-icon-shadows="shadow"] .sidebar-logo-img,
-html[data-sidebar-icon-shadows="true"] .sidebar .sidebar-chevron svg,
-html[data-sidebar-icon-shadows="shadow"] .sidebar .sidebar-chevron svg,
-html[data-sidebar-icon-shadows="true"] .sidebar .user-avatar-container img,
-html[data-sidebar-icon-shadows="shadow"] .sidebar .user-avatar-container img,
-html[data-sidebar-icon-shadows="true"] .sidebar .user-avatar-container svg,
-html[data-sidebar-icon-shadows="shadow"] .sidebar .user-avatar-container svg,
 .sidebar.has-icon-shadows .item-icon svg,
 .sidebar.has-icon-shadows .logo-icon svg,
 .sidebar.has-icon-shadows .sidebar-logo-img,
@@ -555,22 +533,12 @@ html[data-sidebar-icon-shadows="shadow"] .sidebar .user-avatar-container svg,
 }
 
 /* Toggle visibility between Icon Colors (PNG image) and SVG path logo colors */
-html[data-sidebar-logo-color="icon-colors"] .sidebar-logo-img,
-html:not([data-sidebar-logo-color]) .sidebar-logo-img {
+html[data-sidebar-logo-color="icon-colors"] .sidebar-logo-img {
     display: block !important;
 }
 
-html[data-sidebar-logo-color="icon-colors"] .sidebar-logo-svg,
-html:not([data-sidebar-logo-color]) .sidebar-logo-svg {
+html[data-sidebar-logo-color="icon-colors"] .sidebar-logo-svg {
     display: none !important;
-}
-
-html[data-sidebar-logo-color]:not([data-sidebar-logo-color="icon-colors"]) .sidebar-logo-img {
-    display: none !important;
-}
-
-html[data-sidebar-logo-color]:not([data-sidebar-logo-color="icon-colors"]) .sidebar-logo-svg {
-    display: block !important;
 }
 
 .sidebar-logo-svg path {
@@ -579,20 +547,6 @@ html[data-sidebar-logo-color]:not([data-sidebar-logo-color="icon-colors"]) .side
 }
 
 /* Sidebar Logo Color Customization (Follow Theme, White, Black) */
-html[data-sidebar-logo-color="follow-theme"] #sidebar-logo-header:not(:focus):not(.focused) .logo-icon,
-html[data-sidebar-logo-color="follow-theme"] .sidebar-header:not(:focus):not(.focused) .logo-icon {
-    color: var(--jf-accent) !important;
-}
-
-html[data-sidebar-logo-color="white"] #sidebar-logo-header:not(:focus):not(.focused) .logo-icon,
-html[data-sidebar-logo-color="white"] .sidebar-header:not(:focus):not(.focused) .logo-icon {
-    color: #ffffff !important;
-}
-
-html[data-sidebar-logo-color="black"] #sidebar-logo-header:not(:focus):not(.focused) .logo-icon,
-html[data-sidebar-logo-color="black"] .sidebar-header:not(:focus):not(.focused) .logo-icon {
-    color: #000000 !important;
-}
 
 .logo-text {
     display: inline-block;
@@ -674,37 +628,11 @@ html[data-sidebar-selected-color="white"] .sidebar-item.active .item-icon {
     color: #ffffff !important;
 }
 
-html[data-sidebar-selected-color="black"] .sidebar-item.active,
-html[data-sidebar-selected-color="black"] .sidebar-item.active .item-icon {
-    color: #000000 !important;
-}
-
-html[data-sidebar-selected-color="accent"] .sidebar-item.active,
-html[data-sidebar-selected-color="accent"] .sidebar-item.active .item-icon {
-    color: var(--jf-accent) !important;
-}
-
-html[data-sidebar-selected-color="grey"] .sidebar-item.active,
-html[data-sidebar-selected-color="grey"] .sidebar-item.active .item-icon {
-    color: var(--jf-text-secondary) !important;
-}
-
 /* 
  * ── Sidebar Unselected Item Customizations ──────────────────────────────────
  * Sets the color of unselected sidebar items (icons and text) based on settings.
  * Hovered, focused, or active items are bypassed to maintain standard feedback.
  */
-html[data-sidebar-unselected-color="white"] .sidebar-item:not(.active):not(:focus):not(.focused):not(:hover) {
-    color: #ffffff !important;
-}
-
-html[data-sidebar-unselected-color="black"] .sidebar-item:not(.active):not(:focus):not(.focused):not(:hover) {
-    color: #000000 !important;
-}
-
-html[data-sidebar-unselected-color="accent"] .sidebar-item:not(.active):not(:focus):not(.focused):not(:hover) {
-    color: var(--jf-accent) !important;
-}
 
 html[data-sidebar-unselected-color="grey"] .sidebar-item:not(.active):not(:focus):not(.focused):not(:hover) {
     color: #bcbebf !important;
@@ -761,94 +689,6 @@ html[data-sidebar-selected-color] .sidebar:hover .sidebar-item.focused .item-ico
     height: 28px;
 }
 
-/*
- * ── Ultra-Legacy Overrides: Sidebar (Chrome <47 / Tizen 2.x) ───────────────
- * Flex centering is unreliable in Chrome 32 for fixed-height items.
- * Use the ghost (::before) + inline-block technique instead.
- * SVGs are centered with absolute position as flex can't be relied upon.
- */
-html[data-layout-tier="ultra-legacy"] .sidebar {
-    width: 350px !important;
-    background-color: #101010 !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .sidebar-header {
-    display: block;
-    white-space: nowrap;
-}
-
-html[data-layout-tier="ultra-legacy"] .sidebar-header::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .logo-icon {
-    display: inline-block;
-    vertical-align: middle;
-    line-height: 0;
-}
-
-html[data-layout-tier="ultra-legacy"] .logo-icon svg,
-html[data-layout-tier="ultra-legacy"] .sidebar-logo-img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    -webkit-transform: translate(-50%, -50%);
-}
-
-html[data-layout-tier="ultra-legacy"] .sidebar-item {
-    display: block;
-    white-space: nowrap;
-}
-
-html[data-layout-tier="ultra-legacy"] .sidebar-item::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .item-icon {
-    display: inline-block;
-    vertical-align: middle;
-    line-height: 0;
-}
-
-html[data-layout-tier="ultra-legacy"] .item-icon svg {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    -webkit-transform: translate(-50%, -50%);
-}
-
-/*
- * Chrome 32 paint pipeline fails to hide transformed inline-block elements
- * when only opacity: 0 and visibility: hidden are set. Force display: none
- * while unexpanded to guarantee zero visual leakage over page content.
- *
- * Keep focused and currently active keyboard/d-pad navigation items visible
- * so that spatial navigation retains accessible tooltip and label cues
- * even while the sidebar container itself is unexpanded and unhovered.
- */
-html[data-layout-tier="ultra-legacy"] .sidebar:not(.expanded):not(:hover) .sidebar-item:not(#sidebar-sub-libraries *):not(:focus):not(.focused) .item-text,
-html[data-layout-tier="ultra-legacy"] .sidebar:not(.expanded):not(:hover) #sidebar-logo-header:not(:focus):not(.focused) .logo-text,
-html[data-layout-tier="ultra-legacy"] .sidebar:not(.expanded):not(:hover) .logo-text:not(:focus):not(.focused),
-html[data-layout-tier="ultra-legacy"] .sidebar:not(.expanded):not(:hover) #section-header,
-html[data-layout-tier="ultra-legacy"] .sidebar:not(.expanded):not(:hover) .sidebar-section-header {
-    display: none !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .sidebar.expanded .item-text,
-html[data-layout-tier="ultra-legacy"] .sidebar:hover .item-text {
-    display: inline-block !important;
-    vertical-align: middle;
-    line-height: normal;
-}
-
 
 /* Icon toggle: outline by default, filled when active */
 .item-icon .icon-outline {
@@ -878,7 +718,7 @@ html[data-layout-tier="ultra-legacy"] .sidebar:hover .item-text {
 .sidebar-avatar {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: 4px;
     object-fit: cover;
     border: 2px solid transparent;
     position: absolute;
@@ -987,10 +827,6 @@ html[data-sidebar-family="modern"] .sidebar-footer {
     padding-bottom: 16px;
 }
 
-html:not([data-layout-sidebar^="modern"]):not([data-layout-sidebar="floating-buttons"]):not([data-layout-sidebar="floating-island"]) .sidebar-footer:empty {
-    display: none;
-}
-
 .sidebar-libraries {
     display: flex;
     flex-direction: column;
@@ -1001,8 +837,6 @@ html:not([data-layout-sidebar^="modern"]):not([data-layout-sidebar="floating-but
 .sidebar-section-header {
     padding: 24px 24px 8px 24px;
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
     color: var(--jf-text-tertiary);
     font-weight: 600;
     opacity: 0.7;
@@ -1189,12 +1023,6 @@ html:not([data-layout-sidebar^="modern"]):not([data-layout-sidebar="floating-but
     to   { transform: translate(-50%, -50%) rotate(360deg) scale(1); }
 }
 
-html[data-layout-tier="ultra-legacy"] #sidebar-random:focus .item-icon svg,
-html[data-layout-tier="ultra-legacy"] #sidebar-random.focused .item-icon svg {
-    -webkit-animation: sidebar-random-spin-ultra-legacy 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-    animation: sidebar-random-spin-ultra-legacy 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
 
 /* The group name label should truncate cleanly if the name is very long */
 .sidebar-syncplay-label {
@@ -1202,10 +1030,4 @@ html[data-layout-tier="ultra-legacy"] #sidebar-random.focused .item-icon svg {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-/* Hide Modern-specific libraries accordion in classic sidebar layout */
-html:not([data-layout-sidebar^="modern"]):not([data-layout-sidebar="floating-buttons"]):not([data-layout-sidebar="floating-island"]) #sidebar-libraries,
-html:not([data-layout-sidebar^="modern"]):not([data-layout-sidebar="floating-buttons"]):not([data-layout-sidebar="floating-island"]) .sidebar-sub-libraries {
-    display: none !important;
 }

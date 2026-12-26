@@ -43,35 +43,9 @@
     letter-spacing: -0.025em;
 }
 
-.login-tagline {
-    color: var(--jf-accent);
-    font-size: 1.5rem;
-    margin-top: 8px;
-    font-weight: 400;
-    letter-spacing: 0.5px;
-}
-
 /*
  * ── Ultra-Legacy Overrides: Login logo (Chrome <47 / Tizen 2.x) ────────────
  */
-html[data-layout-tier="ultra-legacy"] .login-logo-container {
-    display: block;
-    text-align: center;
-    font-size: 0; /* Collapse whitespace between logo and text */
-}
-
-html[data-layout-tier="ultra-legacy"] .login-logo-container::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .login-logo {
-    display: inline-block;
-    vertical-align: middle;
-    font-size: 5rem; /* Restore after parent font-size: 0 */
-}
 
 
 
@@ -206,36 +180,6 @@ html[data-layout-tier="ultra-legacy"] .login-logo {
     will-change: transform;
 }
 
-/*
- * ── Ultra-Legacy Overrides: Login buttons (Chrome <47 / Tizen 2.x) ──────────
- */
-html[data-layout-tier="ultra-legacy"] .login-actions {
-    display: block !important;
-    text-align: center !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .login-actions .btn {
-    display: inline-block !important;
-    text-align: center;
-    font-size: 0; /* Collapse whitespace between inline-blocks */
-    white-space: nowrap;
-    line-height: normal;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .login-actions .btn::before {
-    content: '';
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-}
-
-html[data-layout-tier="ultra-legacy"] .login-actions .btn > * {
-    display: inline-block;
-    vertical-align: middle;
-    font-size: 1.3rem;
-}
-
 /* Reset .back-btn specific overrides when inside login-actions */
 .login-actions .btn.back-btn {
     padding: 16px 32px;
@@ -345,8 +289,6 @@ body.app-splash-active .loading-section .loading-spinner {
     color: #888;
     font-size: 0.8rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
     margin-bottom: 0;
 }
 
@@ -410,7 +352,6 @@ body.app-splash-active .loading-section .loading-spinner {
     height: 10px;
     background: #2ecc71;
     border-radius: 50%;
-    box-shadow: 0 0 5px rgba(46, 204, 113, 0.6);
     margin-right: 10px;
     flex-shrink: 0;
     animation: statusDotPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
@@ -473,8 +414,6 @@ body.app-splash-active .loading-section .loading-spinner {
     border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.15);
     margin-left: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     flex-shrink: 0;
 }
 
@@ -514,24 +453,6 @@ body.app-splash-active .loading-section .loading-spinner {
     transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
     
     will-change: transform;
-}
-
-/*
- * ── Ultra-Legacy Overrides: User item (Chrome <47 / Tizen 2.x) ────────────
- */
-html[data-layout-tier="ultra-legacy"] .users-grid {
-    display: block !important;
-    text-align: center !important;
-}
-
-html[data-layout-tier="ultra-legacy"] .user-item {
-    display: inline-block !important;
-    vertical-align: top !important;
-    text-align: center;
-}
-
-html[data-layout-tier="ultra-legacy"] .user-card {
-    display: inline-block; /* Respect text-align: center */
 }
 
 
@@ -752,121 +673,4 @@ html[data-layout-tier="ultra-legacy"] .user-card {
 @keyframes qc-pulse {
     0%, 100% { opacity: 0.5; }
     50%       { opacity: 1;   }
-}
-
-
-/*
- * ── Chrome 26 Quirks Overrides: Centering & Discovery Header ────────────────────
- * Fixes top-left layout alignment by utilizing absolute translate centering,
- * and uses the 2009 webkit-box model to align the discovered server headers.
- */
-html[data-layout-quirks="c26"] .login-page {
-    display: block !important;
-    position: relative !important;
-    width: 100% !important;
-    height: 100vh !important;
-}
-
-html[data-layout-quirks="c26"] .login-container {
-    position: absolute !important;
-    top: 50% !important;
-    left: 50% !important;
-    -webkit-transform: translate(-50%, -50%) !important;
-    transform: translate(-50%, -50%) !important;
-    margin: 0 !important;
-}
-
-html[data-layout-quirks="c26"] .discovered-header {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal !important;
-    -webkit-box-align: center !important;
-    -webkit-box-pack: justify !important;
-    width: 100% !important;
-}
-
-/* Center the discovery scanning network status (spinner + text) */
-html[data-layout-quirks="c26"] .discovery-status {
-    display: block !important;
-    text-align: center !important;
-    width: 100% !important;
-}
-
-html[data-layout-quirks="c26"] .discovery-status > * {
-    display: inline-block !important;
-    vertical-align: middle !important;
-}
-
-/* Force discovered server list items to stretch and push version badges to the end */
-html[data-layout-quirks="c26"] .server-item {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal !important;
-    -webkit-box-align: center !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-}
-
-html[data-layout-quirks="c26"] .server-name {
-    -webkit-box-flex: 1 !important;
-}
-
-/* Fallback letter centering for user avatar placeholders without flexbox support */
-html[data-layout-quirks="c26"] .user-avatar-placeholder {
-    display: block !important;
-    text-align: center !important;
-    line-height: 170px !important;
-}
-
-html[data-layout-quirks="c26"] .selected-user .user-avatar-placeholder {
-    line-height: 140px !important;
-}
-
-html[data-layout-quirks="c26"] .selected-user {
-    display: block !important;
-    text-align: center !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-}
-
-html[data-layout-quirks="c26"] .selected-user .user-avatar,
-html[data-layout-quirks="c26"] .selected-user .user-avatar-placeholder,
-html[data-layout-quirks="c26"] .selected-user .login-user-avatar {
-    display: block !important;
-    margin: 0 auto !important;
-}
-
-html[data-layout-quirks="c26"] .selected-user .user-name,
-html[data-layout-quirks="c26"] .selected-user .login-user-name {
-    display: block !important;
-    text-align: center !important;
-}
-
-/* Center the quick-connect block content and description margins */
-html[data-layout-quirks="c26"] .quick-connect-section:not(.hidden) {
-    display: block !important;
-    text-align: center !important;
-}
-
-html[data-layout-quirks="c26"] .quick-connect-instructions {
-    margin-left: auto !important;
-    margin-right: auto !important;
-}
-
-/*
- * ── Ultra-Legacy Overrides: Server input fields (Chrome <47 / Tizen 2.x) ────
- * Older Chromium engines do not support the modern standard Flexbox layout model.
- * We force a fallback using the 2009 webkit-box model so that protocol, host, 
- * separator, port inputs, and the connect button stay aligned in a single row.
- */
-html[data-layout-tier="ultra-legacy"] .server-input-container {
-    display: -webkit-box !important;
-    -webkit-box-orient: horizontal;
-    -webkit-box-align: center;
-    width: 100%;
-}
-
-html[data-layout-tier="ultra-legacy"] .connect-btn {
-    height: 70px; /* Match input height explicitly */
-    box-sizing: border-box;
-    display: block;
-    margin-left: 20px;
 }

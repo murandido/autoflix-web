@@ -52,16 +52,3 @@ test('LayoutManager: source code defaults sidebar layout to modern-collapsed acr
     );
 });
 
-test('SidebarTab: dropdown configuration defaults to modern-collapsed fallback', () => {
-    // Read source code of SidebarTab
-    const tabPath = path.resolve('src/pages/settings/tabs/SidebarTab.js');
-    const tabSource = readFileSync(tabPath, 'utf8');
-
-    // Verify sidebar-layout-select fallback is 'modern-collapsed'
-    assert.match(
-        tabSource,
-        /layoutManager\.getSidebarLayout\(\)\s*\|\|\s*['"]modern-collapsed['"]/,
-        'SidebarTab must use "modern-collapsed" fallback for sidebar-layout-select'
-    );
-});
-

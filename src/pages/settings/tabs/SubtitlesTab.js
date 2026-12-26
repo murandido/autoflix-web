@@ -252,7 +252,7 @@ export class SubtitlesTab {
                             {
                                 value: 'libass-wasm',
                                 label: platformInfo.hasWasmSupport
-                                    ? 'libass-wasm (WebGL/WASM, Recommended)'
+                                    ? 'libass-wasm (WebGL/WASM)'
                                     : 'libass-wasm (WebGL/WASM, Unsupported)'
                             },
                             {
@@ -278,7 +278,7 @@ export class SubtitlesTab {
                             { value: 0.5, label: '0.5x (fastest)' },
                             { value: 0.6, label: '0.6x' },
                             { value: 0.7, label: '0.7x' },
-                            { value: 0.8, label: '0.8x (recommended)' },
+                            { value: 0.8, label: '0.8x' },
                             { value: 0.9, label: '0.9x' },
                             { value: 1.0, label: '1.0x (highest quality)' }
                         ],

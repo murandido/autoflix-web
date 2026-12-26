@@ -182,7 +182,7 @@ export class PerformanceTab {
                         'library-page-size-select',
                         [
                             { value: 25, label: '25' },
-                            { value: 50, label: '50 (Default)' },
+                            { value: 50, label: '50' },
                             { value: 75, label: '75' },
                             { value: 100, label: '100' },
                             { value: 150, label: '150' },
@@ -220,7 +220,7 @@ export class PerformanceTab {
                         'play-queue-episode-limit-select',
                         [
                             { value: 25, label: '25' },
-                            { value: 50, label: '50 (Default)' },
+                            { value: 50, label: '50' },
                             { value: 75, label: '75' },
                             { value: 100, label: '100' },
                             { value: 150, label: '150' }

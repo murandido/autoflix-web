@@ -29,7 +29,6 @@
 
 // Page-scoped styles - loads with this module's chunk instead of the boot bundle
 import '../styles/home.css';
-import '../styles/hero-carousel.css';
 
 import Page from './Page.js';
 import { api, auth } from '../api/index.js';
@@ -51,7 +50,6 @@ import { imageService } from '../utils/ImageService.js';
 import CardRenderer from '../utils/CardRenderer.js';
 import { quickPlayItem } from '../utils/QuickPlay.js';
 import { homeLayoutManager } from '../utils/HomeLayoutManager.js';
-import { pluginManager } from '../plugins/PluginManager.js';
 import Etiqueta from '../ui/Etiqueta.js';
 import { fita } from '../ui/Fita.js';
 import { getSeriesLastWatchedDates } from '../utils/NextUpActivity.js';
@@ -264,8 +262,8 @@ class HomePage extends Page {
         this._libraries = [];
 
         /**
-         * Hero Carousel instance
-         * @type {HeroCarousel}
+         * etiqueta instance
+         * @type {Etiqueta}
          */
         this._hero = null;
 
@@ -721,7 +719,7 @@ class HomePage extends Page {
                     }
                 }
 
-                // Refresh hero carousel only if a changed item is currently featured in it
+                // Refresh etiqueta only if a changed item is currently featured in it
                 if (this._hero && Array.isArray(this._hero._items)) {
                     refreshHero = this._hero._items.some(
                         (item) =>
@@ -760,12 +758,12 @@ class HomePage extends Page {
                 }
             }
 
-            // ── 4. Refresh hero carousel if its featured items were mutated ─────
+            // ── 4. Refresh etiqueta if its featured items were mutated ─────
             if (refreshHero && this._isMounted && !this._suspended) {
                 try {
-                    await this._loadHeroCarousel();
+                    await this._carregarEtiqueta();
                 } catch (err) {
-                    log.warn('Targeted hero carousel refresh failed', err);
+                    log.warn('Targeted etiqueta refresh failed', err);
                 }
             }
 
@@ -971,7 +969,7 @@ class HomePage extends Page {
     onBeforeDestroy() {
         // Ensure homepage state is preserved for instant back-navigation even
         // if user navigates away before the deferred idle cache task executes.
-        // Save before child components and hero carousel are torn down.
+        // Save before child components and etiqueta are torn down.
         if (!this._wasPageCached && this._rowRegistry && this._rowRegistry.size > 0) {
             try {
                 this._cacheHomeState();
@@ -2207,7 +2205,7 @@ class HomePage extends Page {
             const cache = this._getValidCache();
             this._wasPageCached = !!cache;
 
-            // Track promises for hero carousel, library thumb enrichment, and
+            // Track promises for etiqueta, library thumb enrichment, and
             // Home Screen Sections so we only await what is needed before reveal.
             let heroPromise = null;
             let enrichPromise = null;
@@ -2219,16 +2217,9 @@ class HomePage extends Page {
                 this._restoreFromCache(cache);
                 this._hssSections = cache.hssSections || [];
 
-                // Re-initialize the hero carousel from cached items — no API call needed.
-                // The enableHero preference is re-checked so the user's current setting
-                // is always honoured even after a settings change between navigations.
-                const enableHero = layoutManager.isHeroCarouselEnabled();
-                if (enableHero && cache.heroItems && cache.heroItems.length > 0) {
-                    this._initHeroCarouselFromItems(cache.heroItems);
-                    // Items cached before the plugin system was ready have no ratings yet
-                    if (cache.heroItems.some((item) => !item._mdbMetadata)) {
-                        this._scheduleHeroMdbEnrichment(cache.heroItems);
-                    }
+                // Re-initialize the etiqueta from cached items — no API call needed.
+                if (cache.heroItems && cache.heroItems.length > 0) {
+                    this._etiquetaDoCache(cache.heroItems);
                 }
             } else {
                 // ─── Step 0.5: Fire resume/next-up prefetch in parallel ──────
@@ -2282,17 +2273,14 @@ class HomePage extends Page {
                         }
                     });
 
-                // ─── Step 2: Hero Carousel (fire in background) ──────────────────
+                // ─── Step 2: etiqueta (fire in background) ──────────────────
                 // Hero does not depend on libraries — fetch it in parallel but do NOT
                 // await it here so row rendering starts immediately. It populates the
                 // hero placeholder when its data arrives.
                 // Insert a static placeholder so the hero area is sized correctly
                 // while data loads (no animated shimmer — just dark rectangles).
-                const enableHero = layoutManager.isHeroCarouselEnabled();
-                if (enableHero) {
-                    this._insertHeroSkeleton();
-                    heroPromise = this._loadHeroCarousel().catch((err) => log.error('Hero carousel failed', err));
-                }
+                this._etiquetaVazia();
+                heroPromise = this._carregarEtiqueta().catch((err) => log.error('etiqueta failed', err));
 
                 // ─── Step 2b: Fire library thumb enrichment (parallel) ──────────
                 // Libraries are available — start enrichment immediately so the
@@ -2398,8 +2386,8 @@ class HomePage extends Page {
             // remains 100% stable regardless of which network request finishes first.
             this._insertSkeletonRows(eagerDescriptors);
 
-            // ─── Step 6: Render eager rows + hero carousel in parallel ───────
-            // All eager rows (and hero carousel) are kicked off and awaited BEFORE
+            // ─── Step 6: Render eager rows + etiqueta in parallel ───────
+            // All eager rows (and etiqueta) are kicked off and awaited BEFORE
             // revealing the page so the initial screen paints cleanly without flash.
             const eagerPromises = eagerDescriptors.map((d) => this._loadAndRenderRow(d));
             if (heroPromise) {
@@ -3709,11 +3697,11 @@ class HomePage extends Page {
                 state.delete('home:lastFocusedItemId');
             }
 
-            // ─── Default: focus initial landing target (hero carousel vs first row) ───
+            // ─── Default: focus initial landing target (etiqueta vs first row) ───
             if (!restoredFocus) {
                 // Read the user's initial focus landing preference (defaults to 'first-row')
                 const initialFocusPref = storage.getItem('pref:homeInitialFocus') || 'first-row';
-                const hasHero = focusManager.getSectionConfig('home-hero') && this.$('#hero-carousel-container');
+                const hasHero = focusManager.getSectionConfig('home-hero') && this.$('#etiqueta .etq-botao');
 
                 // Helper to attempt focusing the first interactive card in the first rendered content row
                 const focusFirstRowCard = () => {
@@ -3733,11 +3721,11 @@ class HomePage extends Page {
                     return false;
                 };
 
-                // Helper to attempt focusing the hero carousel section
+                // Helper to attempt focusing the etiqueta section
                 const focusHero = () => {
                     if (hasHero) {
                         this.setActiveSection('home-hero', false);
-                        focusManager.focusElement(this.$('#hero-carousel-container'), { instantScroll: true });
+                        focusManager.focusElement(this.$('#etiqueta .etq-botao'), { instantScroll: true });
                         return true;
                     }
                     return false;
@@ -3747,13 +3735,13 @@ class HomePage extends Page {
                 if (initialFocusPref === 'first-row') {
                     // When the user prefers first-row, prioritize the topmost content row
                     if (!focusFirstRowCard()) {
-                        // Fallback to hero carousel if rows failed or have no cards
+                        // Fallback to etiqueta if rows failed or have no cards
                         if (!focusHero()) {
                             this.setActiveSection('sidebar');
                         }
                     }
                 } else {
-                    // Default behavior: Prioritize the hero carousel if a home-hero section exists
+                    // Default behavior: Prioritize the etiqueta if a home-hero section exists
                     if (!focusHero()) {
                         if (!focusFirstRowCard()) {
                             this.setActiveSection('sidebar');
@@ -3998,9 +3986,9 @@ class HomePage extends Page {
         }
 
         // =====================================================================
-        // Bidirectional Section Linking: Top Content Row ↔ Hero Carousel
+        // Bidirectional Section Linking: Top Content Row ↔ etiqueta
         // =====================================================================
-        // vertical transitions between the hero carousel and content rows must never be severed.
+        // vertical transitions between the etiqueta and content rows must never be severed.
         // Even if the row just rendered is not at idx 0 (e.g. out-of-order network
         // completion or prior row removal), we inspect liveSections[0] to guarantee
         // that the true topmost content row's leaveUp and the hero's leaveDown
@@ -4010,14 +3998,14 @@ class HomePage extends Page {
         if (topRow) {
             const topRowId = topRow.getAttribute('data-row-id');
             const topRowConfig = focusManager.getSectionConfig(`home-row-${topRowId}`);
-            const hasHero = layoutManager.isHeroCarouselEnabled() && focusManager.getSectionConfig('home-hero');
+            const hasHero = focusManager.getSectionConfig('home-hero');
 
             // Wire the topmost row to navigate Up into the hero section
             if (topRowConfig) {
                 topRowConfig.leaveUp = hasHero ? 'home-hero' : null;
             }
 
-            // Wire the hero carousel to navigate Down into this topmost row
+            // Wire the etiqueta to navigate Down into this topmost row
             if (hasHero) {
                 const heroConfig = focusManager.getSectionConfig('home-hero');
                 if (heroConfig) {
@@ -4058,12 +4046,12 @@ class HomePage extends Page {
     }
 
     /**
-     * Inserts a static placeholder inside the hero carousel container while
+     * Inserts a static placeholder inside the etiqueta container while
      * carousel data loads. Keeps the hero area sized correctly — no animated
      * shimmer, just dark rectangles that prevent layout shift.
      * @private
      */
-    _insertHeroSkeleton() {
+    _etiquetaVazia() {
         const placeholder = this.$('#home-hero-placeholder');
         if (!placeholder) return;
         placeholder.className = '';
@@ -4072,10 +4060,10 @@ class HomePage extends Page {
     }
 
     /**
-     * Loads items for the hero carousel and initializes the component.
+     * Loads items for the etiqueta and initializes the component.
      * Picks 5 random items from the user's libraries.
      */
-    async _loadHeroCarousel() {
+    async _carregarEtiqueta() {
         try {
             const campos = 'Genres,BackdropImageTags,ParentBackdropImageTags,ProductionYear,RunTimeTicks';
             const resposta = await api.getResumeItems();
@@ -4107,12 +4095,10 @@ class HomePage extends Page {
             if (placeholder) {
                 placeholder.className = '';
 
-                // Render the hero carousel and initialize its event listeners
+                // Render the etiqueta and initialize its event listeners
                 placeholder.innerHTML = this._hero.render();
                 this._hero.init(placeholder.firstElementChild);
 
-                // Seamless focus re-establishment: if the hero was the active focus target,
-                // re-establish focus on the newly rendered live carousel container.
                 // Seamless focus re-establishment: if the hero was the active focus target,
                 // re-establish focus on the newly rendered live carousel container.
                 // When initial focus is configured for first-row, avoid claiming focus if
@@ -4135,7 +4121,7 @@ class HomePage extends Page {
                     }
                 }
 
-                // Relink the first rendered row and the hero carousel now that the hero has initialized
+                // Relink the first rendered row and the etiqueta now that the hero has initialized
                 const container = this.$('#home-rows');
                 if (container) {
                     const firstRow =
@@ -4148,7 +4134,7 @@ class HomePage extends Page {
                 }
             }
         } catch (e) {
-            log.error('Failed to load Hero Carousel', e);
+            log.error('Failed to load etiqueta', e);
         }
     }
 
@@ -4979,98 +4965,13 @@ class HomePage extends Page {
     }
 
     /**
-     * Attaches MDBList ratings to hero items (mutates items in place).
-     * No-op when the MDBList plugin or the hero ratings preference is disabled.
-     *
-     * @param {Array} items - Hero carousel items
-     * @returns {Promise<boolean>} True if enrichment ran
-     * @private
-     */
-    async _enrichHeroItemsWithMdbList(items) {
-        if (!items || items.length === 0) return false;
-        if (storage.getItem('pref:heroCarouselMdbList') === 'false') return false;
-        if (!pluginManager.isEnabled('mdblist-ratings')) return false;
-        const mdblist = pluginManager.getPlugin('mdblist-ratings');
-        if (!mdblist || !mdblist.plugin) return false;
-
-        // Skip immediately if the plugin's server endpoints were flagged as unavailable
-        if (mdblist.plugin._isServerAvailable === false) {
-            log.info('MDBList server plugin capability unavailable for this session; skipping hero enrichment.');
-            return false;
-        }
-
-        log.info('Enriching hero items with MDBList data (staggered)...');
-        try {
-            const enrichItem = async (item, index) => {
-                if (!item || item._mdbMetadata || mdblist.plugin._isServerAvailable === false) return;
-                // Prefer ProviderIds.Imdb and pass the item to avoid extra API calls; skip awards for carousel performance
-                const imdbId = item.ProviderIds?.Imdb || item.ProviderIds?.imdb;
-                const meta = await mdblist.plugin.getItemMetadata(item.Id, imdbId, false, item);
-                if (meta) {
-                    item._mdbMetadata = meta;
-                    // Update the slide's meta row whether or not it is showing: slides are built
-                    // once, so a slide that was not active when its ratings arrived never got them
-                    if (this._hero && typeof this._hero.updateSlideMeta === 'function') {
-                        this._hero.updateSlideMeta(index);
-                    }
-                }
-            };
-
-            // Enrich the active hero slide (index 0) first
-            await enrichItem(items[0], 0);
-
-            // Stagger remaining slides (1..N) with delays between requests
-            if (items.length > 1) {
-                const enrichRemaining = async () => {
-                    for (let i = 1; i < items.length; i++) {
-                        if (!this._isMounted || mdblist.plugin._isServerAvailable === false) break;
-
-                        // Pause the staggered loop whenever user is actively pressing keys or scrolling
-                        const isScrolling =
-                            (scrollController && scrollController.isAnimating) ||
-                            (typeof window !== 'undefined' &&
-                                window.__scrollController &&
-                                window.__scrollController.isAnimating);
-                        const isUserActive = !idleGate.isBootLocked() && idleGate.isUserActive(2000);
-                        if (isScrolling || isUserActive) {
-                            await new Promise((resolve) => idleGate.runWhenIdle(resolve, 2000, 0));
-                        } else {
-                            await new Promise((resolve) => setTimeout(resolve, 350));
-                        }
-
-                        if (!this._isMounted || mdblist.plugin._isServerAvailable === false) break;
-                        await enrichItem(items[i], i);
-                    }
-                };
-                enrichRemaining().catch((err) => log.warn('Staggered hero MDBList enrichment error', err));
-            }
-        } catch (err) {
-            log.warn('Enriching hero items failed, continuing with partial data', err);
-        }
-        return true;
-    }
-
-    /**
-     * Waits for the plugin system and enriches hero items with MDBList ratings.
-     *
-     * @param {Array} items - Items backing the current hero carousel
-     * @private
-     */
-    _scheduleHeroMdbEnrichment(items) {
-        pluginManager
-            .whenReady()
-            .then(() => this._enrichHeroItemsWithMdbList(items))
-            .catch((err) => log.warn('Deferred hero MDBList enrichment failed', err));
-    }
-
-    /**
-     * Initializes the HeroCarousel component from a pre-fetched items array.
-     * Extracted from _loadHeroCarousel() so it can be reused during cache restoration
+     * Initializes the Etiqueta component from a pre-fetched items array.
+     * Extracted from _carregarEtiqueta() so it can be reused during cache restoration
      * without making any network calls — the items are already in memory.
      *
-     * @param {Array} items - Previously fetched hero carousel items
+     * @param {Array} items - Previously fetched etiqueta items
      */
-    _initHeroCarouselFromItems(items) {
+    _etiquetaDoCache(items) {
         try {
             // Build the carousel instance from the cached items list
             this._hero = new Etiqueta({ items });
@@ -5106,7 +5007,7 @@ class HomePage extends Page {
                     }
                 }
 
-                // Relink the first rendered row and the hero carousel after cache restoration
+                // Relink the first rendered row and the etiqueta after cache restoration
                 const container = this.$('#home-rows');
                 if (container) {
                     const firstRow =
@@ -5118,10 +5019,10 @@ class HomePage extends Page {
                     }
                 }
 
-                log.info('Hero carousel restored from cache.');
+                log.info('etiqueta restored from cache.');
             }
         } catch (e) {
-            log.error('Failed to initialize Hero Carousel from cache', e);
+            log.error('Failed to initialize etiqueta from cache', e);
         }
     }
 
@@ -5231,7 +5132,7 @@ class HomePage extends Page {
     /**
      * Saves the current homepage data to the state cache,
      * so that back-navigation renders instantly without network calls.
-     * Hero carousel items are also persisted so the carousel can be
+     * etiqueta items are also persisted so the carousel can be
      * re-initialized on restoration without any network calls.
      */
     _savePageCache() {
@@ -5266,8 +5167,8 @@ class HomePage extends Page {
             }
         }
 
-        // Snapshot the hero carousel items so restoration skips the API call entirely.
-        // HeroCarousel stores its items array on the instance as ._items.
+        // Snapshot the etiqueta items so restoration skips the API call entirely.
+        // Etiqueta stores its items array on the instance as ._items.
         const heroItems = this._hero ? this._hero._items : [];
 
         // Track active homeRowLimit in snapshot so any future change automatically triggers invalidation
@@ -5317,7 +5218,7 @@ class HomePage extends Page {
         if (!this._isMounted) return;
 
         const initialFocusPref = storage.getItem('pref:homeInitialFocus') || 'first-row';
-        const hasHero = focusManager.getSectionConfig('home-hero') && this.$('#hero-carousel-container');
+        const hasHero = focusManager.getSectionConfig('home-hero') && this.$('#etiqueta .etq-botao');
         const container = this.$('#home-rows');
 
         // Helper to attempt focusing the first rendered row
@@ -5337,11 +5238,11 @@ class HomePage extends Page {
             return false;
         };
 
-        // Helper to attempt focusing the hero carousel
+        // Helper to attempt focusing the etiqueta
         const focusHero = () => {
             if (hasHero) {
                 this.setActiveSection('home-hero', false);
-                focusManager.focusElement(this.$('#hero-carousel-container'), { instantScroll: true });
+                focusManager.focusElement(this.$('#etiqueta .etq-botao'), { instantScroll: true });
                 return true;
             }
             return false;

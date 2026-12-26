@@ -30,9 +30,9 @@ test('LibraryPage & SettingsPage: Page size limit defaults to 50 items', () => {
 
     // 2. SettingsPage dropdown option label
     assert.strictEqual(
-        settingsSource.includes("{ value: 50, label: '50 (Default)' }"),
+        settingsSource.includes("{ value: 50, label: '50' }"),
         true,
-        'SettingsPage dropdown must label 50 as default'
+        'SettingsPage dropdown must offer 50'
     );
 
     // 3. LibraryPage initial constructor state fallback
