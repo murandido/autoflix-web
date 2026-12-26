@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Settings Dropdown Async Options Resolver
+ * Autoflix Web - Settings Dropdown Async Options Resolver
  * ============================================================================
  * Handles asynchronous population of dynamic options for specialized dropdowns
  * such as boxset collections for trending rows

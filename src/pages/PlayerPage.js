@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Player Page
+ * Autoflix Web - Player Page
  * ============================================================================
  * Full-screen video player page with OSD (On-Screen Display) controls.
  * Hosts the Jellyfin Player and manages playback lifecycle.
@@ -403,7 +403,7 @@ class PlayerPage extends Page {
              * -----------------------------------------------------------------
              * Server System Configuration Prefetch (Completion Threshold)
              * -----------------------------------------------------------------
-             * When the user configures Litefin to respect the Jellyfin server's
+             * When the user configures Autoflix to respect the Jellyfin server's
              * MaxResumePct setting, ensure the server configuration is fetched
              * and cached in the background so stop reporting resolves smoothly.
              * -----------------------------------------------------------------
@@ -996,7 +996,7 @@ class PlayerPage extends Page {
                 // should reveal or dismiss the On-Screen Display controls gracefully
                 // rather than abruptly pausing playback.
                 if (
-                    document.documentElement.hasAttribute('data-litefin-touch') &&
+                    document.documentElement.hasAttribute('data-autoflix-touch') &&
                     !window.matchMedia('(pointer: fine)').matches
                 ) {
                     if (this._osd) {
@@ -4913,7 +4913,7 @@ class PlayerPage extends Page {
      * based on user preference and server configuration.
      *
      * Options:
-     *   - '80' (default): 0.80 (Litefin Default - credits and ED sequence friendly)
+     *   - '80' (default): 0.80 (Autoflix Default - credits and ED sequence friendly)
      *   - 'server': Respects Jellyfin server's configured MaxResumePct (default 90%)
      *   - '85' / '90' / '95': Explicit custom percentage values
      *   - '100': 1.0 (Strict completion only)
@@ -5712,8 +5712,8 @@ class PlayerPage extends Page {
         await this._stopAndExit(true, 'profileSwitch', false);
         try {
             await auth.switchUser(userId);
-            if (storage.getItem('litefin:settings_per_user') === 'true') {
-                storage.setItem('litefin:skip_profiles_once', 'true');
+            if (storage.getItem('autoflix:settings_per_user') === 'true') {
+                storage.setItem('autoflix:skip_profiles_once', 'true');
                 storage.flush();
                 window.location.href = window.location.href.split('#')[0];
                 return;

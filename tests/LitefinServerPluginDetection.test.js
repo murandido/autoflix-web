@@ -102,7 +102,7 @@ test('ApiClient: isLitefinPluginAvailable caches present state when probe succee
     assert.deepEqual(batch, { 'lib-1': [{ Id: 'item-1' }] });
 });
 
-test('ApiClient source verifies all /Litefin endpoints check isLitefinPluginAvailable', () => {
+test('ApiClient source verifies all /Autoflix endpoints check isLitefinPluginAvailable', () => {
     const apiSource = readFileSync(new URL('../src/api/ApiClient.js', import.meta.url), 'utf8');
 
     assert.ok(apiSource.includes('isLitefinPluginAvailable('));
@@ -116,7 +116,7 @@ test('ServerPluginClient & ApiClient: disabled plugin in server registry is trea
 
     const mockAdminList = [
         {
-            Name: 'Litefin',
+            Name: 'Autoflix',
             Id: 'f5c68360-ca47-4648-b47c-3da5f112aa8f',
             Status: 'Disabled'
         },
@@ -127,8 +127,8 @@ test('ServerPluginClient & ApiClient: disabled plugin in server registry is trea
         }
     ];
 
-    const isLitefinActive = serverPluginClient._checkInAdminList('litefin', mockAdminList);
-    assert.equal(isLitefinActive.available, false, 'Disabled Litefin plugin should NOT be considered active');
+    const isAutoflixActive = serverPluginClient._checkInAdminList('autoflix', mockAdminList);
+    assert.equal(isAutoflixActive.available, false, 'Disabled Litefin plugin should NOT be considered active');
 
     const isIntroSkipperActive = serverPluginClient._checkInAdminList('intro-skipper', mockAdminList);
     assert.equal(isIntroSkipperActive.available, true, 'Active Intro Skipper plugin should be considered active');

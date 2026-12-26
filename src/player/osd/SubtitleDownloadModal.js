@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Player - Subtitle Download Modal
+ * Autoflix Player - Subtitle Download Modal
  * ============================================================================
  * Allows searching and downloading remote subtitles directly inside the player
  * during active playback.
@@ -95,7 +95,7 @@ export default class SubtitleDownloadModal extends BaseMenu {
      * @private
      */
     _resolveDefaultLanguage() {
-        const savedLang = storage.getItem('litefin:subtitle-language');
+        const savedLang = storage.getItem('autoflix:subtitle-language');
         let prefLang = storage.getItem('pref:subtitleLang');
         if (prefLang === 'none') prefLang = '';
 
@@ -785,7 +785,7 @@ export default class SubtitleDownloadModal extends BaseMenu {
         this._currentLangLabel = matched?.label || norm?.name || this._currentLang;
 
         // Update search button text and persist selection
-        storage.setItem('litefin:subtitle-language', this._currentLang);
+        storage.setItem('autoflix:subtitle-language', this._currentLang);
         const langBtn = this.$el?.querySelector('#player-sub-lang-btn .btn-label');
         if (langBtn) {
             langBtn.textContent = this._currentLangLabel;

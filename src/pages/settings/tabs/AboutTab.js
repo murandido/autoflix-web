@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - About Tab Controller
+ * Autoflix Web - About Tab Controller
  * ============================================================================
  * Handles rendering, lifecycle orchestration, and event wiring for the
  * Settings About tab. Dialogs and hardware specifications are delegated to
@@ -54,7 +54,7 @@ export class AboutTab {
 
         return `
             <div class="settings-tab-content">
-                <h2 class="content-title" data-i18n="AboutLitefin">${i18n.t('AboutLitefin')}</h2>
+                <h2 class="content-title" data-i18n="AboutAutoflix">${i18n.t('AboutAutoflix')}</h2>
                 <p class="content-subtitle" data-i18n="AboutTabDescription">
                     ${i18n.t('AboutTabDescription') || 'View application version, platform specifications, and hardware identity.'}
                 </p>
@@ -65,13 +65,12 @@ export class AboutTab {
                     <p class="about-desc" data-i18n="AppDescription">
                         ${i18n.t('AppDescription')}
                     </p>
-                    <p class="about-credits" data-i18n="DevelopedBy">${i18n.t('DevelopedBy')}</p>
                 </div>
 
                 <!-- Community and Resources Section -->
-                <h3 class="setting-section-title" data-i18n="AboutResourcesTitle">${i18n.t('AboutResourcesTitle') || 'Community & Resources'}</h3>
+                <h3 class="setting-section-title" data-i18n="AboutResourcesTitle">${i18n.t('AboutResourcesTitle')}</h3>
                 <p class="content-subtitle" data-i18n="AboutResourcesDesc" style="margin-top: -10px; margin-bottom: 16px;">
-                    ${i18n.t('AboutResourcesDesc') || 'Explore project source code, install server plugins, access quick issue reporting, join Discord, or support development.'}
+                    ${i18n.t('AboutResourcesDesc')}
                 </p>
 
                 <!-- Compact Action Cards Grid -->
@@ -82,7 +81,7 @@ export class AboutTab {
                             tabindex="0" 
                             data-focusable="true"
                             data-nav-right="#btn-about-github"
-                            data-nav-down="#btn-about-issues">
+                            data-nav-down="#btn-about-origin">
                         <div class="about-card-icon-wrap" aria-hidden="true">
                             ${ABOUT_ICONS.deviceInfo}
                         </div>
@@ -101,7 +100,7 @@ export class AboutTab {
                             tabindex="0" 
                             data-focusable="true"
                             data-nav-left="#btn-about-device-info"
-                            data-nav-down="#btn-about-plugins">
+                            data-nav-down="#btn-about-origin">
                         <div class="about-card-icon-wrap" aria-hidden="true">
                             ${ABOUT_ICONS.github}
                         </div>
@@ -114,78 +113,18 @@ export class AboutTab {
                         </div>
                     </button>
 
-                    <!-- Quick Issue Reporter Card (Row 2 Left) -->
-                    <button class="about-action-card focusable" 
-                            id="btn-about-issues" 
-                            tabindex="0" 
+                    <!-- Crédito ao projeto de origem -->
+                    <button class="about-action-card focusable"
+                            id="btn-about-origin"
+                            tabindex="0"
                             data-focusable="true"
-                            data-nav-up="#btn-about-device-info"
-                            data-nav-right="#btn-about-plugins"
-                            data-nav-down="#btn-about-discord">
+                            data-nav-up="#btn-about-device-info">
                         <div class="about-card-icon-wrap" aria-hidden="true">
-                            ${ABOUT_ICONS.issues}
+                            ${ABOUT_ICONS.github}
                         </div>
                         <div class="about-card-info">
-                            <span class="about-card-title" data-i18n="ReportIssue">${i18n.t('ReportIssue') || 'Quick Issue Reporter'}</span>
-                            <span class="about-card-desc" data-i18n="ReportIssueDesc">${i18n.t('ReportIssueDesc') || 'Quickly submit bug reports and feature requests via GitHub.'}</span>
-                        </div>
-                        <div class="about-card-chevron" aria-hidden="true">
-                            ${CHEVRON_RIGHT_SVG}
-                        </div>
-                    </button>
-
-                    <!-- Companion Plugins Card (Row 2 Right) -->
-                    <button class="about-action-card focusable" 
-                            id="btn-about-plugins" 
-                            tabindex="0" 
-                            data-focusable="true"
-                            data-nav-up="#btn-about-github"
-                            data-nav-left="#btn-about-issues"
-                            data-nav-down="#btn-about-support">
-                        <div class="about-card-icon-wrap" aria-hidden="true">
-                            ${ABOUT_ICONS.plugins}
-                        </div>
-                        <div class="about-card-info">
-                            <span class="about-card-title" data-i18n="CompanionPlugins">${i18n.t('CompanionPlugins') || 'Companion Plugins'}</span>
-                            <span class="about-card-desc" data-i18n="CompanionPluginsDesc">${i18n.t('CompanionPluginsDesc') || 'Download the Litefin companion plugins for Jellyfin and Emby servers.'}</span>
-                        </div>
-                        <div class="about-card-chevron" aria-hidden="true">
-                            ${CHEVRON_RIGHT_SVG}
-                        </div>
-                    </button>
-
-                    <!-- Discord Community Card (Row 3 Left) -->
-                    <button class="about-action-card focusable" 
-                            id="btn-about-discord" 
-                            tabindex="0" 
-                            data-focusable="true"
-                            data-nav-up="#btn-about-issues"
-                            data-nav-right="#btn-about-support">
-                        <div class="about-card-icon-wrap" aria-hidden="true">
-                            ${ABOUT_ICONS.discord}
-                        </div>
-                        <div class="about-card-info">
-                            <span class="about-card-title" data-i18n="DiscordCommunity">${i18n.t('DiscordCommunity') || 'Discord Community'}</span>
-                            <span class="about-card-desc" data-i18n="DiscordCommunityDesc">${i18n.t('DiscordCommunityDesc') || 'Join our live Discord chat for questions, discussions, and updates.'}</span>
-                        </div>
-                        <div class="about-card-chevron" aria-hidden="true">
-                            ${CHEVRON_RIGHT_SVG}
-                        </div>
-                    </button>
-
-                    <!-- Support & Donations Card (Row 3 Right) -->
-                    <button class="about-action-card focusable" 
-                            id="btn-about-support" 
-                            tabindex="0" 
-                            data-focusable="true"
-                            data-nav-up="#btn-about-plugins"
-                            data-nav-left="#btn-about-discord">
-                        <div class="about-card-icon-wrap" aria-hidden="true">
-                            ${ABOUT_ICONS.support}
-                        </div>
-                        <div class="about-card-info">
-                            <span class="about-card-title" data-i18n="SupportDonations">${i18n.t('SupportDonations') || 'Support & Donations'}</span>
-                            <span class="about-card-desc" data-i18n="SupportDonationsDesc">${i18n.t('SupportDonationsDesc') || 'Help support continuous development of Litefin via Buy Me a Coffee or Sponsors.'}</span>
+                            <span class="about-card-title" data-i18n="BasedOnLitefin">${i18n.t('BasedOnLitefin')}</span>
+                            <span class="about-card-desc" data-i18n="BasedOnLitefinDesc">${i18n.t('BasedOnLitefinDesc')}</span>
                         </div>
                         <div class="about-card-chevron" aria-hidden="true">
                             ${CHEVRON_RIGHT_SVG}
@@ -220,25 +159,12 @@ export class AboutTab {
         });
 
         addManagedListener(find('#btn-about-github'), 'click', () => {
-            this.modals.showGitHubDialog('repo');
+            openExternalUrl('https://github.com/murandido/autoflix-web');
         });
 
-        addManagedListener(find('#btn-about-issues'), 'click', () => {
-            this.modals.showGitHubDialog('issues');
+        addManagedListener(find('#btn-about-origin'), 'click', () => {
+            openExternalUrl('https://github.com/MoazSalem/litefin');
         });
-
-        addManagedListener(find('#btn-about-plugins'), 'click', () => {
-            this.modals.showPluginsDialog();
-        });
-
-        addManagedListener(find('#btn-about-discord'), 'click', () => {
-            this.modals.showDiscordDialog();
-        });
-
-        addManagedListener(find('#btn-about-support'), 'click', () => {
-            this.modals.showSupportDialog();
-        });
-
     }
 
     /**
@@ -246,22 +172,6 @@ export class AboutTab {
      */
     showDeviceInformationDialog() {
         return this.modals.showDeviceInformationDialog();
-    }
-
-    showGitHubDialog(initialFocus = 'repo') {
-        return this.modals.showGitHubDialog(initialFocus);
-    }
-
-    showPluginsDialog() {
-        return this.modals.showPluginsDialog();
-    }
-
-    showDiscordDialog() {
-        return this.modals.showDiscordDialog();
-    }
-
-    showSupportDialog() {
-        return this.modals.showSupportDialog();
     }
 
     closeDialog() {

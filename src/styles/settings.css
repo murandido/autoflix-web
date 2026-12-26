@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Settings Styles (Redesigned)
+ * Autoflix Web - Settings Styles (Redesigned)
  * ============================================================================
  */
 
@@ -1359,7 +1359,7 @@
     }
 }
 
-html[data-litefin-portrait] .plugins-tab-header {
+html[data-autoflix-portrait] .plugins-tab-header {
     padding-right: 0 !important;
     padding-left: 0 !important;
 }

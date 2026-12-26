@@ -57,7 +57,7 @@ const favoriteMovie = (id) => ({
 const CARD_PREF_KEYS = [
     'pref:libraryThumbMode',
     'pref:preferBackdropsOverThumbs',
-    'litefin:disableBlurhash',
+    'autoflix:disableBlurhash',
     'pref:disableLibraryBlurhash',
     'pref:hideLibraryLabels',
     'pref:cardLabelStyle',

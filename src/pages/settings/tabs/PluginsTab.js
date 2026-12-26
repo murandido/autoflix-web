@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Plugins Tab Controller
+ * Autoflix Web - Plugins Tab Controller
  * ============================================================================
  * Manages plugin discovery, enabled status toggles, server dependency
  * validations and server dashboard shortcuts.

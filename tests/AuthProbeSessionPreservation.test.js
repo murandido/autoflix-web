@@ -148,7 +148,7 @@ test('AuthManager._onUnauthorized preserves active session during login attempts
     const emittedEvents = [];
     const removedSessions = [];
     const mockStorage = {
-        _map: new Map([['litefin:activeUser', 'user-a-uuid']]),
+        _map: new Map([['autoflix:activeUser', 'user-a-uuid']]),
         getItem(key) { return this._map.get(key) ?? null; },
         removeItem(key) { this._map.delete(key); }
     };
@@ -176,33 +176,33 @@ test('AuthManager._onUnauthorized preserves active session during login attempts
     const mockState = { set: () => {} };
     const mockEventBus = { emit: (name) => emittedEvents.push(name) };
     const mockLog = { warn: () => {}, debug: () => {} };
-    const STORAGE_KEYS = { ACTIVE_USER: 'litefin:activeUser' };
+    const STORAGE_KEYS = { ACTIVE_USER: 'autoflix:activeUser' };
 
     // Case 1: 401 arrives while _isLoggingIn guard is active (e.g. silent probe in flight)
     emittedEvents.length = 0;
     removedSessions.length = 0;
-    mockStorage._map.set('litefin:activeUser', 'user-a-uuid');
+    mockStorage._map.set('autoflix:activeUser', 'user-a-uuid');
     const ctxLoggingIn = createAuthContext({ isLoggingIn: true, apiToken: 'token' });
     ctxLoggingIn._onUnauthorized(mockStorage, mockApi('token'), mockState, mockEventBus, mockLog, STORAGE_KEYS);
 
     assert.equal(removedSessions.length, 0, 'Active user session must NOT be removed when _isLoggingIn is true');
-    assert.equal(mockStorage.getItem('litefin:activeUser'), 'user-a-uuid', 'Active user key must remain intact');
+    assert.equal(mockStorage.getItem('autoflix:activeUser'), 'user-a-uuid', 'Active user key must remain intact');
     assert.equal(emittedEvents.length, 0, 'No expiry/switching events should be emitted');
 
     // Case 2: 401 arrives when api has no active token (unauthenticated state)
     emittedEvents.length = 0;
     removedSessions.length = 0;
-    mockStorage._map.set('litefin:activeUser', 'user-a-uuid');
+    mockStorage._map.set('autoflix:activeUser', 'user-a-uuid');
     const ctxNoToken = createAuthContext({ isLoggingIn: false, apiToken: null });
     ctxNoToken._onUnauthorized(mockStorage, mockApi(null), mockState, mockEventBus, mockLog, STORAGE_KEYS);
 
     assert.equal(removedSessions.length, 0, 'Active user session must NOT be removed when api.accessToken is null');
-    assert.equal(mockStorage.getItem('litefin:activeUser'), 'user-a-uuid', 'Active user key must remain intact');
+    assert.equal(mockStorage.getItem('autoflix:activeUser'), 'user-a-uuid', 'Active user key must remain intact');
 
     // Case 3: 401 arrives during normal app usage with active token (genuine session expiry)
     emittedEvents.length = 0;
     removedSessions.length = 0;
-    mockStorage._map.set('litefin:activeUser', 'user-a-uuid');
+    mockStorage._map.set('autoflix:activeUser', 'user-a-uuid');
     const ctxExpired = createAuthContext({ isLoggingIn: false, apiToken: 'token' });
     ctxExpired._onUnauthorized(mockStorage, mockApi('token'), mockState, mockEventBus, mockLog, STORAGE_KEYS);
 

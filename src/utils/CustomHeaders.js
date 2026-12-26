@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Custom HTTP Headers Utility
+ * Autoflix - Custom HTTP Headers Utility
  * ============================================================================
  * Centralized manager for reverse proxy authentication headers (Cloudflare
  * Zero Trust / Access, Pangolin, Authelia, Traefik, etc.).
@@ -19,7 +19,7 @@ const log = logger.create('CustomHeaders');
  * Storage key prefix for per-server custom headers.
  * Stored as a JSON-serialized array of header definitions.
  */
-const STORAGE_PREFIX = 'litefin:customHeaders:';
+const STORAGE_PREFIX = 'autoflix:customHeaders:';
 
 /**
  * Valid RFC 7230 token characters for HTTP header names.

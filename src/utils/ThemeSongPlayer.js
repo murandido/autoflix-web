@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Background Theme Song Player
+ * Autoflix Web - Background Theme Song Player
  * ============================================================================
  * Optimized HTML5 background audio controller singleton.
  * Orchestrates premium, smooth volumetric fades on TV systems,

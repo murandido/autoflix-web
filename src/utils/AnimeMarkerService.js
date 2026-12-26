@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Anime Marker & Episode Badge Service
+ * Autoflix - Anime Marker & Episode Badge Service
  * ============================================================================
  * Manages classification metadata for anime episodes:
  * - Content categories: Filler, Mixed Canon/Filler, and Recap markers.
@@ -207,7 +207,7 @@ class AnimeMarkerService {
                 }
 
                 // Verbose tracing for background fetch lifecycle
-                log.verbose(`Requesting Litefin AnimeMarkers for series ${seriesId}...`);
+                log.verbose(`Requesting Autoflix AnimeMarkers for series ${seriesId}...`);
 
                 let responseData = null;
 
@@ -223,14 +223,14 @@ class AnimeMarkerService {
                     if (responseData) {
                         const epCount = responseData.episodes ? Object.keys(responseData.episodes).length : 0;
                         log.verbose(
-                            `Litefin AnimeMarkers responded: matched=${responseData.matched}, slug=${responseData.slug || 'none'}, episodes=${epCount}, seasons=${responseData.seasons ? Object.keys(responseData.seasons).length : 0}`
+                            `Autoflix AnimeMarkers responded: matched=${responseData.matched}, slug=${responseData.slug || 'none'}, episodes=${epCount}, seasons=${responseData.seasons ? Object.keys(responseData.seasons).length : 0}`
                         );
                     } else {
-                        log.verbose('Litefin AnimeMarkers returned an empty response');
+                        log.verbose('Autoflix AnimeMarkers returned an empty response');
                     }
-                } catch (litefinErr) {
+                } catch (autoflixErr) {
                     log.verbose(
-                        `Litefin AnimeMarkers request failed (status=${litefinErr?.status || 'unknown'}): ${litefinErr?.message || litefinErr}`
+                        `Autoflix AnimeMarkers request failed (status=${autoflixErr?.status || 'unknown'}): ${autoflixErr?.message || autoflixErr}`
                     );
                     responseData = null;
                 }
@@ -282,7 +282,7 @@ class AnimeMarkerService {
 
                 // Server signaled explicit feature deactivation
                 if (responseData.enabled === false) {
-                    log.debug(`Litefin AnimeMarkers reports feature disabled for this server; backing off globally`);
+                    log.debug(`Autoflix AnimeMarkers reports feature disabled for this server; backing off globally`);
                     this._featureOffTimestamp = Date.now();
                     return null;
                 }
@@ -290,7 +290,7 @@ class AnimeMarkerService {
                 // Temporary pending status on remote processing
                 if (responseData.pending === true) {
                     log.verbose(
-                        `Litefin AnimeMarkers reports processing pending for series ${seriesId}; retrying later`
+                        `Autoflix AnimeMarkers reports processing pending for series ${seriesId}; retrying later`
                     );
                     this._negativeCache.set(key, Date.now());
                     return null;

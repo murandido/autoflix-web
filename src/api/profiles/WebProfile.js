@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Web — Web Device Profile
+ * Autoflix Web — Web Device Profile
  * ============================================================================
  * Capability detection and Jellyfin profile generation for standard HTML5
  * web browsers.
@@ -53,7 +53,7 @@ export function getDeviceCapabilities() {
         : false;
     const hlg = hdr10;
 
-    const deviceId = BaseProfile.getFallbackDeviceId('litefin_web_');
+    const deviceId = BaseProfile.getFallbackDeviceId('autoflix_web_');
     const modelName = 'Web Browser';
 
     const video = document.createElement('video');
@@ -195,7 +195,7 @@ export function clearCapabilitiesCache() {
 
 function _buildMinimalProfile(caps) {
     return {
-        Name: 'Litefin Web (Forced Transcode)',
+        Name: 'Autoflix Web (Forced Transcode)',
         MaxStreamingBitrate: PlayerSettings.get('maxBitrateInternet') || 40000000,
         MaxStaticBitrate: 40000000,
         MusicStreamingTranscodingBitrate: 192000,
@@ -760,8 +760,8 @@ export function buildJellyfinProfile(options = {}) {
 
     return {
         Name: isMovi
-            ? `Litefin Desktop (MoviPlayer)${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`
-            : `Litefin Web (HTML5)${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`,
+            ? `Autoflix Desktop (MoviPlayer)${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`
+            : `Autoflix Web (HTML5)${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`,
         MaxStreamingBitrate: maxBitrate,
         MaxStaticBitrate: maxBitrate,
         MaxStaticMusicBitrate: 40000000,

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - API Client
+ * Autoflix Web - API Client
  * ============================================================================
  * HTTP client wrapper for Jellyfin server API communication.
  * Handles authentication headers, error handling, and request management.
@@ -1536,7 +1536,7 @@ export class ApiClient {
                         const adminList = await serverPluginClient.getInstalledPlugins();
                         if (Array.isArray(adminList)) {
                             const match = adminList.some((p) => {
-                                // Match by GUID: the "Litefin Client" web plugin also has "litefin" in its name
+                                // Match by GUID: the "Autoflix Client" web plugin also has "autoflix" in its name
                                 const id = (p.Id || p.id || '').replace(/-/g, '').toLowerCase();
                                 const matchesId = id === LITEFIN_COMPANION_PLUGIN_ID;
                                 const status = (p.Status || p.status || '').toString().toLowerCase();
@@ -1565,7 +1565,7 @@ export class ApiClient {
                 // Strategy B: Lightweight silent probe to /Litefin/Hero
                 log.debug('Probing Litefin server companion plugin presence...');
                 const probeResult = await this.get('/Litefin/Hero', { limit: 1 }, { silent: true, warnOnError: true });
-                // The Litefin Client web plugin answers unknown /Litefin/* paths with index.html
+                // The Autoflix Client web plugin answers unknown /Litefin/* paths with index.html
                 const isAvailable = Array.isArray(probeResult?.Items);
                 this._hasLitefinServerPlugin = isAvailable;
                 this._persistLitefinPluginAvailability(isAvailable);
@@ -1966,7 +1966,7 @@ export class ApiClient {
             if (err.status === 404 || err.message?.includes('Not found')) {
                 const isAvailable = await this.isLitefinPluginAvailable();
                 if (isAvailable) {
-                    log.debug(`Native Collections endpoint not found for item ${itemId}, attempting Litefin fallback`);
+                    log.debug(`Native Collections endpoint not found for item ${itemId}, attempting Autoflix fallback`);
                     try {
                         return await this.get(
                             `/Litefin/Items/${itemId}/Collections`,

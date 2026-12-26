@@ -1,27 +1,27 @@
-namespace Litefin.Web.Helpers;
+namespace Autoflix.Web.Helpers;
 
 using System;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Litefin.Web.Models;
+using Autoflix.Web.Models;
 
 /// <summary>
 /// ============================================================================
 /// Transformation Patches
 /// ============================================================================
 /// Static callbacks invoked by the Jellyfin File Transformation plugin to inject
-/// Litefin's frontend assets and top bar launcher into Jellyfin Web's index.html.
+/// Autoflix's frontend assets and top bar launcher into Jellyfin Web's index.html.
 /// ============================================================================
 /// </summary>
 public static class TransformationPatches
 {
     /// <summary>
-    /// Injects the Litefin loader script and styles into index.html before the closing &lt;/head&gt; tag.
+    /// Injects the Autoflix loader script and styles into index.html before the closing &lt;/head&gt; tag.
     /// Honors the plugin setting to display or hide the header launcher button.
     /// </summary>
     /// <param name="payload">Patch request payload containing original index.html content.</param>
-    /// <returns>Modified HTML with Litefin launcher injected, or original if disabled.</returns>
+    /// <returns>Modified HTML with Autoflix launcher injected, or original if disabled.</returns>
     public static string IndexHtml(PatchRequestPayload payload)
     {
         // If content is empty or null, return immediately
@@ -41,12 +41,12 @@ public static class TransformationPatches
 
         // Retrieve the embedded injection HTML bundle (contains styles and script tag)
         var stream = Assembly.GetExecutingAssembly()
-            .GetManifestResourceStream("Litefin.Web.Web.inject.html");
+            .GetManifestResourceStream("Autoflix.Web.Web.inject.html");
 
         // Fallback to relative script tag if embedded resource stream is unavailable
         if (stream == null)
         {
-            var fallbackScript = "<script src=\"../litefin/loader.js\" defer></script>";
+            var fallbackScript = "<script src=\"../autoflix-web/loader.js\" defer></script>";
             return Regex.Replace(payload.Contents, "(</head>)", $"{fallbackScript}$1");
         }
 

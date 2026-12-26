@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Performance Tab Controller
+ * Autoflix Web - Performance Tab Controller
  * ============================================================================
  * Manages rendering optimization, hardware acceleration flags, vertical and
  * horizontal animation loops, scroll alignment, blurhash backdrop decoding,
@@ -170,7 +170,7 @@ export class PerformanceTab {
                                 label: i18n.t('ScrollAlignmentBottom') || 'Bottom (Default - Minimal Scrolling)'
                             },
                             { value: 'middle', label: i18n.t('ScrollAlignmentMiddle') || 'Middle (Centered)' },
-                            { value: 'top', label: i18n.t('ScrollAlignmentTop') || 'Top (Classic Litefin)' }
+                            { value: 'top', label: i18n.t('ScrollAlignmentTop') || 'Top (Classic Autoflix)' }
                         ],
                         scrollAlignment
                     )}</div>

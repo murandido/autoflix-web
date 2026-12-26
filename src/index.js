@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Application Entry Point
+ * Autoflix Web - Application Entry Point
  * ============================================================================
  * Main entry point that bootstraps the application.
  * ============================================================================
@@ -65,6 +65,6 @@ if (document.readyState === 'loading') {
 // our bundle parsed and executed successfully. This disables
 // the global error overlay for post-bootstrap errors (which
 // the app handles internally).
-if (typeof window.__litefin_mark_loaded === 'function') {
-    window.__litefin_mark_loaded();
+if (typeof window.__autoflix_mark_loaded === 'function') {
+    window.__autoflix_mark_loaded();
 }

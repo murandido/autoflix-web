@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Logger
+ * Autoflix Web - Logger
  * ============================================================================
  * Centralized logging utility to replace direct console usage.
  * Features:

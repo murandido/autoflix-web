@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Base Styles
+ * Autoflix Web - Base Styles
  * ============================================================================
  * Core styles, resets, and utility classes shared across all layouts/themes.
  * Theme-specific colors are handled via CSS variables.
@@ -36,7 +36,7 @@
     --jf-font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
     /* Global typography scale multiplier (1.0 = 100%) */
-    --litefin-text-scale: 1;
+    --autoflix-text-scale: 1;
 
     /* Global Action Button Defaults (Fallbacks for themes) */
     --jf-action-btn-bg: rgba(255, 255, 255, 0.10);

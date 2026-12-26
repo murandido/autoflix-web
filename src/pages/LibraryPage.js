@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Library Page
+ * Autoflix Web - Library Page
  * ============================================================================
  * Advanced grid view with tabs, sorting, filtering, and alpha-picker.
  * ============================================================================
@@ -330,7 +330,7 @@ class LibraryPage extends Page {
             }
         }
 
-        // Fall back to native Litefin standard static column counts
+        // Fall back to native Autoflix standard static column counts
         switch (mode) {
             case 'small-poster':
                 return 9;
@@ -459,8 +459,8 @@ class LibraryPage extends Page {
 
     _getPortraitColumnOverride(mode) {
         try {
-            // Only the Android shell sets data-litefin-scaled (display scaling)
-            if (!document.documentElement.hasAttribute('data-litefin-scaled')) return null;
+            // Only the Android shell sets data-autoflix-scaled (display scaling)
+            if (!document.documentElement.hasAttribute('data-autoflix-scaled')) return null;
             // Landscape viewports keep stock column counts
             if (window.innerWidth >= window.innerHeight) return null;
             switch (mode) {

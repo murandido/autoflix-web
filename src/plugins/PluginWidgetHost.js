@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - PluginWidgetHost
+ * Autoflix Web - PluginWidgetHost
  * ============================================================================
  * Manages the injection of plugin UI widgets into the OSD overlay layer.
  *

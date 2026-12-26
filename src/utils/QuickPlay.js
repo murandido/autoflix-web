@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Quick Play
+ * Autoflix - Quick Play
  * ============================================================================
  * Resolves an arbitrary library item (by id) into a directly playable item and
  * launches playback. This is the behaviour bound to the remote's dedicated

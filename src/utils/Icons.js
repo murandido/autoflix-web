@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Shared Icons Utility (Style-Based)
+ * Autoflix Web - Shared Icons Utility (Style-Based)
  * ============================================================================
  * Centralized SVG definitions and mappings for the entire application.
  * Supports multiple style themes for icons (default, future custom styles).

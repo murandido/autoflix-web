@@ -1,10 +1,10 @@
 /**
  * ============================================================================
- * Litefin Tizen - Home Screen Sections Mapper
+ * Autoflix Web - Home Screen Sections Mapper
  * ============================================================================
  *
  * Pure helpers that turn the Home Screen Sections server plugin
- * (IAmParadox27/jellyfin-plugin-home-sections) responses into Litefin row
+ * (IAmParadox27/jellyfin-plugin-home-sections) responses into Autoflix row
  * data. The module has no imports so it can be unit-tested without the app
  * runtime; network access lives in HomeScreenSections.js.
  * ============================================================================
@@ -16,9 +16,9 @@ export const HSS_ROW_ID_PREFIX = 'hss-';
 export const HSS_SECTIONS_STORAGE_KEY = 'home:hssSections';
 
 /**
- * Sections Litefin already renders natively: My Media, Continue Watching, Next Up,
+ * Sections Autoflix already renders natively: My Media, Continue Watching, Next Up,
  * Live TV, and the per-library "Recently Added" rows (sorted by date added, like
- * Litefin's own "Recently Added in <library>" rows). Kept on purpose:
+ * Autoflix's own "Recently Added in <library>" rows). Kept on purpose:
  * "Latest *" (sorted by release date) and "RecentlyAddedArtists" (artists, not media).
  */
 export const DUPLICATE_SECTIONS = [
@@ -69,7 +69,7 @@ export function isHssRowId(id) {
 }
 
 /**
- * Keeps the sections Litefin should render, in server order.
+ * Keeps the sections Autoflix should render, in server order.
  * Drops the duplicates of native rows and
  * the Discover sections (their cards could not open anything).
  *
@@ -118,7 +118,7 @@ export function assignSlotIds(sections) {
 }
 
 /**
- * Maps the HSS ViewMode onto a Litefin row layout and card type.
+ * Maps the HSS ViewMode onto a Autoflix row layout and card type.
  * @param {string|null} viewMode - 'Portrait' | 'Landscape' | 'Square' | 'Small'
  * @returns {{layout: string, cardType: string}}
  */

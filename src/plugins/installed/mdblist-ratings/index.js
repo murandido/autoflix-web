@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - MDBList Ratings Plugin
+ * Autoflix Web - MDBList Ratings Plugin
  * ============================================================================
  * Fetches ratings from the MDBList server plugin and injects them into
  * the Details page.

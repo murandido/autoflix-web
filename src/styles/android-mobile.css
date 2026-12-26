@@ -1,14 +1,14 @@
 /**
  * ============================================================================
- * Litefin - Android Mobile & Responsive Touch Styles
+ * Autoflix - Android Mobile & Responsive Touch Styles
  * ============================================================================
  * Stylesheet providing responsive phone and tablet layout overrides, touch
- * optimizations, and viewport adaptations for Litefin running on mobile devices.
+ * optimizations, and viewport adaptations for Autoflix running on mobile devices.
  *
  * Rules are strictly conditioned on:
  * - [data-platform="android"] : Android platform-specific behavioral styles
- * - html[data-litefin-touch]  : Touch-primary mobile devices
- * - html[data-litefin-scaled] : Scaled mobile/tablet viewports (landscape/portrait)
+ * - html[data-autoflix-touch]  : Touch-primary mobile devices
+ * - html[data-autoflix-scaled] : Scaled mobile/tablet viewports (landscape/portrait)
  * ============================================================================
  */
 
@@ -18,9 +18,9 @@
  * Disables the default Android WebKit tap highlight rectangle, inkwell
  * overlays, and holding touch callouts across all DOM elements on touch devices.
  */
-html[data-litefin-touch] *,
-html[data-litefin-touch] *::before,
-html[data-litefin-touch] *::after {
+html[data-autoflix-touch] *,
+html[data-autoflix-touch] *::before,
+html[data-autoflix-touch] *::after {
     /* Suppress WebKit tap highlight overlay box */
     -webkit-tap-highlight-color: transparent !important;
     -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important;
@@ -43,10 +43,10 @@ html[data-litefin-touch] *::after {
  * On touchscreens, hover tooltips do not make sense. Tooltips and item labels
  * appear only on keyboard focus-visible or during active touch press.
  */
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):focus-visible:not(#fv-item) .item-text,
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):focus-visible:not(#fv-item) .sidebar-user-name,
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):focus-visible:not(#fv-item) .sidebar-syncplay-label,
-html[data-litefin-touch] .sidebar:not(#nonexistent) #sidebar-logo-header:focus-visible:not(#fv-item) .logo-tooltip {
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):focus-visible:not(#fv-item) .item-text,
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):focus-visible:not(#fv-item) .sidebar-user-name,
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):focus-visible:not(#fv-item) .sidebar-syncplay-label,
+html[data-autoflix-touch] .sidebar:not(#nonexistent) #sidebar-logo-header:focus-visible:not(#fv-item) .logo-tooltip {
     /* Reveal tooltip label during keyboard focus */
     display: inline-block !important;
     opacity: 1 !important;
@@ -55,10 +55,10 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) #sidebar-logo-header:focus-v
     transform: translate3d(0, -50%, 0) scale(1) !important;
 }
 
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):not(:active) .item-text,
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):not(:active) .sidebar-user-name,
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):not(:active) .sidebar-syncplay-label,
-html[data-litefin-touch] .sidebar:not(#nonexistent) #sidebar-logo-header:not(:active) .logo-tooltip {
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):not(:active) .item-text,
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):not(:active) .sidebar-user-name,
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):not(:active) .sidebar-syncplay-label,
+html[data-autoflix-touch] .sidebar:not(#nonexistent) #sidebar-logo-header:not(:active) .logo-tooltip {
     /* Hide tooltip labels when idle to prevent persistent hover artifacts */
     display: none !important;
     opacity: 0 !important;
@@ -67,10 +67,10 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) #sidebar-logo-header:not(:ac
     transform: translate3d(0, -50%, 0) scale(0.9) !important;
 }
 
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):active:not(#active-boost) .item-text,
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):active:not(#active-boost) .sidebar-user-name,
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):active:not(#active-boost) .sidebar-syncplay-label,
-html[data-litefin-touch] .sidebar:not(#nonexistent) #sidebar-logo-header:active:not(#active-boost) .logo-tooltip {
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):active:not(#active-boost) .item-text,
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):active:not(#active-boost) .sidebar-user-name,
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item:not(#sidebar-sub-libraries *):active:not(#active-boost) .sidebar-syncplay-label,
+html[data-autoflix-touch] .sidebar:not(#nonexistent) #sidebar-logo-header:active:not(#active-boost) .logo-tooltip {
     /* Display tooltip feedback while actively pressed */
     display: inline-block !important;
     opacity: 1 !important;
@@ -79,16 +79,16 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) #sidebar-logo-header:active:
     transform: translate3d(0, -50%, 0) scale(1) !important;
 }
 
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#sidebar-sub-libraries *):not(:active) .item-text,
-html[data-litefin-touch] .sidebar:not(#nonexistent) #sidebar-logo-header.focused:not(:active) .logo-tooltip {
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#sidebar-sub-libraries *):not(:active) .item-text,
+html[data-autoflix-touch] .sidebar:not(#nonexistent) #sidebar-logo-header.focused:not(:active) .logo-tooltip {
     /* Keep active nav item label visible when focused */
     display: inline-block !important;
     opacity: 1 !important;
     visibility: visible !important;
 }
 
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#sidebar-sub-libraries *):not(:active) .sidebar-user-name,
-html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#sidebar-sub-libraries *):not(:active) .sidebar-syncplay-label {
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#sidebar-sub-libraries *):not(:active) .sidebar-user-name,
+html[data-autoflix-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#sidebar-sub-libraries *):not(:active) .sidebar-syncplay-label {
     /* Suppress auxiliary labels to avoid visual overlap */
     display: none !important;
     opacity: 0 !important;
@@ -103,36 +103,36 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
  * to fit smaller vertical bounds cleanly.
  */
 @media (orientation: landscape) {
-    html[data-litefin-scaled] .home-rows {
+    html[data-autoflix-scaled] .home-rows {
         /* Reduce negative top margin to keep rows below landscape hero text */
         margin-top: -160px !important;
     }
 
-    html[data-litefin-scaled] {
+    html[data-autoflix-scaled] {
         /* Base rem scale calibrated for landscape mobile devices, respecting user text scaling */
-        font-size: calc(22px * var(--litefin-text-scale, 1)) !important;
-        --card-title-font-scale: calc(1.3 * var(--litefin-text-scale, 1));
+        font-size: calc(22px * var(--autoflix-text-scale, 1)) !important;
+        --card-title-font-scale: calc(1.3 * var(--autoflix-text-scale, 1));
     }
 
-    html[data-litefin-scaled] .details-backdrop {
+    html[data-autoflix-scaled] .details-backdrop {
         /* Bound backdrop dimensions to virtual design canvas */
-        width: var(--litefin-app-w, 100vw) !important;
-        height: var(--litefin-app-h, 100vh) !important;
+        width: var(--autoflix-app-w, 100vw) !important;
+        height: var(--autoflix-app-h, 100vh) !important;
     }
 
-    html[data-litefin-scaled] .splash-content {
+    html[data-autoflix-scaled] .splash-content {
         /* Bound splash loader dimensions */
-        width: var(--litefin-app-w, 100vw) !important;
-        height: var(--litefin-app-h, 100vh) !important;
+        width: var(--autoflix-app-w, 100vw) !important;
+        height: var(--autoflix-app-h, 100vh) !important;
     }
 
-    html[data-litefin-scaled] .page-loading {
+    html[data-autoflix-scaled] .page-loading {
         /* Bound page loading overlay dimensions */
-        width: var(--litefin-app-w, 100vw) !important;
-        height: var(--litefin-app-h, 100vh) !important;
+        width: var(--autoflix-app-w, 100vw) !important;
+        height: var(--autoflix-app-h, 100vh) !important;
     }
 
-    html[data-litefin-scaled] #sidebar-sub-libraries {
+    html[data-autoflix-scaled] #sidebar-sub-libraries {
         /* Align sub-libraries flyout next to collapsed sidebar */
         left: 358px !important;
     }
@@ -145,22 +145,22 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * micro-sized TV proportions when scaled by CSS zoom.
      * ========================================================================
      */
-    html[data-litefin-scaled] .library-page .library-header,
-    html[data-litefin-touch] .library-page .library-header {
+    html[data-autoflix-scaled] .library-page .library-header,
+    html[data-autoflix-touch] .library-page .library-header {
         /* Balanced horizontal clearance for landscape touch viewports */
         padding: 24px 36px 0 36px !important;
     }
 
-    html[data-litefin-scaled] .library-title,
-    html[data-litefin-touch] .library-title {
+    html[data-autoflix-scaled] .library-title,
+    html[data-autoflix-touch] .library-title {
         /* Prominent header typography */
-        font-size: calc(38px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(38px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 800 !important;
     }
 
     /* Library Tabs in Landscape Mode */
-    html[data-litefin-scaled] .library-tabs,
-    html[data-litefin-touch] .library-tabs {
+    html[data-autoflix-scaled] .library-tabs,
+    html[data-autoflix-touch] .library-tabs {
         /* Horizontal flow with consistent gaps */
         display: flex !important;
         flex-wrap: wrap !important;
@@ -168,13 +168,13 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         margin-bottom: 16px !important;
     }
 
-    html[data-litefin-scaled] .tab-btn,
-    html[data-litefin-touch] .tab-btn {
+    html[data-autoflix-scaled] .tab-btn,
+    html[data-autoflix-touch] .tab-btn {
         /* Generous tap targets for tab buttons */
         margin: 0 !important;
         padding: 14px 28px !important;
         min-height: 56px !important;
-        font-size: calc(22px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(22px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 700 !important;
         border-radius: 4px !important;
         display: inline-flex !important;
@@ -185,33 +185,33 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Library Controls in Landscape Mode */
-    html[data-litefin-scaled] .library-controls-row,
-    html[data-litefin-touch] .library-controls-row {
+    html[data-autoflix-scaled] .library-controls-row,
+    html[data-autoflix-touch] .library-controls-row {
         /* Bottom clearance above media grid or alpha selector */
         padding-bottom: 14px !important;
     }
 
-    html[data-litefin-scaled] .library-controls,
-    html[data-litefin-touch] .library-controls {
+    html[data-autoflix-scaled] .library-controls,
+    html[data-autoflix-touch] .library-controls {
         /* Flexible button row */
         gap: 10px !important;
     }
 
-    html[data-litefin-scaled] .count-indicator,
-    html[data-litefin-touch] .count-indicator {
+    html[data-autoflix-scaled] .count-indicator,
+    html[data-autoflix-touch] .count-indicator {
         /* Item counter readout */
-        font-size: calc(18px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(18px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 600 !important;
         margin-right: 12px !important;
     }
 
-    html[data-litefin-scaled] .control-btn,
-    html[data-litefin-touch] .control-btn {
+    html[data-autoflix-scaled] .control-btn,
+    html[data-autoflix-touch] .control-btn {
         /* Touch-ergonomic control buttons */
         margin: 0 !important;
         padding: 12px 20px !important;
         min-height: 52px !important;
-        font-size: calc(20px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(20px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 600 !important;
         border-radius: 4px !important;
         gap: 8px !important;
@@ -222,30 +222,30 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         touch-action: manipulation !important;
     }
 
-    html[data-litefin-scaled] .control-svg,
-    html[data-litefin-touch] .control-svg {
+    html[data-autoflix-scaled] .control-svg,
+    html[data-autoflix-touch] .control-svg {
         /* Crisply scaled vector icons */
         width: 24px !important;
         height: 24px !important;
         flex-shrink: 0 !important;
     }
 
-    html[data-litefin-scaled] .control-btn-text,
-    html[data-litefin-touch] .control-btn-text {
+    html[data-autoflix-scaled] .control-btn-text,
+    html[data-autoflix-touch] .control-btn-text {
         /* Button label text sizing */
-        font-size: calc(20px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(20px * var(--autoflix-text-scale, 1)) !important;
         line-height: 1 !important;
     }
 
     /* Alphabet Selector in Landscape Mode */
-    html[data-litefin-scaled] .alpha-picker-container,
-    html[data-litefin-touch] .alpha-picker-container {
+    html[data-autoflix-scaled] .alpha-picker-container,
+    html[data-autoflix-touch] .alpha-picker-container {
         /* Vertical clearance for alphabet bar */
         padding: 8px 0 !important;
     }
 
-    html[data-litefin-scaled] .alpha-picker,
-    html[data-litefin-touch] .alpha-picker {
+    html[data-autoflix-scaled] .alpha-picker,
+    html[data-autoflix-touch] .alpha-picker {
         /* Horizontal pill container with backdrop styling */
         padding: 10px 18px !important;
         border-radius: 4px !important;
@@ -255,13 +255,13 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         align-items: center !important;
     }
 
-    html[data-litefin-scaled] .alpha-btn,
-    html[data-litefin-touch] .alpha-btn {
+    html[data-autoflix-scaled] .alpha-btn,
+    html[data-autoflix-touch] .alpha-btn {
         /* Touch-calibrated alphabet key size */
         width: 48px !important;
         height: 48px !important;
         min-width: 48px !important;
-        font-size: calc(22px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(22px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 700 !important;
         border-radius: 4px !important;
         margin: 3px !important;
@@ -272,8 +272,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         touch-action: manipulation !important;
     }
 
-    html[data-litefin-scaled] .alpha-btn.active,
-    html[data-litefin-touch] .alpha-btn.active {
+    html[data-autoflix-scaled] .alpha-btn.active,
+    html[data-autoflix-touch] .alpha-btn.active {
         /* Highlight active letter selection */
         background-color: var(--jf-btn-primary-bg) !important;
         color: var(--jf-btn-primary-color) !important;
@@ -282,8 +282,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         border-radius: 4px !important;
     }
 
-    html[data-litefin-scaled] #home-hero-placeholder.style-immersive + .home-rows,
-    html[data-litefin-scaled] #home-hero-placeholder.style-immersive-performance + .home-rows {
+    html[data-autoflix-scaled] #home-hero-placeholder.style-immersive + .home-rows,
+    html[data-autoflix-scaled] #home-hero-placeholder.style-immersive-performance + .home-rows {
         /* Pull media rows upward behind immersive backdrop */
         margin-top: -405px !important;
     }
@@ -293,24 +293,24 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * Restores comfortable, legible touch sizing for category tabs on landscape tablets
      * and phones without affecting interior content panel controls.
      */
-    html[data-litefin-scaled] .settings-sidebar {
+    html[data-autoflix-scaled] .settings-sidebar {
         /* Generous navigation sidebar width on landscape */
         width: 420px !important;
         padding: 36px 0 !important;
     }
 
-    html[data-litefin-scaled] .settings-sidebar-header {
+    html[data-autoflix-scaled] .settings-sidebar-header {
         /* Sidebar header spacing */
         padding: 0 36px !important;
         margin-bottom: 24px !important;
     }
 
-    html[data-litefin-scaled] .settings-sidebar-header h2 {
+    html[data-autoflix-scaled] .settings-sidebar-header h2 {
         /* Header typography */
         font-size: 2.3rem !important;
     }
 
-    html[data-litefin-scaled] .settings-menu-btn {
+    html[data-autoflix-scaled] .settings-menu-btn {
         /* Tab button dimensions and touch padding in landscape */
         font-size: 1.45rem !important;
         padding: 16px 24px !important;
@@ -318,25 +318,25 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         min-height: 64px !important;
     }
 
-    html[data-litefin-scaled] .settings-menu-btn .menu-icon {
+    html[data-autoflix-scaled] .settings-menu-btn .menu-icon {
         /* Tab icon dimensions */
         width: 32px !important;
         height: 32px !important;
         margin-right: 18px !important;
     }
 
-    html[data-litefin-scaled] .settings-menu-btn .menu-icon svg {
+    html[data-autoflix-scaled] .settings-menu-btn .menu-icon svg {
         width: 100% !important;
         height: 100% !important;
     }
 
-    html[data-litefin-scaled] .profiles-dialog {
+    html[data-autoflix-scaled] .profiles-dialog {
         /* Profile selection dialog width and height bounds */
         width: 87% !important;
-        max-height: calc(var(--litefin-app-h, 100vh) * 0.8) !important;
+        max-height: calc(var(--autoflix-app-h, 100vh) * 0.8) !important;
     }
 
-    html[data-litefin-scaled] .profiles-dialog .modal-options {
+    html[data-autoflix-scaled] .profiles-dialog .modal-options {
         /* Modal option scroll area */
         max-height: none !important;
     }
@@ -350,8 +350,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * - Balanced cards and ergonomic pill buttons.
      * ========================================================================
      */
-    html[data-litefin-scaled] .profiles-page,
-    html[data-litefin-touch] .profiles-page {
+    html[data-autoflix-scaled] .profiles-page,
+    html[data-autoflix-touch] .profiles-page {
         /* Centered horizontal viewport alignment with ambient depth */
         padding: 24px 32px !important;
         min-height: 100vh !important;
@@ -359,21 +359,21 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         align-items: center !important;
     }
 
-    html[data-litefin-scaled] .profiles-header,
-    html[data-litefin-touch] .profiles-header {
+    html[data-autoflix-scaled] .profiles-header,
+    html[data-autoflix-touch] .profiles-header {
         /* Title margin in landscape */
         margin-bottom: 32px !important;
     }
 
-    html[data-litefin-scaled] .profiles-title,
-    html[data-litefin-touch] .profiles-title {
+    html[data-autoflix-scaled] .profiles-title,
+    html[data-autoflix-touch] .profiles-title {
         /* Landscape title typography */
-        font-size: calc(40px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(40px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 800 !important;
     }
 
-    html[data-litefin-scaled] .profiles-grid,
-    html[data-litefin-touch] .profiles-grid {
+    html[data-autoflix-scaled] .profiles-grid,
+    html[data-autoflix-touch] .profiles-grid {
         /* Horizontal flow of profile cards */
         display: flex !important;
         flex-wrap: wrap !important;
@@ -383,14 +383,14 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         padding: 0 !important;
     }
 
-    html[data-litefin-scaled] .profiles-profile-item,
-    html[data-litefin-touch] .profiles-profile-item {
+    html[data-autoflix-scaled] .profiles-profile-item,
+    html[data-autoflix-touch] .profiles-profile-item {
         /* Clean card margin reset */
         margin: 0 !important;
     }
 
-    html[data-litefin-scaled] .profiles-card,
-    html[data-litefin-touch] .profiles-card {
+    html[data-autoflix-scaled] .profiles-card,
+    html[data-autoflix-touch] .profiles-card {
         /* Landscape touch card dimensions */
         position: relative !important;
         overflow: hidden !important;
@@ -399,28 +399,28 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         border-radius: 4px !important;
     }
 
-    html[data-litefin-scaled] .profiles-card-name,
-    html[data-litefin-touch] .profiles-card-name {
+    html[data-autoflix-scaled] .profiles-card-name,
+    html[data-autoflix-touch] .profiles-card-name {
         /* Name label sizing */
-        font-size: calc(20px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(20px * var(--autoflix-text-scale, 1)) !important;
         margin-top: 12px !important;
     }
 
-    html[data-litefin-scaled] .profiles-bottom,
-    html[data-litefin-touch] .profiles-bottom {
+    html[data-autoflix-scaled] .profiles-bottom,
+    html[data-autoflix-touch] .profiles-bottom {
         /* Action buttons clearance in landscape */
         margin-top: 36px !important;
         gap: 16px !important;
     }
 
-    html[data-litefin-scaled] .profiles-sign-out-btn,
-    html[data-litefin-touch] .profiles-sign-out-btn,
-    html[data-litefin-scaled] .profiles-switch-server-btn,
-    html[data-litefin-touch] .profiles-switch-server-btn {
+    html[data-autoflix-scaled] .profiles-sign-out-btn,
+    html[data-autoflix-touch] .profiles-sign-out-btn,
+    html[data-autoflix-scaled] .profiles-switch-server-btn,
+    html[data-autoflix-touch] .profiles-switch-server-btn {
         /* Pill button touch proportions */
         min-height: 50px !important;
         padding: 12px 24px !important;
-        font-size: calc(18px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(18px * var(--autoflix-text-scale, 1)) !important;
         border-radius: 4px !important;
         margin: 0 !important;
     }
@@ -435,16 +435,16 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * - Tightens modal header and scrollable padding to eliminate wasted space.
      * ========================================================================
      */
-    html[data-litefin-scaled] .settings-modal,
-    html[data-litefin-touch] .settings-modal,
-    html[data-litefin-scaled] .player-media-info-modal,
-    html[data-litefin-touch] .player-media-info-modal,
-    html[data-litefin-scaled] .media-info-modal,
-    html[data-litefin-touch] .media-info-modal,
-    html[data-litefin-scaled] .fav-languages-modal,
-    html[data-litefin-touch] .fav-languages-modal,
-    html[data-litefin-scaled] .modal-overlay .settings-modal,
-    html[data-litefin-touch] .modal-overlay .settings-modal {
+    html[data-autoflix-scaled] .settings-modal,
+    html[data-autoflix-touch] .settings-modal,
+    html[data-autoflix-scaled] .player-media-info-modal,
+    html[data-autoflix-touch] .player-media-info-modal,
+    html[data-autoflix-scaled] .media-info-modal,
+    html[data-autoflix-touch] .media-info-modal,
+    html[data-autoflix-scaled] .fav-languages-modal,
+    html[data-autoflix-touch] .fav-languages-modal,
+    html[data-autoflix-scaled] .modal-overlay .settings-modal,
+    html[data-autoflix-touch] .modal-overlay .settings-modal {
         width: calc(100% - 32px) !important;
         max-width: 620px !important;
         min-width: 0 !important;
@@ -454,41 +454,41 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         box-shadow: 0 16px 50px rgba(0, 0, 0, 0.75) !important;
     }
 
-    html[data-litefin-scaled] .settings-modal .modal-header,
-    html[data-litefin-touch] .settings-modal .modal-header {
+    html[data-autoflix-scaled] .settings-modal .modal-header,
+    html[data-autoflix-touch] .settings-modal .modal-header {
         padding: 12px 22px 8px 22px !important;
     }
 
-    html[data-litefin-scaled] .settings-modal .modal-header h2,
-    html[data-litefin-touch] .settings-modal .modal-header h2 {
+    html[data-autoflix-scaled] .settings-modal .modal-header h2,
+    html[data-autoflix-touch] .settings-modal .modal-header h2 {
         font-size: 1.35rem !important;
         line-height: 1.2 !important;
         padding: 2px 0 !important;
     }
 
-    html[data-litefin-scaled] .settings-modal .modal-options,
-    html[data-litefin-touch] .settings-modal .modal-options,
-    html[data-litefin-scaled] .media-info-scrollable,
-    html[data-litefin-touch] .media-info-scrollable {
+    html[data-autoflix-scaled] .settings-modal .modal-options,
+    html[data-autoflix-touch] .settings-modal .modal-options,
+    html[data-autoflix-scaled] .media-info-scrollable,
+    html[data-autoflix-touch] .media-info-scrollable {
         padding: 10px 20px !important;
         max-height: calc(100vh - 74px) !important;
         max-height: calc(100% - 74px) !important;
         box-sizing: border-box !important;
     }
 
-    html[data-litefin-scaled] .media-info-grid,
-    html[data-litefin-touch] .media-info-grid {
+    html[data-autoflix-scaled] .media-info-grid,
+    html[data-autoflix-touch] .media-info-grid {
         padding: 8px 14px !important;
     }
 
-    html[data-litefin-scaled] .media-info-section,
-    html[data-litefin-touch] .media-info-section {
+    html[data-autoflix-scaled] .media-info-section,
+    html[data-autoflix-touch] .media-info-section {
         padding: 12px 16px !important;
         margin-bottom: 12px !important;
     }
 
-    html[data-litefin-scaled] .media-info-source-title,
-    html[data-litefin-touch] .media-info-source-title {
+    html[data-autoflix-scaled] .media-info-source-title,
+    html[data-autoflix-touch] .media-info-source-title {
         margin: 12px 0 8px 0 !important;
         padding-bottom: 6px !important;
     }
@@ -502,8 +502,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * Positions panel neatly on the right with smooth touch scrolling and natural height.
      * ========================================================================
      */
-    html[data-litefin-scaled]:not([data-device-type="tv"]) #osdPlaybackInfoOverlay,
-    html[data-litefin-touch]:not([data-device-type="tv"]) #osdPlaybackInfoOverlay {
+    html[data-autoflix-scaled]:not([data-device-type="tv"]) #osdPlaybackInfoOverlay,
+    html[data-autoflix-touch]:not([data-device-type="tv"]) #osdPlaybackInfoOverlay {
         /* Pin top position with generous touch clearance from status bar */
         top: 14px !important;
         /* Allow natural height expansion instead of stretching across the screen */
@@ -540,11 +540,11 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
  * horizontal spacing, and allow vertical document scrolling.
  */
 @media (orientation: portrait) {
-    html[data-litefin-scaled],
-    html[data-litefin-portrait] {
+    html[data-autoflix-scaled],
+    html[data-autoflix-portrait] {
         /* Calibrated font scale and sidebar width for vertical screens, scaled by user text scale */
-        font-size: calc(20px * var(--litefin-text-scale, 1)) !important;
-        --card-title-font-scale: calc(1.15 * var(--litefin-text-scale, 1));
+        font-size: calc(20px * var(--autoflix-text-scale, 1)) !important;
+        --card-title-font-scale: calc(1.15 * var(--autoflix-text-scale, 1));
         --sidebar-width-collapsed: 0px !important;
     }
 
@@ -552,39 +552,39 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * In mobile portrait orientation, the vertical sidebar is replaced by
      * the mobile bottom navbar and top bar. Suppress the sidebar container entirely.
      */
-    html[data-litefin-scaled] #sidebar-container,
-    html[data-litefin-scaled] .sidebar-hover-trigger,
-    html[data-litefin-scaled] #main-sidebar,
-    html[data-litefin-portrait] #sidebar-container,
-    html[data-litefin-portrait] .sidebar-hover-trigger,
-    html[data-litefin-portrait] #main-sidebar {
+    html[data-autoflix-scaled] #sidebar-container,
+    html[data-autoflix-scaled] .sidebar-hover-trigger,
+    html[data-autoflix-scaled] #main-sidebar,
+    html[data-autoflix-portrait] #sidebar-container,
+    html[data-autoflix-portrait] .sidebar-hover-trigger,
+    html[data-autoflix-portrait] #main-sidebar {
         display: none !important;
         width: 0 !important;
         pointer-events: none !important;
     }
 
-    html[data-litefin-scaled] #page-container,
-    html[data-litefin-portrait] #page-container {
+    html[data-autoflix-scaled] #page-container,
+    html[data-autoflix-portrait] #page-container {
         left: 0 !important;
         width: 100% !important;
     }
 
-    html[data-litefin-scaled] #app {
+    html[data-autoflix-scaled] #app {
         /* Enable natural vertical page scrolling */
         overflow-x: hidden !important;
         overflow-y: auto !important;
     }
 
-    html[data-litefin-scaled] .details-backdrop,
-    html[data-litefin-scaled] .splash-content,
-    html[data-litefin-scaled] .page-loading {
+    html[data-autoflix-scaled] .details-backdrop,
+    html[data-autoflix-scaled] .splash-content,
+    html[data-autoflix-scaled] .page-loading {
         /* Match canvas bounds in portrait */
-        width: var(--litefin-app-w, 100vw) !important;
-        height: var(--litefin-app-h, 100vh) !important;
+        width: var(--autoflix-app-w, 100vw) !important;
+        height: var(--autoflix-app-h, 100vh) !important;
     }
 
-    html[data-litefin-scaled] .library-content,
-    html[data-litefin-portrait] .library-content {
+    html[data-autoflix-scaled] .library-content,
+    html[data-autoflix-portrait] .library-content {
         /* Aligned 20px side clearances for portrait media grids */
         padding-left: 20px !important;
         padding-right: 20px !important;
@@ -601,16 +601,16 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * - High-visibility alphabet selector formatted into balanced touch rows.
      * ========================================================================
      */
-    html[data-litefin-scaled] .library-page .library-header,
-    html[data-litefin-portrait] .library-page .library-header {
+    html[data-autoflix-scaled] .library-page .library-header,
+    html[data-autoflix-portrait] .library-page .library-header {
         /* Unified 20px side padding aligning with details and media rows */
         padding: 24px 20px 0 20px !important;
         width: 100% !important;
         box-sizing: border-box !important;
     }
 
-    html[data-litefin-scaled] .library-title-row,
-    html[data-litefin-portrait] .library-title-row {
+    html[data-autoflix-scaled] .library-title-row,
+    html[data-autoflix-portrait] .library-title-row {
         /* Vertical clearance below library title */
         margin-bottom: 20px !important;
         display: flex !important;
@@ -618,18 +618,18 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         justify-content: flex-start !important;
     }
 
-    html[data-litefin-scaled] .library-title,
-    html[data-litefin-portrait] .library-title {
+    html[data-autoflix-scaled] .library-title,
+    html[data-autoflix-portrait] .library-title {
         /* Bold, prominent page title readable on mobile screens */
-        font-size: calc(42px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(42px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 800 !important;
         letter-spacing: -0.5px !important;
         color: var(--jf-text-primary) !important;
     }
 
     /* Library Tabs in Portrait Mode */
-    html[data-litefin-scaled] .library-tabs,
-    html[data-litefin-portrait] .library-tabs {
+    html[data-autoflix-scaled] .library-tabs,
+    html[data-autoflix-portrait] .library-tabs {
         /* Flow tabs horizontally with centered wrapping and balanced spacing */
         display: flex !important;
         flex-wrap: wrap !important;
@@ -641,13 +641,13 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         width: 100% !important;
     }
 
-    html[data-litefin-scaled] .tab-btn,
-    html[data-litefin-portrait] .tab-btn {
+    html[data-autoflix-scaled] .tab-btn,
+    html[data-autoflix-portrait] .tab-btn {
         /* Substantial chip button dimensions for finger taps */
         margin: 0 !important;
         padding: 16px 30px !important;
         min-height: 64px !important;
-        font-size: calc(26px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(26px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 700 !important;
         border-radius: 4px !important;
         border-width: 2px !important;
@@ -659,8 +659,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Library Controls in Portrait Mode */
-    html[data-litefin-scaled] .library-controls-row,
-    html[data-litefin-portrait] .library-controls-row {
+    html[data-autoflix-scaled] .library-controls-row,
+    html[data-autoflix-portrait] .library-controls-row {
         /* Centered horizontal alignment for controls bar */
         display: flex !important;
         justify-content: center !important;
@@ -669,8 +669,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         width: 100% !important;
     }
 
-    html[data-litefin-scaled] .library-controls,
-    html[data-litefin-portrait] .library-controls {
+    html[data-autoflix-scaled] .library-controls,
+    html[data-autoflix-portrait] .library-controls {
         /* Centered wrapping flex row accommodating all action triggers */
         display: flex !important;
         flex-wrap: wrap !important;
@@ -680,22 +680,22 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         width: 100% !important;
     }
 
-    html[data-litefin-scaled] .count-indicator,
-    html[data-litefin-portrait] .count-indicator {
+    html[data-autoflix-scaled] .count-indicator,
+    html[data-autoflix-portrait] .count-indicator {
         /* Legible item count indicator */
-        font-size: calc(22px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(22px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 600 !important;
         margin-right: 8px !important;
         color: var(--jf-text-secondary) !important;
     }
 
-    html[data-litefin-scaled] .control-btn,
-    html[data-litefin-portrait] .control-btn {
+    html[data-autoflix-scaled] .control-btn,
+    html[data-autoflix-portrait] .control-btn {
         /* Enlarged mobile touch button dimensions */
         margin: 0 !important;
         padding: 14px 22px !important;
         min-height: 62px !important;
-        font-size: calc(24px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(24px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 600 !important;
         border-radius: 4px !important;
         gap: 10px !important;
@@ -706,40 +706,40 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         touch-action: manipulation !important;
     }
 
-    html[data-litefin-scaled] .control-btn .icon,
-    html[data-litefin-portrait] .control-btn .icon {
+    html[data-autoflix-scaled] .control-btn .icon,
+    html[data-autoflix-portrait] .control-btn .icon {
         /* Centered vector icon alignment */
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
     }
 
-    html[data-litefin-scaled] .control-svg,
-    html[data-litefin-portrait] .control-svg {
+    html[data-autoflix-scaled] .control-svg,
+    html[data-autoflix-portrait] .control-svg {
         /* Crisp icon sizing for high-DPI phone displays */
         width: 26px !important;
         height: 26px !important;
         flex-shrink: 0 !important;
     }
 
-    html[data-litefin-scaled] .control-btn-text,
-    html[data-litefin-portrait] .control-btn-text {
+    html[data-autoflix-scaled] .control-btn-text,
+    html[data-autoflix-portrait] .control-btn-text {
         /* Label typography */
-        font-size: calc(24px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(24px * var(--autoflix-text-scale, 1)) !important;
         line-height: 1 !important;
     }
 
     /* Alphabet Selector in Portrait Mode */
-    html[data-litefin-scaled] .alpha-picker-container,
-    html[data-litefin-portrait] .alpha-picker-container {
+    html[data-autoflix-scaled] .alpha-picker-container,
+    html[data-autoflix-portrait] .alpha-picker-container {
         /* Spacing above and below alphabet picker */
         width: 100% !important;
         padding: 6px 0 16px 0 !important;
         box-sizing: border-box !important;
     }
 
-    html[data-litefin-scaled] .alpha-picker,
-    html[data-litefin-portrait] .alpha-picker {
+    html[data-autoflix-scaled] .alpha-picker,
+    html[data-autoflix-portrait] .alpha-picker {
         /* Pill-shaped backdrop grouping alphabet keys cleanly */
         display: flex !important;
         flex-wrap: wrap !important;
@@ -752,13 +752,13 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         width: 100% !important;
     }
 
-    html[data-litefin-scaled] .alpha-btn,
-    html[data-litefin-portrait] .alpha-btn {
+    html[data-autoflix-scaled] .alpha-btn,
+    html[data-autoflix-portrait] .alpha-btn {
         /* Sizable touch keys fitting evenly into two balanced rows */
         width: 46px !important;
         height: 52px !important;
         min-width: 46px !important;
-        font-size: calc(24px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(24px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 700 !important;
         border-radius: 4px !important;
         margin: 2px !important;
@@ -769,8 +769,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         touch-action: manipulation !important;
     }
 
-    html[data-litefin-scaled] .alpha-btn.active,
-    html[data-litefin-portrait] .alpha-btn.active {
+    html[data-autoflix-scaled] .alpha-btn.active,
+    html[data-autoflix-portrait] .alpha-btn.active {
         /* Distinct active letter highlight */
         background-color: var(--jf-btn-primary-bg) !important;
         color: var(--jf-btn-primary-color) !important;
@@ -794,7 +794,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         width: 44px !important;
         height: 38px !important;
         min-width: 44px !important;
-        font-size: calc(20px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(20px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 700 !important;
         margin: 2px 0 !important;
         border-radius: 4px !important;
@@ -815,8 +815,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * - Generous vertical clearances: 12px below topbar, 30px above title.
      * ========================================================================
      */
-    html[data-litefin-scaled] .details-main-split,
-    html[data-litefin-portrait] .details-main-split {
+    html[data-autoflix-scaled] .details-main-split,
+    html[data-autoflix-portrait] .details-main-split {
         /* Align poster centrally above typography in vertical viewports */
         flex-direction: column !important;
         align-items: center !important;
@@ -824,8 +824,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         padding: 16px 20px 0 20px !important;
     }
 
-    html[data-litefin-scaled] .hero-poster,
-    html[data-litefin-portrait] .hero-poster {
+    html[data-autoflix-scaled] .hero-poster,
+    html[data-autoflix-portrait] .hero-poster {
         /* Centered heroic movie/series poster container */
         width: 100% !important;
         max-width: 440px !important;
@@ -846,8 +846,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6) !important;
     }
 
-    html[data-litefin-scaled] .hero-poster.landscape,
-    html[data-litefin-portrait] .hero-poster.landscape {
+    html[data-autoflix-scaled] .hero-poster.landscape,
+    html[data-autoflix-portrait] .hero-poster.landscape {
         /* Wide cinematic 16:9 thumbnail format for TV episodes & backdrops */
         max-width: 640px !important;
         width: 92% !important;
@@ -859,8 +859,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         margin-bottom: 30px !important;
     }
 
-    html[data-litefin-scaled] .hero-poster.square,
-    html[data-litefin-portrait] .hero-poster.square {
+    html[data-autoflix-scaled] .hero-poster.square,
+    html[data-autoflix-portrait] .hero-poster.square {
         /* 1:1 Square artwork format for music albums and box sets */
         max-width: 440px !important;
         width: 62% !important;
@@ -870,8 +870,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         margin-bottom: 30px !important;
     }
 
-    html[data-litefin-scaled] .hero-poster img,
-    html[data-litefin-portrait] .hero-poster img {
+    html[data-autoflix-scaled] .hero-poster img,
+    html[data-autoflix-portrait] .hero-poster img {
         /* Ensure poster graphic scales smoothly to fill rounded container bounds */
         width: 100% !important;
         height: 100% !important;
@@ -879,47 +879,47 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         border-radius: inherit !important;
     }
 
-    html[data-litefin-scaled] .details-info-col,
-    html[data-litefin-portrait] .details-info-col {
+    html[data-autoflix-scaled] .details-info-col,
+    html[data-autoflix-portrait] .details-info-col {
         /* Metadata column takes full width under poster */
         width: 100% !important;
     }
 
-    html[data-litefin-scaled] .row-title,
-    html[data-litefin-portrait] .row-title,
-    html[data-litefin-scaled] .songs-title,
-    html[data-litefin-portrait] .songs-title,
-    html[data-litefin-scaled] #playlist-items-title,
-    html[data-litefin-portrait] #playlist-items-title {
+    html[data-autoflix-scaled] .row-title,
+    html[data-autoflix-portrait] .row-title,
+    html[data-autoflix-scaled] .songs-title,
+    html[data-autoflix-portrait] .songs-title,
+    html[data-autoflix-scaled] #playlist-items-title,
+    html[data-autoflix-portrait] #playlist-items-title {
         /* Align section row titles with 20px page side padding */
         padding-left: 20px !important;
         padding-right: 20px !important;
     }
 
-    html[data-litefin-scaled] .see-more-container,
-    html[data-litefin-portrait] .see-more-container {
+    html[data-autoflix-scaled] .see-more-container,
+    html[data-autoflix-portrait] .see-more-container {
         /* Compact see-more button margins in portrait */
         padding: 16px 20px 24px 20px !important;
     }
 
-    html[data-litefin-scaled] .person-grid,
-    html[data-litefin-portrait] .person-grid {
+    html[data-autoflix-scaled] .person-grid,
+    html[data-autoflix-portrait] .person-grid {
         /* Align person credits grid with 20px side padding */
         padding-left: 20px !important;
         padding-right: 20px !important;
     }
 
-    html[data-litefin-scaled] .media-row--skeleton .row-items-track,
-    html[data-litefin-portrait] .media-row--skeleton .row-items-track {
+    html[data-autoflix-scaled] .media-row--skeleton .row-items-track,
+    html[data-autoflix-portrait] .media-row--skeleton .row-items-track {
         /* Skeleton track padding in portrait mode */
         padding-left: 20px !important;
         padding-right: 20px !important;
     }
 
-    html[data-litefin-scaled] #home-hero-placeholder.style-immersive + .home-rows,
-    html[data-litefin-scaled] #home-hero-placeholder.style-immersive-performance + .home-rows,
-    html[data-litefin-portrait] #home-hero-placeholder.style-immersive + .home-rows,
-    html[data-litefin-portrait] #home-hero-placeholder.style-immersive-performance + .home-rows {
+    html[data-autoflix-scaled] #home-hero-placeholder.style-immersive + .home-rows,
+    html[data-autoflix-scaled] #home-hero-placeholder.style-immersive-performance + .home-rows,
+    html[data-autoflix-portrait] #home-hero-placeholder.style-immersive + .home-rows,
+    html[data-autoflix-portrait] #home-hero-placeholder.style-immersive-performance + .home-rows {
         /* Overlap media rows right below the 1.2x extended carousel */
         margin-top: -956px !important;
     }
@@ -934,42 +934,42 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * ========================================================================
      */
 
-    html[data-litefin-scaled] .person-grid {
+    html[data-autoflix-scaled] .person-grid {
         /* 3-column person grid layout in portrait */
         padding-left: 12px !important;
         padding-right: 12px !important;
     }
 
-    html[data-litefin-scaled] .person-grid .media-card {
+    html[data-autoflix-scaled] .person-grid .media-card {
         width: calc(33.33% - 14px) !important;
         margin-right: 6px !important;
         margin-left: 6px !important;
     }
 
-    html[data-litefin-scaled] .person-grid .card-image {
+    html[data-autoflix-scaled] .person-grid .card-image {
         height: auto !important;
         padding-bottom: 0 !important;
         aspect-ratio: 1 / 1 !important;
     }
 
-    html[data-litefin-scaled] .sidebar .sidebar-item {
+    html[data-autoflix-scaled] .sidebar .sidebar-item {
         /* Touch target height for sidebar icons */
         height: 96px !important;
         min-height: 96px !important;
     }
 
-    html[data-litefin-scaled] .sidebar .item-icon {
+    html[data-autoflix-scaled] .sidebar .item-icon {
         height: 96px !important;
     }
 
-    html[data-litefin-scaled] .sidebar .item-icon svg {
+    html[data-autoflix-scaled] .sidebar .item-icon svg {
         /* Larger touch icons */
         width: 44px !important;
         height: 44px !important;
         max-height: 44px !important;
     }
 
-    html[data-litefin-scaled] #sidebar-sub-libraries {
+    html[data-autoflix-scaled] #sidebar-sub-libraries {
         /* Sub-libraries panel offset */
         left: 322px !important;
     }
@@ -992,8 +992,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         overflow-y: hidden !important;
     }
 
-    html[data-litefin-scaled] .settings-page,
-    html[data-litefin-portrait] .settings-page,
+    html[data-autoflix-scaled] .settings-page,
+    html[data-autoflix-portrait] .settings-page,
     .settings-page.mobile-portrait {
         width: 100% !important;
         height: 100% !important;
@@ -1004,8 +1004,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         touch-action: pan-y !important;
     }
 
-    html[data-litefin-scaled] .settings-split-view,
-    html[data-litefin-portrait] .settings-split-view,
+    html[data-autoflix-scaled] .settings-split-view,
+    html[data-autoflix-portrait] .settings-split-view,
     .settings-page.mobile-portrait .settings-split-view {
         width: 100% !important;
         height: 100% !important;
@@ -1022,8 +1022,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     /* ------------------------------------------------------------------------
      * Screen 1: Category Selection View (Default when mobile detail is closed)
      * ------------------------------------------------------------------------ */
-    html[data-litefin-scaled] .settings-page:not(.mobile-detail-open) .settings-sidebar,
-    html[data-litefin-portrait] .settings-page:not(.mobile-detail-open) .settings-sidebar,
+    html[data-autoflix-scaled] .settings-page:not(.mobile-detail-open) .settings-sidebar,
+    html[data-autoflix-portrait] .settings-page:not(.mobile-detail-open) .settings-sidebar,
     .settings-page.mobile-portrait:not(.mobile-detail-open) .settings-sidebar {
         display: block !important;
         flex: 1 1 0px !important;
@@ -1048,15 +1048,15 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Suppress content panel on Screen 1 */
-    html[data-litefin-scaled] .settings-page:not(.mobile-detail-open) .settings-content-panel,
-    html[data-litefin-portrait] .settings-page:not(.mobile-detail-open) .settings-content-panel,
+    html[data-autoflix-scaled] .settings-page:not(.mobile-detail-open) .settings-content-panel,
+    html[data-autoflix-portrait] .settings-page:not(.mobile-detail-open) .settings-content-panel,
     .settings-page.mobile-portrait:not(.mobile-detail-open) .settings-content-panel {
         display: none !important;
     }
 
     /* Header styling with title and subtitle */
-    html[data-litefin-scaled] .settings-page .settings-sidebar-header,
-    html[data-litefin-portrait] .settings-page .settings-sidebar-header,
+    html[data-autoflix-scaled] .settings-page .settings-sidebar-header,
+    html[data-autoflix-portrait] .settings-page .settings-sidebar-header,
     .settings-page.mobile-portrait .settings-sidebar-header {
         /* Generous top offset clears the floating mobile top navigation bar */
         padding: calc(145px + env(safe-area-inset-top, 0px)) 20px 14px 20px !important;
@@ -1066,8 +1066,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         gap: 6px !important;
     }
 
-    html[data-litefin-scaled] .settings-page .settings-sidebar-header h2,
-    html[data-litefin-portrait] .settings-page .settings-sidebar-header h2,
+    html[data-autoflix-scaled] .settings-page .settings-sidebar-header h2,
+    html[data-autoflix-portrait] .settings-page .settings-sidebar-header h2,
     .settings-page.mobile-portrait .settings-sidebar-header h2 {
         font-size: 2.4rem !important;
         font-weight: 700 !important;
@@ -1077,8 +1077,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         line-height: 1.15 !important;
     }
 
-    html[data-litefin-scaled] .settings-page .settings-sidebar-subtitle,
-    html[data-litefin-portrait] .settings-page .settings-sidebar-subtitle,
+    html[data-autoflix-scaled] .settings-page .settings-sidebar-subtitle,
+    html[data-autoflix-portrait] .settings-page .settings-sidebar-subtitle,
     .settings-page.mobile-portrait .settings-sidebar-subtitle {
         display: block !important;
         font-size: 1.15rem !important;
@@ -1089,8 +1089,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Category list container with safe bottom scroll clearance */
-    html[data-litefin-scaled] .settings-page .settings-menu-list,
-    html[data-litefin-portrait] .settings-page .settings-menu-list,
+    html[data-autoflix-scaled] .settings-page .settings-menu-list,
+    html[data-autoflix-portrait] .settings-page .settings-menu-list,
     .settings-page.mobile-portrait .settings-menu-list {
         display: flex !important;
         flex-direction: column !important;
@@ -1106,23 +1106,23 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * No enlargement, scaling, focus outlines, or active highlight differences.
      * Every tab card appears identical whether opened, previously visited, or unvisited.
      */
-    html[data-litefin-scaled] .settings-page .settings-menu-btn,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn,
     .settings-page.mobile-portrait .settings-menu-btn,
-    html[data-litefin-scaled] .settings-page .settings-menu-btn:focus,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn:focus,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn:focus,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn:focus,
     .settings-page.mobile-portrait .settings-menu-btn:focus,
-    html[data-litefin-scaled] .settings-page .settings-menu-btn.focused,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn.focused,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn.focused,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn.focused,
     .settings-page.mobile-portrait .settings-menu-btn.focused,
-    html[data-litefin-scaled] .settings-page .settings-menu-btn:hover,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn:hover,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn:hover,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn:hover,
     .settings-page.mobile-portrait .settings-menu-btn:hover,
-    html[data-litefin-scaled] .settings-page .settings-menu-btn.active,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn.active,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn.active,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn.active,
     .settings-page.mobile-portrait .settings-menu-btn.active,
-    html[data-litefin-scaled] .settings-page .settings-menu-btn:active,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn:active,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn:active,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn:active,
     .settings-page.mobile-portrait .settings-menu-btn:active {
         display: flex !important;
         flex-direction: row !important;
@@ -1147,21 +1147,21 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Icon display remains consistent across states */
-    html[data-litefin-scaled] .settings-page .settings-menu-btn .menu-icon .icon-filled,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn .menu-icon .icon-filled,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn .menu-icon .icon-filled,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn .menu-icon .icon-filled,
     .settings-page.mobile-portrait .settings-menu-btn .menu-icon .icon-filled {
         display: none !important;
     }
 
-    html[data-litefin-scaled] .settings-page .settings-menu-btn .menu-icon .icon-outline,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn .menu-icon .icon-outline,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn .menu-icon .icon-outline,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn .menu-icon .icon-outline,
     .settings-page.mobile-portrait .settings-menu-btn .menu-icon .icon-outline {
         display: block !important;
     }
 
     /* Category icon container - enlarged badge reflecting active theme accent */
-    html[data-litefin-scaled] .settings-page .settings-menu-btn .menu-icon,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn .menu-icon,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn .menu-icon,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn .menu-icon,
     .settings-page.mobile-portrait .settings-menu-btn .menu-icon {
         display: flex !important;
         align-items: center !important;
@@ -1178,8 +1178,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         flex-shrink: 0 !important;
     }
 
-    html[data-litefin-scaled] .settings-page .settings-menu-btn .menu-icon svg,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn .menu-icon svg,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn .menu-icon svg,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn .menu-icon svg,
     .settings-page.mobile-portrait .settings-menu-btn .menu-icon svg {
         width: 28px !important;
         height: 28px !important;
@@ -1188,8 +1188,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Text block: Title and localized summary */
-    html[data-litefin-scaled] .settings-page .settings-menu-btn .menu-text-wrap,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn .menu-text-wrap,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn .menu-text-wrap,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn .menu-text-wrap,
     .settings-page.mobile-portrait .settings-menu-btn .menu-text-wrap {
         display: flex !important;
         flex-direction: column !important;
@@ -1198,8 +1198,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         justify-content: center !important;
     }
 
-    html[data-litefin-scaled] .settings-page .settings-menu-btn .menu-label,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn .menu-label,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn .menu-label,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn .menu-label,
     .settings-page.mobile-portrait .settings-menu-btn .menu-label {
         font-size: 1.35rem !important;
         font-weight: 600 !important;
@@ -1209,8 +1209,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         margin-bottom: 3px !important;
     }
 
-    html[data-litefin-scaled] .settings-page .settings-menu-btn .menu-desc,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn .menu-desc,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn .menu-desc,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn .menu-desc,
     .settings-page.mobile-portrait .settings-menu-btn .menu-desc {
         display: -webkit-box !important;
         -webkit-box-orient: vertical !important;
@@ -1225,8 +1225,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Right-aligned disclosure chevron indicator */
-    html[data-litefin-scaled] .settings-page .settings-menu-btn .menu-chevron,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn .menu-chevron,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn .menu-chevron,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn .menu-chevron,
     .settings-page.mobile-portrait .settings-menu-btn .menu-chevron {
         display: flex !important;
         align-items: center !important;
@@ -1239,8 +1239,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         flex-shrink: 0 !important;
     }
 
-    html[data-litefin-scaled] .settings-page .settings-menu-btn .menu-chevron svg,
-    html[data-litefin-portrait] .settings-page .settings-menu-btn .menu-chevron svg,
+    html[data-autoflix-scaled] .settings-page .settings-menu-btn .menu-chevron svg,
+    html[data-autoflix-portrait] .settings-page .settings-menu-btn .menu-chevron svg,
     .settings-page.mobile-portrait .settings-menu-btn .menu-chevron svg {
         width: 22px !important;
         height: 22px !important;
@@ -1251,15 +1251,15 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * Screen 2: Tab Detail View (When mobile detail is active)
      * ------------------------------------------------------------------------ */
     /* Suppress sidebar category list on Screen 2 */
-    html[data-litefin-scaled] .settings-page.mobile-detail-open .settings-sidebar,
-    html[data-litefin-portrait] .settings-page.mobile-detail-open .settings-sidebar,
+    html[data-autoflix-scaled] .settings-page.mobile-detail-open .settings-sidebar,
+    html[data-autoflix-portrait] .settings-page.mobile-detail-open .settings-sidebar,
     .settings-page.mobile-portrait.mobile-detail-open .settings-sidebar {
         display: none !important;
     }
 
     /* Full-width content container on Screen 2 */
-    html[data-litefin-scaled] .settings-page.mobile-detail-open .settings-content-panel.page-content,
-    html[data-litefin-portrait] .settings-page.mobile-detail-open .settings-content-panel.page-content,
+    html[data-autoflix-scaled] .settings-page.mobile-detail-open .settings-content-panel.page-content,
+    html[data-autoflix-portrait] .settings-page.mobile-detail-open .settings-content-panel.page-content,
     .settings-page.mobile-portrait.mobile-detail-open .settings-content-panel.page-content {
         display: block !important;
         flex: 1 1 0px !important;
@@ -1282,8 +1282,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Screen 2 Body Scroll Area */
-    html[data-litefin-scaled] .settings-page .settings-tab-body,
-    html[data-litefin-portrait] .settings-page .settings-tab-body,
+    html[data-autoflix-scaled] .settings-page .settings-tab-body,
+    html[data-autoflix-portrait] .settings-page .settings-tab-body,
     .settings-page.mobile-portrait .settings-tab-body {
         display: block !important;
         width: 100% !important;
@@ -1293,8 +1293,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Tab Title styling - clean, bold, large header inspired by iOS settings design */
-    html[data-litefin-scaled] .settings-page .content-title,
-    html[data-litefin-portrait] .settings-page .content-title,
+    html[data-autoflix-scaled] .settings-page .content-title,
+    html[data-autoflix-portrait] .settings-page .content-title,
     .settings-page.mobile-portrait .content-title {
         font-size: 2.6rem !important;
         font-weight: 700 !important;
@@ -1306,8 +1306,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Tab Subtitle styling with subtle divider for clear visual hierarchy */
-    html[data-litefin-scaled] .settings-page .content-subtitle,
-    html[data-litefin-portrait] .settings-page .content-subtitle,
+    html[data-autoflix-scaled] .settings-page .content-subtitle,
+    html[data-autoflix-portrait] .settings-page .content-subtitle,
     .settings-page.mobile-portrait .content-subtitle {
         font-size: 1.15rem !important;
         font-weight: 400 !important;
@@ -1324,8 +1324,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * and Screen 2 (active settings controls). Guarantees the user can scroll well past
      * the bottom navigation bar so no card or toggle is ever clipped or obscured.
      */
-    html[data-litefin-scaled] .settings-page .settings-bottom-spacer,
-    html[data-litefin-portrait] .settings-page .settings-bottom-spacer,
+    html[data-autoflix-scaled] .settings-page .settings-bottom-spacer,
+    html[data-autoflix-portrait] .settings-page .settings-bottom-spacer,
     .settings-page.mobile-portrait .settings-bottom-spacer {
         display: block !important;
         width: 100% !important;
@@ -1340,8 +1340,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     /* ------------------------------------------------------------------------
      * Setting Controls Adaptation for Portrait Viewport
      * ------------------------------------------------------------------------ */
-    html[data-litefin-scaled] .settings-page .setting-item,
-    html[data-litefin-portrait] .settings-page .setting-item,
+    html[data-autoflix-scaled] .settings-page .setting-item,
+    html[data-autoflix-portrait] .settings-page .setting-item,
     .settings-page.mobile-portrait .setting-item {
         /*
          * Horizontal Setting Row Layout:
@@ -1366,14 +1366,14 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Elevated interactive feedback on card touch */
-    html[data-litefin-scaled] .settings-page .setting-item:active,
-    html[data-litefin-portrait] .settings-page .setting-item:active,
+    html[data-autoflix-scaled] .settings-page .setting-item:active,
+    html[data-autoflix-portrait] .settings-page .setting-item:active,
     .settings-page.mobile-portrait .setting-item:active {
         background: rgba(255, 255, 255, 0.06) !important;
     }
 
-    html[data-litefin-scaled] .settings-page .setting-item .setting-label,
-    html[data-litefin-portrait] .settings-page .setting-item .setting-label,
+    html[data-autoflix-scaled] .settings-page .setting-item .setting-label,
+    html[data-autoflix-portrait] .settings-page .setting-item .setting-label,
     .settings-page.mobile-portrait .setting-item .setting-label {
         /* Flexible left column for setting title and description */
         flex: 1 1 auto !important;
@@ -1383,8 +1383,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         margin-bottom: 0 !important;
     }
 
-    html[data-litefin-scaled] .settings-page .setting-item .setting-name,
-    html[data-litefin-portrait] .settings-page .setting-item .setting-name,
+    html[data-autoflix-scaled] .settings-page .setting-item .setting-name,
+    html[data-autoflix-portrait] .settings-page .setting-item .setting-name,
     .settings-page.mobile-portrait .setting-item .setting-name {
         display: block !important;
         font-size: 1.35rem !important;
@@ -1395,8 +1395,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         line-height: 1.25 !important;
     }
 
-    html[data-litefin-scaled] .settings-page .setting-item .setting-description,
-    html[data-litefin-portrait] .settings-page .setting-item .setting-description,
+    html[data-autoflix-scaled] .settings-page .setting-item .setting-description,
+    html[data-autoflix-portrait] .settings-page .setting-item .setting-description,
     .settings-page.mobile-portrait .setting-item .setting-description {
         display: block !important;
         font-size: 1.0rem !important;
@@ -1405,8 +1405,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         line-height: 1.35 !important;
     }
 
-    html[data-litefin-scaled] .settings-page .setting-item .setting-control,
-    html[data-litefin-portrait] .settings-page .setting-item .setting-control,
+    html[data-autoflix-scaled] .settings-page .setting-item .setting-control,
+    html[data-autoflix-portrait] .settings-page .setting-item .setting-control,
     .settings-page.mobile-portrait .setting-item .setting-control {
         /* Right-aligned control group matching landscape presentation */
         flex: 0 0 auto !important;
@@ -1420,8 +1420,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         gap: 8px !important;
     }
 
-    html[data-litefin-scaled] .settings-page .setting-item .btn-option,
-    html[data-litefin-portrait] .settings-page .setting-item .btn-option,
+    html[data-autoflix-scaled] .settings-page .setting-item .btn-option,
+    html[data-autoflix-portrait] .settings-page .setting-item .btn-option,
     .settings-page.mobile-portrait .setting-item .btn-option {
         margin-left: 0 !important;
         min-width: 0 !important;
@@ -1442,10 +1442,10 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Option select triggers and action buttons styled and positioned on the right */
-    html[data-litefin-scaled] .settings-page .setting-item .select-btn,
-    html[data-litefin-scaled] .settings-page .setting-item .setting-action-btn,
-    html[data-litefin-portrait] .settings-page .setting-item .select-btn,
-    html[data-litefin-portrait] .settings-page .setting-item .setting-action-btn,
+    html[data-autoflix-scaled] .settings-page .setting-item .select-btn,
+    html[data-autoflix-scaled] .settings-page .setting-item .setting-action-btn,
+    html[data-autoflix-portrait] .settings-page .setting-item .select-btn,
+    html[data-autoflix-portrait] .settings-page .setting-item .setting-action-btn,
     .settings-page.mobile-portrait .setting-item .select-btn,
     .settings-page.mobile-portrait .setting-item .setting-action-btn {
         min-width: 0 !important;
@@ -1468,8 +1468,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Clean truncation for select buttons with longer text values */
-    html[data-litefin-scaled] .settings-page .setting-item .select-btn .btn-label,
-    html[data-litefin-portrait] .settings-page .setting-item .select-btn .btn-label,
+    html[data-autoflix-scaled] .settings-page .setting-item .select-btn .btn-label,
+    html[data-autoflix-portrait] .settings-page .setting-item .select-btn .btn-label,
     .settings-page.mobile-portrait .setting-item .select-btn .btn-label {
         overflow: hidden !important;
         text-overflow: ellipsis !important;
@@ -1477,18 +1477,18 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         max-width: 150px !important;
     }
 
-    html[data-litefin-scaled] .settings-page .setting-item .select-btn:active,
-    html[data-litefin-portrait] .settings-page .setting-item .select-btn:active,
+    html[data-autoflix-scaled] .settings-page .setting-item .select-btn:active,
+    html[data-autoflix-portrait] .settings-page .setting-item .select-btn:active,
     .settings-page.mobile-portrait .setting-item .select-btn:active {
         transform: scale(0.98) !important;
         background: rgba(255, 255, 255, 0.14) !important;
     }
 
     /* Range sliders and select inputs appropriately bounded on the right */
-    html[data-litefin-scaled] .settings-page .setting-item input[type="range"],
-    html[data-litefin-scaled] .settings-page .setting-item select,
-    html[data-litefin-portrait] .settings-page .setting-item input[type="range"],
-    html[data-litefin-portrait] .settings-page .setting-item select,
+    html[data-autoflix-scaled] .settings-page .setting-item input[type="range"],
+    html[data-autoflix-scaled] .settings-page .setting-item select,
+    html[data-autoflix-portrait] .settings-page .setting-item input[type="range"],
+    html[data-autoflix-portrait] .settings-page .setting-item select,
     .settings-page.mobile-portrait .setting-item input[type="range"],
     .settings-page.mobile-portrait .setting-item select {
         width: auto !important;
@@ -1500,19 +1500,19 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * Modal Dialogs Sizing in Mobile Portrait Viewport
      * Generous width and height with modern rounded sheet styling
      * ------------------------------------------------------------------------ */
-    html[data-litefin-scaled] .settings-modal,
-    html[data-litefin-portrait] .settings-modal,
+    html[data-autoflix-scaled] .settings-modal,
+    html[data-autoflix-portrait] .settings-modal,
     .settings-page.mobile-portrait .settings-modal,
     .mobile-portrait .settings-modal,
-    html[data-litefin-scaled] .player-media-info-modal,
-    html[data-litefin-portrait] .player-media-info-modal,
-    html[data-litefin-scaled] .media-info-modal,
-    html[data-litefin-portrait] .media-info-modal,
-    html[data-litefin-scaled] .fav-languages-modal,
-    html[data-litefin-portrait] .fav-languages-modal,
+    html[data-autoflix-scaled] .player-media-info-modal,
+    html[data-autoflix-portrait] .player-media-info-modal,
+    html[data-autoflix-scaled] .media-info-modal,
+    html[data-autoflix-portrait] .media-info-modal,
+    html[data-autoflix-scaled] .fav-languages-modal,
+    html[data-autoflix-portrait] .fav-languages-modal,
     .mobile-portrait .fav-languages-modal,
-    html[data-litefin-scaled] .modal-overlay .settings-modal,
-    html[data-litefin-portrait] .modal-overlay .settings-modal,
+    html[data-autoflix-scaled] .modal-overlay .settings-modal,
+    html[data-autoflix-portrait] .modal-overlay .settings-modal,
     .modal-overlay .settings-modal {
         /*
          * Responsive modal dialog with maximum width constraint:
@@ -1529,8 +1529,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6) !important;
     }
 
-    html[data-litefin-scaled] .fav-languages-modal .fav-lang-list,
-    html[data-litefin-portrait] .fav-languages-modal .fav-lang-list,
+    html[data-autoflix-scaled] .fav-languages-modal .fav-lang-list,
+    html[data-autoflix-portrait] .fav-languages-modal .fav-lang-list,
     .mobile-portrait .fav-languages-modal .fav-lang-list {
         max-height: calc(88vh - 160px) !important;
         max-height: calc(100% - 160px) !important;
@@ -1544,9 +1544,9 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * Excludes TV environments to preserve standard television navigation.
      * ========================================================================
      */
-    html[data-litefin-scaled]:not([data-device-type="tv"]) #osdPlaybackInfoOverlay,
-    html[data-litefin-portrait]:not([data-device-type="tv"]) #osdPlaybackInfoOverlay,
-    html[data-litefin-touch]:not([data-device-type="tv"]) #osdPlaybackInfoOverlay {
+    html[data-autoflix-scaled]:not([data-device-type="tv"]) #osdPlaybackInfoOverlay,
+    html[data-autoflix-portrait]:not([data-device-type="tv"]) #osdPlaybackInfoOverlay,
+    html[data-autoflix-touch]:not([data-device-type="tv"]) #osdPlaybackInfoOverlay {
         /* Center overlay precisely in the portrait viewport */
         top: 50% !important;
         left: 50% !important;
@@ -1573,15 +1573,15 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         box-sizing: border-box !important;
     }
 
-    html[data-litefin-scaled] .settings-modal .modal-header,
-    html[data-litefin-portrait] .settings-modal .modal-header,
+    html[data-autoflix-scaled] .settings-modal .modal-header,
+    html[data-autoflix-portrait] .settings-modal .modal-header,
     .settings-page.mobile-portrait .settings-modal .modal-header,
     .mobile-portrait .settings-modal .modal-header {
         padding: 20px 24px 12px 24px !important;
     }
 
-    html[data-litefin-scaled] .settings-modal .modal-header h2,
-    html[data-litefin-portrait] .settings-modal .modal-header h2,
+    html[data-autoflix-scaled] .settings-modal .modal-header h2,
+    html[data-autoflix-portrait] .settings-modal .modal-header h2,
     .settings-page.mobile-portrait .settings-modal .modal-header h2,
     .mobile-portrait .settings-modal .modal-header h2 {
         font-size: 1.55rem !important;
@@ -1590,20 +1590,20 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         padding: 4px 0 !important;
     }
 
-    html[data-litefin-scaled] .settings-modal .modal-options,
-    html[data-litefin-portrait] .settings-modal .modal-options,
+    html[data-autoflix-scaled] .settings-modal .modal-options,
+    html[data-autoflix-portrait] .settings-modal .modal-options,
     .settings-page.mobile-portrait .settings-modal .modal-options,
     .mobile-portrait .settings-modal .modal-options,
-    html[data-litefin-scaled] .media-info-scrollable,
-    html[data-litefin-portrait] .media-info-scrollable {
+    html[data-autoflix-scaled] .media-info-scrollable,
+    html[data-autoflix-portrait] .media-info-scrollable {
         padding: 10px 18px !important;
         max-height: calc(88vh - 100px) !important;
         max-height: calc(100% - 100px) !important;
         box-sizing: border-box !important;
     }
 
-    html[data-litefin-scaled] .settings-modal .modal-option-btn,
-    html[data-litefin-portrait] .settings-modal .modal-option-btn,
+    html[data-autoflix-scaled] .settings-modal .modal-option-btn,
+    html[data-autoflix-portrait] .settings-modal .modal-option-btn,
     .settings-page.mobile-portrait .settings-modal .modal-option-btn,
     .mobile-portrait .settings-modal .modal-option-btn {
         min-height: 60px !important;
@@ -1614,15 +1614,15 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         border-radius: 4px !important;
     }
 
-    html[data-litefin-scaled] .settings-modal .modal-actions,
-    html[data-litefin-portrait] .settings-modal .modal-actions,
+    html[data-autoflix-scaled] .settings-modal .modal-actions,
+    html[data-autoflix-portrait] .settings-modal .modal-actions,
     .settings-page.mobile-portrait .settings-modal .modal-actions,
     .mobile-portrait .settings-modal .modal-actions {
         padding: 14px 20px 18px 20px !important;
     }
 
-    html[data-litefin-scaled] .settings-modal .modal-action-btn,
-    html[data-litefin-portrait] .settings-modal .modal-action-btn,
+    html[data-autoflix-scaled] .settings-modal .modal-action-btn,
+    html[data-autoflix-portrait] .settings-modal .modal-action-btn,
     .settings-page.mobile-portrait .settings-modal .modal-action-btn,
     .mobile-portrait .settings-modal .modal-action-btn {
         min-height: 52px !important;
@@ -1632,7 +1632,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         border-radius: 4px !important;
     }
 
-    html[data-litefin-scaled] .details-page .details-title {
+    html[data-autoflix-scaled] .details-page .details-title {
         /* Responsive title wrapping */
         max-width: 100% !important;
         font-size: 2.6rem !important;
@@ -1641,13 +1641,13 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         word-break: break-word !important;
     }
 
-    html[data-litefin-scaled] .details-page .details-main-split,
-    html[data-litefin-scaled] .details-page .details-content {
+    html[data-autoflix-scaled] .details-page .details-main-split,
+    html[data-autoflix-scaled] .details-page .details-content {
         overflow-x: hidden !important;
         max-width: 100% !important;
     }
 
-    html[data-litefin-scaled] .details-page .details-info-col {
+    html[data-autoflix-scaled] .details-page .details-info-col {
         max-width: 100% !important;
         min-width: 0 !important;
         overflow-x: hidden !important;
@@ -1666,12 +1666,12 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      */
 
     /* Episode list container padding and flow overrides */
-    html[data-litefin-scaled] .details-page .episode-list-container,
-    html[data-litefin-portrait] .details-page .episode-list-container,
-    html[data-litefin-scaled] .episodes-list.vertical-list .episode-list-container,
-    html[data-litefin-portrait] .episodes-list.vertical-list .episode-list-container,
-    html[data-litefin-scaled] .next-up-row.vertical-list .episode-list-container,
-    html[data-litefin-portrait] .next-up-row.vertical-list .episode-list-container {
+    html[data-autoflix-scaled] .details-page .episode-list-container,
+    html[data-autoflix-portrait] .details-page .episode-list-container,
+    html[data-autoflix-scaled] .episodes-list.vertical-list .episode-list-container,
+    html[data-autoflix-portrait] .episodes-list.vertical-list .episode-list-container,
+    html[data-autoflix-scaled] .next-up-row.vertical-list .episode-list-container,
+    html[data-autoflix-portrait] .next-up-row.vertical-list .episode-list-container {
         display: flex !important;
         flex-direction: column !important;
         width: 100% !important;
@@ -1685,8 +1685,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Ensure vertical-list containers don't restrict width or clip content */
-    html[data-litefin-scaled] .details-page .vertical-list,
-    html[data-litefin-portrait] .details-page .vertical-list {
+    html[data-autoflix-scaled] .details-page .vertical-list,
+    html[data-autoflix-portrait] .details-page .vertical-list {
         display: block !important;
         width: 100% !important;
         max-width: 100% !important;
@@ -1696,8 +1696,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Episode row item shell */
-    html[data-litefin-scaled] .episode-row,
-    html[data-litefin-portrait] .episode-row {
+    html[data-autoflix-scaled] .episode-row,
+    html[data-autoflix-portrait] .episode-row {
         display: block !important;
         width: 100% !important;
         max-width: 100% !important;
@@ -1709,8 +1709,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Vertical stacked episode card button with rich dark backdrop */
-    html[data-litefin-scaled] .episode-row-card,
-    html[data-litefin-portrait] .episode-row-card {
+    html[data-autoflix-scaled] .episode-row-card,
+    html[data-autoflix-portrait] .episode-row-card {
         display: flex !important;
         flex-direction: column !important;
         width: 100% !important;
@@ -1734,21 +1734,21 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Suppress sticky remote-focus outlines on touch interactions */
-    html[data-litefin-touch] .episode-row-card:focus:not(:active) {
+    html[data-autoflix-touch] .episode-row-card:focus:not(:active) {
         transform: none !important;
         outline: none !important;
     }
 
     /* Suppress TV border animation pseudo-element */
-    html[data-litefin-scaled] .episode-row-card::after,
-    html[data-litefin-portrait] .episode-row-card::after {
+    html[data-autoflix-scaled] .episode-row-card::after,
+    html[data-autoflix-portrait] .episode-row-card::after {
         display: none !important;
     }
 
     /* Tactile spring compression on mobile press */
-    html[data-litefin-scaled] .episode-row-card:active,
-    html[data-litefin-portrait] .episode-row-card:active,
-    html[data-litefin-touch] .episode-row-card:active {
+    html[data-autoflix-scaled] .episode-row-card:active,
+    html[data-autoflix-portrait] .episode-row-card:active,
+    html[data-autoflix-touch] .episode-row-card:active {
         transform: scale(0.98) !important;
         background: rgba(22, 22, 28, 0.96) !important;
         border-color: rgba(255, 255, 255, 0.25) !important;
@@ -1756,8 +1756,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Full-width cinematic 16:9 thumbnail on top of the card */
-    html[data-litefin-scaled] .episode-row-thumb,
-    html[data-litefin-portrait] .episode-row-thumb {
+    html[data-autoflix-scaled] .episode-row-thumb,
+    html[data-autoflix-portrait] .episode-row-thumb {
         width: 100% !important;
         min-width: 100% !important;
         max-width: 100% !important;
@@ -1777,8 +1777,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* High-resolution responsive image scaling */
-    html[data-litefin-scaled] .episode-row-thumb img,
-    html[data-litefin-portrait] .episode-row-thumb img {
+    html[data-autoflix-scaled] .episode-row-thumb img,
+    html[data-autoflix-portrait] .episode-row-thumb img {
         width: 100% !important;
         height: 100% !important;
         object-fit: cover !important;
@@ -1787,8 +1787,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Episode information column positioned cleanly below thumbnail with black tint for superior readability */
-    html[data-litefin-scaled] .episode-row-info,
-    html[data-litefin-portrait] .episode-row-info {
+    html[data-autoflix-scaled] .episode-row-info,
+    html[data-autoflix-portrait] .episode-row-info {
         display: flex !important;
         flex-direction: column !important;
         width: 100% !important;
@@ -1804,8 +1804,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Prominent multi-line episode title */
-    html[data-litefin-scaled] .episode-row-title,
-    html[data-litefin-portrait] .episode-row-title {
+    html[data-autoflix-scaled] .episode-row-title,
+    html[data-autoflix-portrait] .episode-row-title {
         display: -webkit-box !important;
         -webkit-line-clamp: 2 !important;
         line-clamp: 2 !important;
@@ -1823,8 +1823,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Balanced metadata row with rating, duration, and end-time */
-    html[data-litefin-scaled] .episode-row-meta,
-    html[data-litefin-portrait] .episode-row-meta {
+    html[data-autoflix-scaled] .episode-row-meta,
+    html[data-autoflix-portrait] .episode-row-meta {
         display: flex !important;
         flex-wrap: wrap !important;
         align-items: center !important;
@@ -1838,24 +1838,24 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         overflow: visible !important;
     }
 
-    html[data-litefin-scaled] .episode-row-meta > *,
-    html[data-litefin-portrait] .episode-row-meta > * {
+    html[data-autoflix-scaled] .episode-row-meta > *,
+    html[data-autoflix-portrait] .episode-row-meta > * {
         margin-right: 0 !important;
         display: inline-flex !important;
         align-items: center !important;
     }
 
     /* Star rating chip */
-    html[data-litefin-scaled] .episode-row-rating,
-    html[data-litefin-portrait] .episode-row-rating {
+    html[data-autoflix-scaled] .episode-row-rating,
+    html[data-autoflix-portrait] .episode-row-rating {
         display: inline-flex !important;
         align-items: center !important;
         color: #f5c518 !important;
         font-weight: 700 !important;
     }
 
-    html[data-litefin-scaled] .episode-row-rating svg,
-    html[data-litefin-portrait] .episode-row-rating svg {
+    html[data-autoflix-scaled] .episode-row-rating svg,
+    html[data-autoflix-portrait] .episode-row-rating svg {
         width: 16px !important;
         height: 16px !important;
         margin-right: 4px !important;
@@ -1864,8 +1864,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Legible multi-line synopsis clamped to 3 lines */
-    html[data-litefin-scaled] .episode-row-overview,
-    html[data-litefin-portrait] .episode-row-overview {
+    html[data-autoflix-scaled] .episode-row-overview,
+    html[data-autoflix-portrait] .episode-row-overview {
         display: -webkit-box !important;
         -webkit-line-clamp: 3 !important;
         line-clamp: 3 !important;
@@ -1881,8 +1881,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* "See More" episodes button */
-    html[data-litefin-scaled] .episode-row .see-more-card,
-    html[data-litefin-portrait] .episode-row .see-more-card {
+    html[data-autoflix-scaled] .episode-row .see-more-card,
+    html[data-autoflix-portrait] .episode-row .see-more-card {
         min-height: 64px !important;
         height: 64px !important;
         border-radius: 4px !important;
@@ -1902,9 +1902,9 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * and taglines on mobile touchscreens.
      * ========================================================================
      */
-    html[data-litefin-scaled] .action-btn-tooltip-bar,
-    html[data-litefin-portrait] .action-btn-tooltip-bar,
-    html[data-litefin-touch] .action-btn-tooltip-bar,
+    html[data-autoflix-scaled] .action-btn-tooltip-bar,
+    html[data-autoflix-portrait] .action-btn-tooltip-bar,
+    html[data-autoflix-touch] .action-btn-tooltip-bar,
     .mobile-portrait .action-btn-tooltip-bar {
         display: none !important;
         opacity: 0 !important;
@@ -1926,7 +1926,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * - Symmetrically balances user profile circles and secondary action rows.
      * ========================================================================
      */
-    html[data-litefin-portrait] .login-page {
+    html[data-autoflix-portrait] .login-page {
         /* Full viewport height takeover */
         width: 100% !important;
         height: 100% !important;
@@ -1942,7 +1942,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         background: var(--jf-background, #000000) !important;
     }
 
-    html[data-litefin-portrait] .login-page .login-container {
+    html[data-autoflix-portrait] .login-page .login-container {
         /* Vertically centered layout container with phone safe-area clearance */
         width: 100% !important;
         max-width: 580px !important;
@@ -1959,7 +1959,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         overflow-y: auto !important;
     }
 
-    html[data-litefin-portrait] .login-page .login-header {
+    html[data-autoflix-portrait] .login-page .login-header {
         /* Branding header floats with auto-margin for balanced vertical centering */
         flex: none !important;
         width: 100% !important;
@@ -1976,7 +1976,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         border: none !important;
     }
 
-    html[data-litefin-portrait] .login-page .login-logo-container {
+    html[data-autoflix-portrait] .login-page .login-logo-container {
         /* Horizontal brand logo row with balanced proportional spacing */
         display: flex !important;
         flex-direction: row !important;
@@ -1986,8 +1986,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         margin-bottom: 8px !important;
     }
 
-    html[data-litefin-portrait] .login-page .login-logo-img,
-    html[data-litefin-portrait] .login-page .login-logo-img {
+    html[data-autoflix-portrait] .login-page .login-logo-img,
+    html[data-autoflix-portrait] .login-page .login-logo-img {
         /* Crisp vector logo icon enlarged for prominent mobile brand presence */
         width: 68px !important;
         height: 68px !important;
@@ -1995,7 +1995,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         object-fit: contain !important;
     }
 
-    html[data-litefin-portrait] .login-page .login-logo {
+    html[data-autoflix-portrait] .login-page .login-logo {
         /* Bold header wordmark slightly enlarged for visual weight */
         font-size: 4.2rem !important;
         font-weight: 700 !important;
@@ -2004,7 +2004,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         margin: 0 !important;
     }
 
-    html[data-litefin-portrait] .login-page .login-section {
+    html[data-autoflix-portrait] .login-page .login-section {
         /* Interactive section shell with bottom auto-margin for vertical centering */
         flex: none !important;
         width: 100% !important;
@@ -2015,7 +2015,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         box-sizing: border-box !important;
     }
 
-    html[data-litefin-portrait] .login-page .section-title {
+    html[data-autoflix-portrait] .login-page .section-title {
         /* Clean solid typography matching the modern desktop layout */
         font-size: 2.8rem !important;
         font-weight: 700 !important;
@@ -2030,12 +2030,12 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         line-height: 1.15 !important;
     }
 
-    html[data-litefin-portrait] .server-section .section-title {
+    html[data-autoflix-portrait] .server-section .section-title {
         margin-bottom: 0 !important;
     }
 
     /* Modern subtitle typography under section title with crisp, readable contrast */
-    html[data-litefin-portrait] .server-section .section-subtitle {
+    html[data-autoflix-portrait] .server-section .section-subtitle {
         display: block !important;
         font-size: 1.35rem !important;
         font-weight: 400 !important;
@@ -2047,11 +2047,11 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Suppress duplicate label in server connection panel */
-    html[data-litefin-portrait] .server-section .input-label {
+    html[data-autoflix-portrait] .server-section .input-label {
         display: none !important;
     }
 
-    html[data-litefin-portrait] .login-page .server-input-container {
+    html[data-autoflix-portrait] .login-page .server-input-container {
         /* Clean vertical stack matching the modern landscape layout */
         display: flex !important;
         flex-direction: column !important;
@@ -2066,9 +2066,9 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         box-sizing: border-box !important;
     }
 
-    html[data-litefin-portrait] .login-page .server-url-input,
-    html[data-litefin-portrait] .server-section .server-url-input,
-    html[data-litefin-portrait] .login-page .server-url-input.text-input.tv-input {
+    html[data-autoflix-portrait] .login-page .server-url-input,
+    html[data-autoflix-portrait] .server-section .server-url-input,
+    html[data-autoflix-portrait] .login-page .server-url-input.text-input.tv-input {
         /* Generously sized squircle input bar with ergonomic touch height */
         background: var(--jf-surface, #121212) !important;
         border: 2px solid rgba(255, 255, 255, 0.12) !important;
@@ -2086,15 +2086,15 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         transition: border-color 0.2s ease, background-color 0.2s ease !important;
     }
 
-    html[data-litefin-portrait] .login-page .server-url-input:focus,
-    html[data-litefin-portrait] .server-section .server-url-input:focus {
+    html[data-autoflix-portrait] .login-page .server-url-input:focus,
+    html[data-autoflix-portrait] .server-section .server-url-input:focus {
         border-color: var(--jf-accent, #7c4dff) !important;
         background: var(--jf-card-bg-hover, #181818) !important;
     }
 
     /* Anchor URL icon cleanly in the exact center of the 80px input bar */
-    html[data-litefin-portrait] .login-page .server-input-container::before,
-    html[data-litefin-portrait] .server-section .server-input-container::before {
+    html[data-autoflix-portrait] .login-page .server-input-container::before,
+    html[data-autoflix-portrait] .server-section .server-input-container::before {
         content: '' !important;
         position: absolute !important;
         left: 24px !important;
@@ -2109,8 +2109,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         z-index: 5 !important;
     }
 
-    html[data-litefin-portrait] .login-page .connect-btn,
-    html[data-litefin-portrait] .server-section .connect-btn {
+    html[data-autoflix-portrait] .login-page .connect-btn,
+    html[data-autoflix-portrait] .server-section .connect-btn {
         /* Prominent full-width call-to-action button matching input height */
         width: 100% !important;
         height: 76px !important;
@@ -2130,13 +2130,13 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         transition: transform 0.2s ease, opacity 0.2s ease !important;
     }
 
-    html[data-litefin-portrait] .login-page .connect-btn:active {
+    html[data-autoflix-portrait] .login-page .connect-btn:active {
         transform: scale(0.97) !important;
         opacity: 0.9 !important;
     }
 
     /* Connect button leading icon */
-    html[data-litefin-portrait] .login-page .connect-btn span::before {
+    html[data-autoflix-portrait] .login-page .connect-btn span::before {
         content: '' !important;
         display: inline-block !important;
         width: 24px !important;
@@ -2149,7 +2149,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Discovered and saved servers section */
-    html[data-litefin-portrait] .login-page .discovered-servers {
+    html[data-autoflix-portrait] .login-page .discovered-servers {
         border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
         padding-top: 24px !important;
         margin-top: 32px !important;
@@ -2162,7 +2162,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         border-bottom: none !important;
     }
 
-    html[data-litefin-portrait] .login-page .discovered-header {
+    html[data-autoflix-portrait] .login-page .discovered-header {
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
@@ -2170,7 +2170,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         width: 100% !important;
     }
 
-    html[data-litefin-portrait] .login-page .discovered-header h3 {
+    html[data-autoflix-portrait] .login-page .discovered-header h3 {
         /* Subtle uppercase tracking for discovered header */
         font-size: 1.05rem !important;
         font-weight: 700 !important;
@@ -2181,21 +2181,21 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Remove decorative dashed line pseudo-elements */
-    html[data-litefin-portrait] .login-page .discovered-header h3::before,
-    html[data-litefin-portrait] .login-page .discovered-header h3::after,
-    html[data-litefin-portrait] .login-page .discovered-header h3::before,
-    html[data-litefin-portrait] .login-page .discovered-header h3::after {
+    html[data-autoflix-portrait] .login-page .discovered-header h3::before,
+    html[data-autoflix-portrait] .login-page .discovered-header h3::after,
+    html[data-autoflix-portrait] .login-page .discovered-header h3::before,
+    html[data-autoflix-portrait] .login-page .discovered-header h3::after {
         display: none !important;
     }
 
-    html[data-litefin-portrait] .login-page .discovered-header-actions {
+    html[data-autoflix-portrait] .login-page .discovered-header-actions {
         display: flex !important;
         align-items: center !important;
         gap: 4px !important;
     }
 
-    html[data-litefin-portrait] .login-page .refresh-btn,
-    html[data-litefin-portrait] .login-page .clear-saved-servers-btn {
+    html[data-autoflix-portrait] .login-page .refresh-btn,
+    html[data-autoflix-portrait] .login-page .clear-saved-servers-btn {
         color: rgba(255, 255, 255, 0.65) !important;
         min-width: 44px !important;
         min-height: 44px !important;
@@ -2207,13 +2207,13 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         cursor: pointer !important;
     }
 
-    html[data-litefin-portrait] .login-page .refresh-btn svg,
-    html[data-litefin-portrait] .login-page .clear-saved-servers-btn svg {
+    html[data-autoflix-portrait] .login-page .refresh-btn svg,
+    html[data-autoflix-portrait] .login-page .clear-saved-servers-btn svg {
         width: 22px !important;
         height: 22px !important;
     }
 
-    html[data-litefin-portrait] .login-page .server-list {
+    html[data-autoflix-portrait] .login-page .server-list {
         display: flex !important;
         flex-direction: column !important;
         gap: 12px !important;
@@ -2225,7 +2225,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         overflow-x: hidden !important;
     }
 
-    html[data-litefin-portrait] .login-page .server-item {
+    html[data-autoflix-portrait] .login-page .server-item {
         /* Modern server tile layout */
         width: 100% !important;
         background: var(--jf-card-bg, #0f0f0f) !important;
@@ -2242,34 +2242,34 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease !important;
     }
 
-    html[data-litefin-portrait] .login-page .server-item:active {
+    html[data-autoflix-portrait] .login-page .server-item:active {
         transform: scale(0.98) !important;
         border-color: var(--jf-accent, #7c4dff) !important;
     }
 
     /* Enforce strict hidden rules so image and fallback never clash on login */
-    html[data-litefin-portrait] .login-page .user-avatar-placeholder.hidden,
-    html[data-litefin-touch] .login-page .user-avatar-placeholder.hidden,
-    html[data-litefin-portrait] .login-page .login-user-avatar.hidden,
-    html[data-litefin-touch] .login-page .login-user-avatar.hidden,
-    html[data-litefin-portrait] .login-page .user-avatar.hidden,
-    html[data-litefin-touch] .login-page .user-avatar.hidden,
-    html[data-litefin-portrait] .password-section .selected-user .user-avatar-placeholder.hidden,
-    html[data-litefin-touch] .password-section .selected-user .user-avatar-placeholder.hidden,
-    html[data-litefin-portrait] .password-section .selected-user .login-user-avatar.hidden,
-    html[data-litefin-touch] .password-section .selected-user .login-user-avatar.hidden,
-    html[data-litefin-portrait] .password-section .selected-user .user-avatar.hidden,
-    html[data-litefin-touch] .password-section .selected-user .user-avatar.hidden {
+    html[data-autoflix-portrait] .login-page .user-avatar-placeholder.hidden,
+    html[data-autoflix-touch] .login-page .user-avatar-placeholder.hidden,
+    html[data-autoflix-portrait] .login-page .login-user-avatar.hidden,
+    html[data-autoflix-touch] .login-page .login-user-avatar.hidden,
+    html[data-autoflix-portrait] .login-page .user-avatar.hidden,
+    html[data-autoflix-touch] .login-page .user-avatar.hidden,
+    html[data-autoflix-portrait] .password-section .selected-user .user-avatar-placeholder.hidden,
+    html[data-autoflix-touch] .password-section .selected-user .user-avatar-placeholder.hidden,
+    html[data-autoflix-portrait] .password-section .selected-user .login-user-avatar.hidden,
+    html[data-autoflix-touch] .password-section .selected-user .login-user-avatar.hidden,
+    html[data-autoflix-portrait] .password-section .selected-user .user-avatar.hidden,
+    html[data-autoflix-touch] .password-section .selected-user .user-avatar.hidden {
         display: none !important;
     }
 
     /* User Selection Panel */
-    html[data-litefin-portrait] .login-page .users-section {
+    html[data-autoflix-portrait] .login-page .users-section {
         text-align: center !important;
         width: 100% !important;
     }
 
-    html[data-litefin-portrait] .login-page .users-grid {
+    html[data-autoflix-portrait] .login-page .users-grid {
         /* Symmetrically centered user avatar layout */
         display: flex !important;
         flex-wrap: wrap !important;
@@ -2283,7 +2283,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         overflow: visible !important;
     }
 
-    html[data-litefin-portrait] .login-page .user-item {
+    html[data-autoflix-portrait] .login-page .user-item {
         /* Individual user column */
         display: flex !important;
         flex-direction: column !important;
@@ -2292,7 +2292,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         margin: 0 !important;
     }
 
-    html[data-litefin-portrait] .login-page .login-user-card {
+    html[data-autoflix-portrait] .login-page .login-user-card {
         /* Circular avatar shape matching desktop modern theme */
         position: relative !important;
         width: 140px !important;
@@ -2311,18 +2311,18 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease !important;
     }
 
-    html[data-litefin-portrait] .login-page .login-user-card:active {
+    html[data-autoflix-portrait] .login-page .login-user-card:active {
         transform: scale(0.96) !important;
         border-color: var(--jf-accent, #7c4dff) !important;
     }
 
     /* Position avatar and fallback placeholder absolutely so they never stack side-by-side */
-    html[data-litefin-portrait] .login-page .login-user-card .login-user-avatar,
-    html[data-litefin-portrait] .login-page .login-user-card .user-avatar,
-    html[data-litefin-portrait] .login-page .login-user-card .user-avatar-placeholder,
-    html[data-litefin-portrait] .login-page .user-card .login-user-avatar,
-    html[data-litefin-portrait] .login-page .user-card .user-avatar,
-    html[data-litefin-portrait] .login-page .user-card .user-avatar-placeholder {
+    html[data-autoflix-portrait] .login-page .login-user-card .login-user-avatar,
+    html[data-autoflix-portrait] .login-page .login-user-card .user-avatar,
+    html[data-autoflix-portrait] .login-page .login-user-card .user-avatar-placeholder,
+    html[data-autoflix-portrait] .login-page .user-card .login-user-avatar,
+    html[data-autoflix-portrait] .login-page .user-card .user-avatar,
+    html[data-autoflix-portrait] .login-page .user-card .user-avatar-placeholder {
         position: absolute !important;
         top: 0 !important;
         left: 0 !important;
@@ -2331,13 +2331,13 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         border-radius: 4px !important;
     }
 
-    html[data-litefin-portrait] .login-page .login-user-avatar,
-    html[data-litefin-portrait] .login-page .user-avatar {
+    html[data-autoflix-portrait] .login-page .login-user-avatar,
+    html[data-autoflix-portrait] .login-page .user-avatar {
         object-fit: cover !important;
         display: block !important;
     }
 
-    html[data-litefin-portrait] .login-page .user-avatar-placeholder:not(.hidden) {
+    html[data-autoflix-portrait] .login-page .user-avatar-placeholder:not(.hidden) {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -2347,8 +2347,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         background: var(--jf-surface, #121212) !important;
     }
 
-    html[data-litefin-portrait] .login-page .user-name,
-    html[data-litefin-portrait] .login-page .login-user-name {
+    html[data-autoflix-portrait] .login-page .user-name,
+    html[data-autoflix-portrait] .login-page .login-user-name {
         margin-top: 12px !important;
         font-size: 1.25rem !important;
         font-weight: 600 !important;
@@ -2361,10 +2361,10 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Action Buttons Row */
-    html[data-litefin-portrait] .login-page .login-actions,
-    html[data-litefin-portrait] .login-page .modern-button-row,
-    html[data-litefin-portrait] .login-page .login-actions,
-    html[data-litefin-portrait] .login-page .modern-button-row {
+    html[data-autoflix-portrait] .login-page .login-actions,
+    html[data-autoflix-portrait] .login-page .modern-button-row,
+    html[data-autoflix-portrait] .login-page .login-actions,
+    html[data-autoflix-portrait] .login-page .modern-button-row {
         display: flex !important;
         flex-wrap: wrap !important;
         gap: 14px !important;
@@ -2374,26 +2374,26 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Full-width primary CTA in user picker */
-    html[data-litefin-portrait] .users-section .modern-button-row .quick-connect-btn {
+    html[data-autoflix-portrait] .users-section .modern-button-row .quick-connect-btn {
         width: 100% !important;
         flex: 1 1 100% !important;
     }
 
     /* Symmetrically split secondary actions */
-    html[data-litefin-portrait] .users-section .modern-button-row .manual-login-btn,
-    html[data-litefin-portrait] .users-section .modern-button-row .change-server-btn,
-    html[data-litefin-portrait] .users-section .modern-button-row .manual-login-btn,
-    html[data-litefin-portrait] .users-section .modern-button-row .change-server-btn {
+    html[data-autoflix-portrait] .users-section .modern-button-row .manual-login-btn,
+    html[data-autoflix-portrait] .users-section .modern-button-row .change-server-btn,
+    html[data-autoflix-portrait] .users-section .modern-button-row .manual-login-btn,
+    html[data-autoflix-portrait] .users-section .modern-button-row .change-server-btn {
         flex: 1 1 calc(50% - 7px) !important;
     }
 
     /* Respect JavaScript visibility toggles on action buttons */
-    html[data-litefin-portrait] .login-page .btn[style*="display: none"],
-    html[data-litefin-portrait] .login-page .btn.hidden {
+    html[data-autoflix-portrait] .login-page .btn[style*="display: none"],
+    html[data-autoflix-portrait] .login-page .btn.hidden {
         display: none !important;
     }
 
-    html[data-litefin-portrait] .login-page .btn {
+    html[data-autoflix-portrait] .login-page .btn {
         /* Standardized modern action button styling */
         height: 64px !important;
         min-height: 64px !important;
@@ -2416,28 +2416,28 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Equal split for active two-button rows in manual & password views */
-    html[data-litefin-portrait] .manual-section .modern-button-row .btn:not([style*="display: none"]),
-    html[data-litefin-portrait] .password-section .modern-button-row .btn {
+    html[data-autoflix-portrait] .manual-section .modern-button-row .btn:not([style*="display: none"]),
+    html[data-autoflix-portrait] .password-section .modern-button-row .btn {
         flex: 1 1 calc(50% - 7px) !important;
     }
 
-    html[data-litefin-portrait] .login-page .btn-primary {
+    html[data-autoflix-portrait] .login-page .btn-primary {
         background: var(--jf-accent, #7c4dff) !important;
         color: var(--jf-primary-btn-color, #ffffff) !important;
     }
 
-    html[data-litefin-portrait] .login-page .btn-secondary {
+    html[data-autoflix-portrait] .login-page .btn-secondary {
         background: rgba(255, 255, 255, 0.08) !important;
         border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
         color: var(--jf-text-primary, #ffffff) !important;
     }
 
-    html[data-litefin-portrait] .login-page .btn:active {
+    html[data-autoflix-portrait] .login-page .btn:active {
         transform: scale(0.97) !important;
     }
 
     /* Manual Login and Input Forms */
-    html[data-litefin-portrait] .login-page .manual-form-container {
+    html[data-autoflix-portrait] .login-page .manual-form-container {
         display: flex !important;
         flex-direction: column !important;
         gap: 20px !important;
@@ -2446,7 +2446,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         padding: 0 !important;
     }
 
-    html[data-litefin-portrait] .login-page .input-group {
+    html[data-autoflix-portrait] .login-page .input-group {
         display: flex !important;
         flex-direction: column !important;
         width: 100% !important;
@@ -2454,7 +2454,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         padding: 0 !important;
     }
 
-    html[data-litefin-portrait] .login-page .manual-section .input-label {
+    html[data-autoflix-portrait] .login-page .manual-section .input-label {
         font-size: 1.25rem !important;
         font-weight: 500 !important;
         color: rgba(255, 255, 255, 0.78) !important;
@@ -2463,15 +2463,15 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         text-align: left !important;
     }
 
-    html[data-litefin-portrait] .login-page .input-container {
+    html[data-autoflix-portrait] .login-page .input-container {
         position: relative !important;
         width: 100% !important;
         padding: 0 !important;
     }
 
-    html[data-litefin-portrait] .login-page .text-input.tv-input:not(.server-url-input),
-    html[data-litefin-portrait] .manual-section .text-input,
-    html[data-litefin-portrait] .password-section .text-input {
+    html[data-autoflix-portrait] .login-page .text-input.tv-input:not(.server-url-input),
+    html[data-autoflix-portrait] .manual-section .text-input,
+    html[data-autoflix-portrait] .password-section .text-input {
         background: var(--jf-surface, #121212) !important;
         border: 2px solid rgba(255, 255, 255, 0.12) !important;
         border-radius: 4px !important;
@@ -2485,15 +2485,15 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         transition: border-color 0.2s ease, background-color 0.2s ease !important;
     }
 
-    html[data-litefin-portrait] .login-page .text-input.tv-input:not(.server-url-input):focus,
-    html[data-litefin-portrait] .manual-section .text-input:focus,
-    html[data-litefin-portrait] .password-section .text-input:focus {
+    html[data-autoflix-portrait] .login-page .text-input.tv-input:not(.server-url-input):focus,
+    html[data-autoflix-portrait] .manual-section .text-input:focus,
+    html[data-autoflix-portrait] .password-section .text-input:focus {
         border-color: var(--jf-accent, #7c4dff) !important;
         background: var(--jf-card-bg-hover, #181818) !important;
     }
 
     /* Icon in manual username input */
-    html[data-litefin-portrait] .login-page .user-input-container::before {
+    html[data-autoflix-portrait] .login-page .user-input-container::before {
         content: '' !important;
         position: absolute !important;
         left: 22px !important;
@@ -2509,7 +2509,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Icon in manual password input */
-    html[data-litefin-portrait] .login-page .pass-input-container::before {
+    html[data-autoflix-portrait] .login-page .pass-input-container::before {
         content: '' !important;
         position: absolute !important;
         left: 22px !important;
@@ -2525,19 +2525,19 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Password Section Profile Badge */
-    html[data-litefin-portrait] .password-section .selected-user {
+    html[data-autoflix-portrait] .password-section .selected-user {
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
         margin: 20px auto 28px auto !important;
     }
 
-    html[data-litefin-portrait] .password-section .selected-user .login-user-avatar,
-    html[data-litefin-portrait] .password-section .selected-user .user-avatar,
-    html[data-litefin-portrait] .password-section .selected-user .user-avatar-placeholder,
-    html[data-litefin-portrait] .password-section .selected-user .login-user-avatar,
-    html[data-litefin-portrait] .password-section .selected-user .user-avatar,
-    html[data-litefin-portrait] .password-section .selected-user .user-avatar-placeholder {
+    html[data-autoflix-portrait] .password-section .selected-user .login-user-avatar,
+    html[data-autoflix-portrait] .password-section .selected-user .user-avatar,
+    html[data-autoflix-portrait] .password-section .selected-user .user-avatar-placeholder,
+    html[data-autoflix-portrait] .password-section .selected-user .login-user-avatar,
+    html[data-autoflix-portrait] .password-section .selected-user .user-avatar,
+    html[data-autoflix-portrait] .password-section .selected-user .user-avatar-placeholder {
         width: 120px !important;
         height: 120px !important;
         border-radius: 4px !important;
@@ -2547,7 +2547,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* When placeholder is active in password section, format letter initial */
-    html[data-litefin-portrait] .password-section .selected-user .user-avatar-placeholder:not(.hidden) {
+    html[data-autoflix-portrait] .password-section .selected-user .user-avatar-placeholder:not(.hidden) {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -2557,8 +2557,8 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         background: var(--jf-surface, #121212) !important;
     }
 
-    html[data-litefin-portrait] .password-section .selected-user .login-user-name,
-    html[data-litefin-portrait] .password-section .selected-user .user-name {
+    html[data-autoflix-portrait] .password-section .selected-user .login-user-name,
+    html[data-autoflix-portrait] .password-section .selected-user .user-name {
         margin-top: 12px !important;
         font-size: 1.4rem !important;
         font-weight: 600 !important;
@@ -2567,11 +2567,11 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Quick Connect Section */
-    html[data-litefin-portrait] .quick-connect-section {
+    html[data-autoflix-portrait] .quick-connect-section {
         text-align: center !important;
     }
 
-    html[data-litefin-portrait] .quick-connect-section .quick-connect-instructions {
+    html[data-autoflix-portrait] .quick-connect-section .quick-connect-instructions {
         font-size: 1.15rem !important;
         line-height: 1.5 !important;
         opacity: 0.65 !important;
@@ -2580,7 +2580,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         max-width: 480px !important;
     }
 
-    html[data-litefin-portrait] .quick-connect-section .quick-connect-code {
+    html[data-autoflix-portrait] .quick-connect-section .quick-connect-code {
         font-size: 4.8rem !important;
         font-weight: 700 !important;
         letter-spacing: 6px !important;
@@ -2589,7 +2589,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         text-align: center !important;
     }
 
-    html[data-litefin-portrait] .quick-connect-section .quick-connect-status {
+    html[data-autoflix-portrait] .quick-connect-section .quick-connect-status {
         font-size: 1.1rem !important;
         opacity: 0.5 !important;
         color: var(--jf-text-primary, #ffffff) !important;
@@ -2608,7 +2608,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
      * - Suppresses persistent remote-focus outlines on mobile touch devices.
      * ========================================================================
      */
-    html[data-litefin-portrait] .profiles-page {
+    html[data-autoflix-portrait] .profiles-page {
         /* Full-height viewport container with safe-area spacing */
         width: 100% !important;
         height: 100% !important;
@@ -2625,7 +2625,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         /* Ambient soft backdrop lighting centered behind the avatars */
     }
 
-    html[data-litefin-portrait] .profiles-header {
+    html[data-autoflix-portrait] .profiles-header {
         /* Distributes vertical space above header to achieve true vertical centering */
         margin-top: auto !important;
         margin-bottom: 40px !important;
@@ -2633,9 +2633,9 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         width: 100% !important;
     }
 
-    html[data-litefin-portrait] .profiles-title {
+    html[data-autoflix-portrait] .profiles-title {
         /* Crisp, prominent title typography */
-        font-size: calc(44px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(44px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 800 !important;
         letter-spacing: -0.6px !important;
         color: #ffffff !important;
@@ -2645,7 +2645,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Flexible wrapping container for profile cards */
-    html[data-litefin-portrait] .profiles-grid {
+    html[data-autoflix-portrait] .profiles-grid {
         display: flex !important;
         flex-wrap: wrap !important;
         justify-content: center !important;
@@ -2659,11 +2659,11 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Balanced 2x2 arrangement when exactly four items exist */
-    html[data-litefin-portrait] .profiles-grid:has(> .profiles-profile-item:nth-child(4):last-child) {
+    html[data-autoflix-portrait] .profiles-grid:has(> .profiles-profile-item:nth-child(4):last-child) {
         max-width: 390px !important;
     }
 
-    html[data-litefin-portrait] .profiles-profile-item {
+    html[data-autoflix-portrait] .profiles-profile-item {
         /* Individual card and label wrapper */
         margin: 0 !important;
         display: flex !important;
@@ -2672,7 +2672,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         width: auto !important;
     }
 
-    html[data-litefin-portrait] .profiles-card {
+    html[data-autoflix-portrait] .profiles-card {
         /* Generous squircle touch target sized for mobile phone widths */
         position: relative !important;
         width: 160px !important;
@@ -2696,20 +2696,20 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Suppress sticky remote-focus outlines on touch interactions */
-    html[data-litefin-touch] .profiles-card:focus:not(:active) {
+    html[data-autoflix-touch] .profiles-card:focus:not(:active) {
         transform: none !important;
         outline: none !important;
     }
 
-    html[data-litefin-portrait] .profiles-card:active,
-    html[data-litefin-touch] .profiles-card:active {
+    html[data-autoflix-portrait] .profiles-card:active,
+    html[data-autoflix-touch] .profiles-card:active {
         /* Subtle tactile compression when pressed */
         transform: scale(0.96) !important;
         border-color: var(--jf-accent, #00a4dc) !important;
         box-shadow: 0 6px 20px rgba(var(--jf-accent-rgb, 0, 164, 220), 0.35) !important;
     }
 
-    html[data-litefin-portrait] .profiles-card-avatar {
+    html[data-autoflix-portrait] .profiles-card-avatar {
         /* Full-bleed avatar photo anchored within the card */
         position: absolute !important;
         top: 0 !important;
@@ -2722,12 +2722,12 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Enforce strict hiding of fallback elements when flagged */
-    html[data-litefin-portrait] .profiles-card-avatar.hidden,
-    html[data-litefin-touch] .profiles-card-avatar.hidden {
+    html[data-autoflix-portrait] .profiles-card-avatar.hidden,
+    html[data-autoflix-touch] .profiles-card-avatar.hidden {
         display: none !important;
     }
 
-    html[data-litefin-portrait] .profiles-card-initial {
+    html[data-autoflix-portrait] .profiles-card-initial {
         /* Initial letter fallback badge positioned absolutely to prevent side-by-side leaking */
         position: absolute !important;
         top: 0 !important;
@@ -2744,18 +2744,18 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Explicitly hide the fallback letter badge when an avatar image is loaded */
-    html[data-litefin-portrait] .profiles-card-initial.hidden,
-    html[data-litefin-touch] .profiles-card-initial.hidden {
+    html[data-autoflix-portrait] .profiles-card-initial.hidden,
+    html[data-autoflix-touch] .profiles-card-initial.hidden {
         display: none !important;
     }
 
-    html[data-litefin-portrait] .profiles-add-card {
+    html[data-autoflix-portrait] .profiles-add-card {
         /* Dashed secondary styling for add-profile action */
         background: rgba(255, 255, 255, 0.03) !important;
         border: 2px dashed rgba(255, 255, 255, 0.22) !important;
     }
 
-    html[data-litefin-portrait] .profiles-add-icon {
+    html[data-autoflix-portrait] .profiles-add-icon {
         /* Plus glyph typography */
         font-size: 4.6rem !important;
         font-weight: 200 !important;
@@ -2763,10 +2763,10 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         line-height: 1 !important;
     }
 
-    html[data-litefin-portrait] .profiles-card-name {
+    html[data-autoflix-portrait] .profiles-card-name {
         /* Clean typography for profile username label */
         margin-top: 14px !important;
-        font-size: calc(22px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(22px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 600 !important;
         color: var(--jf-text-primary, #ffffff) !important;
         letter-spacing: -0.2px !important;
@@ -2778,7 +2778,7 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Bottom action buttons in portrait mode */
-    html[data-litefin-portrait] .profiles-bottom {
+    html[data-autoflix-portrait] .profiles-bottom {
         /* Distributes vertical space below buttons to center the entire group */
         margin-top: 48px !important;
         margin-bottom: auto !important;
@@ -2793,12 +2793,12 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
         box-sizing: border-box !important;
     }
 
-    html[data-litefin-portrait] .profiles-sign-out-btn,
-    html[data-litefin-portrait] .profiles-switch-server-btn {
+    html[data-autoflix-portrait] .profiles-sign-out-btn,
+    html[data-autoflix-portrait] .profiles-switch-server-btn {
         /* Ergonomic pill-shaped action buttons */
         min-height: 54px !important;
         padding: 12px 28px !important;
-        font-size: calc(21px * var(--litefin-text-scale, 1)) !important;
+        font-size: calc(21px * var(--autoflix-text-scale, 1)) !important;
         font-weight: 600 !important;
         border-radius: 4px !important;
         background: rgba(255, 255, 255, 0.08) !important;
@@ -2814,16 +2814,16 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
     }
 
     /* Suppress sticky remote-focus styling on action buttons for touch */
-    html[data-litefin-touch] .profiles-sign-out-btn:focus:not(:active),
-    html[data-litefin-touch] .profiles-switch-server-btn:focus:not(:active) {
+    html[data-autoflix-touch] .profiles-sign-out-btn:focus:not(:active),
+    html[data-autoflix-touch] .profiles-switch-server-btn:focus:not(:active) {
         transform: none !important;
         outline: none !important;
     }
 
-    html[data-litefin-portrait] .profiles-sign-out-btn:active,
-    html[data-litefin-portrait] .profiles-switch-server-btn:active,
-    html[data-litefin-touch] .profiles-sign-out-btn:active,
-    html[data-litefin-touch] .profiles-switch-server-btn:active {
+    html[data-autoflix-portrait] .profiles-sign-out-btn:active,
+    html[data-autoflix-portrait] .profiles-switch-server-btn:active,
+    html[data-autoflix-touch] .profiles-sign-out-btn:active,
+    html[data-autoflix-touch] .profiles-switch-server-btn:active {
         /* Tactile press response */
         transform: scale(0.96) !important;
         background: rgba(255, 255, 255, 0.15) !important;
@@ -2839,21 +2839,21 @@ html[data-litefin-touch] .sidebar:not(#nonexistent) .sidebar-item.focused:not(#s
  * proportionately without overriding GPU keyframe rotation transforms.
  * ============================================================================
  */
-html[data-litefin-scaled] .page-loading .loading-spinner,
-html[data-litefin-scaled] .page.loading .loading-spinner,
-html[data-litefin-scaled] #app-splash .loading-spinner,
-html[data-litefin-scaled] .loading-section .loading-spinner,
-html[data-litefin-scaled] .search-loading .loading-spinner,
-html[data-litefin-touch] .page-loading .loading-spinner,
-html[data-litefin-touch] .page.loading .loading-spinner,
-html[data-litefin-touch] #app-splash .loading-spinner,
-html[data-litefin-touch] .loading-section .loading-spinner,
-html[data-litefin-touch] .search-loading .loading-spinner,
-html[data-litefin-portrait] .page-loading .loading-spinner,
-html[data-litefin-portrait] .page.loading .loading-spinner,
-html[data-litefin-portrait] #app-splash .loading-spinner,
-html[data-litefin-portrait] .loading-section .loading-spinner,
-html[data-litefin-portrait] .search-loading .loading-spinner {
+html[data-autoflix-scaled] .page-loading .loading-spinner,
+html[data-autoflix-scaled] .page.loading .loading-spinner,
+html[data-autoflix-scaled] #app-splash .loading-spinner,
+html[data-autoflix-scaled] .loading-section .loading-spinner,
+html[data-autoflix-scaled] .search-loading .loading-spinner,
+html[data-autoflix-touch] .page-loading .loading-spinner,
+html[data-autoflix-touch] .page.loading .loading-spinner,
+html[data-autoflix-touch] #app-splash .loading-spinner,
+html[data-autoflix-touch] .loading-section .loading-spinner,
+html[data-autoflix-touch] .search-loading .loading-spinner,
+html[data-autoflix-portrait] .page-loading .loading-spinner,
+html[data-autoflix-portrait] .page.loading .loading-spinner,
+html[data-autoflix-portrait] #app-splash .loading-spinner,
+html[data-autoflix-portrait] .loading-section .loading-spinner,
+html[data-autoflix-portrait] .search-loading .loading-spinner {
     zoom: 1.38 !important;
 }
 

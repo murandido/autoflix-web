@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Sidebar Styles
+ * Autoflix Web - Sidebar Styles
  * ============================================================================
  */
 
@@ -459,7 +459,7 @@ body:not(.sidebar-mode-hidden) .sidebar.collapsed:not(:hover) .item-icon {
  * OPTIONAL SIDEBAR ICON SHADOWS
  * ============================================================================
  * When enabled via user settings, injects soft, unified drop shadows across all
- * icons in the sidebar rail (navigation items, Litefin brand logo, user avatar,
+ * icons in the sidebar rail (navigation items, Autoflix brand logo, user avatar,
  * and circular back button capsule) for elevated visual depth and contrast.
  * ============================================================================ */
 .sidebar.has-icon-shadows .sidebar-back-btn .back-icon svg {

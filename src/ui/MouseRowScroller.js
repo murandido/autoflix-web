@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin — Mouse Row Scroller (Web & Desktop)
+ * Autoflix — Mouse Row Scroller (Web & Desktop)
  * ============================================================================
  * Horizontal media-row scrolling for mouse wheels and trackpads on the Web
  * and Tauri Desktop platforms.

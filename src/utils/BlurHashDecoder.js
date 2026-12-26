@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - BlurHash Decoder Utility
+ * Autoflix Web - BlurHash Decoder Utility
  * ============================================================================
  * Highly optimized, zero-dependency pure JavaScript implementation of the
  * BlurHash decoding algorithm. Designed specifically to run efficiently on

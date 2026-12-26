@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - High-Performance GPU Accelerated & Instant Horizontal Scroll
+ * Autoflix - High-Performance GPU Accelerated & Instant Horizontal Scroll
  * Compositing Rules (shared across ALL build tiers)
  * ============================================================================
  * When GPU accelerated mode or instant snapping is selected, bypass native
@@ -13,7 +13,7 @@
  * every platform, including Tizen/webOS TVs - so they MUST remain in the
  * TV stylesheet bundle while the rest of android-mobile.css and
  * mobile-nav.css are excluded from TV tiers (mobile-only rules, inert on
- * TV: LayoutManager strips html[data-litefin-portrait|scaled|touch] on TVs
+ * TV: LayoutManager strips html[data-autoflix-portrait|scaled|touch] on TVs
  * and MobileNav is never mounted on TVs).
  * ============================================================================
  */

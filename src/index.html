@@ -82,7 +82,7 @@
 
             // Mark app as loaded once the main bundle finishes executing
             // (index.js sets this at the end of its bootstrap sequence)
-            window.__litefin_mark_loaded = function() {
+            window.__autoflix_mark_loaded = function() {
                 appLoaded = true;
             };
 
@@ -228,7 +228,7 @@
     <script>
         // Estilo do indicador de carregamento salvo, antes do primeiro quadro
         try {
-            document.documentElement.setAttribute('data-loader-style', localStorage.getItem('litefin:loaderStyle') || 'ring');
+            document.documentElement.setAttribute('data-loader-style', localStorage.getItem('autoflix:loaderStyle') || 'ring');
         } catch (e) {}
     </script>
     <style>

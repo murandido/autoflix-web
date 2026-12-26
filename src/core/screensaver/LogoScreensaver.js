@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Logo Screensaver
+ * Autoflix Web - Logo Screensaver
  * ============================================================================
  * Displays a bouncing/animating logo when the app is idle (unauthenticated)
  * Ported from jellyfin-web.
@@ -146,7 +146,7 @@ export class LogoScreensaver {
 
             this._elem = document.createElement('img');
             this._elem.className = 'logo-screensaver-image';
-            this._elem.src = 'assets/icon-80.png';
+            this._elem.src = 'assets/logo.svg';
             container.appendChild(this._elem);
         } else {
             this._elem = container.querySelector('.logo-screensaver-image');

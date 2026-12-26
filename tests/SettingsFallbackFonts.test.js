@@ -56,7 +56,7 @@ function createSettings(storageData = {}) {
         },
         layoutManager: {
             getMediaRowsLayout: () => 'modern',
-            setUiFont: (value) => saved.set('litefin:uiFont', value)
+            setUiFont: (value) => saved.set('autoflix:uiFont', value)
         },
         PlayerSettings: {
             get: (key) => saved.get(`player:${key}`),

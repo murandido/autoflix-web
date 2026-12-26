@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Client Plugin - Automated Packaging Script
+ * Autoflix Client Plugin - Automated Packaging Script
  * ============================================================================
  * Automates compiling the web client bundle across supported tiers (Modern,
  * Normal, Legacy, Ultra-Legacy), publishing the .NET 8 server plugin with
@@ -28,11 +28,11 @@ const rootDir = path.resolve(__dirname, '..');
 const packageJson = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
 const version = packageJson.version || '1.0.0';
 
-// Base 4-part version stamped into Litefin.Web.csproj (dotnet publish overrides with pluginVersion)
+// Base 4-part version stamped into Autoflix.Web.csproj (dotnet publish overrides with pluginVersion)
 const baseAssemblyVersion = resolvePluginVersion(version);
 
-// Ensure server-plugin/Litefin.Web.csproj reflects the active version
-const csprojPath = path.join(rootDir, 'server-plugin', 'Litefin.Web.csproj');
+// Ensure server-plugin/Autoflix.Web.csproj reflects the active version
+const csprojPath = path.join(rootDir, 'server-plugin', 'Autoflix.Web.csproj');
 if (fs.existsSync(csprojPath)) {
     const csprojContent = fs.readFileSync(csprojPath, 'utf8');
     const updatedCsproj = csprojContent
@@ -52,15 +52,15 @@ let changelog = changelogArg ? changelogArg.replace('--changelog=', '').trim() :
 // Supported build tiers and tier-specific configuration matrix
 const TIER_CONFIGS = {
     modern: {
-        name: 'Litefin Client',
-        betaName: 'Litefin Client Beta',
+        name: 'Autoflix Client',
+        betaName: 'Autoflix Client Beta',
         zipSuffix: '',
         webpackConfig: 'web',
         distDir: path.join(rootDir, 'dist', 'web'),
-        guid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d123',
-        betaGuid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d199',
-        description: 'Embedded modern Litefin client with Movi WebAssembly video player.',
-        overview: 'Access Litefin directly in your browser at /litefin.'
+        guid: '08fdcf28-c214-42fc-91a2-06dae0ed518c',
+        betaGuid: '39884b24-1045-4080-8164-4548fa65f8b0',
+        description: 'Embedded modern Autoflix client with Movi WebAssembly video player.',
+        overview: 'Access Autoflix directly in your browser at /autoflix-web.'
     }
 };
 
@@ -119,7 +119,7 @@ console.log(`======================================================\n`);
 // 2. Build the Web Client (Tier-Specific Webpack Target)
 // ============================================================================
 // Compiles client code for the selected browser runtime tier
-console.log(`>>> [1/5] Compiling Litefin web client bundle [${currentConfig.name}]...`);
+console.log(`>>> [1/5] Compiling Autoflix web client bundle [${currentConfig.name}]...`);
 try {
     execSync(`npx webpack --config webpack.config.cjs --config-name ${currentConfig.webpackConfig}`, {
         cwd: rootDir,
@@ -152,7 +152,7 @@ const timestamp = new Date().toISOString();
 // ============================================================================
 // 3. Compile and Publish .NET Server Plugin
 // ============================================================================
-// Publishes Litefin.Web.dll targeting net8.0 with stamped tier metadata
+// Publishes Autoflix.Web.dll targeting net8.0 with stamped tier metadata
 // Path to the .NET plugin project and output publication folder
 const publishDir = path.join(rootDir, 'server-plugin', 'bin', 'Release', 'net8.0', 'publish');
 
@@ -184,10 +184,10 @@ if (fs.existsSync(targetWebDir)) {
 }
 fs.cpSync(distClientDir, targetWebDir, { recursive: true });
 
-// Copy icon_oblong.png into plugin package root
-const iconSrc = path.join(rootDir, 'assets', 'icon_oblong.png');
+// Copy icon.png into plugin package root
+const iconSrc = path.join(rootDir, 'assets', 'icon.png');
 if (fs.existsSync(iconSrc)) {
-    fs.copyFileSync(iconSrc, path.join(publishDir, 'icon_oblong.png'));
+    fs.copyFileSync(iconSrc, path.join(publishDir, 'icon.png'));
 }
 
 // Write meta.json for Jellyfin plugin discovery and catalog metadata
@@ -198,14 +198,14 @@ const meta = {
     guid: pluginGuid,
     name: pluginName,
     overview: currentConfig.overview,
-    owner: 'MoazSalem',
-    imageUrl: 'https://raw.githubusercontent.com/MoazSalem/litefin/development/assets/icon_oblong.png',
+    owner: 'murandido',
+    imageUrl: 'https://raw.githubusercontent.com/murandido/autoflix-web/development/assets/icon.png',
     targetAbi: '10.10.0.0',
     timestamp: timestamp,
     version: pluginVersion,
     status: 'Active',
     autoUpdate: true,
-    assemblies: ['Litefin.Web.dll']
+    assemblies: ['Autoflix.Web.dll']
 };
 
 fs.writeFileSync(path.join(publishDir, 'meta.json'), JSON.stringify(meta, null, 2), 'utf8');
@@ -214,7 +214,7 @@ fs.writeFileSync(path.join(publishDir, 'meta.json'), JSON.stringify(meta, null, 
 // 5. Create Plugin Release ZIP Archive
 // ============================================================================
 console.log('\n>>> [4/5] Compressing plugin release archive...');
-const zipName = `Litefin.Client.Plugin${currentConfig.zipSuffix}_${version}.zip`;
+const zipName = `Autoflix.Client.Plugin${currentConfig.zipSuffix}_${version}.zip`;
 const zipPath = path.join(rootDir, zipName);
 
 if (fs.existsSync(zipPath)) {
@@ -238,13 +238,13 @@ console.log(`Created archive: ${zipName} (${fs.statSync(zipPath).size} bytes)`);
 // ============================================================================
 // 6. Calculate MD5 Checksum and Update Repository Manifest
 // ============================================================================
-console.log('\n>>> [5/5] Updating litefin-plugin-manifest.json...');
+console.log('\n>>> [5/5] Updating autoflix-web-plugin-manifest.json...');
 const zipBuffer = fs.readFileSync(zipPath);
 const md5Hash = crypto.createHash('md5').update(zipBuffer).digest('hex');
 
 console.log(`MD5 Checksum: ${md5Hash}`);
 
-const manifestPath = path.join(rootDir, 'litefin-plugin-manifest.json');
+const manifestPath = path.join(rootDir, 'autoflix-web-plugin-manifest.json');
 let manifest = [];
 
 if (fs.existsSync(manifestPath)) {
@@ -267,9 +267,9 @@ if (!pluginEntry) {
         name: pluginName,
         description: currentConfig.description,
         overview: currentConfig.overview,
-        owner: 'MoazSalem',
+        owner: 'murandido',
         category: 'General',
-        imageUrl: 'https://raw.githubusercontent.com/MoazSalem/litefin/development/assets/icon_oblong.png',
+        imageUrl: 'https://raw.githubusercontent.com/murandido/autoflix-web/development/assets/icon.png',
         versions: []
     };
     manifest.push(pluginEntry);
@@ -280,7 +280,7 @@ if (!pluginEntry) {
     pluginEntry.name = pluginName;
     pluginEntry.description = currentConfig.description;
     pluginEntry.overview = currentConfig.overview;
-    pluginEntry.imageUrl = 'https://raw.githubusercontent.com/MoazSalem/litefin/development/assets/icon_oblong.png';
+    pluginEntry.imageUrl = 'https://raw.githubusercontent.com/murandido/autoflix-web/development/assets/icon.png';
 }
 
 // Remove any existing version entry for this exact version to ensure idempotence
@@ -290,8 +290,8 @@ pluginEntry.versions = (pluginEntry.versions || []).filter((v) => v.version !== 
 const releaseTag = process.env.TAG_NAME || process.env.GITHUB_REF_NAME;
 const tagForUrl = releaseTag ? releaseTag : (version.startsWith('v') ? version : `v${version}`);
 
-// Target GitHub repository for download artifacts (defaults to MoazSalem/litefin)
-const targetRepo = process.env.PLUGIN_REPO || process.env.GITHUB_REPOSITORY || 'MoazSalem/litefin';
+// Target GitHub repository for download artifacts (defaults to murandido/autoflix-web)
+const targetRepo = process.env.PLUGIN_REPO || process.env.GITHUB_REPOSITORY || 'murandido/autoflix-web';
 
 // ----------------------------------------------------------------------------
 // Compile Version Manifest Entry
@@ -314,5 +314,5 @@ console.log(`Manifest updated at: ${manifestPath}`);
 console.log('\n======================================================');
 console.log(` Build and packaging completed for ${currentConfig.name}!`);
 console.log(` Plugin Archive: ${zipName}`);
-console.log(` Manifest: litefin-plugin-manifest.json`);
+console.log(` Manifest: autoflix-web-plugin-manifest.json`);
 console.log('======================================================\n');

@@ -96,8 +96,8 @@ export class VirtualCardRow {
         // page typography, rich metadata, and content card margins above.
         // =====================================================================
         const isPortrait =
-            document.documentElement.hasAttribute('data-litefin-portrait') ||
-            document.documentElement.hasAttribute('data-litefin-scaled') ||
+            document.documentElement.hasAttribute('data-autoflix-portrait') ||
+            document.documentElement.hasAttribute('data-autoflix-scaled') ||
             window.innerHeight > window.innerWidth;
         const defaultSidePadding = isPortrait ? 20 : 60;
 

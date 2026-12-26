@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Audio Fallback Language Configuration
+ * Autoflix Web - Audio Fallback Language Configuration
  * ============================================================================
  * Single source of truth for the "fallback audio language" feature: how many
  * fallback slots exist and their storage keys / settings-select ids. Both the

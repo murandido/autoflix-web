@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Profiles Page ("Who's Watching")
+ * Autoflix Web - Profiles Page ("Who's Watching")
  * ============================================================================
  * Full-screen profile switcher page. Shown at startup when multiple sessions
  * are stored, or when the user clicks their name in the Sidebar.
@@ -366,8 +366,8 @@ class ProfilesPage extends Page {
 
             // If settings per user is enabled, perform a hard reload to cleanly boot
             // the app into the new user's isolated configuration.
-            if (storage.getItem('litefin:settings_per_user') === 'true') {
-                storage.setItem('litefin:skip_profiles_once', 'true');
+            if (storage.getItem('autoflix:settings_per_user') === 'true') {
+                storage.setItem('autoflix:skip_profiles_once', 'true');
                 storage.flush();
                 const href = window.location.href;
                 const protocol = window.location.protocol;

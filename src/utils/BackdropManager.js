@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Backdrop Manager
+ * Autoflix Web - Backdrop Manager
  * ============================================================================
  * Centralized utility for handling backdrop images.
  * Manages fetching URLs, smart selection (e.g. for persons), and preloading.
@@ -144,12 +144,12 @@ class BackdropManager {
         if (!element || !url) return;
 
         // Check if BlurHash is disabled globally (defaults to disabled on c26 / ancient Chrome)
-        const blurhashPref = storage.getItem('litefin:disableBlurhash');
+        const blurhashPref = storage.getItem('autoflix:disableBlurhash');
         const isBlurHashDisabled = blurhashPref === 'true';
         let canvas = null;
 
         // Check if only BlurHash backdrop mode is active
-        const isOnlyBlurHashActive = storage.getItem('litefin:onlyBlurHashBackdrop') === 'true';
+        const isOnlyBlurHashActive = storage.getItem('autoflix:onlyBlurHashBackdrop') === 'true';
 
         if (isOnlyBlurHashActive && blurHash && !isBlurHashDisabled) {
             // Remove any pre-existing blurhash canvas to avoid stacking duplicates

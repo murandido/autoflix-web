@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Play Queue Service
+ * Autoflix Web - Play Queue Service
  * ============================================================================
  * Manages the queue of items to play (episodes, boxsets, etc).
  * Handles:
@@ -968,7 +968,7 @@ class PlayQueue {
      * @param {string} parentId - The BoxSet/Album ID
      * @param {string|null} [sortBy] - Sort field to use ('PremiereDate', 'SortName',
      *   'DateModified'). Defaults to 'PremiereDate' when not provided, matching the
-     *   Litefin default display order for collections.
+     *   Autoflix default display order for collections.
      */
     async _initBoxSetQueue(currentItem, parentId, sortBy = 'PremiereDate') {
         log.debug('Building BoxSet queue for parent:', parentId, '| sortBy:', sortBy);

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - PinManager
+ * Autoflix - PinManager
  * ============================================================================
  * Opt-in, per-profile PIN lock for profile selection.
  *
@@ -28,7 +28,7 @@ const log = logger.create('PinManager');
 // Fixed app salt mixed into the hash so the stored value isn't a bare digest
 // of the digits. Not secret (it's in the bundle) — just raises the bar above
 // plaintext.
-const PIN_SALT = 'litefin:pin:v1';
+const PIN_SALT = 'autoflix:pin:v1';
 
 const KEY_PREFIX = 'pin:';
 

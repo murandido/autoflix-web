@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Home Screen Sections
+ * Autoflix Web - Home Screen Sections
  * ============================================================================
  *
  * Loads the sections configured in the Home Screen Sections server plugin

@@ -1,4 +1,4 @@
-namespace Litefin.Web.Controllers;
+namespace Autoflix.Web.Controllers;
 
 using System;
 using System.Collections.Generic;
@@ -13,20 +13,20 @@ using Microsoft.Extensions.Logging;
 
 /// <summary>
 /// ============================================================================
-/// Litefin Web - Static Asset Controller &amp; SPA Host
+/// Autoflix Web - Static Asset Controller &amp; SPA Host
 /// ============================================================================
-/// Hosts the modern Litefin web application bundled inside the plugin folder.
+/// Hosts the modern Autoflix web application bundled inside the plugin folder.
 /// Serves all client assets (HTML, CSS, JS, fonts, images, and WebAssembly)
-/// directly under the /litefin route with SPA fallback, cross-origin isolation,
+/// directly under the /autoflix-web route with SPA fallback, cross-origin isolation,
 /// and embedded resources for stock Jellyfin Web top bar integration.
 /// ============================================================================
 /// </summary>
 [ApiController]
-[Route("litefin")]
-public class LitefinWebController : ControllerBase
+[Route("autoflix-web")]
+public class AutoflixWebController : ControllerBase
 {
     private readonly Assembly _assembly;
-    private readonly ILogger<LitefinWebController> _logger;
+    private readonly ILogger<AutoflixWebController> _logger;
 
     // Single-instance guard to prevent flooding server logs if web assets are missing
     private static int _missingWebRootLogged;
@@ -59,13 +59,13 @@ public class LitefinWebController : ControllerBase
         };
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="LitefinWebController"/> class.
+    /// Initializes a new instance of the <see cref="AutoflixWebController"/> class.
     /// </summary>
     /// <param name="logger">Logger service provided via dependency injection.</param>
-    public LitefinWebController(ILogger<LitefinWebController> logger)
+    public AutoflixWebController(ILogger<AutoflixWebController> logger)
     {
         _logger = logger;
-        _assembly = typeof(LitefinWebController).Assembly;
+        _assembly = typeof(AutoflixWebController).Assembly;
     }
 
     // Regex used to replace or inject dynamic <base href> for deep SPA routes and reverse proxies
@@ -74,7 +74,7 @@ public class LitefinWebController : ControllerBase
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     /// <summary>
-    /// Serves the Litefin loader script bridge for stock Jellyfin Web top bar integration.
+    /// Serves the Autoflix loader script bridge for stock Jellyfin Web top bar integration.
     /// Injects the fast-access toolbar button into Jellyfin's header navigation.
     /// </summary>
     /// <returns>The loader.js javascript response.</returns>
@@ -85,7 +85,7 @@ public class LitefinWebController : ControllerBase
     public IActionResult GetLoaderJs()
     {
         // Try embedded resource first to ensure zero-disk-dependency operation
-        var resourceName = "Litefin.Web.Web.loader.js";
+        var resourceName = "Autoflix.Web.Web.loader.js";
         var stream = _assembly.GetManifestResourceStream(resourceName);
         if (stream != null)
         {
@@ -109,7 +109,7 @@ public class LitefinWebController : ControllerBase
     }
 
     /// <summary>
-    /// Serves runtime configuration consumed by the Litefin Web header launcher script.
+    /// Serves runtime configuration consumed by the Autoflix Web header launcher script.
     /// Allows immediate client-side reaction when the administrator enables or disables the launcher.
     /// </summary>
     /// <returns>JSON configuration payload.</returns>
@@ -124,7 +124,7 @@ public class LitefinWebController : ControllerBase
         {
             headerButtonMode = mode,
             enableHeaderButton = !string.Equals(mode, "Hidden", StringComparison.OrdinalIgnoreCase),
-            pluginMenuTitle = config?.PluginMenuTitle ?? "Litefin Client"
+            pluginMenuTitle = config?.PluginMenuTitle ?? "Autoflix Client"
         };
 
         // Disable caching for instant admin configuration toggling
@@ -136,7 +136,7 @@ public class LitefinWebController : ControllerBase
     }
 
     /// <summary>
-    /// Serves the 130x130 Litefin launcher icon used by the top bar button.
+    /// Serves the 130x130 Autoflix launcher icon used by the top bar button.
     /// Falls back to embedded assembly resource if not present in the physical web folder.
     /// </summary>
     /// <returns>The icon-130.png image stream or file.</returns>
@@ -167,7 +167,7 @@ public class LitefinWebController : ControllerBase
         }
 
         // 2. Check embedded assembly resource
-        var stream = _assembly.GetManifestResourceStream("Litefin.Web.assets.icon-130.png");
+        var stream = _assembly.GetManifestResourceStream("Autoflix.Web.assets.icon-130.png");
         if (stream != null)
         {
             Response.Headers["Cache-Control"] = "public, max-age=31536000, immutable";
@@ -178,8 +178,8 @@ public class LitefinWebController : ControllerBase
     }
 
     /// <summary>
-    /// Serves Litefin static assets and acts as the SPA router fallback.
-    /// Handles /litefin, /litefin/, and all nested file and route requests.
+    /// Serves Autoflix static assets and acts as the SPA router fallback.
+    /// Handles /autoflix-web, /autoflix-web/, and all nested file and route requests.
     /// </summary>
     /// <param name="path">Requested subpath inside the web bundle.</param>
     /// <returns>Physical file response, redirect, or 404.</returns>
@@ -191,11 +191,11 @@ public class LitefinWebController : ControllerBase
     public IActionResult GetWebAsset([FromRoute] string? path)
     {
         // ====================================================================
-        // Trailing Slash Normalization for Root Endpoint (/litefin vs /litefin/)
+        // Trailing Slash Normalization for Root Endpoint (/autoflix-web vs /autoflix-web/)
         // ====================================================================
-        // When a user hits the base route without a trailing slash (e.g. /litefin),
-        // we redirect once to /litefin/ so that relative asset references
-        // in index.html (like js/main.js) resolve against /litefin/ instead of the root /.
+        // When a user hits the base route without a trailing slash (e.g. /autoflix-web),
+        // we redirect once to /autoflix-web/ so that relative asset references
+        // in index.html (like js/main.js) resolve against /autoflix-web/ instead of the root /.
         // We explicitly inspect the incoming Request.Path to ensure that once the URL
         // has a trailing slash, we immediately serve index.html rather than looping.
         var requestPath = Request.Path.Value ?? string.Empty;
@@ -204,7 +204,7 @@ public class LitefinWebController : ControllerBase
             if (!requestPath.EndsWith('/'))
             {
                 var pathBase = Request.PathBase.Value?.TrimEnd('/') ?? string.Empty;
-                var destination = $"{pathBase}/litefin/{Request.QueryString}";
+                var destination = $"{pathBase}/autoflix-web/{Request.QueryString}";
                 return Redirect(destination);
             }
         }
@@ -218,7 +218,7 @@ public class LitefinWebController : ControllerBase
             WarnAboutMissingWebRoot(webRoot);
             return NotFound(new
             {
-                Error = "Litefin web client assets not found on server disk.",
+                Error = "Autoflix web client assets not found on server disk.",
                 ExpectedPath = webRoot
             });
         }
@@ -295,7 +295,7 @@ public class LitefinWebController : ControllerBase
         // ====================================================================
         // SPA Route Fallback
         // ====================================================================
-        // If the path does not have a file extension (e.g. /litefin/home or /litefin/settings),
+        // If the path does not have a file extension (e.g. /autoflix-web/home or /autoflix-web/settings),
         // serve index.html so the client-side router can handle page navigation.
         var hasFileExtension = Path.HasExtension(requestedPath);
         if (!hasFileExtension)
@@ -360,7 +360,7 @@ public class LitefinWebController : ControllerBase
         Response.Headers["Expires"] = "0";
 
         var pathBase = Request.PathBase.Value?.TrimEnd('/') ?? string.Empty;
-        var baseHref = $"{pathBase}/litefin/";
+        var baseHref = $"{pathBase}/autoflix-web/";
 
         try
         {
@@ -389,7 +389,7 @@ public class LitefinWebController : ControllerBase
     private string ResolveWebRoot()
     {
         // 1. Environment variable override for local testing or custom deployment
-        var envOverride = Environment.GetEnvironmentVariable("LITEFIN_WEB_ROOT");
+        var envOverride = Environment.GetEnvironmentVariable("AUTOFLIX_WEB_ROOT");
         if (!string.IsNullOrWhiteSpace(envOverride) && Directory.Exists(envOverride))
         {
             return Path.GetFullPath(envOverride);
@@ -471,7 +471,7 @@ public class LitefinWebController : ControllerBase
 
         var assemblyDir = Path.GetDirectoryName(_assembly.Location);
         _logger.LogWarning(
-            "Litefin web assets are missing from disk. Looked at {ResolvedPath} (Assembly: {AssemblyDir}). " +
+            "Autoflix web assets are missing from disk. Looked at {ResolvedPath} (Assembly: {AssemblyDir}). " +
             "Please ensure the 'web' directory is included in your plugin installation folder.",
             resolvedPath,
             assemblyDir);

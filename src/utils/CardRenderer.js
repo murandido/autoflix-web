@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Card Renderer
+ * Autoflix Web - Card Renderer
  * ============================================================================
  * Shared utility for generating HTML media cards.
  * Replaces duplicate logic in Page.js and MediaGrid.js.
@@ -225,7 +225,7 @@ class CardRenderer {
     static _getPrefs() {
         if (CardRenderer._prefs) return CardRenderer._prefs;
         // Global BlurHash defaults to disabled on c26 / ancient Chrome when unset
-        const blurhashPref = storage.getItem('litefin:disableBlurhash');
+        const blurhashPref = storage.getItem('autoflix:disableBlurhash');
         const prefs = {
             libraryThumbMode: storage.getItem('pref:libraryThumbMode') || 'off',
             preferBackdrops: storage.getItem('pref:preferBackdropsOverThumbs') === 'true',
@@ -1752,7 +1752,7 @@ class CardRenderer {
         // ====================================================================
         // Check if BlurHash placeholders are disabled globally or specifically in library grids
         // --------------------------------------------------------------------
-        // Global setting ('litefin:disableBlurhash') stops blurhash across the entire app.
+        // Global setting ('autoflix:disableBlurhash') stops blurhash across the entire app.
         // Library setting ('pref:disableLibraryBlurhash') defaults to true (enabled toggle)
         // to stop CPU-intensive DCT decoding on low-power TV chipsets when browsing library grids.
         // When disabled, no <canvas> element is injected, leaving the standard CSS dark skeleton.

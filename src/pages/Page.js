@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Base Page Class
+ * Autoflix Web - Base Page Class
  * ============================================================================
  * Base class for all pages. Extends Component with page-specific features:
  * - Route parameter handling

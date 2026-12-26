@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Mobile Navigation Component
+ * Autoflix - Mobile Navigation Component
  * ============================================================================
  * Responsive navigation system specifically engineered for mobile portrait
  * viewports on Android and touch-enabled devices.
@@ -70,14 +70,14 @@ export class MobileNav extends Component {
         if (typeof document === 'undefined') return false;
 
         // Priority 1: Direct portrait marker attribute applied by display scaler
-        const hasPortraitAttr = document.documentElement.hasAttribute('data-litefin-portrait');
+        const hasPortraitAttr = document.documentElement.hasAttribute('data-autoflix-portrait');
         if (hasPortraitAttr) return true;
 
         // Priority 2: Mobile/Android touch devices in vertical orientation
         const isVertical = window.innerHeight > window.innerWidth;
         const isTouchOrAndroid =
-            document.documentElement.hasAttribute('data-litefin-touch') ||
-            document.documentElement.hasAttribute('data-litefin-scaled') ||
+            document.documentElement.hasAttribute('data-autoflix-touch') ||
+            document.documentElement.hasAttribute('data-autoflix-scaled') ||
             document.documentElement.getAttribute('data-platform') === 'android';
 
         return isVertical && isTouchOrAndroid;
@@ -100,7 +100,7 @@ export class MobileNav extends Component {
                 <!-- ========================================================= -->
                 <header class="mobile-topbar" id="mobile-topbar">
                     <div class="mobile-topbar-left">
-                        <!-- Back button to the left of Litefin brand (revealed when backward navigation is available) -->
+                        <!-- Back button to the left of Autoflix brand (revealed when backward navigation is available) -->
                         <button class="mobile-topbar-btn mobile-topbar-back hidden" id="mobile-topbar-back" aria-label="${i18n.t('Back') || 'Back'}" tabindex="0">
                             <div class="mobile-topbar-icon-wrap">
                                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">

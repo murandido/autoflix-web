@@ -33,11 +33,11 @@ function resetStorageState() {
 
 function seedPerUserBlob(keyCount) {
     resetStorageState();
-    storage.setItem('litefin:activeUserId', 'user-1');
-    storage.setItem('litefin:settings_per_user', 'true');
+    storage.setItem('autoflix:activeUserId', 'user-1');
+    storage.setItem('autoflix:settings_per_user', 'true');
     const blob = {};
     for (let i = 0; i < keyCount; i++) blob[`pref:k${i}`] = `v${i}`;
-    storage.setItem('litefin:user_settings_user-1', JSON.stringify(blob));
+    storage.setItem('autoflix:user_settings_user-1', JSON.stringify(blob));
     storage.flush();
     return blob;
 }
@@ -92,7 +92,7 @@ test('per-user writes/removals still round-trip through the blob', () => {
     assert.equal(storage.getItem('pref:k2'), 'v2');
 
     storage.flush();
-    const persisted = JSON.parse(diskStorage.get('litefin:user_settings_user-1'));
+    const persisted = JSON.parse(diskStorage.get('autoflix:user_settings_user-1'));
     assert.equal(persisted['pref:k0'], 'changed');
     assert.equal(persisted['pref:k29'], undefined);
 });
@@ -102,7 +102,7 @@ test('externally replaced user blob is picked up (cache invalidation)', () => {
     assert.equal(storage.getItem('pref:k0'), 'v0'); // warm any cached parse
 
     // Simulate BackupTab restore writing a whole new blob via the global path.
-    storage.setItem('litefin:user_settings_user-1', JSON.stringify({ 'pref:external': 'yes' }));
+    storage.setItem('autoflix:user_settings_user-1', JSON.stringify({ 'pref:external': 'yes' }));
 
     assert.equal(storage.getItem('pref:external'), 'yes');
     assert.equal(storage.getItem('pref:k0'), null);
@@ -110,7 +110,7 @@ test('externally replaced user blob is picked up (cache invalidation)', () => {
 
 test('global (non per-user) mode behavior is unchanged', () => {
     resetStorageState();
-    storage.setItem('litefin:settings_per_user', 'false');
+    storage.setItem('autoflix:settings_per_user', 'false');
     storage.setItem('pref:g', '1');
     assert.equal(storage.getItem('pref:g'), '1');
     storage.removeItem('pref:g');

@@ -1,4 +1,4 @@
-namespace Litefin.Web.Models;
+namespace Autoflix.Web.Models;
 
 using System.Text.Json.Serialization;
 

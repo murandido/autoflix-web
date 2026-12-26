@@ -5,7 +5,7 @@ import { logger } from '../utils/Logger.js';
 
 /**
  * ============================================================================
- * Litefin Tizen - Media Info Modal
+ * Autoflix Web - Media Info Modal
  * ============================================================================
  * Displays technical media specifications for an item.
  * ============================================================================

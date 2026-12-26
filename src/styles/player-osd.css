@@ -2618,8 +2618,8 @@ body.resume-profile-selection-active .jellyfin-video-player {
  * ============================================================================ */
 
 /* Primary Track and Settings Menus (Audio, Subtitles, Quality, Speed, Playback Mode) */
-html[data-litefin-scaled] .track-menu,
-html[data-litefin-touch] .track-menu {
+html[data-autoflix-scaled] .track-menu,
+html[data-autoflix-touch] .track-menu {
     min-width: 0 !important;
     width: 92vw !important;
     max-width: 520px !important;
@@ -2635,8 +2635,8 @@ html[data-litefin-touch] .track-menu {
 
 /* Landscape orientation optimization: slightly wider and compact */
 @media (orientation: landscape) {
-    html[data-litefin-scaled] .track-menu,
-    html[data-litefin-touch] .track-menu {
+    html[data-autoflix-scaled] .track-menu,
+    html[data-autoflix-touch] .track-menu {
         max-height: 88vh !important;
         max-width: 560px !important;
         padding: 12px 18px !important;
@@ -2644,8 +2644,8 @@ html[data-litefin-touch] .track-menu {
 }
 
 /* Menu Header Title */
-html[data-litefin-scaled] .track-menu-title,
-html[data-litefin-touch] .track-menu-title {
+html[data-autoflix-scaled] .track-menu-title,
+html[data-autoflix-touch] .track-menu-title {
     font-size: 1.15rem !important;
     letter-spacing: -0.01em !important;
     margin-bottom: 10px !important;
@@ -2655,14 +2655,14 @@ html[data-litefin-touch] .track-menu-title {
 }
 
 /* Compact spacing between options */
-html[data-litefin-scaled] .track-menu-options > * + *,
-html[data-litefin-touch] .track-menu-options > * + * {
+html[data-autoflix-scaled] .track-menu-options > * + *,
+html[data-autoflix-touch] .track-menu-options > * + * {
     margin-top: 5px !important;
 }
 
 /* Option Buttons: Touch target, compact padding & active feedback */
-html[data-litefin-scaled] .track-option,
-html[data-litefin-touch] .track-option {
+html[data-autoflix-scaled] .track-option,
+html[data-autoflix-touch] .track-option {
     padding: 10px 14px !important;
     font-size: 0.95rem !important;
     min-height: 44px !important;
@@ -2672,16 +2672,16 @@ html[data-litefin-touch] .track-option {
     transition: background 0.15s ease !important;
 }
 
-html[data-litefin-scaled] .track-option:active,
-html[data-litefin-touch] .track-option:active {
+html[data-autoflix-scaled] .track-option:active,
+html[data-autoflix-touch] .track-option:active {
     transform: scale(0.985) !important;
 }
 
 /* Compact Icon & Checkmark indicators */
-html[data-litefin-scaled] .track-option-check,
-html[data-litefin-touch] .track-option-check,
-html[data-litefin-scaled] .track-option-icon,
-html[data-litefin-touch] .track-option-icon {
+html[data-autoflix-scaled] .track-option-check,
+html[data-autoflix-touch] .track-option-check,
+html[data-autoflix-scaled] .track-option-icon,
+html[data-autoflix-touch] .track-option-icon {
     width: 22px !important;
     height: 22px !important;
     margin-right: 8px !important;
@@ -2689,57 +2689,57 @@ html[data-litefin-touch] .track-option-icon {
 }
 
 /* Label and secondary metadata wrap cleanly */
-html[data-litefin-scaled] .track-option .track-label-text,
-html[data-litefin-touch] .track-option .track-label-text {
+html[data-autoflix-scaled] .track-option .track-label-text,
+html[data-autoflix-touch] .track-option .track-label-text {
     font-size: 0.95rem !important;
     margin-right: 12px !important;
 }
 
-html[data-litefin-scaled] .track-option .track-badges,
-html[data-litefin-touch] .track-option .track-badges {
+html[data-autoflix-scaled] .track-option .track-badges,
+html[data-autoflix-touch] .track-option .track-badges {
     gap: 6px !important;
 }
 
 /* Subtitle Quick Appearance Settings Menu */
-html[data-litefin-scaled] .subtitle-setting-item,
-html[data-litefin-touch] .subtitle-setting-item {
+html[data-autoflix-scaled] .subtitle-setting-item,
+html[data-autoflix-touch] .subtitle-setting-item {
     padding: 10px 14px !important;
     flex-wrap: wrap !important;
     gap: 6px !important;
     box-sizing: border-box !important;
 }
 
-html[data-litefin-scaled] .sub-setting-label,
-html[data-litefin-touch] .sub-setting-label {
+html[data-autoflix-scaled] .sub-setting-label,
+html[data-autoflix-touch] .sub-setting-label {
     flex: 1 1 auto !important;
     font-size: 0.92rem !important;
     max-width: 100% !important;
 }
 
-html[data-litefin-scaled] .sub-setting-control,
-html[data-litefin-touch] .sub-setting-control {
+html[data-autoflix-scaled] .sub-setting-control,
+html[data-autoflix-touch] .sub-setting-control {
     flex: 1 1 auto !important;
     justify-content: flex-end !important;
 }
 
-html[data-litefin-scaled] .sub-setting-slider-group,
-html[data-litefin-touch] .sub-setting-slider-group {
+html[data-autoflix-scaled] .sub-setting-slider-group,
+html[data-autoflix-touch] .sub-setting-slider-group {
     flex: 1 1 100% !important;
     width: 100% !important;
     gap: 12px !important;
     margin-top: 4px !important;
 }
 
-html[data-litefin-scaled] .sub-setting-value,
-html[data-litefin-touch] .sub-setting-value {
+html[data-autoflix-scaled] .sub-setting-value,
+html[data-autoflix-touch] .sub-setting-value {
     font-size: 0.9rem !important;
     margin-left: 8px !important;
     min-width: 2.2em !important;
 }
 
 /* Lyrics Drawer on Mobile */
-html[data-litefin-scaled] .lyrics-modal,
-html[data-litefin-touch] .lyrics-modal {
+html[data-autoflix-scaled] .lyrics-modal,
+html[data-autoflix-touch] .lyrics-modal {
     width: 88vw !important;
     max-width: 440px !important;
     padding: 18px !important;
@@ -2747,14 +2747,14 @@ html[data-litefin-touch] .lyrics-modal {
 }
 
 /* Resume Profiles Overlay on Mobile */
-html[data-litefin-scaled] .resume-profiles-panel,
-html[data-litefin-touch] .resume-profiles-panel {
+html[data-autoflix-scaled] .resume-profiles-panel,
+html[data-autoflix-touch] .resume-profiles-panel {
     padding: 24px 16px !important;
     max-width: 92vw !important;
 }
 
-html[data-litefin-scaled] .resume-profiles-panel h1,
-html[data-litefin-touch] .resume-profiles-panel h1 {
+html[data-autoflix-scaled] .resume-profiles-panel h1,
+html[data-autoflix-touch] .resume-profiles-panel h1 {
     font-size: 1.8rem !important;
     margin-bottom: 24px !important;
 }

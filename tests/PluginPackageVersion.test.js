@@ -5,7 +5,7 @@ import { resolvePluginVersion } from '../scripts/plugin-version.mjs';
 
 /**
  * ============================================================================
- * Litefin Client Plugin: Version and Caching Test Suite
+ * Autoflix Client Plugin: Version and Caching Test Suite
  * ============================================================================
  * 1. Beta (dev) builds were all published as 2.10.20, so Jellyfin never saw a
  *    newer one and kept the first install.
@@ -89,7 +89,7 @@ test('package-plugin publishes the assembly, meta.json and the manifest with the
 });
 
 test('Web client files are served with Cache-Control: no-cache', () => {
-    const src = read('../server-plugin/Controllers/LitefinWebController.cs');
+    const src = read('../server-plugin/Controllers/AutoflixWebController.cs');
     const helper = /private PhysicalFileResult ServeWebFile\(string filePath\)\s*\{([\s\S]*?)\n {4}\}/.exec(src);
     assert.ok(helper, 'ServeWebFile helper');
     assert.match(helper[1], /Response\.Headers\["Cache-Control"\] = "no-cache";/);

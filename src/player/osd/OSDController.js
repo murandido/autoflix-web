@@ -1280,7 +1280,7 @@ export default class OSDController extends Component {
      */
     _isAndroidTouch() {
         return (
-            document.documentElement.hasAttribute('data-litefin-touch') &&
+            document.documentElement.hasAttribute('data-autoflix-touch') &&
             !window.matchMedia('(pointer: fine)').matches
         );
     }

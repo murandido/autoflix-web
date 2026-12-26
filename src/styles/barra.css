@@ -1,5 +1,5 @@
 /* Barra lateral: fina parada, abre com os nomes no mouse ou no teclado (../desktop/DESIGN.md).
-   A barra do Litefin tem 350px e fica 250px para fora da tela; os nomes começam em 346px. */
+   A barra original tem 350px e fica 250px para fora da tela; os nomes começam em 346px. */
 
 @media (min-width: 761px) {
     html[data-layout-sidebar="modern-collapsed"] #main-sidebar::before {

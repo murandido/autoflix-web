@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - ServerPluginClient
+ * Autoflix Web - ServerPluginClient
  * ============================================================================
  * Detects and communicates with Jellyfin server-side plugins.
  *
@@ -96,7 +96,7 @@ const KNOWN_PROBES = {
     },
 
     // Litefin Companion Server Plugin
-    litefin: {
+    autoflix: {
         probeEndpoint: () => `/Litefin/Hero?limit=1`,
         dataEndpoint: () => `/Litefin/Hero`
     },
@@ -115,7 +115,7 @@ const KNOWN_PROBES = {
 // ============================================================================
 class ServerPluginClient {
     constructor() {
-        // Reference to the litefin ApiClient — set via init()
+        // Reference to the autoflix ApiClient — set via init()
         this._api = null;
 
         // ---- Session caches ----
@@ -151,7 +151,7 @@ class ServerPluginClient {
     /**
      * Initialize the client with a reference to the app's ApiClient.
      * Must be called before any other method.
-     * @param {Object} api - The litefin ApiClient singleton
+     * @param {Object} api - The autoflix ApiClient singleton
      */
     init(api) {
         this._api = api;
@@ -351,7 +351,7 @@ class ServerPluginClient {
             'mdblist-ratings': ['mdblist', 'mdb list', 'mdblist ratings'],
             'home-screen-sections': ['home screen sections', 'homescreensections'],
             xray: ['x-ray'],
-            litefin: ['litefin']
+            autoflix: ['autoflix']
         };
 
         const namesToCheck = NAME_MAP[pluginId] || [pluginId.toLowerCase()];

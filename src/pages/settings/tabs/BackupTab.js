@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Backup & Restore Tab Controller
+ * Autoflix Web - Backup & Restore Tab Controller
  * ============================================================================
  * Manages Jellyfin companion server settings synchronization, multi-device
  * configuration snapshots, user-specific preference isolation, cloud backups,
@@ -23,27 +23,27 @@ const log = logger.create('BackupTab');
  * Sensitive, device-bound, or ephemeral storage keys excluded from cloud settings snapshots.
  */
 const EXCLUDED_BACKUP_KEYS = [
-    'litefin:serverUrl',
-    'litefin:deviceId',
-    'litefin:activeUserId',
-    'litefin:serverSessions',
-    'litefin:sessions',
-    'litefin:serverNames',
-    'litefin:accessToken',
-    'litefin:userId',
-    'litefin:skip_profiles_once'
+    'autoflix:serverUrl',
+    'autoflix:deviceId',
+    'autoflix:activeUserId',
+    'autoflix:serverSessions',
+    'autoflix:sessions',
+    'autoflix:serverNames',
+    'autoflix:accessToken',
+    'autoflix:userId',
+    'autoflix:skip_profiles_once'
 ];
 
 /**
  * Key prefixes that hold transient runtime caches rather than user preferences,
  * plus device-bound secrets that must never leave this device in a cloud backup:
  * per-user PIN hashes (`pin:<userId>`, see PinManager) and custom proxy header
- * credentials (`litefin:customHeaders:<serverUrl>`, see CustomHeaders — values
+ * credentials (`autoflix:customHeaders:<serverUrl>`, see CustomHeaders — values
  * may be Cloudflare Access service-token secrets). Excluding them here also
  * makes restore skip them in legacy backups and preserves this device's own
  * secrets when restoring a backup created elsewhere.
  */
-const EXCLUDED_BACKUP_PREFIXES = ['serverPlugin:available:', 'libThumb:', 'session:', 'pin:', 'litefin:customHeaders:'];
+const EXCLUDED_BACKUP_PREFIXES = ['serverPlugin:available:', 'libThumb:', 'session:', 'pin:', 'autoflix:customHeaders:'];
 
 /**
  * Determines whether a storage key should be omitted from backup snapshots.
@@ -55,8 +55,8 @@ function isExcludedBackupKey(key) {
     return EXCLUDED_BACKUP_PREFIXES.some((prefix) => key.startsWith(prefix));
 }
 
-const USER_SETTINGS_KEY_PREFIX = 'litefin:user_settings_';
-const CUSTOM_HEADERS_PREFIX = 'litefin:customHeaders:';
+const USER_SETTINGS_KEY_PREFIX = 'autoflix:user_settings_';
+const CUSTOM_HEADERS_PREFIX = 'autoflix:customHeaders:';
 
 /**
  * Scrub excluded entries nested inside a per-user settings blob value.
@@ -92,7 +92,7 @@ function scrubExcludedFromBlobValue(value) {
  */
 function collectLocalCustomHeaders() {
     const collected = new Map();
-    const activeUserId = storage.getItem('litefin:activeUserId');
+    const activeUserId = storage.getItem('autoflix:activeUserId');
     const activeBlobKey = activeUserId ? `${USER_SETTINGS_KEY_PREFIX}${activeUserId}` : null;
     const blobKeys = [];
     const directKeys = [];
@@ -187,7 +187,7 @@ export class BackupTab {
     }
 
     render() {
-        const isPerUser = storage.getItem('litefin:settings_per_user') === 'true';
+        const isPerUser = storage.getItem('autoflix:settings_per_user') === 'true';
         return `
             <div class="settings-tab-content" id="backup-tab-content">
                 <h2 class="content-title" data-i18n="BackupRestore">${i18n.t('BackupRestore') || 'Backup & Restore'}</h2>
@@ -241,8 +241,8 @@ export class BackupTab {
         addListener('#toggle-settings-per-user', 'click', () => {
             const toggle = root.querySelector('#toggle-settings-per-user');
             if (!toggle) return;
-            const nextVal = storage.getItem('litefin:settings_per_user') !== 'true';
-            storage.setItem('litefin:settings_per_user', nextVal.toString());
+            const nextVal = storage.getItem('autoflix:settings_per_user') !== 'true';
+            storage.setItem('autoflix:settings_per_user', nextVal.toString());
             toggle.classList.toggle('active', nextVal);
             log.info(`Settings Per User set to: ${nextVal}`);
             this._triggerHardReload();
@@ -288,7 +288,7 @@ export class BackupTab {
             if (!(await api.isLitefinPluginAvailable(true))) {
                 msgEl.innerText =
                     i18n.t('BackupPluginError') ||
-                    'Server backup plugin is not available. Please ensure the Litefin backup plugin is installed on your Jellyfin server.';
+                    'Server backup plugin is not available. Please ensure the Autoflix backup plugin is installed on your Jellyfin server.';
                 const sc = target.querySelector('#backup-select-container');
                 const ac = target.querySelector('#backup-actions-container');
                 if (sc) sc.innerHTML = '';
@@ -309,7 +309,7 @@ export class BackupTab {
             log.error('Failed to get backups list:', error);
             msgEl.innerText =
                 i18n.t('BackupPluginError') ||
-                'Server backup plugin is not available. Please ensure the Litefin backup plugin is installed on your Jellyfin server.';
+                'Server backup plugin is not available. Please ensure the Autoflix backup plugin is installed on your Jellyfin server.';
             const sc = target.querySelector('#backup-select-container');
             const ac = target.querySelector('#backup-actions-container');
             if (sc) sc.innerHTML = '';
@@ -344,7 +344,7 @@ export class BackupTab {
         });
 
         if (this.page && typeof this.page._renderDropdown === 'function') {
-            selectContainer.innerHTML = this.page._renderDropdown('litefin-backup-select', options, currentSelectedVal);
+            selectContainer.innerHTML = this.page._renderDropdown('autoflix-backup-select', options, currentSelectedVal);
         }
 
         const selectBtn = selectContainer.querySelector('.select-btn');
@@ -359,7 +359,7 @@ export class BackupTab {
                             this._selectedBackupId = val;
                             this.updateBackupTabUI(target);
                             setTimeout(() => {
-                                const btn = target.querySelector('#litefin-backup-select-btn');
+                                const btn = target.querySelector('#autoflix-backup-select-btn');
                                 if (btn) focusManager.focusElement(btn);
                             }, 50);
                         }
@@ -495,7 +495,7 @@ export class BackupTab {
             // Routing is disabled BEFORE collecting local secrets: in per-user
             // mode keys()/getItem() parse the active blob unguarded, so a
             // corrupt blob would abort restore — the recovery path — here.
-            storage.removeItem('litefin:settings_per_user');
+            storage.removeItem('autoflix:settings_per_user');
 
             // Preserve this device's local custom-header secrets before the
             // blob wipe below destroys ones that only exist inside per-user
@@ -511,7 +511,7 @@ export class BackupTab {
                 );
             }
 
-            storage.clearByPrefix('litefin:user_settings_');
+            storage.clearByPrefix('autoflix:user_settings_');
 
             // Wipe all application and player preference namespaces prior to restore
             PlayerSettings.resetAll();
@@ -525,14 +525,14 @@ export class BackupTab {
             storage.removeItem('image_preset');
             storage.removeItem('image_details_preset');
 
-            // Clear all remaining non-excluded litefin: preference keys
-            const keysToClear = storage.keys().filter((k) => k.startsWith('litefin:') && !isExcludedBackupKey(k));
+            // Clear all remaining non-excluded autoflix: preference keys
+            const keysToClear = storage.keys().filter((k) => k.startsWith('autoflix:') && !isExcludedBackupKey(k));
             for (const key of keysToClear) storage.removeItem(key);
 
             // Restore per-user profile blobs first so multi-profile setups are preserved.
             // Blobs are scrubbed so secrets nested by pre-fix backups are never adopted.
             for (const [key, value] of Object.entries(restoredData)) {
-                if (key.startsWith('litefin:user_settings_') && !isExcludedBackupKey(key)) {
+                if (key.startsWith('autoflix:user_settings_') && !isExcludedBackupKey(key)) {
                     const scrubbed = scrubExcludedFromBlobValue(value);
                     if (scrubbed !== null) storage.setItem(key, scrubbed);
                 }
@@ -540,15 +540,15 @@ export class BackupTab {
 
             // Establish per-user mode before restoring individual keys so StorageService
             // routes them into the active user's profile instead of global storage
-            if ('litefin:settings_per_user' in restoredData) {
-                storage.setItem('litefin:settings_per_user', restoredData['litefin:settings_per_user']);
+            if ('autoflix:settings_per_user' in restoredData) {
+                storage.setItem('autoflix:settings_per_user', restoredData['autoflix:settings_per_user']);
             }
 
             // Restore all remaining preferences, skipping excluded and already-applied keys
             for (const [key, value] of Object.entries(restoredData)) {
                 if (
-                    key === 'litefin:settings_per_user' ||
-                    key.startsWith('litefin:user_settings_') ||
+                    key === 'autoflix:settings_per_user' ||
+                    key.startsWith('autoflix:user_settings_') ||
                     isExcludedBackupKey(key)
                 ) {
                     continue;
@@ -584,10 +584,10 @@ export class BackupTab {
     }
 
     handleResetUserToGlobal() {
-        const activeUserId = storage.getItem('litefin:activeUserId');
+        const activeUserId = storage.getItem('autoflix:activeUserId');
         if (activeUserId) {
-            storage.removeItem(`litefin:user_settings_${activeUserId}`);
-            storage.setItem('litefin:skip_profiles_once', 'true');
+            storage.removeItem(`autoflix:user_settings_${activeUserId}`);
+            storage.setItem('autoflix:skip_profiles_once', 'true');
             storage.flush();
             this._triggerHardReload();
         }
@@ -599,7 +599,7 @@ export class BackupTab {
         storage.clearByPrefix('player:');
         storage.clearByPrefix('home:');
         storage.clearByPrefix('search:');
-        storage.clearByPrefix('litefin:');
+        storage.clearByPrefix('autoflix:');
         storage.removeItem('app_language');
         storage.removeItem('layout_direction');
         storage.removeItem('jellyfin-player-volume');

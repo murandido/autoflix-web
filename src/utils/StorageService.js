@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - StorageService
+ * Autoflix Web - StorageService
  * ============================================================================
  * In-memory cache layer over localStorage to eliminate synchronous disk I/O
  * during normal app operation. All reads come from memory, writes are batched
@@ -113,21 +113,21 @@ class StorageService {
      */
     _isGlobalKey(key) {
         const globalKeys = [
-            'litefin:serverUrl',
-            'litefin:deviceId',
-            'litefin:activeUserId',
-            'litefin:serverSessions',
-            'litefin:sessions',
-            'litefin:serverNames',
-            'litefin:accessToken',
-            'litefin:userId',
-            'litefin:settings_per_user',
+            'autoflix:serverUrl',
+            'autoflix:deviceId',
+            'autoflix:activeUserId',
+            'autoflix:serverSessions',
+            'autoflix:sessions',
+            'autoflix:serverNames',
+            'autoflix:accessToken',
+            'autoflix:userId',
+            'autoflix:settings_per_user',
             'pref:showProfilesOnResume',
-            'litefin:skip_profiles_once'
+            'autoflix:skip_profiles_once'
         ];
         if (globalKeys.includes(key)) return true;
         if (key.startsWith('serverPlugin:available:')) return true;
-        if (key.startsWith('litefin:user_settings_')) return true;
+        if (key.startsWith('autoflix:user_settings_')) return true;
         if (key.startsWith('pin:')) return true;
         return false;
     }
@@ -139,7 +139,7 @@ class StorageService {
      * @private
      */
     _initializeUserSettings(userId) {
-        const userSettingsKey = `litefin:user_settings_${userId}`;
+        const userSettingsKey = `autoflix:user_settings_${userId}`;
         if (this._cache.has(userSettingsKey)) return;
 
         const userSettingsObj = {};
@@ -160,7 +160,7 @@ class StorageService {
      * external replacement of the blob (global setItem from BackupTab
      * restore, _initializeUserSettings seeding, cache clears in tests)
      * changes the raw string and forces exactly one re-parse.
-     * @param {string} userSettingsKey - e.g. litefin:user_settings_<userId>
+     * @param {string} userSettingsKey - e.g. autoflix:user_settings_<userId>
      * @returns {Object} The parsed (mutable) settings object
      * @private
      */
@@ -197,10 +197,10 @@ class StorageService {
             return this._cache.has(key) ? this._cache.get(key) : null;
         }
 
-        if (this._cache.get('litefin:settings_per_user') === 'true') {
-            const activeUserId = this._cache.get('litefin:activeUserId');
+        if (this._cache.get('autoflix:settings_per_user') === 'true') {
+            const activeUserId = this._cache.get('autoflix:activeUserId');
             if (activeUserId) {
-                const userSettingsKey = `litefin:user_settings_${activeUserId}`;
+                const userSettingsKey = `autoflix:user_settings_${activeUserId}`;
                 this._initializeUserSettings(activeUserId);
 
                 const userSettingsObj = this._getUserSettingsObj(userSettingsKey);
@@ -238,10 +238,10 @@ class StorageService {
             return;
         }
 
-        if (this._cache.get('litefin:settings_per_user') === 'true') {
-            const activeUserId = this._cache.get('litefin:activeUserId');
+        if (this._cache.get('autoflix:settings_per_user') === 'true') {
+            const activeUserId = this._cache.get('autoflix:activeUserId');
             if (activeUserId) {
-                const userSettingsKey = `litefin:user_settings_${activeUserId}`;
+                const userSettingsKey = `autoflix:user_settings_${activeUserId}`;
                 this._initializeUserSettings(activeUserId);
 
                 const userSettingsObj = this._getUserSettingsObj(userSettingsKey);
@@ -277,10 +277,10 @@ class StorageService {
             return;
         }
 
-        if (this._cache.get('litefin:settings_per_user') === 'true') {
-            const activeUserId = this._cache.get('litefin:activeUserId');
+        if (this._cache.get('autoflix:settings_per_user') === 'true') {
+            const activeUserId = this._cache.get('autoflix:activeUserId');
             if (activeUserId) {
-                const userSettingsKey = `litefin:user_settings_${activeUserId}`;
+                const userSettingsKey = `autoflix:user_settings_${activeUserId}`;
                 this._initializeUserSettings(activeUserId);
 
                 const userSettingsObj = this._getUserSettingsObj(userSettingsKey);
@@ -338,10 +338,10 @@ class StorageService {
                 list.push(k);
             }
         }
-        if (this._cache.get('litefin:settings_per_user') === 'true') {
-            const activeUserId = this._cache.get('litefin:activeUserId');
+        if (this._cache.get('autoflix:settings_per_user') === 'true') {
+            const activeUserId = this._cache.get('autoflix:activeUserId');
             if (activeUserId) {
-                const userSettingsKey = `litefin:user_settings_${activeUserId}`;
+                const userSettingsKey = `autoflix:user_settings_${activeUserId}`;
                 this._initializeUserSettings(activeUserId);
                 const userSettingsObj = this._getUserSettingsObj(userSettingsKey);
                 for (const k in userSettingsObj) {
@@ -391,10 +391,10 @@ class StorageService {
             return matching.length;
         }
 
-        if (this._cache.get('litefin:settings_per_user') === 'true') {
-            const activeUserId = this._cache.get('litefin:activeUserId');
+        if (this._cache.get('autoflix:settings_per_user') === 'true') {
+            const activeUserId = this._cache.get('autoflix:activeUserId');
             if (activeUserId) {
-                const userSettingsKey = `litefin:user_settings_${activeUserId}`;
+                const userSettingsKey = `autoflix:user_settings_${activeUserId}`;
                 this._initializeUserSettings(activeUserId);
 
                 const userSettingsObj = this._getUserSettingsObj(userSettingsKey);

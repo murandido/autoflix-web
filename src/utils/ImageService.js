@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Image Service
+ * Autoflix Web - Image Service
  * ============================================================================
  * Centralized utility for managing image optimization and quality settings.
  * ============================================================================

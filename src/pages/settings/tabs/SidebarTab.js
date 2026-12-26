@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Sidebar Tab Controller
+ * Autoflix Web - Sidebar Tab Controller
  * ============================================================================
  * Manages Navigation Sidebar settings: layout modes (classic, modern, collapsed,
  * floating), item alignment, initial sidebar focus target, color schemes,

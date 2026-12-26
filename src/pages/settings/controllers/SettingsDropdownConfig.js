@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Settings Dropdown Configuration Map
+ * Autoflix Web - Settings Dropdown Configuration Map
  * ============================================================================
  * Central dictionary mapping DOM dropdown control identifiers to their
  * respective storage keys, target subsystems, and change event triggers.
@@ -47,7 +47,7 @@ export function getSettingsDropdownMap() {
 
         // Visual Theming & Design System Presets
         'display-scale-select': { key: 'pref:displayScale', type: 'local' },
-        'text-scale-select': { key: 'litefin:textScale', type: 'local' },
+        'text-scale-select': { key: 'autoflix:textScale', type: 'local' },
         'home-rows-limit-select': { key: 'pref:homeRowsLimit', type: 'local', triggerEvent: true },
         'next-up-max-days-select': { key: 'pref:nextUpMaxDays', type: 'local' },
         'recommendation-row-count-select': { key: 'pref:recommendationRowCount', type: 'local', triggerEvent: true },

@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea or improvement for Litefin
+about: Suggest an idea or improvement for Autoflix
 title: '[FEAT] Feature title'
 labels: enhancement
 assignees: ''

@@ -114,7 +114,7 @@ class SubtitleEditorModal {
                     : `<p class="subtitle-empty-notice">${i18n.t('LabelNoSubtitles') || 'No subtitle tracks found.'}</p>`;
 
             // Build language options for the search dropdown.
-            const savedLang = storage.getItem('litefin:subtitle-language') || '';
+            const savedLang = storage.getItem('autoflix:subtitle-language') || '';
             let prefLang = storage.getItem('pref:subtitleLang') || '';
             if (prefLang === 'none') prefLang = '';
 
@@ -453,7 +453,7 @@ class SubtitleEditorModal {
             overlay.querySelector('#btn-subtitle-search').onclick = async (e) => {
                 e.stopPropagation();
                 // Persist the selection for next time
-                storage.setItem('litefin:subtitle-language', currentLang);
+                storage.setItem('autoflix:subtitle-language', currentLang);
 
                 // Close Panel A (without full cleanup) and open results Panel B
                 focusManager.unregister('subtitle-editor-tracks');

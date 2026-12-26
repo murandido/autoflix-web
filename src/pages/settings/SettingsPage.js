@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Settings Page
+ * Autoflix Web - Settings Page
  * ============================================================================
  * App settings and preferences including layout, theme, and account.
  * Redesigned for TV with a split-view layout.
@@ -227,7 +227,7 @@ class SettingsPage extends Page {
         if (typeof window === 'undefined') return false;
 
         // Priority 1: Direct portrait marker attribute applied by display scaler
-        if (typeof document !== 'undefined' && document.documentElement?.hasAttribute('data-litefin-portrait')) {
+        if (typeof document !== 'undefined' && document.documentElement?.hasAttribute('data-autoflix-portrait')) {
             return true;
         }
 
@@ -1059,7 +1059,7 @@ class SettingsPage extends Page {
 
         // Push history entry so system back gestures or browser back pop to tab selection
         try {
-            window.history.pushState({ litefinSettingsDetail: true }, '', window.location.href);
+            window.history.pushState({ autoflixSettingsDetail: true }, '', window.location.href);
         } catch (e) {
             // Safe fallback if history API is restricted in environment
         }
@@ -1076,7 +1076,7 @@ class SettingsPage extends Page {
         this._updateMobileViewState();
 
         // If history entry was pushed, pop it cleanly
-        if (shouldPopHistory && window.history.state?.litefinSettingsDetail) {
+        if (shouldPopHistory && window.history.state?.autoflixSettingsDetail) {
             window.history.back();
         }
 

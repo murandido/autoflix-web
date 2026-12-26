@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Login Page
+ * Autoflix Web - Login Page
  * ============================================================================
  * Server connection and user authentication flow.
  * Steps: 1) Enter server URL -> 2) Select user -> 3) Enter password
@@ -972,7 +972,7 @@ class LoginPage extends Page {
     /**
      * Go to server selection screen (when Change Server button is clicked).
      * Uses logoutAll() to clear the active server pointer and route to /login.
-     * Stored sessions for ALL servers are preserved in litefin:serverSessions
+     * Stored sessions for ALL servers are preserved in autoflix:serverSessions
      * so users can reconnect to any previously-used server without re-logging in.
      */
     _goToServerSelection() {
@@ -988,7 +988,7 @@ class LoginPage extends Page {
         focusManager.clearFocus();
 
         // logoutAll() clears only the active server URL + active user pointer;
-        // it does NOT wipe litefin:serverSessions — sessions for all servers are kept.
+        // it does NOT wipe autoflix:serverSessions — sessions for all servers are kept.
         // It emits auth:logout, which App.js catches and routes to /login.
         auth.logoutAll();
 

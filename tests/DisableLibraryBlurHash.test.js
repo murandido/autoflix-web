@@ -117,7 +117,7 @@ test('Disable Library BlurHash: CardRenderer behavior under different preference
     // contain any .blurhash-canvas element.
     // ------------------------------------------------------------------------
     storage.removeItem('pref:disableLibraryBlurhash');
-    storage.removeItem('litefin:disableBlurhash');
+    storage.removeItem('autoflix:disableBlurhash');
 
     const libraryHtmlDefault = CardRenderer.createCardHtml(mockItem, {
         contextType: 'library',
@@ -181,12 +181,12 @@ test('Disable Library BlurHash: CardRenderer behavior under different preference
     );
 
     // ------------------------------------------------------------------------
-    // CASE 5: Global blurhash disabled (litefin:disableBlurhash = 'true')
+    // CASE 5: Global blurhash disabled (autoflix:disableBlurhash = 'true')
     // ------------------------------------------------------------------------
     // Global disable takes precedence: neither home nor library should have canvas.
     // ------------------------------------------------------------------------
     CardRenderer.clearCache();
-    storage.setItem('litefin:disableBlurhash', 'true');
+    storage.setItem('autoflix:disableBlurhash', 'true');
     storage.setItem('pref:disableLibraryBlurhash', 'false');
 
     const globalDisabledHomeHtml = CardRenderer.createCardHtml(mockItem, {
@@ -210,7 +210,7 @@ test('Disable Library BlurHash: CardRenderer behavior under different preference
     );
 
     // Cleanup storage after test run
-    storage.removeItem('litefin:disableBlurhash');
+    storage.removeItem('autoflix:disableBlurhash');
     storage.removeItem('pref:disableLibraryBlurhash');
     CardRenderer.clearCache();
 });

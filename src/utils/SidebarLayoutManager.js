@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - SidebarLayoutManager
+ * Autoflix Web - SidebarLayoutManager
  * ============================================================================
  * Manages the user's sidebar customization preferences: item order, item
  * visibility, and the default focus target.

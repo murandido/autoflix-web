@@ -31,7 +31,7 @@ function evaluateInitBlock({
 
     storageMap.set('pref:rememberLastActiveUser', String(rememberLastUser));
     if (skipProfilesOnce) {
-        storageMap.set('litefin:skip_profiles_once', 'true');
+        storageMap.set('autoflix:skip_profiles_once', 'true');
     }
 
     const context = {

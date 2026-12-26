@@ -1,10 +1,10 @@
-# Litefin - GEMINI.md
+# Autoflix - GEMINI.md
 
 ## Project Overview
 
-Litefin is a high-performance, native Jellyfin client engineered for **Smart TVs** (Samsung Tizen 2015–present, LG webOS 1.0–present), **Android devices** (Android TV, Google TV, Fire TV, Android Mobile & Tablet via Tauri v2 + Media3 ExoPlayer), **Desktop environments** (Windows, Linux, macOS via Tauri v2), and **modern Web browsers** (via the official Jellyfin Web client plugin).
+Autoflix is a high-performance, native Jellyfin client engineered for **Smart TVs** (Samsung Tizen 2015–present, LG webOS 1.0–present), **Android devices** (Android TV, Google TV, Fire TV, Android Mobile & Tablet via Tauri v2 + Media3 ExoPlayer), **Desktop environments** (Windows, Linux, macOS via Tauri v2), and **modern Web browsers** (via the official Jellyfin Web client plugin).
 
-Built purely in Vanilla JavaScript (ES6+) with zero heavy web frameworks, Litefin achieves butter-smooth 60fps UI responsiveness and robust hardware-accelerated playback across diverse hardware generations through custom virtualized rendering, modular component lifecycle management, and a specialized multi-target compilation pipeline.
+Built purely in Vanilla JavaScript (ES6+) with zero heavy web frameworks, Autoflix achieves butter-smooth 60fps UI responsiveness and robust hardware-accelerated playback across diverse hardware generations through custom virtualized rendering, modular component lifecycle management, and a specialized multi-target compilation pipeline.
 
 ### Core Technologies
 
@@ -33,7 +33,7 @@ Built purely in Vanilla JavaScript (ES6+) with zero heavy web frameworks, Litefi
 | **TV Ultra-Legacy** | Tizen 2.4 (2015–2016), webOS 1.0–3.0 | Chromium 32/38, heavy polyfills | `logger.js`, `style-loader` (CORS fix), no-service options |
 | **Android TV & Mobile** | Android 7.0+ (API 24+) | Tauri v2 + Kotlin/Java ExoPlayer | TrueHD/DTS/Atmos bitstream passthrough, AV1 fallback |
 | **Desktop** | Windows 10/11, Linux (X11/Wayland), macOS | Tauri v2 + Webview | Movi WASM/WebCodecs engine, window controls, hotkeys |
-| **Web Client Plugin** | Jellyfin Server (v10.8+) | Server-hosted static web bundle | Embedded directly at `http://<server-ip>:<port>/litefin` |
+| **Web Client Plugin** | Jellyfin Server (v10.8+) | Server-hosted static web bundle | Embedded directly at `http://<server-ip>:<port>/autoflix-web` |
 
 ---
 
@@ -81,7 +81,7 @@ npm run package:tizen-normal-oblong           # Tizen Normal oblong icon package
 npm run package:tizen-legacy                  # Tizen Legacy package (.wgt)
 npm run package:tizen-ultra-legacy            # Tizen Ultra-Legacy package (.wgt)
 npm run package:tizen-ultra-legacy-no-service # Tizen Ultra-Legacy without service (Tizen 2.4)
-npm run package:tizen-test                    # Tizen Test package (Litefin-Tizen-Test.wgt)
+npm run package:tizen-test                    # Tizen Test package (Autoflix-Tizen-Test.wgt)
 npm run package:tizen-debug                   # Tizen Debug package with source maps (.wgt)
 
 # Smart TVs - webOS Specific (.ipk)
@@ -112,7 +112,7 @@ npm run package:android-bundle-debug          # Android App Bundle (.aab) debug 
 npm run android:init                          # Initialize Tauri Android project configuration
 
 # Web Client Plugin (Jellyfin Server)
-npm run package:plugin                        # Standard Web Client Plugin zip (Litefin.Client.Plugin_*.zip)
+npm run package:plugin                        # Standard Web Client Plugin zip (Autoflix.Client.Plugin_*.zip)
 npm run package:plugin-normal                 # Normal variant plugin bundle
 npm run package:plugin-legacy                 # Legacy variant plugin bundle (ES5 transpiled)
 npm run package:plugin-ultra-legacy           # Ultra-Legacy variant plugin bundle (vintage polyfills)
@@ -317,7 +317,7 @@ src/
 ├── webos/
 │   └── WebOSAdapter.js          # LG webOS platform integration
 ├── src-tauri/                   # Tauri v2 Desktop & Android native configuration & bridge
-└── server-plugin/               # Litefin Client plugin for Jellyfin Server
+└── server-plugin/               # Autoflix Client plugin for Jellyfin Server
 ```
 
 ---

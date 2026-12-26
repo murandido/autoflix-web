@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - SpatialNavigator
+ * Autoflix Web - SpatialNavigator
  * ============================================================================
  * Stateless utility for directional spatial navigation math.
  * Given a currently-focused element and a list of candidates, determines

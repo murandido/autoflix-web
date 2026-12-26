@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Up Next Dialog
+ * Autoflix Web - Up Next Dialog
  * ============================================================================
  *
  * Displays a "Coming Up Next" card near the end of an episode (roughly the

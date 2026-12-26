@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Slideshow Page
+ * Autoflix Web - Slideshow Page
  * ============================================================================
  * Full-screen photo viewer for Home Videos and Photos libraries.
  *

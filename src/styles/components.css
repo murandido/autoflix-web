@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Components Styles
+ * Autoflix Web - Components Styles
  * ============================================================================
  */
 
@@ -1494,14 +1494,14 @@ progress.card-progress::-moz-progress-bar {
 /* ============================================================================
  * MOBILE & TOUCH MODAL DIALOG OVERRIDES
  * ============================================================================ */
-html[data-litefin-scaled] .settings-modal,
-html[data-litefin-touch] .settings-modal,
-html[data-litefin-scaled] .player-media-info-modal,
-html[data-litefin-touch] .player-media-info-modal,
-html[data-litefin-scaled] .media-info-modal,
-html[data-litefin-touch] .media-info-modal,
-html[data-litefin-scaled] .fav-languages-modal,
-html[data-litefin-touch] .fav-languages-modal {
+html[data-autoflix-scaled] .settings-modal,
+html[data-autoflix-touch] .settings-modal,
+html[data-autoflix-scaled] .player-media-info-modal,
+html[data-autoflix-touch] .player-media-info-modal,
+html[data-autoflix-scaled] .media-info-modal,
+html[data-autoflix-touch] .media-info-modal,
+html[data-autoflix-scaled] .fav-languages-modal,
+html[data-autoflix-touch] .fav-languages-modal {
     /*
      * Proportional modal dialog with balanced max-width:
      * Restricts width to 620px to prevent awkward edge-to-edge stretching in landscape/tablet viewports,
@@ -1516,35 +1516,35 @@ html[data-litefin-touch] .fav-languages-modal {
     box-sizing: border-box !important;
 }
 
-html[data-litefin-scaled] .media-info-scrollable,
-html[data-litefin-touch] .media-info-scrollable {
+html[data-autoflix-scaled] .media-info-scrollable,
+html[data-autoflix-touch] .media-info-scrollable {
     padding: 14px 20px !important;
     max-height: calc(90vh - 80px) !important;
     max-height: calc(100% - 80px) !important;
     box-sizing: border-box !important;
 }
 
-html[data-litefin-scaled] .settings-modal .modal-header,
-html[data-litefin-touch] .settings-modal .modal-header {
+html[data-autoflix-scaled] .settings-modal .modal-header,
+html[data-autoflix-touch] .settings-modal .modal-header {
     padding: 18px 22px 10px 22px !important;
 }
 
-html[data-litefin-scaled] .settings-modal .modal-header h2,
-html[data-litefin-touch] .settings-modal .modal-header h2 {
+html[data-autoflix-scaled] .settings-modal .modal-header h2,
+html[data-autoflix-touch] .settings-modal .modal-header h2 {
     font-size: 1.45rem !important;
     font-weight: 700 !important;
     padding: 4px 0 !important;
 }
 
-html[data-litefin-scaled] .settings-modal .modal-options,
-html[data-litefin-touch] .settings-modal .modal-options {
+html[data-autoflix-scaled] .settings-modal .modal-options,
+html[data-autoflix-touch] .settings-modal .modal-options {
     padding: 10px 18px !important;
     max-height: calc(88vh - 140px) !important;
     box-sizing: border-box !important;
 }
 
-html[data-litefin-scaled] .settings-modal .modal-option-btn,
-html[data-litefin-touch] .settings-modal .modal-option-btn {
+html[data-autoflix-scaled] .settings-modal .modal-option-btn,
+html[data-autoflix-touch] .settings-modal .modal-option-btn {
     min-height: 60px !important;
     padding: 14px 20px !important;
     margin-bottom: 8px !important;

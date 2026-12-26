@@ -1,6 +1,6 @@
 # Screenshots
 
-Litefin features a clean, premium interface designed specifically for the 10-foot TV experience. Below are some previews of the application in action.
+Autoflix features a clean, premium interface designed specifically for the 10-foot TV experience. Below are some previews of the application in action.
 
 ## User Interface
 

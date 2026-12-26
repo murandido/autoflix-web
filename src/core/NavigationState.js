@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - NavigationState
+ * Autoflix Web - NavigationState
  * ============================================================================
  * Centralized service for capturing and restoring page state during navigation.
  * Stores focus position, scroll position, and page-specific state (filters, etc.)

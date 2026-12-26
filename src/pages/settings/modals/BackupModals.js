@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Backup Modals Controller
+ * Autoflix Web - Backup Modals Controller
  * ============================================================================
  * Houses accessible confirmation dialogs for destructive settings actions:
  * snapshot overwrite, preference restoration, server backup deletion,

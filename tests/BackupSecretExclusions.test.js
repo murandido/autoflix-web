@@ -59,7 +59,7 @@ test('BackupTab: PIN hashes and custom proxy headers are excluded from backup pa
     // Device-bound secrets that must never leave this device in a cloud backup
     storage.setItem('pin:user-1', 'pbkdf2:local-pin-hash');
     storage.setItem(
-        'litefin:customHeaders:https://jf.example.com',
+        'autoflix:customHeaders:https://jf.example.com',
         JSON.stringify([{ key: 'CF-Access-Client-Secret', value: 'super-secret-token', enabled: true }])
     );
     // Ordinary preference that must be backed up
@@ -84,7 +84,7 @@ test('BackupTab: PIN hashes and custom proxy headers are excluded from backup pa
     const parsed = JSON.parse(postedPayload.Settings);
     assert.equal(parsed['pin:user-1'], undefined, 'PIN hash must not be uploaded in backups');
     assert.equal(
-        parsed['litefin:customHeaders:https://jf.example.com'],
+        parsed['autoflix:customHeaders:https://jf.example.com'],
         undefined,
         'Custom proxy header secrets must not be uploaded in backups'
     );
@@ -97,7 +97,7 @@ test('BackupTab: restore ignores PIN/custom-header keys from legacy backups and 
     // This device's own secrets, set before restoring someone else's backup
     storage.setItem('pin:user-1', 'pbkdf2:local-pin-hash');
     storage.setItem(
-        'litefin:customHeaders:https://jf.example.com',
+        'autoflix:customHeaders:https://jf.example.com',
         JSON.stringify([{ key: 'CF-Access-Client-Id', value: 'local-id', enabled: true }])
     );
     storage.flush();
@@ -106,7 +106,7 @@ test('BackupTab: restore ignores PIN/custom-header keys from legacy backups and 
     const legacyBackup = {
         Settings: JSON.stringify({
             'pin:user-1': 'pbkdf2:foreign-pin-hash',
-            'litefin:customHeaders:https://jf.example.com': JSON.stringify([
+            'autoflix:customHeaders:https://jf.example.com': JSON.stringify([
                 { key: 'CF-Access-Client-Secret', value: 'foreign-secret', enabled: true }
             ]),
             'pref:themeVariant': 'midnight'
@@ -118,7 +118,7 @@ test('BackupTab: restore ignores PIN/custom-header keys from legacy backups and 
 
     assert.equal(storage.getItem('pin:user-1'), 'pbkdf2:local-pin-hash', 'Local PIN hash must survive restore');
     assert.ok(
-        (storage.getItem('litefin:customHeaders:https://jf.example.com') || '').includes('local-id'),
+        (storage.getItem('autoflix:customHeaders:https://jf.example.com') || '').includes('local-id'),
         'Local custom headers must survive restore'
     );
     assert.equal(storage.getItem('pref:themeVariant'), 'midnight', 'Ordinary preferences must still restore');
@@ -126,11 +126,11 @@ test('BackupTab: restore ignores PIN/custom-header keys from legacy backups and 
 
 test('BackupTab: custom-header secrets are not uploaded inside per-user profile blobs', async () => {
     resetStorageState();
-    storage.setItem('litefin:activeUserId', 'user-1');
-    storage.setItem('litefin:settings_per_user', 'true');
+    storage.setItem('autoflix:activeUserId', 'user-1');
+    storage.setItem('autoflix:settings_per_user', 'true');
     // Non-global keys route into the per-user blob in this mode.
     storage.setItem(
-        'litefin:customHeaders:https://jf.example.com',
+        'autoflix:customHeaders:https://jf.example.com',
         JSON.stringify([{ key: 'CF-Access-Client-Secret', value: 'super-secret-token', enabled: true }])
     );
     storage.setItem('pin:user-1', 'pbkdf2:local-pin-hash');
@@ -158,32 +158,32 @@ test('BackupTab: custom-header secrets are not uploaded inside per-user profile 
 
 test('BackupTab: restore ignores secrets nested in legacy per-user blobs and keeps local ones', async () => {
     resetStorageState();
-    storage.setItem('litefin:activeUserId', 'user-1');
-    storage.setItem('litefin:settings_per_user', 'true');
+    storage.setItem('autoflix:activeUserId', 'user-1');
+    storage.setItem('autoflix:settings_per_user', 'true');
     storage.setItem(
-        'litefin:customHeaders:https://jf.example.com',
+        'autoflix:customHeaders:https://jf.example.com',
         JSON.stringify([{ key: 'CF-Access-Client-Id', value: 'local-id', enabled: true }])
     );
     storage.setItem('pin:user-1', 'pbkdf2:local-pin-hash');
     storage.flush();
 
     const legacyBlob = {
-        'litefin:customHeaders:https://jf.example.com': JSON.stringify([
+        'autoflix:customHeaders:https://jf.example.com': JSON.stringify([
             { key: 'CF-Access-Client-Secret', value: 'foreign-secret', enabled: true }
         ]),
         'pref:themeVariant': 'midnight'
     };
     const legacyBackup = {
         Settings: JSON.stringify({
-            'litefin:settings_per_user': 'true',
-            'litefin:user_settings_user-1': JSON.stringify(legacyBlob)
+            'autoflix:settings_per_user': 'true',
+            'autoflix:user_settings_user-1': JSON.stringify(legacyBlob)
         })
     };
 
     const tab = new BackupTab({ _triggerHardReload: () => {} });
     await tab.handleRestoreNow(legacyBackup);
 
-    const headersAfter = storage.getItem('litefin:customHeaders:https://jf.example.com') || '';
+    const headersAfter = storage.getItem('autoflix:customHeaders:https://jf.example.com') || '';
     assert.ok(headersAfter.includes('local-id'), 'local custom headers must survive restore');
     assert.ok(!headersAfter.includes('foreign-secret'), 'foreign custom-header secret from legacy blob must not be adopted');
     assert.equal(storage.getItem('pin:user-1'), 'pbkdf2:local-pin-hash', 'Local PIN hash must survive restore');
@@ -192,13 +192,13 @@ test('BackupTab: restore ignores secrets nested in legacy per-user blobs and kee
 
 test('BackupTab: restore recovers from a corrupt active per-user blob instead of aborting', async () => {
     resetStorageState();
-    storage.setItem('litefin:activeUserId', 'user-1');
-    storage.setItem('litefin:settings_per_user', 'true');
+    storage.setItem('autoflix:activeUserId', 'user-1');
+    storage.setItem('autoflix:settings_per_user', 'true');
     storage.setItem('pref:themeVariant', 'before');
     storage.flush();
     // Corrupt the active blob directly (global key write, as restore/other
     // tooling would): subsequent per-user reads of the blob would throw.
-    storage.setItem('litefin:user_settings_user-1', 'not-json{{{');
+    storage.setItem('autoflix:user_settings_user-1', 'not-json{{{');
     storage.flush();
     assert.throws(() => storage.getItem('pref:themeVariant'));
 
@@ -218,19 +218,19 @@ test('BackupTab: restore recovers from a corrupt active per-user blob instead of
 
 test('BackupTab: active user custom headers win over inactive blob values on restore', async () => {
     resetStorageState();
-    storage.setItem('litefin:activeUserId', 'user-1');
-    storage.setItem('litefin:settings_per_user', 'true');
+    storage.setItem('autoflix:activeUserId', 'user-1');
+    storage.setItem('autoflix:settings_per_user', 'true');
     // Inactive user-2 blob seeded FIRST (insertion order must not matter).
     storage.setItem(
-        'litefin:user_settings_user-2',
+        'autoflix:user_settings_user-2',
         JSON.stringify({
-            'litefin:customHeaders:https://jf.example.com': JSON.stringify([
+            'autoflix:customHeaders:https://jf.example.com': JSON.stringify([
                 { key: 'CF-Access-Client-Id', value: 'inactive-value', enabled: true }
             ])
         })
     );
     storage.setItem(
-        'litefin:customHeaders:https://jf.example.com',
+        'autoflix:customHeaders:https://jf.example.com',
         JSON.stringify([{ key: 'CF-Access-Client-Id', value: 'active-value', enabled: true }])
     );
     storage.flush();
@@ -238,7 +238,7 @@ test('BackupTab: active user custom headers win over inactive blob values on res
     const tab = new BackupTab({ _triggerHardReload: () => {} });
     await tab.handleRestoreNow({ Settings: JSON.stringify({ 'pref:themeVariant': 'midnight' }) });
 
-    const headersAfter = storage.getItem('litefin:customHeaders:https://jf.example.com') || '';
+    const headersAfter = storage.getItem('autoflix:customHeaders:https://jf.example.com') || '';
     assert.ok(headersAfter.includes('active-value'), 'active user value must win');
     assert.ok(!headersAfter.includes('inactive-value'), 'inactive user value must not shadow the active one');
 });

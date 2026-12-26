@@ -1,13 +1,13 @@
 /**
  * ============================================================================
- * Litefin Tizen - Auth Manager
+ * Autoflix Web - Auth Manager
  * ============================================================================
  * Handles user authentication, session management, and credential storage.
  *
  * Multi-User Architecture:
  * ------------------------
- * All sessions are stored in a single JSON array under `litefin:sessions`.
- * The currently active user is tracked by `litefin:activeUserId`.
+ * All sessions are stored in a single JSON array under `autoflix:sessions`.
+ * The currently active user is tracked by `autoflix:activeUserId`.
  * ApiClient remains a thin transport layer — AuthManager orchestrates which
  * user's credentials are fed to it at any given time.
  *
@@ -20,7 +20,7 @@
  *   }
  *
  * Backward Compatibility:
- * When old single-user keys (litefin:accessToken, litefin:userId, etc.) are
+ * When old single-user keys (autoflix:accessToken, autoflix:userId, etc.) are
  * detected on first launch, they are automatically migrated to the new sessions
  * array and the old keys are pruned.
  * ============================================================================
@@ -44,31 +44,31 @@ const log = logger.create('AuthManager');
 // Storage Keys
 // ============================================================================
 const STORAGE_KEYS = {
-    SERVER_URL: 'litefin:serverUrl',
-    DEVICE_ID: 'litefin:deviceId',
+    SERVER_URL: 'autoflix:serverUrl',
+    DEVICE_ID: 'autoflix:deviceId',
 
     // --- Active user marker ---
     /** userId string of the currently active session */
-    ACTIVE_USER: 'litefin:activeUserId',
+    ACTIVE_USER: 'autoflix:activeUserId',
 
     // --- Per-server session map ---
     /**
      * JSON object mapping server URL → array of session objects.
      * Shape: { "https://server.com": [{userId, accessToken, userName, primaryImageTag}] }
-     * This replaces the old flat litefin:sessions array.
+     * This replaces the old flat autoflix:sessions array.
      */
-    SERVER_SESSIONS: 'litefin:serverSessions',
+    SERVER_SESSIONS: 'autoflix:serverSessions',
 
     // --- Legacy flat sessions (migration reference only — do not write to this after migration) ---
-    SESSIONS: 'litefin:sessions',
+    SESSIONS: 'autoflix:sessions',
 
     // --- Server names map ---
     /** Maps serverUrl -> serverName for displaying friendlier names in saved servers */
-    SERVER_NAMES: 'litefin:serverNames',
+    SERVER_NAMES: 'autoflix:serverNames',
 
     // --- Server info map ---
     /** Maps serverUrl -> /System/Info/Public payload for optimistic session restores */
-    SERVER_INFO_MAP: 'litefin:serverInfoMap'
+    SERVER_INFO_MAP: 'autoflix:serverInfoMap'
 };
 
 /**
@@ -167,7 +167,7 @@ class AuthManager {
     /**
      * Initialize auth manager.
      * - Ensures device ID exists
-     * - Migrates flat litefin:sessions → per-server litefin:serverSessions (one-time)
+     * - Migrates flat autoflix:sessions → per-server autoflix:serverSessions (one-time)
      * - Attempts to restore the last active session
      *
      * @returns {Promise<boolean>} True if a session was successfully restored
@@ -213,15 +213,15 @@ class AuthManager {
     }
 
     /**
-     * One-time migration: lift the old flat litefin:sessions array into the
-     * new per-server keyed map (litefin:serverSessions).
+     * One-time migration: lift the old flat autoflix:sessions array into the
+     * new per-server keyed map (autoflix:serverSessions).
      *
-     * Old format: litefin:sessions = [{userId, accessToken, ...}]
-     * New format: litefin:serverSessions = { "https://server.com": [{...}] }
+     * Old format: autoflix:sessions = [{userId, accessToken, ...}]
+     * New format: autoflix:serverSessions = { "https://server.com": [{...}] }
      *
      * This runs once on the first launch with the new code. After that,
      * SERVER_SESSIONS already exists and this is a no-op on subsequent boots.
-     * The old litefin:sessions key is cleaned up after migration.
+     * The old autoflix:sessions key is cleaned up after migration.
      * @private
      */
     _migrateServerSessions() {
@@ -636,10 +636,10 @@ class AuthManager {
      * ========================================================================
      * Retrieves the active or persisted server URL from persistent storage.
      * When running inside a browser environment (such as when hosted directly
-     * by the Litefin Web Jellyfin server plugin), if no explicit server URL has
+     * by the Autoflix Web Jellyfin server plugin), if no explicit server URL has
      * been entered yet, we automatically resolve the origin from the browser's
      * current window location. This allows seamless zero-configuration access
-     * when users navigate to http://jellyfin:8096/litefin.
+     * when users navigate to http://jellyfin:8096/autoflix-web.
      *
      * @returns {string|null} Server URL or null
      */
@@ -659,7 +659,7 @@ class AuthManager {
         // ====================================================================
         // In browser environments, infer the parent Jellyfin server origin
         // ONLY when running embedded inside the Jellyfin Server Plugin.
-        // The server plugin strictly routes Litefin web assets under /litefin.
+        // The server plugin strictly routes Autoflix web assets under /autoflix-web.
         // Standalone web builds and local dev servers (e.g., webpack serve
         // at localhost:8080/ or localhost:8081/) are not Jellyfin instances
         // and must fall through to show the server connection prompt.
@@ -670,15 +670,15 @@ class AuthManager {
             typeof window.location.protocol === 'string' &&
             window.location.protocol.startsWith('http')
         ) {
-            // Check if the application is running under the /litefin plugin route
-            // (e.g., http://jellyfin:8096/litefin or http://example.com/prefix/litefin)
+            // Check if the application is running under the /autoflix-web plugin route
+            // (e.g., http://jellyfin:8096/autoflix-web or http://example.com/prefix/autoflix-web)
             const pathname = window.location.pathname || '';
-            const litefinIdx = pathname.toLowerCase().indexOf('/litefin');
+            const autoflixIdx = pathname.toLowerCase().indexOf('/autoflix-web');
 
             // Only auto-resolve the server origin if running within the plugin route
-            if (litefinIdx !== -1) {
-                // Strip the /litefin routing segment while preserving any upstream reverse proxy path
-                const subpath = litefinIdx > 0 ? pathname.substring(0, litefinIdx) : '';
+            if (autoflixIdx !== -1) {
+                // Strip the /autoflix-web routing segment while preserving any upstream reverse proxy path
+                const subpath = autoflixIdx > 0 ? pathname.substring(0, autoflixIdx) : '';
                 const detected = `${window.location.origin}${subpath}`.replace(/\/+$/, '');
 
                 log.info(`Auto-detected server URL from Jellyfin plugin route: ${detected}`);
@@ -1184,7 +1184,7 @@ class AuthManager {
      *
      * Used by "Switch Server" on the profiles screen. Sessions for ALL servers
      * (including the current one) are intentionally preserved in
-     * litefin:serverSessions so the user can return later without re-login.
+     * autoflix:serverSessions so the user can return later without re-login.
      *
      * Only the active server pointer and active user marker are cleared.
      */
@@ -1195,7 +1195,7 @@ class AuthManager {
         api.closeWebSocket();
 
         // Clear the active server + user pointers — sessions themselves are kept
-        // intact inside litefin:serverSessions for future reconnection.
+        // intact inside autoflix:serverSessions for future reconnection.
         storage.removeItem(STORAGE_KEYS.ACTIVE_USER);
         storage.removeItem(STORAGE_KEYS.SERVER_URL);
 

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Person Page
+ * Autoflix Web - Person Page
  * ============================================================================
  * Display cast/crew details and their works (Movies -> Shows -> Episodes).
  * ============================================================================
@@ -504,7 +504,7 @@ class PersonPage extends Page {
                 });
 
                 // Resolve person poster blurhash if enabled in preferences (defaults to off on c26)
-                const blurhashPref = storage.getItem('litefin:disableBlurhash');
+                const blurhashPref = storage.getItem('autoflix:disableBlurhash');
                 const isBlurHashDisabled = blurhashPref === 'true';
                 let posterBlurHash = '';
                 if (!isBlurHashDisabled && p.ImageBlurHashes?.Primary) {

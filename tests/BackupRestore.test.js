@@ -66,9 +66,9 @@ test('BackupTab: backs up defaults (okShowOsdOnly, image quality) and excludes s
     resetStorageState();
 
     // Seed auth/sensitive keys + transient caches that must be excluded
-    storage.setItem('litefin:serverUrl', 'https://jf.example.com');
-    storage.setItem('litefin:accessToken', 'secret-token');
-    storage.setItem('litefin:activeUserId', 'user-1');
+    storage.setItem('autoflix:serverUrl', 'https://jf.example.com');
+    storage.setItem('autoflix:accessToken', 'secret-token');
+    storage.setItem('autoflix:activeUserId', 'user-1');
     storage.setItem('libThumb:abc', 'https://jf.example.com/thumb');
     storage.setItem('serverPlugin:available:mdblist-ratings', 'true');
 
@@ -97,9 +97,9 @@ test('BackupTab: backs up defaults (okShowOsdOnly, image quality) and excludes s
         assert.equal(parsed['home:rowOrder'], '["resume","latest"]', 'Custom home row order must be backed up');
 
         // Sensitive & transient keys must be excluded
-        assert.equal(parsed['litefin:serverUrl'], undefined);
-        assert.equal(parsed['litefin:accessToken'], undefined);
-        assert.equal(parsed['litefin:activeUserId'], undefined);
+        assert.equal(parsed['autoflix:serverUrl'], undefined);
+        assert.equal(parsed['autoflix:accessToken'], undefined);
+        assert.equal(parsed['autoflix:activeUserId'], undefined);
         assert.equal(parsed['libThumb:abc'], undefined);
         assert.equal(parsed['serverPlugin:available:mdblist-ratings'], undefined);
     } finally {
@@ -111,12 +111,12 @@ test('BackupTab: restores okShowOsdOnly, image quality, and per-user profiles ev
     resetStorageState();
 
     // Simulate pre-upgrade TV with Settings Per User enabled and multiple profiles
-    storage.setItem('litefin:activeUserId', 'user-1');
-    storage.setItem('litefin:settings_per_user', 'true');
+    storage.setItem('autoflix:activeUserId', 'user-1');
+    storage.setItem('autoflix:settings_per_user', 'true');
     PlayerSettings.set('okShowOsdOnly', true);
     imageService.setPreset('ultra');
     imageService.setDetailsPreset('high');
-    storage.setItem('litefin:user_settings_user-2', JSON.stringify({ 'player:okShowOsdOnly': 'false', 'pref:imageQuality': 'low' }));
+    storage.setItem('autoflix:user_settings_user-2', JSON.stringify({ 'player:okShowOsdOnly': 'false', 'pref:imageQuality': 'low' }));
 
     let capturedSettingsJson = null;
     const origPost = api.post;
@@ -137,8 +137,8 @@ test('BackupTab: restores okShowOsdOnly, image quality, and per-user profiles ev
     // Simulate post-upgrade fresh TV install where user logged in as user-1:
     // settings_per_user is NOT enabled yet, and a stale user_settings_user-1 blob exists
     resetStorageState();
-    storage.setItem('litefin:activeUserId', 'user-1');
-    storage.setItem('litefin:user_settings_user-1', JSON.stringify({ 'player:okShowOsdOnly': 'false', 'pref:imageQuality': 'low' }));
+    storage.setItem('autoflix:activeUserId', 'user-1');
+    storage.setItem('autoflix:user_settings_user-1', JSON.stringify({ 'player:okShowOsdOnly': 'false', 'pref:imageQuality': 'low' }));
     storage.setItem('pref:someStalePref', 'old');
 
     let reloadCalled = false;
@@ -153,15 +153,15 @@ test('BackupTab: restores okShowOsdOnly, image quality, and per-user profiles ev
     assert.equal(reloadCalled, true, 'Hard reload should be triggered after restore');
 
     // Verify disk flush happened synchronously (diskStorage must already have the updated user blob)
-    assert.equal(diskStorage.get('litefin:settings_per_user'), 'true');
-    const restoredUser1Disk = JSON.parse(diskStorage.get('litefin:user_settings_user-1'));
+    assert.equal(diskStorage.get('autoflix:settings_per_user'), 'true');
+    const restoredUser1Disk = JSON.parse(diskStorage.get('autoflix:user_settings_user-1'));
     assert.equal(restoredUser1Disk['player:okShowOsdOnly'], 'true', 'okShowOsdOnly must be restored in user-1 profile on disk');
     assert.equal(restoredUser1Disk['pref:imageQuality'], 'ultra', 'pref:imageQuality must be restored in user-1 profile on disk');
     assert.equal(restoredUser1Disk['pref:detailsImageQuality'], 'high', 'pref:detailsImageQuality must be restored in user-1 profile on disk');
     assert.equal(restoredUser1Disk['pref:someStalePref'], undefined, 'Stale preferences must be wiped on restore');
 
     // Verify secondary profile was also restored
-    const restoredUser2Disk = JSON.parse(diskStorage.get('litefin:user_settings_user-2'));
+    const restoredUser2Disk = JSON.parse(diskStorage.get('autoflix:user_settings_user-2'));
     assert.equal(restoredUser2Disk['pref:imageQuality'], 'low', 'Other user profiles must also be preserved');
 
     // Verify live getters reflect the restored values
@@ -195,7 +195,7 @@ test('BackupTab: restores global settings cleanly and flushes to disk before rel
 
     // Fresh post-upgrade state
     resetStorageState();
-    storage.setItem('litefin:activeUserId', 'user-1');
+    storage.setItem('autoflix:activeUserId', 'user-1');
 
     const tab = new BackupTab({ _triggerHardReload: () => {} });
     await tab.handleRestoreNow({ Settings: capturedSettingsJson });

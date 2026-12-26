@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - SpringPhysics
+ * Autoflix - SpringPhysics
  * ============================================================================
  * Scroll physics engines (pure, dependency-free functions only):
  *

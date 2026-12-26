@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - PinDialog
+ * Autoflix - PinDialog
  * ============================================================================
  * Modal numeric keypad for entering / setting a 4-digit profile PIN.
  *

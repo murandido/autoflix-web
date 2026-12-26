@@ -36,7 +36,7 @@ function loadRealGuard() {
     const factory = new Function(
         'platformInfo',
         'log',
-        `const AUDIO_CONTEXT_PATCHED = Symbol('litefinLinuxWebKitAudioLatencyPatched');\n${fnSource}\nreturn ensureLinuxWebKitAudioContextLatency;`
+        `const AUDIO_CONTEXT_PATCHED = Symbol('autoflixLinuxWebKitAudioLatencyPatched');\n${fnSource}\nreturn ensureLinuxWebKitAudioContextLatency;`
     );
 
     return factory(platformInfo, { info() {}, warn() {} });

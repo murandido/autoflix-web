@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - App Controller
+ * Autoflix Web - App Controller
  * ============================================================================
  * Main application controller that bootstraps the app, manages global state,
  * and coordinates between core systems (Router, State, Events).
@@ -1057,7 +1057,7 @@ class App {
             window.performance && window.performance.timing ? window.performance.timing.navigationStart : null;
         const osToApp = navStart ? now - navStart : null;
         log.info(
-            `Initializing Litefin... [Boot Telemetry: HTML-to-App=${htmlToApp}ms, WAM-to-App=${osToApp !== null ? osToApp + 'ms' : 'N/A'}]`
+            `Initializing Autoflix... [Boot Telemetry: HTML-to-App=${htmlToApp}ms, WAM-to-App=${osToApp !== null ? osToApp + 'ms' : 'N/A'}]`
         );
 
         // 3. Initialize layout manager
@@ -1618,7 +1618,7 @@ class App {
             const activeUser = auth.getCurrentUser();
             const activeHasPin = activeUser ? pinManager.hasPin(activeUser.Id) : false;
             const rememberLastUser = storage.getItem('pref:rememberLastActiveUser') === 'true';
-            const skipProfilesOnce = storage.getItem('litefin:skip_profiles_once') === 'true';
+            const skipProfilesOnce = storage.getItem('autoflix:skip_profiles_once') === 'true';
 
             if (
                 state.get('user:authenticated') &&
@@ -2272,9 +2272,9 @@ class App {
                 const activeUserId = auth.getCurrentUser()?.Id;
                 const activeHasPin = activeUserId ? pinManager.hasPin(activeUserId) : false;
 
-                const skipProfilesOnce = storage.getItem('litefin:skip_profiles_once') === 'true';
+                const skipProfilesOnce = storage.getItem('autoflix:skip_profiles_once') === 'true';
                 if (skipProfilesOnce) {
-                    storage.removeItem('litefin:skip_profiles_once');
+                    storage.removeItem('autoflix:skip_profiles_once');
                     storage.flush();
                 }
 

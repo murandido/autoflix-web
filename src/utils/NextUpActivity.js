@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Next Up Activity Dates
+ * Autoflix - Next Up Activity Dates
  * ============================================================================
  * Resolves the date Jellyfin itself ranks a series by in Next Up: the
  * LastPlayedDate of the furthest-watched (highest season/episode) non-special

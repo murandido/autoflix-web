@@ -49,7 +49,7 @@ function cancelFrame(id) {
 }
 
 /**
- * Resolves the active Litefin application version from compile-time defines or runtime globals.
+ * Resolves the active Autoflix application version from compile-time defines or runtime globals.
  * Fallback defaults to current package version if runtime environment lacks define injection.
  * @returns {string} Application version string
  */
@@ -1171,17 +1171,17 @@ export class PerformanceReportCollector {
                 cpuCores: typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 'N/A' : 'N/A',
                 deviceMemoryGb: typeof navigator !== 'undefined' ? navigator.deviceMemory || 'N/A' : 'N/A',
                 activeSettings: {
-                    // Check canonical litefin settings and legacy preference keys
+                    // Check canonical autoflix settings and legacy preference keys
                     lowVram:
-                        storage.getItem('litefin:lowVramMode') === 'true' || storage.getItem('pref:lowVram') === 'true',
+                        storage.getItem('autoflix:lowVramMode') === 'true' || storage.getItem('pref:lowVram') === 'true',
                     disableCardScaling:
-                        storage.getItem('litefin:disableCardScaling') === 'true' ||
+                        storage.getItem('autoflix:disableCardScaling') === 'true' ||
                         storage.getItem('pref:disableCardScaling') === 'true',
                     disableBlurhash:
-                        storage.getItem('litefin:disableBlurhash') === 'true' ||
+                        storage.getItem('autoflix:disableBlurhash') === 'true' ||
                         storage.getItem('pref:disableBlurhash') === 'true',
                     loaderStyle:
-                        storage.getItem('litefin:loaderStyle') || storage.getItem('pref:loaderStyle') || 'ring',
+                        storage.getItem('autoflix:loaderStyle') || storage.getItem('pref:loaderStyle') || 'ring',
                     mediaRowsLayout: storage.getItem('pref:mediaRowsLayout') || 'modern'
                 }
             },
@@ -1354,12 +1354,12 @@ export class PerformanceReportCollector {
 
         const lines = [
             '================================================================================',
-            'LITEFIN PERFORMANCE DIAGNOSTIC AUDIT REPORT',
+            'AUTOFLIX PERFORMANCE DIAGNOSTIC AUDIT REPORT',
             '================================================================================',
             `Report ID:          ${m.reportId}`,
             `Generated At:       ${m.generatedAt}`,
             `Session Duration:   ${m.sessionDurationSeconds}s (${(m.sessionDurationSeconds / 60).toFixed(1)} minutes)`,
-            `Litefin App Version:${m.appVersion}`,
+            `Autoflix App Version:${m.appVersion}`,
             `Platform Target:    ${e.platformTarget}`,
             `User Agent:         ${e.userAgent}`,
             '',
@@ -1628,7 +1628,7 @@ export class PerformanceReportCollector {
         // Build report text payload
         const report = this.buildReport();
         const dateStr = new Date().toISOString().replace(/[:.]/g, '-');
-        const filename = customFilename || `Litefin_PerfReport_${dateStr}.txt`;
+        const filename = customFilename || `Autoflix_PerfReport_${dateStr}.txt`;
 
         // Dynamically import ApiClient singleton
         const { api } = await import('../../api/index.js');

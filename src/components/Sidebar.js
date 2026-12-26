@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Sidebar Component
+ * Autoflix Web - Sidebar Component
  * ============================================================================
  * Global navigation sidebar that replaces the top header.
  * Supports collapsed (icon-only) and expanded (icon+text) states.
@@ -1239,9 +1239,9 @@ class Sidebar extends Component {
             // libraries button with a small breathing gap. Applied in BOTH
             // orientations on the touch (Android) layout — each orientation
             // gets its own horizontal anchor via its own stylesheet. TV
-            // layouts (no data-litefin-touch gate) keep the stock top-aligned
+            // layouts (no data-autoflix-touch gate) keep the stock top-aligned
             // (button top − 6px) placement.
-            const isTouchLayout = document.documentElement.hasAttribute('data-litefin-touch');
+            const isTouchLayout = document.documentElement.hasAttribute('data-autoflix-touch');
             const unclampedTop = isTouchLayout
                 ? topOffset + ((libBtn.offsetHeight || 0) - subLibsHeight) / 2
                 : topOffset - 6;
@@ -1916,7 +1916,7 @@ class Sidebar extends Component {
      *   - 'auto' (default): Automatically enabled for pointer-focused Desktop and Web
      * When an ancestor route is present in navigation history (router.canGoBack()),
      * dynamically surfaces the sleek capsule back button and repositions the
-     * Litefin brand logo downward with smooth spring transitions.
+     * Autoflix brand logo downward with smooth spring transitions.
      * =========================================================================
      * @private
      */

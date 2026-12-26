@@ -33,7 +33,7 @@ function _hexToRgba(hex, opacity) {
  * Resolves responsive height calculation for subtitle sizing and margins.
  *
  * Supports modern engines and mobile viewports (where AndroidAdapter applies CSS zoom
- * and sets --litefin-app-h) by referencing var(--litefin-app-h, 100vh). This ensures
+ * and sets --autoflix-app-h) by referencing var(--autoflix-app-h, 100vh). This ensures
  * subtitle cues scale proportionally with the rest of the 1600px/750px UI canvas
  * rather than shrinking twice under viewport zoom.
  *
@@ -51,7 +51,7 @@ function _getResponsiveHeight(fraction) {
         typeof CSS.supports === 'function' &&
         CSS.supports('--a', '0')
     ) {
-        return `calc(var(--litefin-app-h, 100vh) * ${fraction})`;
+        return `calc(var(--autoflix-app-h, 100vh) * ${fraction})`;
     }
     // Safe legacy fallback to standard viewport height
     return `${fraction * 100}vh`;

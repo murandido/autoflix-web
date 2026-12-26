@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Mobile Portrait Navigation Stylesheet
+ * Autoflix - Mobile Portrait Navigation Stylesheet
  * ============================================================================
  * Styles for the dedicated mobile top bar, bottom navigation bar, and
  * overlay sheets in portrait orientation on Android touch devices.
@@ -25,19 +25,19 @@
     display: none;
 }
 
-html[data-litefin-portrait] .mobile-nav-root,
+html[data-autoflix-portrait] .mobile-nav-root,
 @media (orientation: portrait) {
-    html[data-litefin-touch] .mobile-nav-root,
-    html[data-litefin-scaled] .mobile-nav-root {
+    html[data-autoflix-touch] .mobile-nav-root,
+    html[data-autoflix-scaled] .mobile-nav-root {
         display: block;
     }
 }
 
 /* Suppress TV global clock overlay in portrait mode so our top bar clock takes precedence */
-html[data-litefin-portrait] .global-clock,
+html[data-autoflix-portrait] .global-clock,
 @media (orientation: portrait) {
-    html[data-litefin-touch] .global-clock,
-    html[data-litefin-scaled] .global-clock {
+    html[data-autoflix-touch] .global-clock,
+    html[data-autoflix-scaled] .global-clock {
         display: none !important;
     }
 }
@@ -72,10 +72,10 @@ html[data-litefin-portrait] .global-clock,
     -webkit-tap-highlight-color: transparent !important;
 }
 
-html[data-litefin-portrait] .mobile-topbar:not(.hidden),
+html[data-autoflix-portrait] .mobile-topbar:not(.hidden),
 @media (orientation: portrait) {
-    html[data-litefin-touch] .mobile-topbar:not(.hidden),
-    html[data-litefin-scaled] .mobile-topbar:not(.hidden) {
+    html[data-autoflix-touch] .mobile-topbar:not(.hidden),
+    html[data-autoflix-scaled] .mobile-topbar:not(.hidden) {
         display: flex;
     }
 }
@@ -97,7 +97,7 @@ html[data-litefin-portrait] .mobile-topbar:not(.hidden),
 }
 
 /*
- * Back Button (Positioned to the immediate left of Litefin logo)
+ * Back Button (Positioned to the immediate left of Autoflix logo)
  * Circular translucent button that appears whenever
  * the user can navigate back in history or return from a sub-detail view.
  */

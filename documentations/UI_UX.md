@@ -1,6 +1,6 @@
 # UI & UX
 
-Litefin is crafted to deliver a unified, premium visual aesthetic and responsive fluidity across diverse form factors — seamlessly transitioning between the 10-foot TV experience, desktop environments, and mobile touchscreens.
+Autoflix is crafted to deliver a unified, premium visual aesthetic and responsive fluidity across diverse form factors — seamlessly transitioning between the 10-foot TV experience, desktop environments, and mobile touchscreens.
 
 ## Design System
 

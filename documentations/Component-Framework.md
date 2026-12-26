@@ -1,6 +1,6 @@
 # Component Framework API
 
-Litefin uses a custom, lightweight component framework instead of a mainstream library like React or Vue. This document serves as a complete reference for the framework's classes, lifecycle, patterns, and best practices.
+Autoflix uses a custom, lightweight component framework instead of a mainstream library like React or Vue. This document serves as a complete reference for the framework's classes, lifecycle, patterns, and best practices.
 
 ---
 

@@ -69,7 +69,7 @@ const { platformInfo } = await import('../src/utils/PlatformInfo.js');
  * ============================================================================
  * Verifies that:
  *   1. Narrow / portrait viewports on web and mobile activate the mobile UI.
- *   2. Stamping data-litefin-portrait and data-litefin-scaled activates
+ *   2. Stamping data-autoflix-portrait and data-autoflix-scaled activates
  *      responsive styling and MobileNav.
  *   3. The Display Scale option scales BOTH portrait and landscape mobile UIs
  *      proportionally with the user's selected scale multiplier.
@@ -85,13 +85,13 @@ test('Mobile Scaling: Portrait viewport activates mobile portrait markers and ca
     layoutManager.setDisplayScale('auto', false);
 
     // Verify portrait markers are stamped
-    assert.strictEqual(attributes['data-litefin-portrait'], '1', 'Must stamp data-litefin-portrait');
-    assert.strictEqual(attributes['data-litefin-scaled'], '1', 'Must stamp data-litefin-scaled');
+    assert.strictEqual(attributes['data-autoflix-portrait'], '1', 'Must stamp data-autoflix-portrait');
+    assert.strictEqual(attributes['data-autoflix-scaled'], '1', 'Must stamp data-autoflix-scaled');
 
     // Base scale for 375px width against 750px portrait design width is 375 / 750 = 0.5
     const zoom = parseFloat(styles['zoom']);
     assert.ok(Math.abs(zoom - 0.5) < 0.01, `Zoom factor must be approximately 0.5 (actual: ${zoom})`);
-    assert.strictEqual(styles['--litefin-app-w'], '750px', 'Counter-expanded width must be 750px');
+    assert.strictEqual(styles['--autoflix-app-w'], '750px', 'Counter-expanded width must be 750px');
 });
 
 test('Mobile Scaling: Display Scale option scales portrait mobile UI proportionally', () => {
@@ -120,8 +120,8 @@ test('Mobile Scaling: Display Scale option scales landscape mobile UI proportion
     // Base landscape scale for 800px against 1600px is 800 / 1600 = 0.5
     layoutManager.setDisplayScale('auto', false);
 
-    assert.strictEqual(attributes['data-litefin-portrait'], undefined, 'Must not be portrait');
-    assert.strictEqual(attributes['data-litefin-scaled'], '1', 'Must stamp data-litefin-scaled in landscape');
+    assert.strictEqual(attributes['data-autoflix-portrait'], undefined, 'Must not be portrait');
+    assert.strictEqual(attributes['data-autoflix-scaled'], '1', 'Must stamp data-autoflix-scaled in landscape');
 
     const baseZoom = parseFloat(styles['zoom']);
     assert.ok(Math.abs(baseZoom - 0.5) < 0.01, `Landscape base zoom must be 0.5 (actual: ${baseZoom})`);
@@ -138,7 +138,7 @@ test('Mobile Scaling: Display Scale option scales landscape mobile UI proportion
  * ============================================================================
  * Confirms that setting text scale multiplier:
  *   1. Updates LayoutManager internal tracker.
- *   2. Sets the --litefin-text-scale CSS custom property on the document root,
+ *   2. Sets the --autoflix-text-scale CSS custom property on the document root,
  *      allowing all calc() expressions across mobile stylesheets to adapt.
  *   3. Sets the base root font-size with priority so that relative rem units
  *      scale proportionately across all layout components.
@@ -146,21 +146,21 @@ test('Mobile Scaling: Display Scale option scales landscape mobile UI proportion
  * ============================================================================
  */
 
-test('Text Scaling: setTextScale updates text scale, sets --litefin-text-scale variable, and scales root font-size', () => {
+test('Text Scaling: setTextScale updates text scale, sets --autoflix-text-scale variable, and scales root font-size', () => {
     // Test scale up to 125% (1.25 multiplier)
     layoutManager.setTextScale(1.25, true);
 
     // Verify getter returns updated numerical scale factor
     assert.strictEqual(layoutManager.getTextScale(), 1.25, 'Text scale getter must return 1.25');
 
-    // Verify --litefin-text-scale CSS variable is propagated to document root
-    assert.strictEqual(styles['--litefin-text-scale'], '1.25', '--litefin-text-scale property must be set on document root');
+    // Verify --autoflix-text-scale CSS variable is propagated to document root
+    assert.strictEqual(styles['--autoflix-text-scale'], '1.25', '--autoflix-text-scale property must be set on document root');
 
     // Standard base 16px * 1.25 = 20px
     assert.strictEqual(styles['font-size'], '20px', 'Root font-size must be scaled to 20px for 125%');
 
     // Verify storage persistence key
-    assert.strictEqual(storage.getItem('litefin:textScale'), '1.25', 'Must persist text scale to storage');
+    assert.strictEqual(storage.getItem('autoflix:textScale'), '1.25', 'Must persist text scale to storage');
 
     // Test scaling down to 80% (0.8 multiplier)
     layoutManager.setTextScale(0.8, false);
@@ -169,20 +169,20 @@ test('Text Scaling: setTextScale updates text scale, sets --litefin-text-scale v
     assert.strictEqual(layoutManager.getTextScale(), 0.8, 'Text scale getter must return 0.8');
 
     // Verify property propagation
-    assert.strictEqual(styles['--litefin-text-scale'], '0.8', '--litefin-text-scale property must update to 0.8');
+    assert.strictEqual(styles['--autoflix-text-scale'], '0.8', '--autoflix-text-scale property must update to 0.8');
 
     // Standard base 16px * 0.8 = 12.8px
     assert.strictEqual(styles['font-size'], '12.8px', 'Root font-size must be scaled to 12.8px for 80%');
 
     // Preference was not saved when save=false, so storage remains previous value
-    assert.strictEqual(storage.getItem('litefin:textScale'), '1.25', 'Storage must not be overwritten when save=false');
+    assert.strictEqual(storage.getItem('autoflix:textScale'), '1.25', 'Storage must not be overwritten when save=false');
 
     // Reset back to baseline 1.0 (100%)
     layoutManager.setTextScale(1.0, true);
     assert.strictEqual(layoutManager.getTextScale(), 1.0, 'Reset to 1.0');
-    assert.strictEqual(styles['--litefin-text-scale'], '1', '--litefin-text-scale must be 1');
+    assert.strictEqual(styles['--autoflix-text-scale'], '1', '--autoflix-text-scale must be 1');
     assert.strictEqual(styles['font-size'], '16px', 'Root font size must be 16px');
-    assert.strictEqual(storage.getItem('litefin:textScale'), '1', 'Storage updated to 1');
+    assert.strictEqual(storage.getItem('autoflix:textScale'), '1', 'Storage updated to 1');
 });
 
 /**
@@ -191,8 +191,8 @@ test('Text Scaling: setTextScale updates text scale, sets --litefin-text-scale v
  * ============================================================================
  * Confirms that:
  *   1. Android TV environments (recognized via platformInfo.isTv) never receive
- *      mobile responsive markers (data-litefin-scaled, data-litefin-portrait,
- *      data-litefin-touch) and run at 1:1 framebuffer scale.
+ *      mobile responsive markers (data-autoflix-scaled, data-autoflix-portrait,
+ *      data-autoflix-touch) and run at 1:1 framebuffer scale.
  *   2. The mobile stylesheet (android-mobile.css) contains no rules forcing
  *      the login page into mobile/scaled layouts in landscape mode, allowing
  *      Android TV and wide displays to use the normal full-canvas login page.
@@ -219,9 +219,9 @@ test('TV Scaling: Android TV bypasses mobile markers and preserves normal login 
         layoutManager.setDisplayScale('auto', false);
 
         // Verify that mobile attributes are stripped on Android TV
-        assert.strictEqual(attributes['data-litefin-portrait'], undefined, 'Must not stamp data-litefin-portrait on Android TV');
-        assert.strictEqual(attributes['data-litefin-scaled'], undefined, 'Must not stamp data-litefin-scaled on Android TV');
-        assert.strictEqual(attributes['data-litefin-touch'], undefined, 'Must not stamp data-litefin-touch on Android TV');
+        assert.strictEqual(attributes['data-autoflix-portrait'], undefined, 'Must not stamp data-autoflix-portrait on Android TV');
+        assert.strictEqual(attributes['data-autoflix-scaled'], undefined, 'Must not stamp data-autoflix-scaled on Android TV');
+        assert.strictEqual(attributes['data-autoflix-touch'], undefined, 'Must not stamp data-autoflix-touch on Android TV');
 
         // Verify 1:1 TV scale
         assert.strictEqual(styles['zoom'], undefined, 'Zoom should be removed at 1:1 on TV');
@@ -241,13 +241,13 @@ test('Login Layout: android-mobile.css contains no mobile login overrides for la
     const cssPath = path.resolve(process.cwd(), 'src/styles/android-mobile.css');
     const cssContent = fs.readFileSync(cssPath, 'utf8');
 
-    // Verify no mobile landscape login overrides targeting data-litefin-scaled exist
-    const hasScaledLogin = /html\[data-litefin-scaled\]\s+\.login-page/.test(cssContent);
-    assert.strictEqual(hasScaledLogin, false, 'android-mobile.css must not contain html[data-litefin-scaled] .login-page selectors');
+    // Verify no mobile landscape login overrides targeting data-autoflix-scaled exist
+    const hasScaledLogin = /html\[data-autoflix-scaled\]\s+\.login-page/.test(cssContent);
+    assert.strictEqual(hasScaledLogin, false, 'android-mobile.css must not contain html[data-autoflix-scaled] .login-page selectors');
 
     // Verify all mobile login layout overrides are strictly scoped to portrait mode
-    const portraitLoginMatches = cssContent.match(/html\[data-litefin-portrait\]\s+\.login-page/g);
-    assert.ok(portraitLoginMatches && portraitLoginMatches.length > 0, 'Mobile login overrides must be conditioned on data-litefin-portrait');
+    const portraitLoginMatches = cssContent.match(/html\[data-autoflix-portrait\]\s+\.login-page/g);
+    assert.ok(portraitLoginMatches && portraitLoginMatches.length > 0, 'Mobile login overrides must be conditioned on data-autoflix-portrait');
 });
 
 /**

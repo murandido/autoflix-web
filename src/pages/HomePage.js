@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Home Page (v2 Rewrite)
+ * Autoflix Web - Home Page (v2 Rewrite)
  * ============================================================================
  *
  * Architecture: Row Descriptor System

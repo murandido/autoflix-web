@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Backdrop Screensaver
+ * Autoflix Web - Backdrop Screensaver
  * ============================================================================
  * Displays a slideshow of random backdrops from the user's library.
  * Requires an active server connection and authentication.

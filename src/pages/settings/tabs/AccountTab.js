@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Account Tab Controller
+ * Autoflix Web - Account Tab Controller
  * ============================================================================
  * Manages active user account details, avatar rendering, profile PIN security,
  * auto-login preferences, custom reverse-proxy headers, profile switching,

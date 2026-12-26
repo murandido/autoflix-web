@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Details Tab Controller
+ * Autoflix Web - Details Tab Controller
  * ============================================================================
  * Consolidates details page preferences previously split across the Layout tab:
  * 1. Episode layout mode

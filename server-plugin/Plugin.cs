@@ -1,11 +1,11 @@
-﻿namespace Litefin.Web;
+﻿namespace Autoflix.Web;
 
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
-using Litefin.Web.Configuration;
+using Autoflix.Web.Configuration;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Model.Plugins;
@@ -13,10 +13,10 @@ using MediaBrowser.Model.Serialization;
 
 /// <summary>
 /// ============================================================================
-/// Litefin Client - Jellyfin Server Plugin
+/// Autoflix Client - Jellyfin Server Plugin
 /// ============================================================================
-/// Embedded Jellyfin server plugin responsible for serving the modern Litefin
-/// web client directly from the host at http://{server_url}/litefin.
+/// Embedded Jellyfin server plugin responsible for serving the modern Autoflix
+/// web client directly from the host at http://{server_url}/autoflix-web.
 /// Manages configuration storage, plugin page discovery, and web hosting.
 /// ============================================================================
 /// </summary>
@@ -36,7 +36,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     }
 
     /// <summary>
-    /// Gets the active singleton instance of the Litefin Client plugin.
+    /// Gets the active singleton instance of the Autoflix Client plugin.
     /// </summary>
     public static Plugin? Instance { get; private set; }
 
@@ -52,7 +52,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     public override string Description => ResolvePluginDescription();
 
     /// <summary>
-    /// Gets the unique GUID identifier for the Litefin Client plugin.
+    /// Gets the unique GUID identifier for the Autoflix Client plugin.
     /// Used for manifest cataloging and configuration storage.
     /// Stamped per tier via build-time assembly metadata.
     /// </summary>
@@ -71,12 +71,12 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         {
             return guid;
         }
-        return Guid.Parse("b4a2c918-7e3f-4d92-a1b8-6e54f0a9d123");
+        return Guid.Parse("08fdcf28-c214-42fc-91a2-06dae0ed518c");
     }
 
     /// <summary>
     /// Resolves the plugin display name from compile-time assembly metadata if provided,
-    /// falling back to the default "Litefin Client" title.
+    /// falling back to the default "Autoflix Client" title.
     /// </summary>
     private static string ResolvePluginName()
     {
@@ -87,7 +87,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         {
             return meta.Value;
         }
-        return "Litefin Client";
+        return "Autoflix Client";
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         {
             return meta.Value;
         }
-        return "Embedded modern Litefin client with Movi WebAssembly video player.";
+        return "Embedded modern Autoflix client with Movi WebAssembly video player.";
     }
 
     /// <summary>
@@ -118,7 +118,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
             new PluginPageInfo
             {
                 Name = this.Name,
-                DisplayName = "Litefin Client",
+                DisplayName = "Autoflix Client",
                 EmbeddedResourcePath = string.Format(
                     CultureInfo.InvariantCulture,
                     "{0}.Configuration.configPage.html",

@@ -14,7 +14,7 @@ import test from 'node:test';
  *      so Back walks episode -> series -> home -> exit.
  *   3. Deep links targeting a PIN-protected profile are held and redirected to
  *      /profiles, then replayed upon successful auth:login.
- *   4. Cold boot deep link provided via native LitefinAndroid bridge is
+ *   4. Cold boot deep link provided via native AutoflixAndroid bridge is
  *      consumed and processed during initialization.
  *   5. Program DTO formatting produces proper titles, subtitles, and millisecond timings.
  * ============================================================================

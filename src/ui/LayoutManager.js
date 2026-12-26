@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - LayoutManager
+ * Autoflix Web - LayoutManager
  * ============================================================================
  * Manages dual-layout support for Classic and Modern UI modes.
  * Provides component factories and layout-specific configuration.
@@ -30,7 +30,7 @@ const LAYOUT = {
     MODERN: 'modern'
 };
 
-// Default Theme Color (Litefin Purple Blue)
+// Default Theme Color (Autoflix Purple Blue)
 const DEFAULT_THEME_COLOR = '#ffb000';
 
 class LayoutManager {
@@ -194,20 +194,20 @@ class LayoutManager {
          * ---------------------------------------------------------------------
          * Load user preference for media rows display styling from storage.
          * If no explicit preference exists under 'pref:mediaRowsLayout', check
-         * backward-compatibility keys ('pref:modernMediaRows' or 'litefin:layout').
+         * backward-compatibility keys ('pref:modernMediaRows' or 'autoflix:layout').
          * Hardware with c26 quirks (Chrome <32 / ancient WebKit) defaults to 'classic'
          * unless the user explicitly opted into modern; all other devices default to 'modern'.
          */
         let savedMediaRowsLayout = storage.getItem('pref:mediaRowsLayout');
         if (!savedMediaRowsLayout) {
-            const legacy = storage.getItem('pref:modernMediaRows') || storage.getItem('litefin:layout');
+            const legacy = storage.getItem('pref:modernMediaRows') || storage.getItem('autoflix:layout');
             // Preserve explicit classic preference if legacy flag was false or classic; otherwise modern
             savedMediaRowsLayout = legacy === 'false' || legacy === 'classic' ? 'classic' : 'modern';
         }
 
         let savedLoginPageLayout = storage.getItem('pref:loginPageLayout');
         if (!savedLoginPageLayout) {
-            const legacy = storage.getItem('pref:modernLoginPage') || storage.getItem('litefin:layout');
+            const legacy = storage.getItem('pref:modernLoginPage') || storage.getItem('autoflix:layout');
             // Hardware with c26 quirks (Chrome <32 / Tizen 2.4 ancient WebKit) defaults to classic login layout.
             savedLoginPageLayout = legacy === 'false' ? 'classic' : 'modern';
         }
@@ -232,24 +232,24 @@ class LayoutManager {
          * Fallback chain for the saved theme color: user-picked color, then
          * the global default.
          */
-        const savedThemeColor = storage.getItem('litefin:themeColor') || this._themeColor;
-        const savedUiFont = storage.getItem('litefin:uiFont') || 'default';
+        const savedThemeColor = storage.getItem('autoflix:themeColor') || this._themeColor;
+        const savedUiFont = storage.getItem('autoflix:uiFont') || 'default';
         const savedRoundedCorners = false;
-        const savedTextScale = parseFloat(storage.getItem('litefin:textScale') || '1.0');
+        const savedTextScale = parseFloat(storage.getItem('autoflix:textScale') || '1.0');
 
         // Low VRAM mode defaults to enabled on c26 / ancient Chrome to avoid heavy GPU animations;
         // otherwise defaults to false unless explicitly enabled in storage.
-        const savedLowVramPref = storage.getItem('litefin:lowVramMode');
+        const savedLowVramPref = storage.getItem('autoflix:lowVramMode');
         const savedLowVram = savedLowVramPref === 'true';
-        const savedDisableScaling = storage.getItem('litefin:disableCardScaling') === 'true';
+        const savedDisableScaling = storage.getItem('autoflix:disableCardScaling') === 'true';
         /*
          * Retrieve user preference for loading indicator animation aesthetic.
          * Default is 'ring' (Rotating Ring) — the most CPU/GPU-efficient option.
          */
-        const savedLoaderStyle = storage.getItem('litefin:loaderStyle') || 'ring';
+        const savedLoaderStyle = storage.getItem('autoflix:loaderStyle') || 'ring';
         // Global BlurHash defaults to disabled on c26 / ancient Chrome to save CPU/canvas overhead;
         // otherwise defaults to enabled (disableBlurhash = false) unless explicitly turned off.
-        const savedDisableBlurhashPref = storage.getItem('litefin:disableBlurhash');
+        const savedDisableBlurhashPref = storage.getItem('autoflix:disableBlurhash');
         const savedDisableBlurhash = savedDisableBlurhashPref === 'true';
         /*
          * Disable BlurHash in Library preference.
@@ -258,9 +258,9 @@ class LayoutManager {
          * Only evaluates to false if explicitly saved as 'false'.
          */
         const savedDisableLibraryBlurhash = storage.getItem('pref:disableLibraryBlurhash') !== 'false';
-        const savedOnlyBlurHashBackdrop = storage.getItem('litefin:onlyBlurHashBackdrop') === 'true';
+        const savedOnlyBlurHashBackdrop = storage.getItem('autoflix:onlyBlurHashBackdrop') === 'true';
         const savedLightMusicPlayer = storage.getItem('pref:lightMusicPlayer') === 'true';
-        const savedBadgeStyle = storage.getItem('litefin:badgeStyle') || 'auto';
+        const savedBadgeStyle = storage.getItem('autoflix:badgeStyle') || 'auto';
         const savedCardLabelScale = parseFloat(storage.getItem('pref:cardLabelScale') || '1.0');
         /*
          * Load saved interface display scale preference.
@@ -269,23 +269,23 @@ class LayoutManager {
         const savedDisplayScale = storage.getItem('pref:displayScale') || 'auto';
 
         // Load user preferred button customization style
-        const savedButtonStyle = storage.getItem('litefin:buttonStyle') || 'theme-default';
-        const savedHideUnfocusedBorders = storage.getItem('litefin:hideUnfocusedBorders') === 'true';
-        const savedFocusBorderStyle = storage.getItem('litefin:focusBorderStyle') || 'hidden';
-        const savedHoverBorderStyle = storage.getItem('litefin:hoverBorderStyle') || 'white';
-        const savedSidebarUnselectedColor = storage.getItem('litefin:sidebarUnselectedColor') || 'grey';
-        const savedSidebarSelectedColor = storage.getItem('litefin:sidebarSelectedColor') || 'white';
-        const savedSidebarLogoColor = storage.getItem('litefin:sidebarLogoColor') || 'icon-colors';
+        const savedButtonStyle = storage.getItem('autoflix:buttonStyle') || 'theme-default';
+        const savedHideUnfocusedBorders = storage.getItem('autoflix:hideUnfocusedBorders') === 'true';
+        const savedFocusBorderStyle = storage.getItem('autoflix:focusBorderStyle') || 'hidden';
+        const savedHoverBorderStyle = storage.getItem('autoflix:hoverBorderStyle') || 'white';
+        const savedSidebarUnselectedColor = storage.getItem('autoflix:sidebarUnselectedColor') || 'grey';
+        const savedSidebarSelectedColor = storage.getItem('autoflix:sidebarSelectedColor') || 'white';
+        const savedSidebarLogoColor = storage.getItem('autoflix:sidebarLogoColor') || 'icon-colors';
         const savedSidebarIconShadows =
-            storage.getItem('litefin:sidebarIconShadows') === 'true' ||
+            storage.getItem('autoflix:sidebarIconShadows') === 'true' ||
             storage.getItem('pref:sidebarIconShadows') === 'true' ||
-            storage.getItem('litefin:sidebarIconShadows') === 'shadow' ||
+            storage.getItem('autoflix:sidebarIconShadows') === 'shadow' ||
             storage.getItem('pref:sidebarIconShadows') === 'shadow';
-        const savedOsdButtonStyle = storage.getItem('litefin:osdButtonStyle') || 'follow-global';
-        const savedOsdFocusBorderStyle = storage.getItem('litefin:osdFocusBorderStyle') || 'follow-global';
-        const savedOsdUnfocusedButtonStyle = storage.getItem('litefin:osdUnfocusedButtonStyle') || 'icon-only';
-        const savedOsdSeekBarThumbColor = storage.getItem('litefin:osdSeekBarThumbColor') || 'white';
-        const savedOsdSeekBarProgressColor = storage.getItem('litefin:osdSeekBarProgressColor') || 'theme-accent';
+        const savedOsdButtonStyle = storage.getItem('autoflix:osdButtonStyle') || 'follow-global';
+        const savedOsdFocusBorderStyle = storage.getItem('autoflix:osdFocusBorderStyle') || 'follow-global';
+        const savedOsdUnfocusedButtonStyle = storage.getItem('autoflix:osdUnfocusedButtonStyle') || 'icon-only';
+        const savedOsdSeekBarThumbColor = storage.getItem('autoflix:osdSeekBarThumbColor') || 'white';
+        const savedOsdSeekBarProgressColor = storage.getItem('autoflix:osdSeekBarProgressColor') || 'theme-accent';
 
         this.setMediaRowsLayout(savedMediaRowsLayout, false);
         this.setLoginPageLayout(savedLoginPageLayout, false);
@@ -516,7 +516,7 @@ class LayoutManager {
      * @public
      */
     getDefaultLibraryViewMode() {
-        // Supported layout view modes in Litefin
+        // Supported layout view modes in Autoflix
         const validModes = ['poster', 'small-poster', 'thumb', 'banner', 'list'];
 
         // Retrieve stored user preference with fallback to standard 'poster'
@@ -583,7 +583,7 @@ class LayoutManager {
             return genericCols;
         }
 
-        // Fall back to Litefin standard defaults per mode
+        // Fall back to Autoflix standard defaults per mode
         switch (effectiveMode) {
             case 'small-poster':
                 return 9;
@@ -777,7 +777,7 @@ class LayoutManager {
         state.set('app:themeColor', color, true);
 
         if (save) {
-            storage.setItem('litefin:themeColor', color);
+            storage.setItem('autoflix:themeColor', color);
         }
 
         if (oldColor !== color) {
@@ -859,7 +859,7 @@ class LayoutManager {
         // Create or update the dynamic style element
         if (!this._dynamicStyleEl) {
             this._dynamicStyleEl = document.createElement('style');
-            this._dynamicStyleEl.id = 'litefin-dynamic-theme-vars';
+            this._dynamicStyleEl.id = 'autoflix-dynamic-theme-vars';
             document.head.appendChild(this._dynamicStyleEl);
         }
         this._dynamicStyleEl.textContent = dynamicCss;
@@ -886,7 +886,7 @@ class LayoutManager {
         if (font && font !== 'default') document.documentElement.setAttribute('data-ui-font', font);
         else document.documentElement.removeAttribute('data-ui-font');
         if (save) {
-            storage.setItem('litefin:uiFont', font);
+            storage.setItem('autoflix:uiFont', font);
             storage.flush();
         }
 
@@ -908,7 +908,7 @@ class LayoutManager {
     setRoundedCorners(enabled, save = true) {
         this._roundedCorners = enabled;
         document.documentElement.setAttribute('data-rounded-corners', enabled ? 'true' : 'false');
-        if (save) storage.setItem('litefin:roundedCorners', enabled ? 'true' : 'false');
+        if (save) storage.setItem('autoflix:roundedCorners', enabled ? 'true' : 'false');
         eventBus.emit('roundedCorners:changed', { enabled });
     }
 
@@ -922,7 +922,7 @@ class LayoutManager {
             resolvedStyle = this._layout === 'modern' ? 'dark' : 'tinted';
         }
         document.documentElement.setAttribute('data-badge-style', resolvedStyle);
-        if (save) storage.setItem('litefin:badgeStyle', style);
+        if (save) storage.setItem('autoflix:badgeStyle', style);
         log.info(`Badge style set to: ${style} (resolved: ${resolvedStyle})`);
         eventBus.emit('badgeStyle:changed', { style, resolvedStyle });
     }
@@ -933,12 +933,12 @@ class LayoutManager {
      * Global Typography & Text Scaling Engine
      * ========================================================================
      * Adjusts the foundational root font sizing and propagates the scale factor
-     * across all adaptive stylesheets via the `--litefin-text-scale` CSS variable.
+     * across all adaptive stylesheets via the `--autoflix-text-scale` CSS variable.
      *
      * In standard desktop/TV viewport profiles, scaling the document root font size
      * dynamically recalculates all relative rem-based layout tokens.
      * In mobile portrait and landscape viewports, stylesheets consume the
-     * `--litefin-text-scale` variable within calc() expressions to maintain calibrated
+     * `--autoflix-text-scale` variable within calc() expressions to maintain calibrated
      * touch proportions and legibility without hardcoded layout breakage.
      *
      * @param {number} scale Multiplier for base typography (e.g. 1.2 for 120%)
@@ -951,7 +951,7 @@ class LayoutManager {
 
         // Propagate custom CSS property to document root so all responsive rules
         // and platform-specific stylesheets (including Android mobile & TV) can scale typography
-        document.documentElement.style.setProperty('--litefin-text-scale', String(scale));
+        document.documentElement.style.setProperty('--autoflix-text-scale', String(scale));
 
         // Calculate and apply base font size directly to root element with priority flag.
         // Standard base is 16px. Scaling this scales all 'rem' units across the UI canvas.
@@ -960,7 +960,7 @@ class LayoutManager {
 
         // Persist preference to local storage when requested
         if (save) {
-            storage.setItem('litefin:textScale', scale.toString());
+            storage.setItem('autoflix:textScale', scale.toString());
         }
 
         // Emit change event to allow listening components to update if necessary
@@ -1103,14 +1103,14 @@ class LayoutManager {
      * Computes and applies full-bleed CSS zoom scaling to the application canvas.
      * Supports:
      * 1. Mobile Portrait: 750px base design width scaled proportionally down to MIN_SCALE (0.15)
-     *    and multiplied by the user's Display Scale option. Stamping data-litefin-portrait
-     *    and data-litefin-scaled for mobile navigation and layout adaptations.
+     *    and multiplied by the user's Display Scale option. Stamping data-autoflix-portrait
+     *    and data-autoflix-scaled for mobile navigation and layout adaptations.
      * 2. Mobile Landscape: 1600px base design width scaled proportionally and multiplied
      *    by the user's Display Scale option.
      * 3. Desktop / Web Wide: Fits 1080p canvas with auto scale or user manual scale factor.
      * 4. Dedicated TV: 1:1 unscaled framebuffer by default or user manual scale factor.
      *
-     * Counter-expands root and container bounds (--litefin-app-w and --litefin-app-h)
+     * Counter-expands root and container bounds (--autoflix-app-w and --autoflix-app-h)
      * so that fixed and backdrop elements span 100% of the viewport with zero letterboxing.
      * @private
      */
@@ -1130,7 +1130,7 @@ class LayoutManager {
             'ontouchstart' in window ||
             (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
         if (hasTouch) {
-            root.setAttribute('data-litefin-touch', '1');
+            root.setAttribute('data-autoflix-touch', '1');
         }
 
         const winW = window.innerWidth || 1920;
@@ -1147,9 +1147,9 @@ class LayoutManager {
             // 1. Mobile Portrait UI Scaling Mode
             // ================================================================
             // Stamp portrait marker attributes for mobile nav and vertical CSS layouts
-            const hadPortrait = root.hasAttribute('data-litefin-portrait');
-            root.setAttribute('data-litefin-portrait', '1');
-            root.setAttribute('data-litefin-scaled', '1');
+            const hadPortrait = root.hasAttribute('data-autoflix-portrait');
+            root.setAttribute('data-autoflix-portrait', '1');
+            root.setAttribute('data-autoflix-scaled', '1');
             if (!hadPortrait) {
                 eventBus.emit('viewport:orientationChange', { isPortrait: true });
             }
@@ -1169,8 +1169,8 @@ class LayoutManager {
 
             root.style.setProperty('zoom', String(finalScale));
             root.setAttribute('data-display-scale', '1');
-            root.style.setProperty('--litefin-app-w', designW);
-            root.style.setProperty('--litefin-app-h', designH);
+            root.style.setProperty('--autoflix-app-w', designW);
+            root.style.setProperty('--autoflix-app-h', designH);
 
             if (appEl) {
                 appEl.style.width = designW;
@@ -1184,8 +1184,8 @@ class LayoutManager {
         }
 
         // Viewport is landscape: remove portrait marker if previously set
-        if (root.hasAttribute('data-litefin-portrait')) {
-            root.removeAttribute('data-litefin-portrait');
+        if (root.hasAttribute('data-autoflix-portrait')) {
+            root.removeAttribute('data-autoflix-portrait');
             eventBus.emit('viewport:orientationChange', { isPortrait: false });
         }
 
@@ -1205,10 +1205,10 @@ class LayoutManager {
             if (finalScale >= 1.0 && this._displayScale === 'auto' && !platformInfo.isMobile) {
                 // Wide landscape screen at 100% scale
                 root.style.removeProperty('zoom');
-                root.removeAttribute('data-litefin-scaled');
+                root.removeAttribute('data-autoflix-scaled');
                 root.removeAttribute('data-display-scale');
-                root.style.removeProperty('--litefin-app-w');
-                root.style.removeProperty('--litefin-app-h');
+                root.style.removeProperty('--autoflix-app-w');
+                root.style.removeProperty('--autoflix-app-h');
                 if (appEl) {
                     appEl.style.removeProperty('width');
                     appEl.style.removeProperty('height');
@@ -1218,10 +1218,10 @@ class LayoutManager {
                 const designH = `${Math.round(winH / finalScale)}px`;
 
                 root.style.setProperty('zoom', String(finalScale));
-                root.setAttribute('data-litefin-scaled', '1');
+                root.setAttribute('data-autoflix-scaled', '1');
                 root.setAttribute('data-display-scale', '1');
-                root.style.setProperty('--litefin-app-w', designW);
-                root.style.setProperty('--litefin-app-h', designH);
+                root.style.setProperty('--autoflix-app-w', designW);
+                root.style.setProperty('--autoflix-app-h', designH);
 
                 if (appEl) {
                     appEl.style.width = designW;
@@ -1238,9 +1238,9 @@ class LayoutManager {
         // ====================================================================
         // 3. Desktop / Web Wide Layout Scaling Mode
         // ====================================================================
-        root.removeAttribute('data-litefin-scaled');
-        root.style.removeProperty('--litefin-app-w');
-        root.style.removeProperty('--litefin-app-h');
+        root.removeAttribute('data-autoflix-scaled');
+        root.style.removeProperty('--autoflix-app-w');
+        root.style.removeProperty('--autoflix-app-h');
         if (appEl) {
             appEl.style.removeProperty('width');
             appEl.style.removeProperty('height');
@@ -1305,7 +1305,7 @@ class LayoutManager {
 
         // Store preferred settings value
         if (save) {
-            storage.setItem('litefin:buttonStyle', style);
+            storage.setItem('autoflix:buttonStyle', style);
         }
 
         log.info(`Button style configuration successfully updated to: ${style}`);
@@ -1322,7 +1322,7 @@ class LayoutManager {
         this._hideUnfocusedBorders = hide;
         document.documentElement.setAttribute('data-hide-unfocused-borders', hide ? 'true' : 'false');
         if (save) {
-            storage.setItem('litefin:hideUnfocusedBorders', hide ? 'true' : 'false');
+            storage.setItem('autoflix:hideUnfocusedBorders', hide ? 'true' : 'false');
         }
         log.info(`Hide unfocused borders updated: ${hide}`);
         eventBus.emit('hideUnfocusedBorders:changed', { hide });
@@ -1340,7 +1340,7 @@ class LayoutManager {
         this._focusBorderStyle = style;
         document.documentElement.setAttribute('data-focus-border-style', style);
         if (save) {
-            storage.setItem('litefin:focusBorderStyle', style);
+            storage.setItem('autoflix:focusBorderStyle', style);
         }
         log.info(`Focus border style updated: ${style}`);
         eventBus.emit('focusBorderStyle:changed', { style });
@@ -1358,7 +1358,7 @@ class LayoutManager {
         this._hoverBorderStyle = style;
         document.documentElement.setAttribute('data-hover-border-style', style);
         if (save) {
-            storage.setItem('litefin:hoverBorderStyle', style);
+            storage.setItem('autoflix:hoverBorderStyle', style);
         }
         log.info(`Hover border style updated: ${style}`);
         eventBus.emit('hoverBorderStyle:changed', { style });
@@ -1376,7 +1376,7 @@ class LayoutManager {
         this._sidebarUnselectedColor = color;
         document.documentElement.setAttribute('data-sidebar-unselected-color', color);
         if (save) {
-            storage.setItem('litefin:sidebarUnselectedColor', color);
+            storage.setItem('autoflix:sidebarUnselectedColor', color);
         }
         log.info(`Sidebar unselected color updated: ${color}`);
         eventBus.emit('sidebarUnselectedColor:changed', { color });
@@ -1394,7 +1394,7 @@ class LayoutManager {
         this._sidebarSelectedColor = color;
         document.documentElement.setAttribute('data-sidebar-selected-color', color);
         if (save) {
-            storage.setItem('litefin:sidebarSelectedColor', color);
+            storage.setItem('autoflix:sidebarSelectedColor', color);
         }
         log.info(`Sidebar selected color updated: ${color}`);
         eventBus.emit('sidebarSelectedColor:changed', { color });
@@ -1412,7 +1412,7 @@ class LayoutManager {
         this._sidebarLogoColor = color;
         document.documentElement.setAttribute('data-sidebar-logo-color', color);
         if (save) {
-            storage.setItem('litefin:sidebarLogoColor', color);
+            storage.setItem('autoflix:sidebarLogoColor', color);
         }
         log.info(`Sidebar logo color updated: ${color}`);
         eventBus.emit('sidebarLogoColor:changed', { color });
@@ -1454,7 +1454,7 @@ class LayoutManager {
 
         // Persist preference to persistent local storage when requested
         if (save) {
-            storage.setItem('litefin:sidebarIconShadows', isEnabled ? 'true' : 'false');
+            storage.setItem('autoflix:sidebarIconShadows', isEnabled ? 'true' : 'false');
             storage.setItem('pref:sidebarIconShadows', isEnabled ? 'true' : 'false');
             storage.flush();
         }
@@ -1490,7 +1490,7 @@ class LayoutManager {
         this._osdButtonStyle = style;
         document.documentElement.setAttribute('data-osd-button-style', style);
         if (save) {
-            storage.setItem('litefin:osdButtonStyle', style);
+            storage.setItem('autoflix:osdButtonStyle', style);
         }
         log.info(`OSD button style updated: ${style}`);
         eventBus.emit('osdButtonStyle:changed', { style });
@@ -1508,7 +1508,7 @@ class LayoutManager {
         this._osdFocusBorderStyle = style;
         document.documentElement.setAttribute('data-osd-focus-border-style', style);
         if (save) {
-            storage.setItem('litefin:osdFocusBorderStyle', style);
+            storage.setItem('autoflix:osdFocusBorderStyle', style);
         }
         log.info(`OSD focus border style updated: ${style}`);
         eventBus.emit('osdFocusBorderStyle:changed', { style });
@@ -1526,7 +1526,7 @@ class LayoutManager {
         this._osdUnfocusedButtonStyle = style;
         document.documentElement.setAttribute('data-osd-unfocused-button-style', style);
         if (save) {
-            storage.setItem('litefin:osdUnfocusedButtonStyle', style);
+            storage.setItem('autoflix:osdUnfocusedButtonStyle', style);
         }
         log.info(`OSD unfocused button style updated: ${style}`);
         eventBus.emit('osdUnfocusedButtonStyle:changed', { style });
@@ -1551,7 +1551,7 @@ class LayoutManager {
         this._osdSeekBarThumbColor = color;
         document.documentElement.setAttribute('data-osd-thumb-color', color);
         if (save) {
-            storage.setItem('litefin:osdSeekBarThumbColor', color);
+            storage.setItem('autoflix:osdSeekBarThumbColor', color);
         }
         log.info(`OSD seek bar thumb color updated: ${color}`);
         eventBus.emit('osdSeekBarThumbColor:changed', { color });
@@ -1576,7 +1576,7 @@ class LayoutManager {
         this._osdSeekBarProgressColor = color;
         document.documentElement.setAttribute('data-osd-progress-color', color);
         if (save) {
-            storage.setItem('litefin:osdSeekBarProgressColor', color);
+            storage.setItem('autoflix:osdSeekBarProgressColor', color);
         }
         log.info(`OSD seek bar progress color updated: ${color}`);
         eventBus.emit('osdSeekBarProgressColor:changed', { color });
@@ -1597,7 +1597,7 @@ class LayoutManager {
         }
 
         if (save) {
-            storage.setItem('litefin:lowVramMode', enabled ? 'true' : 'false');
+            storage.setItem('autoflix:lowVramMode', enabled ? 'true' : 'false');
         }
 
         log.info(`Low VRAM Mode set to: ${enabled}`);
@@ -1623,7 +1623,7 @@ class LayoutManager {
         }
 
         if (save) {
-            storage.setItem('litefin:disableCardScaling', enabled ? 'true' : 'false');
+            storage.setItem('autoflix:disableCardScaling', enabled ? 'true' : 'false');
         }
 
         log.info(`Disable Card Scaling set to: ${enabled}`);
@@ -1707,8 +1707,8 @@ class LayoutManager {
 
         // Persist preferences if save is requested
         if (save) {
-            storage.setItem('litefin:loaderStyle', validStyle);
-            storage.setItem('litefin:simpleLoader', isLegacyRing ? 'true' : 'false');
+            storage.setItem('autoflix:loaderStyle', validStyle);
+            storage.setItem('autoflix:simpleLoader', isLegacyRing ? 'true' : 'false');
         }
 
         log.info(`Loading indicator style set to: ${validStyle}`);
@@ -1747,7 +1747,7 @@ class LayoutManager {
 
         // Persist setting inside the StorageService database
         if (save) {
-            storage.setItem('litefin:disableBlurhash', disabled ? 'true' : 'false');
+            storage.setItem('autoflix:disableBlurhash', disabled ? 'true' : 'false');
         }
 
         // Dispatch status updates to observers and listeners
@@ -1827,7 +1827,7 @@ class LayoutManager {
         }
 
         if (save) {
-            storage.setItem('litefin:onlyBlurHashBackdrop', only ? 'true' : 'false');
+            storage.setItem('autoflix:onlyBlurHashBackdrop', only ? 'true' : 'false');
         }
 
         log.info(`Only BlurHash Backdrop set to: ${only}`);

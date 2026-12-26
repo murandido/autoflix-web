@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Selection Modal Dialog Controller
+ * Autoflix Web - Selection Modal Dialog Controller
  * ============================================================================
  * Manages the generic full-screen overlay selection modal dialog:
  * - Dynamic favorite language filter tabs with D-pad Left/Right navigation

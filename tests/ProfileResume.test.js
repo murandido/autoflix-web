@@ -215,24 +215,24 @@ test('resume preference is shared by profiles and persists across app initializa
     });
     const storage = new Store();
     storage.init();
-    storage.setItem('litefin:settings_per_user', 'true');
-    storage.setItem('litefin:activeUserId', 'alice');
+    storage.setItem('autoflix:settings_per_user', 'true');
+    storage.setItem('autoflix:activeUserId', 'alice');
     storage.setItem('pref:showProfilesOnResume', 'true');
     storage.setItem('pref:example', 'alice-only');
-    storage.setItem('litefin:activeUserId', 'bob');
+    storage.setItem('autoflix:activeUserId', 'bob');
     assert.equal(storage.getItem('pref:showProfilesOnResume'), 'true');
     storage.setItem('pref:showProfilesOnResume', 'false');
     storage.setItem('pref:example', 'bob-only');
-    storage.setItem('litefin:activeUserId', 'alice');
+    storage.setItem('autoflix:activeUserId', 'alice');
     assert.equal(storage.getItem('pref:showProfilesOnResume'), 'false');
     assert.equal(storage.getItem('pref:example'), 'alice-only');
     for (const user of ['alice', 'bob']) {
-        const settings = JSON.parse(storage.getItem(`litefin:user_settings_${user}`));
+        const settings = JSON.parse(storage.getItem(`autoflix:user_settings_${user}`));
         assert.equal(Object.hasOwn(settings, 'pref:showProfilesOnResume'), false);
     }
     const restored = new Store();
     restored.init();
     assert.equal(restored.getItem('pref:showProfilesOnResume'), 'false');
-    restored.setItem('litefin:activeUserId', 'bob');
+    restored.setItem('autoflix:activeUserId', 'bob');
     assert.equal(restored.getItem('pref:showProfilesOnResume'), 'false');
 });

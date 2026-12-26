@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Home Screen Sections Runtime Wiring
+ * Autoflix Web - Home Screen Sections Runtime Wiring
  * ============================================================================
  *
  * Connects the dependency-free Home Screen Sections provider to the app's API

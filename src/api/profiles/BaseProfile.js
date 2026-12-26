@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin — Base Profile Helpers
+ * Autoflix — Base Profile Helpers
  * ============================================================================
  * Shared logic for building basic profile components (like Subtitles)
  * that are common across Tizen, WebOS, and Web platforms.
@@ -275,13 +275,13 @@ export class BaseProfile {
 
     /**
      * Generates or retrieves a persistent ID for the device based on a prefix.
-     * @param {string} prefix e.g. 'litefin_webos_'
+     * @param {string} prefix e.g. 'autoflix_webos_'
      */
     static getFallbackDeviceId(prefix) {
-        let deviceId = storage.getItem('litefin_device_id');
+        let deviceId = storage.getItem('autoflix_device_id');
         if (!deviceId) {
             deviceId = prefix + Date.now().toString(36) + Math.random().toString(36).substring(2);
-            storage.setItem('litefin_device_id', deviceId);
+            storage.setItem('autoflix_device_id', deviceId);
         }
         return deviceId;
     }
